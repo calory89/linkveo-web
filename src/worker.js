@@ -17,6 +17,19 @@ const HTML = __HTML__;
 const MODELS_USER = ["claude-haiku-5-5", "claude-haiku-4-5"];
 const MODELS_ADMIN = ["claude-sonnet-5-5", "claude-sonnet-4-5", "claude-haiku-5-5"];
 const MAX_INPUT = 120000; // caracteres (~30k tokens)
+// Precios por millón de tokens (USD), para calcular el coste de cada resumen
+const PRICES = {
+  "claude-haiku-5-5": { in: 0.10, out: 0.50, cr: 0.01, cw: 0.125 },
+  "claude-haiku-4-5": { in: 1, out: 5, cr: 0.10, cw: 1.25 },
+  "claude-sonnet-5-5": { in: 2, out: 10, cr: 0.20, cw: 2.50 },
+  "claude-sonnet-4-5": { in: 3, out: 15, cr: 0.30, cw: 3.75 },
+};
+function costOf(model, u) {
+  const p = PRICES[model] || PRICES["claude-sonnet-4-5"];
+  if (!u) return 0;
+  return ((u.input_tokens || 0) * p.in + (u.output_tokens || 0) * p.out +
+    (u.cache_read_input_tokens || 0) * p.cr + (u.cache_creation_input_tokens || 0) * p.cw) / 1e6;
+}
 const MIN_INPUT = 200;
 
 export default {
@@ -31,12 +44,21 @@ export default {
       if (url.pathname === "/robots.txt") {
         return text("User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /admin\nSitemap: https://linkveo.com/sitemap.xml\n");
       }
-      if (url.pathname === "/sitemap.xml") {
-        return new Response(
-          '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://linkveo.com/</loc></url></urlset>',
-          { headers: { "content-type": "application/xml" } }
-        );
+      if (url.pathname === "/sitemap.xml") return sitemap(env);
+      if (url.pathname === "/manifest.webmanifest") {
+        return new Response(JSON.stringify({
+          id: "/", name: "Linkveo", short_name: "Linkveo", start_url: "/?src=app", display: "standalone", orientation: "portrait",
+          shortcuts: [{ name: "Mi biblioteca", url: "/#lib" }, { name: "Plan combinado", url: "/mix" }],
+          background_color: "#f7f4ee", theme_color: "#14532d",
+          description: "Pega un vídeo. Llévate un plan.",
+          icons: [{ src: "/icon-192.png", sizes: "192x192", type: "image/png" }, { src: "/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any maskable" }],
+        }), { headers: { "content-type": "application/manifest+json", "cache-control": "public, max-age=86400" } });
       }
+      if (url.pathname === "/sw.js") {
+        return new Response(SW_JS, { headers: { "content-type": "application/javascript", "cache-control": "no-cache" } });
+      }
+      const png = { "/og.png": OG_PNG, "/apple-touch-icon.png": ICON180_PNG, "/icon-192.png": ICON192_PNG, "/icon-512.png": ICON512_PNG }[url.pathname];
+      if (png) return new Response(b64(png), { headers: { "content-type": "image/png", "cache-control": "public, max-age=604800" } });
       if (url.pathname === "/favicon.svg" || url.pathname === "/favicon.ico") {
         return new Response(FAVICON, {
           headers: { "content-type": "image/svg+xml", "cache-control": "public, max-age=86400" },
@@ -50,6 +72,21 @@ export default {
     }
   },
 };
+
+// App instalable y biblioteca sin conexión: red primero, copia guardada si no hay red
+const SW_JS = `const C = "lv-v3";
+self.addEventListener("install", (e) => self.skipWaiting());
+self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
+self.addEventListener("fetch", (e) => {
+  const u = new URL(e.request.url);
+  if (e.request.method !== "GET" || u.origin !== location.origin) return;
+  const keep = e.request.mode === "navigate" || u.pathname.startsWith("/api/s/") || /\\.(png|svg|webmanifest)$/.test(u.pathname);
+  if (!keep) return;
+  e.respondWith(fetch(e.request).then((r) => {
+    if (r.ok) { const cp = r.clone(); caches.open(C).then((c) => c.put(e.request.mode === "navigate" ? "/" : e.request, cp)); }
+    return r;
+  }).catch(() => caches.match(e.request.mode === "navigate" ? "/" : e.request)));
+});`;
 
 // Página de un resumen compartido: título y descripción reales para WhatsApp, X, Google...
 async function sharedPage(req, env, sid) {
@@ -109,7 +146,25 @@ async function api(req, env, url) {
       thumb: `https://i.ytimg.com/vi/${v}/hqdefault.jpg` }, 200, { "cache-control": "public, max-age=86400" });
   }
 
-  if (p === "/api/summarize" && req.method === "POST") return summarize(req, env, admin);
+  if (p === "/api/summarize" && req.method === "POST") {
+    // Respuesta en streaming con "latidos" para que las esperas de 1-2 min no corten la conexión
+    const id = await identity(req, env);
+    const { readable, writable } = new TransformStream();
+    const w = writable.getWriter(); const enc = new TextEncoder();
+    const beat = setInterval(() => { w.write(enc.encode(" ")).catch(() => {}); }, 8000);
+    (async () => {
+      let res;
+      try { res = await summarize(req, env, admin, id); }
+      catch (e) { res = { error: "server", detail: String(e && e.message || e).slice(0, 200) }; }
+      clearInterval(beat);
+      await w.write(enc.encode(JSON.stringify(res)));
+      await w.close();
+    })();
+    return withDevice(req, new Response(readable, { headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } }), id);
+  }
+
+  // Frases de otros resúmenes (solo de vídeos públicos) para la pantalla de espera y la galería
+  if (p === "/api/inspo" && req.method === "GET") return inspo(env, url.searchParams.get("lang") === "en" ? "en" : "es");
 
   const m = p.match(/^\/api\/s\/([A-Za-z0-9]{6,20})$/);
   if (m && req.method === "GET") {
@@ -136,36 +191,54 @@ async function api(req, env, url) {
   if (p === "/api/admin/stats" && req.method === "GET") {
     if (!admin) return json({ error: "forbidden" }, 403);
     const day = today();
-    const [t, tot, recent, users] = await Promise.all([
+    const [t, tot, recent, users, cost] = await Promise.all([
       env.DB.prepare("SELECT COUNT(*) n FROM summaries WHERE substr(created_at,1,10) = ?").bind(day).first(),
       env.DB.prepare("SELECT COUNT(*) n FROM summaries").first(),
-      env.DB.prepare("SELECT id, created_at, lang, title, source_url, is_admin, input_chars, model FROM summaries ORDER BY created_at DESC LIMIT 30").all(),
+      env.DB.prepare("SELECT id, created_at, lang, title, source_url, is_admin, input_chars, model, in_tokens, out_tokens, cost_usd, ms FROM summaries ORDER BY created_at DESC LIMIT 30").all(),
       env.DB.prepare("SELECT COUNT(DISTINCT ip_hash) n FROM summaries WHERE substr(created_at,1,10) = ? AND is_admin = 0").bind(day).first(),
+      env.DB.prepare(`SELECT
+          SUM(CASE WHEN substr(created_at,1,10) = ?1 THEN cost_usd ELSE 0 END) today,
+          SUM(CASE WHEN substr(created_at,1,7) = substr(?1,1,7) THEN cost_usd ELSE 0 END) month,
+          AVG(CASE WHEN is_admin = 0 AND cost_usd > 0 THEN cost_usd END) avg_user,
+          AVG(CASE WHEN is_admin = 1 AND cost_usd > 0 THEN cost_usd END) avg_admin
+        FROM summaries`).bind(day).first(),
     ]);
     return json({
       today: t.n, total: tot.n, users_today: users.n,
       global_cap: Number(env.GLOBAL_DAILY_CAP || 200), recent: recent.results,
+      cost_today: cost.today || 0, cost_month: cost.month || 0, avg_user: cost.avg_user || 0, avg_admin: cost.avg_admin || 0,
     });
   }
 
   return json({ error: "not_found" }, 404);
 }
 
-async function summarize(req, env, admin) {
+async function summarize(req, env, admin, id) {
   let body;
-  try { body = await req.json(); } catch { return json({ error: "bad_json" }, 400); }
+  try { body = await req.json(); } catch { return { error: "bad_json" }; }
   const lang = body.lang === "en" ? "en" : "es";
   const focus = ["all", "personal", "professional", "health", "money", "relationships"].includes(body.focus) ? body.focus : "all";
   let input = String(body.input || "").trim();
-  if (!input) return json({ error: "empty" }, 400);
+  if (!input) return { error: "empty" };
 
-  // 0) ¿Le queda resumen hoy? (antes de bajar nada)
-  const id = await identity(req, env);
   const day = today();
   const limit = Number(env.DAILY_LIMIT || 1);
-  if (!admin && (await usedToday(env, id)) >= limit) {
-    return withDevice(req, json({ error: "limit", limit, reset_at: resetAt() }, 429), id);
+
+  // 0) Mismo vídeo ya resumido en este idioma: se devuelve al instante, sin gastar crédito ni el resumen del día
+  const vid0 = youtubeId(input);
+  if (vid0 && input.length < 300 && !body.fresh) {
+    const row = await env.DB.prepare(
+      "SELECT id, created_at, title, source_url, lang, result_json FROM summaries WHERE source_url = ? AND lang = ? AND (is_admin = 1 OR ? = 0) ORDER BY is_admin DESC, created_at DESC LIMIT 1"
+    ).bind("https://www.youtube.com/watch?v=" + vid0, lang, admin ? 1 : 0).first();
+    if (row) {
+      let remaining = null;
+      if (!admin) remaining = Math.max(0, limit - (await usedToday(env, id)));
+      return { id: row.id, created_at: row.created_at, title: row.title, source_url: row.source_url, lang: row.lang, truncated: false, admin, remaining, cached: true, result: JSON.parse(row.result_json) };
+    }
   }
+
+  // ¿Le queda resumen hoy? (antes de bajar nada)
+  if (!admin && (await usedToday(env, id)) >= limit) return { error: "limit", limit, reset_at: resetAt() };
 
   // 1) Resolver el contenido (enlace de YouTube o texto pegado)
   let sourceUrl = null, title = null, content = input;
@@ -180,24 +253,24 @@ async function summarize(req, env, admin) {
       tr = await ytTranscript(vid, lang).catch(() => null);
     }
     title = meta && meta.title || null;
-    if (!tr || tr.length < MIN_INPUT) {
-      return json({ error: "no_transcript", title, video_id: vid }, 422);
-    }
+    if (!tr || tr.length < MIN_INPUT) return { error: "no_transcript", title, video_id: vid };
     content = tr;
   } else if (/^https?:\/\//i.test(input) && input.length < 300) {
-    return json({ error: "only_youtube" }, 400);
-  } else if (input.length < MIN_INPUT) {
-    return json({ error: "too_short" }, 400);
+    return { error: "only_youtube" };
+  } else {
+    content = cleanPasted(input);
+    if (content.length < MIN_INPUT) return { error: "too_short" };
   }
+  const t0 = Date.now();
   const truncated = content.length > MAX_INPUT;
   if (truncated) content = content.slice(0, MAX_INPUT);
 
   // 2) Reservar el resumen del día (el admin no tiene límite)
   if (!admin) {
     const used = await usedToday(env, id);
-    if (used >= limit) return withDevice(req, json({ error: "limit", limit, reset_at: resetAt() }, 429), id);
+    if (used >= limit) return { error: "limit", limit, reset_at: resetAt() };
     const g = await env.DB.prepare("SELECT n FROM usage WHERE day = ? AND k = 'all'").bind(day).first();
-    if (g && g.n >= Number(env.GLOBAL_DAILY_CAP || 200)) return json({ error: "busy" }, 503);
+    if (g && g.n >= Number(env.GLOBAL_DAILY_CAP || 200)) return { error: "busy" };
     await bump(env, day, id, 1);
   }
 
@@ -207,7 +280,7 @@ async function summarize(req, env, admin) {
     out = await callClaude(env, { content, lang, focus, admin, title, truncated });
   } catch (e) {
     if (!admin) await bump(env, day, id, -1);
-    return json({ error: "ai_failed", detail: String(e && e.message || e).slice(0, 300) }, 502);
+    return { error: "ai_failed", detail: String(e && e.message || e).slice(0, 300) };
   }
 
   // 4) Guardar
@@ -215,16 +288,57 @@ async function summarize(req, env, admin) {
   const now = new Date().toISOString();
   const finalTitle = title || out.result.title || "Linkveo";
   await env.DB.prepare(
-    "INSERT INTO summaries (id, created_at, lang, focus, source_url, title, input_chars, result_json, is_admin, ip_hash, device, model) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)"
+    "INSERT INTO summaries (id, created_at, lang, focus, source_url, title, input_chars, result_json, is_admin, ip_hash, device, model, in_tokens, out_tokens, cost_usd, ms) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)"
   ).bind(sid, now, lang, focus, sourceUrl, finalTitle, content.length, JSON.stringify(out.result),
-    admin ? 1 : 0, id.ip, id.device, out.model).run();
+    admin ? 1 : 0, id.ip, id.device, out.model, out.tin, out.tout, out.cost, Date.now() - t0).run();
 
   let remaining = null;
   if (!admin) remaining = Math.max(0, Number(env.DAILY_LIMIT || 1) - (await usedToday(env, id)));
-  return withDevice(req, json({
+  return {
     id: sid, created_at: now, title: finalTitle, source_url: sourceUrl, lang, truncated,
-    admin, remaining, result: out.result,
-  }), id);
+    admin, remaining, result: out.result, cost_usd: admin ? out.cost : undefined,
+  };
+}
+
+// Quita marcas de tiempo y ruido de las transcripciones pegadas (menos tokens, mismo contenido)
+function cleanPasted(s) {
+  return s
+    .replace(/^\s*\d{1,2}:\d{2}(?::\d{2})?\s*$/gm, " ")
+    .replace(/(^|\s)\d{1,2}:\d{2}(?::\d{2})?(?=\s)/g, " ")
+    .replace(/\[(Music|Música|Applause|Aplausos|Risas|Laughter)\]/gi, " ")
+    .replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim();
+}
+
+async function inspo(env, lang) {
+  const rows = (await env.DB.prepare(
+    "SELECT id, title, lang, source_url, result_json FROM summaries WHERE source_url IS NOT NULL ORDER BY created_at DESC LIMIT 80"
+  ).all()).results || [];
+  const tot = await env.DB.prepare("SELECT COUNT(*) n FROM summaries").first();
+  const items = [], recent = [];
+  for (const r of rows) {
+    let j; try { j = JSON.parse(r.result_json); } catch { continue; }
+    const vid = (r.source_url.match(/v=([A-Za-z0-9_-]{11})/) || [])[1];
+    if (recent.length < 6 && r.lang === lang && vid && !recent.some((x) => x.vid === vid)) recent.push({ id: r.id, title: r.title, vid, tldr: j.tldr });
+    if (r.lang !== lang) continue;
+    for (const q of (j.quotes || []).slice(0, 2)) if (q.length < 180) items.push({ t: q, k: "q", title: r.title, id: r.id });
+    for (const k of (j.key_ideas || []).slice(0, 2)) if (k.idea && k.idea.length < 160) items.push({ t: k.idea, k: "i", title: r.title, id: r.id });
+    if (items.length > 60) break;
+  }
+  return json({ items, recent, total: tot.n }, 200, { "cache-control": "public, max-age=300" });
+}
+
+async function sitemap(env) {
+  const rows = (await env.DB.prepare("SELECT id, created_at FROM summaries WHERE source_url IS NOT NULL ORDER BY created_at DESC LIMIT 1000").all()).results || [];
+  const urls = ['<url><loc>https://linkveo.com/</loc><changefreq>daily</changefreq></url>']
+    .concat(rows.map((r) => `<url><loc>https://linkveo.com/s/${r.id}</loc><lastmod>${r.created_at.slice(0, 10)}</lastmod></url>`));
+  return new Response('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + urls.join("") + "</urlset>",
+    { headers: { "content-type": "application/xml", "cache-control": "public, max-age=3600" } });
+}
+
+function b64(s) {
+  const bin = atob(s); const a = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i);
+  return a;
 }
 
 // ---------- Claude ----------
@@ -333,9 +447,11 @@ async function callClaude(env, { content, lang, focus, admin, title, truncated }
     const payload = {
       model,
       max_tokens: admin ? 6000 : 4000,
-      system: systemPrompt(lang, focus, admin, structured),
+      // Prompt del sistema en caché: las búsquedas seguidas lo pagan a ~10% del precio
+      system: [{ type: "text", text: systemPrompt(lang, focus, admin, structured), cache_control: { type: "ephemeral" } }],
       messages: [{ role: "user", content: userMsg }],
     };
+    if (model === "claude-haiku-5-5") payload.thinking = { type: "disabled" }; // más rápido y barato
     if (structured) {
       payload.output_config = { format: { type: "json_schema", schema: STRICT_SCHEMA } };
     } else {
@@ -355,7 +471,8 @@ async function callClaude(env, { content, lang, focus, admin, title, truncated }
         data = tool ? tool.input : null;
       }
       if (!data || !Array.isArray(data.apply_today) || !data.apply_today.length) { lastErr = "bad_output"; continue; }
-      return { model, result: clean(data) };
+      const u = j.usage || {};
+      return { model, result: clean(data), tin: (u.input_tokens || 0) + (u.cache_read_input_tokens || 0) + (u.cache_creation_input_tokens || 0), tout: u.output_tokens || 0, cost: Math.round(costOf(model, u) * 1e5) / 1e5 };
     }
     lastErr = r.status + " " + t.slice(0, 200);
     // si el modelo no existe o está saturado, probar el siguiente
@@ -594,4 +711,9 @@ function json(o, status = 200, extra = {}) {
 }
 function text(s) { return new Response(s, { headers: { "content-type": "text/plain; charset=utf-8" } }); }
 
-const FAVICON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#14532d"/><path d="M24 18l22 14-22 14z" fill="#fde68a"/></svg>`;
+const FAVICON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#14532d"/><path d="M21 17.5v29a2 2 0 0 0 3 1.7l23-14.5a2 2 0 0 0 0-3.4L24 15.8a2 2 0 0 0-3 1.7z" fill="#fde68a"/><path d="M50 8l1.9 5.1L57 15l-5.1 1.9L50 22l-1.9-5.1L43 15l5.1-1.9z" fill="#86efac"/></svg>`;
+// Imágenes PNG (se rellenan al construir el paquete)
+const OG_PNG = __OG_PNG__;
+const ICON180_PNG = __ICON180_PNG__;
+const ICON192_PNG = __ICON192_PNG__;
+const ICON512_PNG = __ICON512_PNG__;

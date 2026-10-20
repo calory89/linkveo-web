@@ -119,6 +119,21 @@ Deno.serve(async (req) => {
     return json(rows && rows[0] ? rows[0] : { error: "not_found" }, rows && rows[0] ? 200 : 404);
   }
 
+  // Subir un paquete nuevo (lo usa el script de despliegue; protegido por el mismo secreto)
+  if (body.action === "put") {
+    const content = String(body.content || "");
+    if (content.length < 1000) return json({ error: "empty" }, 400);
+    const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(content));
+    const sha = [...new Uint8Array(d)].map((x) => x.toString(16).padStart(2, "0")).join("").slice(0, 16);
+    const u = Deno.env.get("SUPABASE_URL"), k = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    const r = await fetch(`${u}/rest/v1/linkveo_deploy?on_conflict=id`, {
+      method: "POST",
+      headers: { apikey: k!, authorization: "Bearer " + k, "content-type": "application/json", prefer: "resolution=merge-duplicates,return=minimal" },
+      body: JSON.stringify({ id: String(body.id || "current"), content, sha, created_at: new Date().toISOString() }),
+    });
+    return json({ ok: r.ok, status: r.status, sha, err: r.ok ? undefined : (await r.text()).slice(0, 300) });
+  }
+
   if (body.action === "yt") {
     const vid = String(body.video_id || "");
     const lang = String(body.lang || "en");

@@ -11,7 +11,16 @@
 <meta property="og:url" content="https://linkveo.com/">
 <meta name="theme-color" content="#f7f4ee" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#12110f" media="(prefers-color-scheme: dark)">
+<meta property="og:image" content="https://linkveo.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://linkveo.com/og.png">
+<link rel="canonical" href="https://linkveo.com/">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Linkveo","url":"https://linkveo.com/","applicationCategory":"EducationalApplication","operatingSystem":"Any","inLanguage":["es","en"],"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"description":"Pega un vídeo de YouTube o un texto y llévate las mejores ideas y un plan de 7 días para aplicarlas."}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -166,6 +175,57 @@ section.blk h3{font-size:13px;text-transform:uppercase;letter-spacing:.08em;colo
 .verdict{margin-top:22px;padding:14px 16px;border-radius:12px;background:var(--soft);border:1px solid var(--line);font-size:15px}
 .verdict b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:4px}
 .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.lib{margin:22px 0 4px;padding:18px;border-radius:20px;background:var(--card);border:1px solid var(--line);box-shadow:0 1px 0 rgba(0,0,0,.02)}
+.libhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.libhead h3{margin:0;font-family:Fraunces,Georgia,serif;font-size:21px;letter-spacing:-.01em}
+.libhead h3 small{font-family:Inter,system-ui,sans-serif;font-size:13px;color:var(--muted);font-weight:500;margin-left:6px}
+.lbtn{border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:999px;padding:7px 12px;font:600 13px/1 Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+.lbtn.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.lstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.lstats div{background:var(--soft);border-radius:12px;padding:10px 12px}
+.lstats b{display:block;font-family:Fraunces,Georgia,serif;font-size:22px;line-height:1.1}
+.lstats span{font-size:12px;color:var(--muted)}
+.llist{display:flex;flex-direction:column;gap:8px}
+.litem{position:relative;display:flex;align-items:center;gap:12px;padding:8px;border-radius:14px;border:1px solid var(--line);background:var(--card);text-decoration:none;color:inherit;transition:border-color .15s,background .15s}
+.litem:hover{border-color:var(--brand)}
+.litem.sel{border-color:var(--brand);background:var(--brand-soft)}
+.lthumb{width:88px;aspect-ratio:16/9;border-radius:10px;object-fit:cover;flex:none;background:var(--chip);display:grid;place-items:center;font-size:22px}
+.linfo{flex:1;min-width:0}
+.linfo b{display:block;font-size:15px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.linfo small{color:var(--muted);font-size:12px}
+.ring{--p:0;width:38px;height:38px;border-radius:50%;flex:none;display:grid;place-items:center;font:700 11px/1 Inter,system-ui,sans-serif;background:conic-gradient(var(--good) calc(var(--p)*1%),var(--chip) 0)}
+.ring i{width:30px;height:30px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-style:normal}
+.lcheck{width:24px;height:24px;border-radius:7px;border:2px solid var(--line);flex:none;display:none;place-items:center;color:#fff;font-size:14px}
+.selmode .lcheck{display:grid}
+.selmode .ring{display:none}
+.litem.sel .lcheck{background:var(--brand);border-color:var(--brand)}
+.litem.sel .lcheck:after{content:"✓"}
+.ldel{border:0;background:transparent;color:var(--muted);font-size:18px;cursor:pointer;padding:4px 6px;flex:none;display:none}
+.selmode .ldel{display:block}
+.lactions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.lactions .btn{justify-content:center;width:100%}
+.lempty{color:var(--muted);font-size:14px;padding:6px 0}
+.lmore{display:block;margin:8px auto 0;border:0;background:none;color:var(--brand);font-weight:600;cursor:pointer}
+.sheet{position:fixed;inset:0;z-index:50;display:none;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.45)}
+.sheet.show{display:flex}
+.sheet .box{width:100%;max-width:520px;background:var(--card);color:var(--ink);border-radius:22px 22px 0 0;padding:22px 20px 26px;box-shadow:0 -10px 40px rgba(0,0,0,.2);max-height:90vh;overflow:auto}
+@media (min-width:640px){.sheet{align-items:center}.sheet .box{border-radius:22px}}
+.sheet h3{margin:0 0 6px;font-family:Fraunces,Georgia,serif;font-size:22px}
+.sheet p{margin:0 0 14px;color:var(--muted);font-size:14px}
+.sheet .qr{display:block;width:200px;height:200px;margin:4px auto 14px;border-radius:12px;background:#fff;padding:8px}
+.sheet .opts{display:grid;gap:8px}
+.sheet .opts .btn{width:100%;justify-content:center}
+.sheet .x{float:right;border:0;background:var(--soft);border-radius:999px;width:32px;height:32px;cursor:pointer;color:var(--ink);font-size:16px}
+.tabs{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:4px;margin:6px 0 14px;border-radius:14px;background:var(--chip)}
+.tabs button{border:0;background:transparent;color:var(--muted);border-radius:10px;padding:9px 4px;font:600 13px/1.1 Inter,system-ui,sans-serif;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.tabs button small{display:block;font-size:11px;font-weight:500;margin-top:2px;color:var(--muted)}
+[data-pane]{display:none}[data-pane].on{display:block}
+.mixprog{display:flex;align-items:center;gap:10px;margin:2px 0 4px;font-size:13px;color:var(--muted)}
+.mixprog .progress{flex:1}
+.mixsrc{display:inline-block;font-size:11px;padding:2px 8px;border-radius:999px;background:var(--chip);color:var(--muted);margin-top:4px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:middle}
+.mixhead{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 14px}
+.mixhead img{width:64px;aspect-ratio:16/9;object-fit:cover;border-radius:8px}
 .hist{margin:28px 0 10px}
 .hist h3{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 8px}
 .hcard{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line);text-decoration:none}
@@ -190,6 +250,29 @@ td,th{text-align:left;padding:8px 6px;border-top:1px solid var(--line);vertical-
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(10px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;max-width:calc(100% - 32px);text-align:center;z-index:9}
 .toast.show{opacity:1;transform:translateX(-50%)}
 .hidden{display:none!important}
+.theme{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;width:32px;height:32px;cursor:pointer;flex:none;display:grid;place-items:center;padding:0}
+.inspo{margin-top:14px;padding:16px 18px;border-radius:14px;background:var(--brand-soft);min-height:118px}
+.inspo small{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:8px}
+.inspo blockquote{margin:0;font-family:Fraunces,Georgia,serif;font-size:19px;line-height:1.35;transition:opacity .4s}
+.inspo span{display:block;font-size:12px;color:var(--muted);margin-top:8px;transition:opacity .4s}
+.inspo .fade{opacity:0}
+.lbar{height:6px;border-radius:999px;background:var(--chip);overflow:hidden;margin-top:10px}
+.lbar i{display:block;height:100%;width:0;background:var(--brand);transition:width 1s linear}
+.count-pill{display:inline-block;font-weight:700;color:var(--ink)}
+.recent{margin:28px 0 6px}
+.recent h3,.faq h3{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 10px}
+.rgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.rcard{display:block;text-decoration:none;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+.rcard img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:var(--chip)}
+.rcard b{display:block;font-size:14px;line-height:1.3;padding:10px 12px 4px}
+.rcard span{font-size:12px;line-height:1.4;color:var(--muted);margin:0 12px 12px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.faq{margin:28px 0 6px}
+.faq details{border-top:1px solid var(--line);padding:12px 0}
+.faq summary{cursor:pointer;font-weight:600}
+.faq p{margin:8px 0 0;color:var(--muted);font-size:15px}
+.player{margin-top:12px;border-radius:12px;overflow:hidden;aspect-ratio:16/9;background:#000}
+.player iframe{width:100%;height:100%;border:0;display:block}
+.costnote{font-size:12px;color:var(--muted);margin-top:8px}
 @media(max-width:640px){
   .hero{padding:10px 0 14px}
   .sub{font-size:16px}
@@ -201,8 +284,15 @@ td,th{text-align:left;padding:8px 6px;border-top:1px solid var(--line);vertical-
   .grid2{grid-template-columns:1fr}
   .rthumb{width:96px}
   .rhead{flex-wrap:wrap}
-  .rhead > div{flex:1 1 100%!important;order:3}
-  .rhead .score{margin-left:auto}
+  .rhead > .rtitle{flex:1 1 100%!important;order:3}
+  .rhead .score{margin-left:auto;min-width:72px;padding:6px 8px}
+  .rhead:not(:has(.rthumb)) .rtitle{flex:1 1 0!important;order:0}
+  .rgrid{grid-template-columns:1fr 1fr}
+  .lib{padding:14px;border-radius:18px}
+  .lactions{grid-template-columns:1fr}
+  .lthumb{width:72px}
+  .lstats b{font-size:19px}
+  .theme{width:30px;height:30px}
   .rhead h2{font-size:22px}
   .tldr{font-size:18px}
   .pill{font-size:12px;padding:5px 8px;max-width:150px}
@@ -212,7 +302,7 @@ td,th{text-align:left;padding:8px 6px;border-top:1px solid var(--line);vertical-
   .progress{width:70px}
 }
 @media print{
-  header,.actions,.jump,.remind,footer,.hist,#home,.rtop,.toast{display:none!important}
+  header,.actions,.jump,.remind,footer,.hist,.lib,.sheet,#home,.rtop,.toast{display:none!important}
   body{background:#fff;color:#000}
   .card{box-shadow:none;border:0;padding:0}
   .result{display:block!important}
@@ -224,11 +314,12 @@ td,th{text-align:left;padding:8px 6px;border-top:1px solid var(--line);vertical-
 <div class="wrap">
   <header>
     <a class="logo" href="/" data-nav aria-label="Linkveo">
-      <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="var(--brand)"/><path d="M24 18l22 14-22 14z" fill="#fde68a"/></svg>
+      <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#14532d"/><path d="M21 17.5v29a2 2 0 0 0 3 1.7l23-14.5a2 2 0 0 0 0-3.4L24 15.8a2 2 0 0 0-3 1.7z" fill="#fde68a"/><path d="M50 8l1.9 5.1L57 15l-5.1 1.9L50 22l-1.9-5.1L43 15l5.1-1.9z" fill="#86efac"/></svg>
       linkveo
     </a>
     <div class="hright">
       <span class="pill" id="quota" aria-live="polite"></span>
+      <button class="theme" id="theme" type="button" aria-label="Tema claro / oscuro"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button>
       <div class="lang" role="group" aria-label="Idioma / Language">
         <button data-lang="es" aria-pressed="false">ES</button><button data-lang="en" aria-pressed="false">EN</button>
       </div>
@@ -241,6 +332,7 @@ td,th{text-align:left;padding:8px 6px;border-top:1px solid var(--line);vertical-
       <h1 data-i18n-html="h1"></h1>
       <p class="sub" data-i18n="sub"></p>
       <div class="trust" id="trust"></div>
+      <p class="hint count-pill" id="made" style="margin:8px 0 0;font-weight:600"></p>
     </div>
 
     <div class="card">
@@ -265,15 +357,33 @@ td,th{text-align:left;padding:8px 6px;border-top:1px solid var(--line);vertical-
       <div class="err" id="err" role="alert"><div id="errMsg"></div><div class="eact" id="errAct"></div></div>
       <div class="loading" id="loading" aria-live="polite">
         <ul class="steps" id="steps"></ul>
+        <div class="lbar"><i id="lbar"></i></div>
         <div class="ltime" id="ltime"></div>
+        <div class="inspo hidden" id="inspo"><small data-i18n="inspoT"></small><blockquote id="iq"></blockquote><span id="isrc"></span></div>
       </div>
     </div>
+
+    <section class="lib hidden" id="lib">
+      <div class="libhead"><h3><span data-i18n="libT"></span><small id="libN"></small></h3><button class="lbtn" id="libSel" type="button" data-i18n="select"></button></div>
+      <div class="lstats" id="lstats"></div>
+      <div class="llist" id="libList"></div>
+      <button class="lmore hidden" id="libMore" type="button"></button>
+      <div class="lactions" id="libAct">
+        <button class="btn" id="libMix" type="button">🧩 <span id="libMixT"></span></button>
+        <button class="btn ghost" id="libPhone" type="button">📱 <span data-i18n="toPhone"></span></button>
+      </div>
+      <button class="lbtn hidden" id="libInstall" type="button" style="margin-top:10px;width:100%">⬇ <span data-i18n="install"></span></button>
+    </section>
 
     <div class="how">
       <div><b data-i18n="h1t"></b><span data-i18n="h1d"></span></div>
       <div><b data-i18n="h2t"></b><span data-i18n="h2d"></span></div>
       <div><b data-i18n="h3t"></b><span data-i18n="h3d"></span></div>
     </div>
+
+    <section class="recent hidden" id="recent"><h3 data-i18n="recentT"></h3><div class="rgrid" id="rgrid"></div></section>
+
+    <section class="faq" id="faq"><h3 data-i18n="faqT"></h3><div id="faqList"></div></section>
   </main>
 
   <!-- RESULT -->
@@ -294,8 +404,11 @@ td,th{text-align:left;padding:8px 6px;border-top:1px solid var(--line);vertical-
           <div><b id="sToday">-</b><span data-i18n="sToday"></span></div>
           <div><b id="sUsers">-</b><span data-i18n="sUsers"></span></div>
           <div><b id="sTotal">-</b><span data-i18n="sTotal"></span></div>
+          <div><b id="sCostT">-</b><span data-i18n="sCostT"></span></div>
+          <div><b id="sCostM">-</b><span data-i18n="sCostM"></span></div>
+          <div><b id="sAvg">-</b><span data-i18n="sAvg"></span></div>
         </div>
-        <table><thead><tr><th data-i18n="tWhen"></th><th data-i18n="tTitle"></th><th></th></tr></thead><tbody id="arows"></tbody></table>
+        <table><thead><tr><th data-i18n="tWhen"></th><th data-i18n="tTitle"></th><th data-i18n="tCost"></th></tr></thead><tbody id="arows"></tbody></table>
         <h3 style="margin:22px 0 4px;font-size:15px" data-i18n="diagT"></h3>
         <div class="tools"><input id="dv" placeholder="https://youtube.com/watch?v=..." style="flex:1;margin:0"><button class="btn ghost" id="dgo" type="button">Test</button></div>
         <pre class="diag" id="dout"></pre>
@@ -304,7 +417,7 @@ td,th{text-align:left;padding:8px 6px;border-top:1px solid var(--line);vertical-
     </div>
   </section>
 
-  <div class="hist hidden" id="hist"><h3 data-i18n="hist"></h3><div id="histList"></div></div>
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true"><div class="box" id="sheetBox"></div></div>
 
   <footer>
     <p data-i18n="foot"></p>
@@ -336,7 +449,24 @@ const T = {
     resetIn: t => 'Siguiente gratis a las ' + t,
     admin: 'Admin · ilimitado',
     steps: ['Leyendo el vídeo o el texto', 'Sacando las mejores ideas', 'Convirtiéndolas en acciones para tu día', 'Montando tu plan de 7 días'],
-    elapsed: s => s + ' s · suele tardar entre 15 y 40 s',
+    elapsed: s => s + ' s · tarda entre 1 y 2 minutos, no cierres la página',
+    inspoT: 'Mientras tanto, lo mejor de otros resúmenes',
+    kinds: {q: 'Frase', i: 'Idea', a: 'Acción', h: 'Hábito'},
+    libT: '📚 Tu biblioteca', select: 'Seleccionar', done2: 'Listo', libEmpty: 'Aquí se guardan tus resúmenes.',
+    lsSum: 'resúmenes', lsDone: 'tareas hechas', lsStreak: 'días seguidos',
+    mixAll: 'Juntar todo en un plan', mixSel: n => n ? 'Juntar ' + n + ' en un plan' : 'Elige 2 o más', more: n => 'Ver ' + n + ' más', less: 'Ver menos',
+    toPhone: 'Pasar al móvil', install: 'Instalar Linkveo como app', iosInstall: 'En iPhone: botón Compartir → “Añadir a pantalla de inicio”.',
+    phoneT: 'Llévatelo al móvil', phoneD: 'Escanea el código con la cámara del móvil o envíatelo. Se abre con tu biblioteca o tu plan, listo para usar.',
+    waMe: 'Enviármelo por WhatsApp', mailMe: 'Enviármelo por email', copyLink: 'Copiar enlace', remove: 'Quitar de la biblioteca',
+    imported: n => n + ' resúmenes añadidos a tu biblioteca', mixT: 'Tu plan combinado', mixD: n => 'Lo mejor de ' + n + ' resúmenes en un solo plan',
+    mixPlan: n => 'Plan de ' + n + ' días', mixHabits: 'Tus hábitos', mixRem: 'Recordatorio diario a las', mixIcs: n => 'Añadir ' + n + ' recordatorios al calendario', habitDaily: 'Hábitos: recordatorio diario (Google)',
+    mixLoading: 'Juntando tus resúmenes…', mixNone: 'No hay resúmenes para juntar.', sendMix: 'Enviar plan al móvil', copyPlan: 'Copiar plan',
+    ready: '✅ Tu plan está listo',
+    recentT: 'Resúmenes recientes', faqT: 'Preguntas frecuentes',
+    made: n => n.toLocaleString('es-ES') + ' planes creados',
+    faq: [['¿Es gratis?', 'Sí. Tienes 1 resumen gratis al día, sin registro.'], ['¿Qué vídeos funcionan?', 'Cualquier vídeo de YouTube con subtítulos (también los automáticos). Si no los tiene, pega la transcripción o cualquier texto: artículos, notas de podcast, apuntes.'], ['¿Cuánto tarda?', 'Entre 1 y 2 minutos. Leemos todo el contenido y lo convertimos en acciones concretas, no en un resumen genérico.'], ['¿Qué hacéis con mis datos?', 'No pedimos registro. Guardamos el resumen para que puedas compartirlo con su enlace. Tus casillas y tu historial se quedan en tu navegador.']],
+    sCostT: 'coste hoy', sCostM: 'coste este mes', sAvg: 'medio usuario / admin', tCost: 'Coste', thisCost: c => 'Coste de este resumen: ' + c,
+    watchHere: 'Ver el vídeo aquí',
     opening: 'Abriendo el resumen...',
     e_empty: 'Pega un enlace de YouTube o un texto.',
     e_too_short: 'El texto es muy corto (mínimo 200 caracteres). Pega la transcripción completa o un texto más largo.',
@@ -346,6 +476,7 @@ const T = {
     e_busy: 'Hoy hay mucha demanda y hemos llegado al tope diario. Vuelve mañana.',
     e_ai_failed: 'La IA ha fallado. No se ha gastado tu resumen del día: prueba otra vez.',
     e_generic: 'Algo ha fallado (¿conexión?). Prueba otra vez.',
+    e_timeout: 'Está tardando más de lo normal. Prueba otra vez en un momento (no se ha gastado tu resumen si no ha terminado).',
     openYt: 'Abrir en YouTube', howTo: 'Cómo copiar la transcripción', retry: 'Reintentar',
     summary: 'Resumen', ideas: 'Las mejores ideas', today: 'Aplica hoy', habits: 'Hábitos', plan: 'Plan de 7 días',
     quotes: 'Frases', questions: 'Para pensar', watch: 'Ojo con', verdict: 'Veredicto', useful: 'utilidad', min: 'min', day: 'Día', todayTag: 'hoy',
@@ -386,7 +517,24 @@ const T = {
     resetIn: t => 'Next free one at ' + t,
     admin: 'Admin · unlimited',
     steps: ['Reading the video or text', 'Pulling out the best ideas', 'Turning them into actions for your day', 'Building your 7-day plan'],
-    elapsed: s => s + ' s · usually takes 15 to 40 s',
+    elapsed: s => s + ' s · takes 1 to 2 minutes, keep this page open',
+    inspoT: 'Meanwhile, the best of other summaries',
+    kinds: {q: 'Quote', i: 'Idea', a: 'Action', h: 'Habit'},
+    libT: '📚 Your library', select: 'Select', done2: 'Done', libEmpty: 'Your summaries are saved here.',
+    lsSum: 'summaries', lsDone: 'tasks done', lsStreak: 'day streak',
+    mixAll: 'Combine all into one plan', mixSel: n => n ? 'Combine ' + n + ' into one plan' : 'Pick 2 or more', more: n => 'Show ' + n + ' more', less: 'Show less',
+    toPhone: 'Send to phone', install: 'Install Linkveo as an app', iosInstall: 'On iPhone: Share button → “Add to Home Screen”.',
+    phoneT: 'Take it with you', phoneD: 'Scan the code with your phone camera or send it to yourself. It opens with your library or plan, ready to use.',
+    waMe: 'Send me on WhatsApp', mailMe: 'Email it to me', copyLink: 'Copy link', remove: 'Remove from library',
+    imported: n => n + ' summaries added to your library', mixT: 'Your combined plan', mixD: n => 'The best of ' + n + ' summaries in one plan',
+    mixPlan: n => n + '-day plan', mixHabits: 'Your habits', mixRem: 'Daily reminder at', mixIcs: n => 'Add ' + n + ' reminders to calendar', habitDaily: 'Habits: daily reminder (Google)',
+    mixLoading: 'Combining your summaries…', mixNone: 'Nothing to combine yet.', sendMix: 'Send plan to phone', copyPlan: 'Copy plan',
+    ready: '✅ Your plan is ready',
+    recentT: 'Recent summaries', faqT: 'FAQ',
+    made: n => n.toLocaleString('en-US') + ' plans created',
+    faq: [['Is it free?', 'Yes. You get 1 free summary a day, no sign-up.'], ['Which videos work?', 'Any YouTube video with captions (auto captions too). If it has none, paste the transcript or any text: articles, podcast notes, your own notes.'], ['How long does it take?', '1 to 2 minutes. We read all the content and turn it into concrete actions, not a generic summary.'], ['What do you do with my data?', 'No sign-up. We store the summary so you can share it by link. Your checkboxes and history stay in your browser.']],
+    sCostT: 'cost today', sCostM: 'cost this month', sAvg: 'avg user / admin', tCost: 'Cost', thisCost: c => 'Cost of this summary: ' + c,
+    watchHere: 'Watch the video here',
     opening: 'Opening the summary...',
     e_empty: 'Paste a YouTube link or some text.',
     e_too_short: 'That text is too short (200 characters minimum). Paste the full transcript or a longer text.',
@@ -396,6 +544,7 @@ const T = {
     e_busy: 'Demand is high today and we hit the daily cap. Come back tomorrow.',
     e_ai_failed: 'The AI failed. Your daily summary was not used: please try again.',
     e_generic: 'Something went wrong (connection?). Please try again.',
+    e_timeout: 'This is taking longer than usual. Try again in a moment (your summary is not used if it did not finish).',
     openYt: 'Open on YouTube', howTo: 'How to copy the transcript', retry: 'Retry',
     summary: 'Summary', ideas: 'Best ideas', today: 'Apply today', habits: 'Habits', plan: '7-day plan',
     quotes: 'Quotes', questions: 'To reflect on', watch: 'Watch out', verdict: 'Verdict', useful: 'usefulness', min: 'min', day: 'Day', todayTag: 'today',
@@ -452,7 +601,8 @@ function applyLang(){
   $('#trust').innerHTML = t('trust').map(x => `<span>${esc(x)}</span>`).join('');
   $('#helpSteps').innerHTML = t('help').map(x => `<li>${esc(x)}</li>`).join('');
   if (!current) document.title = t('homeTitle');
-  renderChips(); renderQuota(); updateInput(); renderHist();
+  renderChips(); renderQuota(); updateInput(); renderHist(); renderFaq();
+  if (inspoData && inspoData.lang !== lang) { inspoData = null; renderRecent(); }
   if (lastErr) showErr(lastErr.code, lastErr.extra);
   if (current) renderResult(current);
 }
@@ -523,7 +673,7 @@ function showErr(code, extra){
     if (id) acts.push(`<a class="btn ghost" href="https://www.youtube.com/watch?v=${esc(id)}" target="_blank" rel="noopener">▶ ${t('openYt')}</a>`);
     acts.push(`<button class="btn ghost" type="button" data-act="howto">📄 ${t('howTo')}</button>`);
   }
-  if (code === 'ai_failed' || code === 'generic') acts.push(`<button class="btn ghost" type="button" data-act="retry">↻ ${t('retry')}</button>`);
+  if (code === 'ai_failed' || code === 'generic' || code === 'timeout') acts.push(`<button class="btn ghost" type="button" data-act="retry">↻ ${t('retry')}</button>`);
   $('#errAct').innerHTML = acts.join('');
   $('#err').classList.add('show');
 }
@@ -536,13 +686,53 @@ function loading(on){
   $('#loading').classList.toggle('show', on);
   renderQuota();
   clearInterval(stepTimer); clearInterval(clockTimer);
-  if (!on) return;
+  if (!on) { clearInterval(inspoTimer); $('#inspo').classList.add('hidden'); return; }
   const steps = t('steps'); let i = 0; const t0 = Date.now();
   const draw = () => { $('#steps').innerHTML = steps.map((s, k) => `<li class="${k < i ? 'ok' : k === i ? 'on' : ''}"><i></i><span>${esc(s)}</span></li>`).join(''); };
   draw();
-  stepTimer = setInterval(() => { if (i < steps.length - 1) { i++; draw(); } }, 7000);
+  stepTimer = setInterval(() => { if (i < steps.length - 1) { i++; draw(); } }, 18000);
   $('#ltime').textContent = t('elapsed')(0);
-  clockTimer = setInterval(() => { $('#ltime').textContent = t('elapsed')(Math.round((Date.now() - t0) / 1000)); }, 1000);
+  const bar = $('#lbar'); bar.style.width = '0';
+  clockTimer = setInterval(() => {
+    const sec = (Date.now() - t0) / 1000;
+    $('#ltime').textContent = t('elapsed')(Math.round(sec));
+    bar.style.width = Math.min(95, 100 * (1 - Math.exp(-sec / 45))) + '%';
+  }, 1000);
+  startInspo();
+  setTimeout(() => $('#loading').scrollIntoView({behavior: 'smooth', block: 'center'}), 50);
+}
+
+// frases top de otros resúmenes mientras carga
+let inspoData = null, inspoTimer = null;
+async function getInspo(){
+  if (inspoData && inspoData.lang === lang) return inspoData;
+  try { const r = await fetch('/api/inspo?lang=' + lang); const j = await r.json(); j.lang = lang; inspoData = j; } catch { inspoData = {lang, items: [], recent: [], total: 0}; }
+  return inspoData;
+}
+async function startInspo(){
+  clearInterval(inspoTimer);
+  const box = $('#inspo');
+  const d = await getInspo();
+  if (!busy || !d.items || !d.items.length) { box.classList.add('hidden'); return; }
+  const items = d.items.slice().sort(() => Math.random() - .5);
+  let k = 0;
+  const put = () => {
+    const it = items[k++ % items.length];
+    $('#iq').classList.add('fade'); $('#isrc').classList.add('fade');
+    setTimeout(() => { $('#iq').textContent = '“' + it.t + '”'; $('#isrc').textContent = ((t('kinds') || {})[it.k] ? t('kinds')[it.k] + ' · ' : '') + (it.title || ''); $('#iq').classList.remove('fade'); $('#isrc').classList.remove('fade'); }, 350);
+  };
+  box.classList.remove('hidden'); put();
+  inspoTimer = setInterval(() => { if (!busy) { clearInterval(inspoTimer); return; } put(); }, 6000);
+}
+async function renderRecent(){
+  const d = await getInspo();
+  const rec = (d.recent || []).slice(0, 6);
+  $('#recent').classList.toggle('hidden', !rec.length);
+  $('#rgrid').innerHTML = rec.map(x => `<a class="rcard" href="/s/${esc(x.id)}" data-nav>${x.vid ? `<img loading="lazy" src="https://i.ytimg.com/vi/${esc(x.vid)}/mqdefault.jpg" alt="">` : ''}<b>${esc(x.title)}</b><span>${esc(x.tldr || '')}</span></a>`).join('');
+  const m = $('#made'); if (m) m.textContent = d.total >= 50 ? t('made')(d.total) : '';
+}
+function renderFaq(){
+  $('#faqList').innerHTML = t('faq').map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('');
 }
 
 async function go(){
@@ -551,10 +741,13 @@ async function go(){
   const input = $('#input').value.trim();
   if (!input) { showErr('empty'); $('#input').focus(); return; }
   loading(true);
+  const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 240000);
   try {
-    const r = await fetch('/api/summarize', {method:'POST', headers: hdrs(), body: JSON.stringify({input, lang, focus})});
-    const j = await r.json().catch(() => ({error:'generic'}));
-    if (!r.ok) {
+    const call = async () => { const r = await fetch('/api/summarize', {method:'POST', headers: hdrs(), body: JSON.stringify({input, lang, focus}), signal: ctl.signal}); return [r, await r.json()]; };
+    let r, j;
+    try { [r, j] = await call(); }
+    catch (e) { if (e && e.name === 'AbortError') throw e; await new Promise(x => setTimeout(x, 1500)); [r, j] = await call().catch(err => { if (err && err.name === 'AbortError') throw err; return [{ok: false}, {error: 'generic'}]; }); }
+    if (!r.ok || j.error || !j.result) {
       if (j.error === 'limit' && me) { me.remaining = 0; me.reset_at = j.reset_at || me.reset_at; }
       showErr(j.error || 'generic', j);
       if (j.error === 'no_transcript') $('#help').open = true;
@@ -564,13 +757,19 @@ async function go(){
     addHist(j);
     history.pushState(null, '', '/s/' + j.id);
     show(j);
-  } catch { showErr('generic'); }
-  finally { loading(false); }
+    if (document.hidden) {
+      document.title = t('ready');
+      document.addEventListener('visibilitychange', function f(){ if (!document.hidden) { document.title = (j.title || 'Linkveo') + ' · Linkveo'; document.removeEventListener('visibilitychange', f); } });
+    }
+    inspoData = null;
+  } catch (e) { showErr(e && e.name === 'AbortError' ? 'timeout' : 'generic'); }
+  finally { clearTimeout(to); loading(false); }
 }
 
 // ---------- resultado ----------
 function show(data){
   current = data;
+  addHist(data, false);
   $('#home').classList.add('hidden');
   $('#admin').classList.add('hidden');
   renderResult(data);
@@ -598,13 +797,14 @@ function renderResult(d){
     <div class="rtop"><a class="btn ghost" href="/" data-nav>← ${t('again')}</a></div>
     <div class="rhead">
       ${vid ? `<a href="${esc(d.source_url)}" target="_blank" rel="noopener"><img class="rthumb" src="https://i.ytimg.com/vi/${vid}/mqdefault.jpg" alt=""></a>` : ''}
-      <div style="flex:1;min-width:0">
+      <div class="rtitle" style="flex:1;min-width:0">
         <h2>${esc(d.title || r.title)}</h2>
         <div class="rmeta">${vid ? `<a href="${esc(d.source_url)}" target="_blank" rel="noopener">▶ YouTube</a>` : ''}<span>${esc(date)}</span><span>${esc((d.lang || 'es').toUpperCase())}</span></div>
       </div>
       <div class="score ${sc}"><b>${r.actionability}/10</b><span>${t('useful')}</span></div>
     </div>
     ${d.truncated ? `<div class="note">ℹ️ ${t('truncated')}</div>` : ''}
+    ${typeof d.cost_usd === 'number' ? `<div class="costnote">💶 ${t('thisCost')('$' + d.cost_usd.toFixed(4))}</div>` : ''}
     <div class="tldr">${esc(r.tldr)}</div>
     <nav class="jump">
       <a href="#s-today">${t('jToday')}</a><a href="#s-plan">${t('jPlan')}</a><a href="#s-ideas">${t('jIdeas')}</a>${r.habits.length ? `<a href="#s-habits">${t('jHabits')}</a>` : ''}<a href="#s-summary">${t('jSummary')}</a>
@@ -637,7 +837,9 @@ function renderResult(d){
       <ul class="todo">${r.habits.map(h => `<li><span class="t"><b>${esc(h.habit)}</b><span>${t('when')} ${esc(h.trigger)}</span></span><span class="meta">${esc(h.frequency)}</span></li>`).join('')}</ul>
     </section>` : ''}
 
-    <section class="blk summary" id="s-summary"><h3>📝 ${t('summary')}</h3>${r.summary.split(/\n+/).map(p => `<p>${esc(p)}</p>`).join('')}</section>
+    <section class="blk summary" id="s-summary"><h3>📝 ${t('summary')}</h3>${r.summary.split(/\n+/).map(p => `<p>${esc(p)}</p>`).join('')}
+      ${vid ? `<div class="player" id="player"><button class="btn ghost" type="button" data-act="play" data-v="${vid}" style="width:100%;height:100%;border:0;background:#000 url(https://i.ytimg.com/vi/${vid}/hqdefault.jpg) center/cover;color:#fff;font-size:18px">▶ ${t('watchHere')}</button></div>` : ''}
+    </section>
 
     <div class="grid2">
       ${r.questions.length ? `<section class="blk"><h3>🤔 ${t('questions')}</h3><ul class="plain">${r.questions.map(q => `<li>${esc(q)}</li>`).join('')}</ul></section>` : ''}
@@ -659,7 +861,7 @@ function renderResult(d){
 
   el.querySelectorAll('input[type=checkbox]').forEach(cb => cb.addEventListener('change', () => {
     const m = store.get('lv_done_' + id, {}); m[cb.dataset.k] = cb.checked; store.set('lv_done_' + id, m);
-    cb.closest('li').classList.toggle('done', cb.checked); updateProgress(true);
+    cb.closest('li').classList.toggle('done', cb.checked); if (cb.checked) markDay(); updateProgress(true);
   }));
   const shareUrl = location.origin + '/s/' + id;
   $('#ics').onclick = () => downloadIcs(d);
@@ -744,17 +946,171 @@ function downloadIcs(d){
   toast(t('calOk'));
 }
 
-// ---------- historial ----------
-function addHist(j){
-  const h = store.get('lv_hist', []).filter(x => x.id !== j.id);
-  h.unshift({id: j.id, title: j.title, at: Date.now(), pct: 0});
-  store.set('lv_hist', h.slice(0, 30));
+// ---------- biblioteca (historial guardado en este navegador) ----------
+const libGet = () => store.get('lv_hist', []);
+function addHist(j, top = true){
+  const h = libGet(); const old = h.find(x => x.id === j.id);
+  const vid = j.source_url ? ytId(j.source_url) : (old && old.vid) || null;
+  const item = Object.assign({pct: 0, at: Date.now()}, old || {}, {id: j.id, title: j.title || (old && old.title) || 'Linkveo', vid});
+  const rest = h.filter(x => x.id !== j.id);
+  if (top || !old) rest.unshift(item); else rest.splice(h.indexOf(old), 0, item);
+  store.set('lv_hist', rest.slice(0, 200));
+  if (j.result) cacheRes(j);
   renderHist();
 }
+function cacheRes(j){ try { store.set('lv_res_' + j.id, {id: j.id, title: j.title, source_url: j.source_url, created_at: j.created_at, lang: j.lang, result: j.result}); } catch {} }
+async function getRes(id){
+  const c = store.get('lv_res_' + id, null); if (c && c.result) return c;
+  try { const r = await fetch('/api/s/' + encodeURIComponent(id)); if (!r.ok) return null; const j = await r.json(); cacheRes(j); return j; } catch { return null; }
+}
+function markDay(){ const d = store.get('lv_days', []); const k = new Date().toISOString().slice(0, 10); if (!d.includes(k)) { d.push(k); store.set('lv_days', d.slice(-120)); } }
+function streak(){
+  const d = new Set(store.get('lv_days', [])); let n = 0; const x = new Date();
+  if (!d.has(x.toISOString().slice(0, 10))) x.setDate(x.getDate() - 1);
+  while (d.has(x.toISOString().slice(0, 10))) { n++; x.setDate(x.getDate() - 1); }
+  return n;
+}
+function doneCount(id){ return Object.values(store.get('lv_done_' + id, {})).filter(Boolean).length; }
+let selMode = false, libOpen = false; const sel = new Set();
 function renderHist(){
-  const h = store.get('lv_hist', []);
-  $('#hist').classList.toggle('hidden', !h.length);
-  $('#histList').innerHTML = h.map(x => `<a class="hcard" href="/s/${esc(x.id)}" data-nav><span><b>${esc(x.title)}</b><small>${new Date(x.at).toLocaleDateString(loc(), {day:'numeric', month:'short'})}</small></span><span class="hp">${x.pct ? x.pct + '%' : ''}</span></a>`).join('');
+  const h = libGet(), box = $('#lib'); if (!box) return;
+  box.classList.toggle('hidden', !h.length);
+  if (!h.length) return;
+  $('#libN').textContent = h.length;
+  const tasks = h.reduce((n, x) => n + doneCount(x.id), 0);
+  $('#lstats').innerHTML = `<div><b>${h.length}</b><span>${t('lsSum')}</span></div><div><b>${tasks}</b><span>${t('lsDone')}</span></div><div><b>${streak()}🔥</b><span>${t('lsStreak')}</span></div>`;
+  const show = libOpen ? h : h.slice(0, 4);
+  $('#libList').classList.toggle('selmode', selMode);
+  $('#libList').innerHTML = show.map(x => `<a class="litem ${sel.has(x.id) ? 'sel' : ''}" href="/s/${esc(x.id)}" data-nav data-id="${esc(x.id)}">
+      <span class="lcheck"></span>
+      ${x.vid ? `<img class="lthumb" loading="lazy" src="https://i.ytimg.com/vi/${esc(x.vid)}/mqdefault.jpg" alt="">` : `<span class="lthumb">📝</span>`}
+      <span class="linfo"><b>${esc(x.title)}</b><small>${new Date(x.at).toLocaleDateString(loc(), {day:'numeric', month:'short'})}</small></span>
+      <span class="ring" style="--p:${x.pct || 0}"><i>${x.pct || 0}%</i></span>
+      <button class="ldel" type="button" data-del="${esc(x.id)}" aria-label="${t('remove')}">✕</button></a>`).join('');
+  const more = h.length - 4;
+  $('#libMore').classList.toggle('hidden', more <= 0);
+  $('#libMore').textContent = libOpen ? t('less') : t('more')(more);
+  $('#libSel').textContent = selMode ? t('done2') : t('select');
+  $('#libSel').classList.toggle('on', selMode);
+  $('#libMixT').textContent = selMode ? t('mixSel')(sel.size >= 2 ? sel.size : 0) : t('mixAll');
+  $('#libMix').disabled = selMode ? sel.size < 2 : h.length < 2;
+  $('#libMix').classList.toggle('hidden', h.length < 2 && !selMode);
+  $('#libInstall').classList.toggle('hidden', !(installEvt || isIos()) || isStandalone());
+}
+const isIos = () => /iphone|ipad|ipod/i.test(navigator.userAgent);
+const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+let installEvt = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; renderHist(); });
+
+// hoja inferior (móvil / compartir)
+function sheet(html){ $('#sheetBox').innerHTML = `<button class="x" type="button" data-close aria-label="Cerrar">✕</button>` + html; $('#sheet').classList.add('show'); }
+function closeSheet(){ $('#sheet').classList.remove('show'); }
+function phoneSheet(url, text){
+  const qr = 'https://api.qrserver.com/v1/create-qr-code/?size=360x360&margin=0&data=' + encodeURIComponent(url);
+  sheet(`<h3>📱 ${t('phoneT')}</h3><p>${t('phoneD')}</p><img class="qr" src="${qr}" alt="QR">
+    <div class="opts">
+      <a class="btn" href="https://wa.me/?text=${encodeURIComponent(text + '\n' + url)}" target="_blank" rel="noopener">💬 ${t('waMe')}</a>
+      <a class="btn ghost" href="mailto:?subject=${encodeURIComponent('Linkveo')}&body=${encodeURIComponent(text + '\n\n' + url)}">✉️ ${t('mailMe')}</a>
+      <button class="btn ghost" type="button" data-copy="${esc(url)}">🔗 ${t('copyLink')}</button>
+      ${isIos() && !isStandalone() ? `<p style="margin:6px 0 0">${t('iosInstall')}</p>` : ''}
+    </div>`);
+}
+const libLink = () => location.origin + '/?lib=' + libGet().slice(0, 40).map(x => x.id).join(',');
+
+async function importLib(ids){
+  const known = new Set(libGet().map(x => x.id)); let n = 0;
+  for (const id of ids) {
+    if (known.has(id) || !/^[A-Za-z0-9]{6,20}$/.test(id)) continue;
+    const j = await getRes(id); if (j) { addHist(j, false); n++; }
+  }
+  if (n) toast(t('imported')(n));
+}
+
+// ---------- plan combinado ----------
+async function renderMix(ids){
+  current = null;
+  $('#home').classList.add('hidden'); $('#admin').classList.add('hidden');
+  const el = $('#result');
+  el.innerHTML = `<div class="loading show"><ul class="steps"><li class="on"><i></i><span>${t('mixLoading')}</span></li></ul></div>`;
+  el.classList.add('show'); window.scrollTo({top: 0});
+  const list = (await Promise.all(ids.map(getRes))).filter(Boolean);
+  if (!list.length) { el.innerHTML = `<div class="rtop"><a class="btn ghost" href="/" data-nav>← ${t('again')}</a></div><p>${t('mixNone')}</p>`; return; }
+  list.forEach(j => addHist(j, false));
+  const src = (j) => `<span class="mixsrc">${esc(j.title)}</span>`;
+  const isDone = (id, k) => !!store.get('lv_done_' + id, {})[k];
+  const cb = (j, k) => `<input type="checkbox" data-id="${esc(j.id)}" data-k="${k}" ${isDone(j.id, k) ? 'checked' : ''}>`;
+  const today = list.flatMap(j => j.result.apply_today.slice(0, 2).map((a, i) => ({j, a, k: 'a' + i})));
+  const tasks = []; for (let d = 0; d < 7; d++) list.forEach(j => { const p = j.result.plan_7_days[d]; if (p) tasks.push({j, p, k: 'p' + d}); });
+  const per = list.length > 3 ? 2 : Math.min(2, list.length) || 1;
+  const days = []; for (let i = 0; i < tasks.length; i += per) days.push(tasks.slice(i, i + per));
+  const habits = list.flatMap(j => j.result.habits.map(h => ({j, h})));
+  const ideas = list.flatMap(j => j.result.key_ideas.slice(0, 2).map(k => ({j, k})));
+  document.title = t('mixT') + ' · Linkveo';
+  el.innerHTML = `
+    <div class="rtop"><a class="btn ghost" href="/" data-nav>← ${t('again')}</a></div>
+    <h2 style="font-family:Fraunces,Georgia,serif;font-size:30px;margin:4px 0 4px">🧩 ${t('mixT')}</h2>
+    <p class="hint" style="margin:0">${t('mixD')(list.length)}</p>
+    <div class="mixhead">${list.map(j => { const v = j.source_url ? ytId(j.source_url) : null; return v ? `<a href="/s/${esc(j.id)}" data-nav title="${esc(j.title)}"><img src="https://i.ytimg.com/vi/${v}/mqdefault.jpg" alt=""></a>` : ''; }).join('')}</div>
+    <div class="mixprog"><span class="progress"><i id="mixBar"></i></span><span id="mixTxt"></span></div>
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" data-tab="today" aria-selected="true">${t('jToday')}<small>${today.length}</small></button>
+      <button type="button" role="tab" data-tab="plan" aria-selected="false">${t('jPlan')}<small>${days.length} ${t('day').toLowerCase()}s</small></button>
+      <button type="button" role="tab" data-tab="habits" aria-selected="false">${t('jHabits')}<small>${habits.length}</small></button>
+      <button type="button" role="tab" data-tab="ideas" aria-selected="false">${t('jIdeas')}<small>${ideas.length}</small></button>
+    </div>
+    <section class="blk on" data-pane="today"><h3>⚡ ${t('today')}</h3><ul class="todo">${today.map(x => `
+      <li class="${isDone(x.j.id, x.k) ? 'done' : ''}"><label>${cb(x.j, x.k)}<span class="t"><b>${esc(x.a.action)}</b><span>${esc(x.a.how)}</span><br>${src(x.j)}</span></label><span class="meta">${x.a.minutes} ${t('min')}</span></li>`).join('')}</ul></section>
+    <section class="blk" data-pane="plan"><h3>🗓️ ${t('mixPlan')(days.length)}</h3><ul class="todo">${days.map((g, di) => g.map((x, gi) => `
+      <li class="${isDone(x.j.id, x.k) ? 'done' : ''}"><label>${cb(x.j, x.k)}<span class="t"><b>${gi === 0 ? t('day') + ' ' + (di + 1) + ' · ' : ''}${esc(x.p.task)}</b>${src(x.j)}</span></label></li>`).join('')).join('')}</ul>
+      <div class="remind"><span class="hint">${t('mixRem')}</span><input type="time" id="rtime" value="${esc(store.get('lv_rtime','08:30'))}">
+        <button class="btn" id="mixIcs" type="button">🔔 ${t('mixIcs')(days.length)}</button>
+        ${habits.length ? `<a class="btn ghost" id="habG" target="_blank" rel="noopener">📅 ${t('habitDaily')}</a>` : ''}</div>
+    </section>
+    ${habits.length ? `<section class="blk" data-pane="habits"><h3>🔁 ${t('mixHabits')}</h3><ul class="plain">${habits.map(x => `<li><b>${esc(x.h.habit)}</b> · ${esc(x.h.trigger)} ${src(x.j)}</li>`).join('')}</ul></section>` : ''}
+    <section class="blk" data-pane="ideas"><h3>💡 ${t('ideas')}</h3><ol class="plain">${ideas.map(x => `<li>${esc(x.k.idea)} ${src(x.j)}</li>`).join('')}</ol></section>
+    <div class="actions">
+      <button class="btn" id="mixPhone" type="button">📱 ${t('sendMix')}</button>
+      <button class="btn ghost" id="mixCopy" type="button">📋 ${t('copyPlan')}</button>
+      <a class="btn ghost" href="/" data-nav>＋ ${t('again')}</a>
+    </div>`;
+  const prog = () => { const all = [...el.querySelectorAll('input[type=checkbox]')], n = all.filter(c => c.checked).length;
+    $('#mixBar').style.width = (all.length ? n / all.length * 100 : 0) + '%'; $('#mixTxt').textContent = t('done')(n, all.length); };
+  prog();
+  el.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => {
+    el.querySelectorAll('[data-tab]').forEach(x => x.setAttribute('aria-selected', x === b));
+    el.querySelectorAll('[data-pane]').forEach(x => x.classList.toggle('on', x.dataset.pane === b.dataset.tab));
+    store.set('lv_mixtab', b.dataset.tab);
+  }));
+  { const tb = el.querySelector(`[data-tab="${store.get('lv_mixtab', 'today')}"]`); if (tb && el.querySelector(`[data-pane="${tb.dataset.tab}"]`)) tb.click(); }
+  el.querySelectorAll('input[type=checkbox]').forEach(c => c.addEventListener('change', () => {
+    prog();
+    const m = store.get('lv_done_' + c.dataset.id, {}); m[c.dataset.k] = c.checked; store.set('lv_done_' + c.dataset.id, m);
+    c.closest('li').classList.toggle('done', c.checked); if (c.checked) markDay();
+    const j = list.find(x => x.id === c.dataset.id); const tot = j.result.apply_today.length + j.result.plan_7_days.length;
+    const h = libGet(); const it = h.find(y => y.id === j.id); if (it) { it.pct = Math.round(doneCount(j.id) / tot * 100); store.set('lv_hist', h); }
+  }));
+  const startAt = i => { const tm = ($('#rtime').value || '08:30').split(':'); const dt = new Date(); dt.setDate(dt.getDate() + i + 1); dt.setHours(+tm[0] || 8, +tm[1] || 0, 0, 0); return dt; };
+  $('#rtime').onchange = e => { store.set('lv_rtime', e.target.value); setHab(); };
+  const setHab = () => { const a = $('#habG'); if (!a) return; const s0 = startAt(0), e0 = new Date(s0.getTime() + 10 * 60000);
+    a.href = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent('Linkveo · ' + t('mixHabits')) + '&dates=' + fdt(s0) + '/' + fdt(e0) +
+      '&recur=' + encodeURIComponent('RRULE:FREQ=DAILY;COUNT=30') + '&details=' + encodeURIComponent(habits.map(x => '• ' + x.h.habit + ' (' + x.h.trigger + ')').join('\n') + '\n\n' + location.href); };
+  setHab();
+  $('#mixIcs').onclick = () => {
+    const e2 = s => String(s).replace(/\\/g,'\\\\').replace(/;/g,'\;').replace(/,/g,'\\,').replace(/\n/g,'\\n');
+    const stamp = new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
+    const ev = days.map((g, i) => { const dt = startAt(i), end = new Date(dt.getTime() + 15 * 60000);
+      return ['BEGIN:VEVENT','UID:mix-' + ids.join('') .slice(0, 40) + '-' + i + '@linkveo.com','DTSTAMP:' + stamp,'DTSTART:' + fdt(dt),'DTEND:' + fdt(end),
+        'SUMMARY:' + e2('Linkveo · ' + t('day') + ' ' + (i + 1) + ': ' + g[0].p.task.slice(0, 70)),
+        'DESCRIPTION:' + e2(g.map(x => '☐ ' + x.p.task + ' (' + x.j.title + ')').join('\n') + '\n\n' + location.href), 'URL:' + location.href,
+        'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Linkveo','TRIGGER:PT0M','END:VALARM','END:VEVENT'].join('\r\n'); });
+    const ics = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Linkveo//ES', ...ev, 'END:VCALENDAR'].join('\r\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ics], {type: 'text/calendar'})); a.download = 'linkveo-plan.ics';
+    document.body.appendChild(a); a.click(); a.remove(); toast(t('calOk'));
+  };
+  const planText = () => [t('mixT'), '', '⚡ ' + t('today'), ...today.map(x => '☐ ' + x.a.action), '', '🗓️ ' + t('mixPlan')(days.length),
+    ...days.map((g, i) => t('day') + ' ' + (i + 1) + ': ' + g.map(x => x.p.task).join(' / ')), '', location.href].join('\n');
+  $('#mixCopy').onclick = () => copyText(planText(), t('copied'));
+  $('#mixPhone').onclick = () => phoneSheet(location.href, t('mixT'));
 }
 
 function toast(s){ const el = $('#toast'); el.textContent = s; el.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('show'), 2800); }
@@ -769,7 +1125,10 @@ async function loadAdmin(){
   if (r.status === 403) { store.del('lv_admin'); toast('Wrong key'); loadMe(); return loadAdmin(); }
   const s = await r.json();
   $('#sToday').textContent = s.today; $('#sUsers').textContent = s.users_today; $('#sTotal').textContent = s.total;
-  $('#arows').innerHTML = s.recent.map(x => `<tr><td>${esc(new Date(x.created_at).toLocaleString(loc(), {day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit'}))}</td><td><a href="/s/${esc(x.id)}" data-nav>${esc(x.title)}</a>${x.is_admin ? ' <span class="meta">admin</span>' : ''}</td><td class="hint">${esc(x.lang)}</td></tr>`).join('');
+  const usd = v => '$' + Number(v || 0).toFixed(v >= 1 ? 2 : 3);
+  $('#sCostT').textContent = usd(s.cost_today); $('#sCostM').textContent = usd(s.cost_month);
+  $('#sAvg').textContent = usd(s.avg_user) + ' / ' + usd(s.avg_admin);
+  $('#arows').innerHTML = s.recent.map(x => `<tr><td>${esc(new Date(x.created_at).toLocaleString(loc(), {day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit'}))}</td><td><a href="/s/${esc(x.id)}" data-nav>${esc(x.title)}</a>${x.is_admin ? ' <span class="meta">admin</span>' : ''}<br><span class="hint">${esc(x.lang)} · ${esc((x.model || '').replace('claude-', ''))}${x.ms ? ' · ' + Math.round(x.ms / 1000) + ' s' : ''}${x.in_tokens ? ' · ' + x.in_tokens + '/' + x.out_tokens + ' tok' : ''}</span></td><td class="hint">${x.cost_usd ? usd(x.cost_usd) : '-'}</td></tr>`).join('');
 }
 async function diag(){
   const id = ytId($('#dv').value) || $('#dv').value.trim();
@@ -798,6 +1157,11 @@ async function route(){
     finally { $('#loading2').classList.remove('show'); }
     return;
   }
+  if (p === '/mix') {
+    const q = new URLSearchParams(location.search).get('ids');
+    const ids = q ? q.split(',').filter(Boolean).slice(0, 20) : libGet().slice(0, 10).map(x => x.id);
+    return renderMix(ids);
+  }
   current = null;
   document.title = t('homeTitle');
   $('#result').classList.remove('show');
@@ -807,8 +1171,9 @@ async function route(){
 
 document.addEventListener('click', e => {
   const a = e.target.closest('a[data-nav]');
-  if (a && a.origin === location.origin && !e.metaKey && !e.ctrlKey && !e.shiftKey) {
-    e.preventDefault(); history.pushState(null, '', a.pathname); route(); window.scrollTo(0,0);
+  if (a && selMode && a.classList.contains('litem')) { /* selección: lo gestiona más abajo */ }
+  else if (a && a.origin === location.origin && !e.metaKey && !e.ctrlKey && !e.shiftKey) {
+    e.preventDefault(); history.pushState(null, '', a.pathname + a.search); route(); window.scrollTo(0,0);
     if (a.pathname === '/') setTimeout(() => $('#input').focus({preventScroll: true}), 50);
     return;
   }
@@ -817,7 +1182,15 @@ document.addEventListener('click', e => {
   const l = e.target.closest('.lang button');
   if (l) { lang = l.dataset.lang; store.set('lv_lang', lang); applyLang(); return; }
   const act = e.target.closest('[data-act]');
+  if (e.target.closest('[data-close]') || e.target === $('#sheet')) { closeSheet(); return; }
+  const cp = e.target.closest('[data-copy]'); if (cp) { copyText(cp.dataset.copy, t('shared')); return; }
+  const del = e.target.closest('[data-del]');
+  if (del) { e.preventDefault(); e.stopPropagation(); const id = del.dataset.del; store.set('lv_hist', libGet().filter(x => x.id !== id)); sel.delete(id); renderHist(); return; }
+  const li = e.target.closest('.litem');
+  if (li && selMode) { e.preventDefault(); const id = li.dataset.id; sel.has(id) ? sel.delete(id) : sel.add(id); li.classList.toggle('sel', sel.has(id));
+    $('#libMixT').textContent = t('mixSel')(sel.size >= 2 ? sel.size : 0); $('#libMix').disabled = sel.size < 2; return; }
   if (act && act.dataset.act === 'retry') go();
+  if (act && act.dataset.act === 'play') { act.parentNode.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(act.dataset.v)}?autoplay=1" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen title="YouTube"></iframe>`; }
   if (act && act.dataset.act === 'howto') { const h = $('#help'); h.open = true; h.scrollIntoView({behavior: 'smooth', block: 'center'}); }
 });
 window.addEventListener('popstate', route);
@@ -839,9 +1212,36 @@ $('#akey').addEventListener('keydown', e => { if (e.key === 'Enter') $('#asave')
 $('#alogout').addEventListener('click', () => { store.del('lv_admin'); loadMe(); loadAdmin(); });
 $('#dgo').addEventListener('click', diag);
 
+function applyTheme(){ const th = store.get('lv_theme', ''); if (th) document.documentElement.dataset.theme = th; else delete document.documentElement.dataset.theme; }
+$('#theme').addEventListener('click', () => {
+  const dark = document.documentElement.dataset.theme ? document.documentElement.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  store.set('lv_theme', dark ? 'light' : 'dark'); applyTheme();
+});
+$('#libSel').addEventListener('click', () => { selMode = !selMode; sel.clear(); if (selMode) libOpen = true; renderHist(); });
+$('#libMore').addEventListener('click', () => { libOpen = !libOpen; renderHist(); });
+$('#libMix').addEventListener('click', () => {
+  const ids = selMode ? [...sel] : libGet().slice(0, 10).map(x => x.id);
+  if (ids.length < 2) return;
+  selMode = false; sel.clear();
+  history.pushState(null, '', '/mix?ids=' + ids.join(',')); route();
+});
+$('#libPhone').addEventListener('click', () => phoneSheet(libLink(), t('libT')));
+$('#libInstall').addEventListener('click', async () => {
+  if (installEvt) { installEvt.prompt(); try { await installEvt.userChoice; } catch {} installEvt = null; renderHist(); }
+  else sheet(`<h3>⬇ ${t('install')}</h3><p>${t('iosInstall')}</p>`);
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+{
+  const q = new URLSearchParams(location.search), lib = q.get('lib');
+  if (lib) { history.replaceState(null, '', '/'); importLib(lib.split(',').slice(0, 60)); }
+  if (location.hash === '#lib') setTimeout(() => { const l = $('#lib'); if (l) l.scrollIntoView({block: 'start'}); }, 300);
+}
+applyTheme();
 applyLang();
 loadMe();
 route();
+renderRecent();
 })();
 </script>
 </body>
