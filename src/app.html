@@ -2,83 +2,138 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Linkveo · De vídeo a plan de acción</title>
 <meta name="description" content="Pega un vídeo de YouTube o un texto y Linkveo te da las mejores ideas y lo que puedes aplicar en tu día a día para mejorar. Gratis, en español e inglés.">
-<meta property="og:title" content="Linkveo · Paste a video, leave with a plan">
+<meta property="og:title" content="Linkveo · Pega un vídeo, llévate un plan">
 <meta property="og:description" content="Las mejores ideas de cualquier vídeo y un plan de 7 días para aplicarlas.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://linkveo.com/">
+<meta name="theme-color" content="#f7f4ee" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12110f" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#f7f4ee; --card:#ffffff; --ink:#1c1917; --muted:#6b645c; --line:#e7e1d6;
-  --brand:#14532d; --brand-ink:#ffffff; --accent:#f59e0b; --accent-soft:#fef3c7;
-  --good:#15803d; --bad:#b91c1c; --chip:#efeae1; --shadow:0 1px 2px rgba(0,0,0,.04),0 8px 30px rgba(28,25,23,.06);
+  --bg:#f7f4ee; --card:#ffffff; --ink:#1c1917; --muted:#6b645c; --line:#e7e1d6; --soft:#faf8f3;
+  --brand:#14532d; --brand-ink:#ffffff; --brand-soft:#e7f3ea;
+  --accent:#f59e0b; --accent-soft:#fef3c7; --good:#15803d; --bad:#b91c1c; --bad-soft:#fdecec;
+  --chip:#efeae1; --shadow:0 1px 2px rgba(0,0,0,.04),0 10px 30px rgba(28,25,23,.07); --r:18px;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
-    --bg:#12110f; --card:#1c1a17; --ink:#f5f1ea; --muted:#a8a097; --line:#2e2a25;
-    --brand:#86efac; --brand-ink:#0b2414; --accent:#fbbf24; --accent-soft:#3a2c0a;
-    --good:#4ade80; --bad:#f87171; --chip:#26231f; --shadow:none;
+    --bg:#12110f; --card:#1c1a17; --ink:#f5f1ea; --muted:#a8a097; --line:#2e2a25; --soft:#171512;
+    --brand:#86efac; --brand-ink:#0b2414; --brand-soft:#16261b;
+    --accent:#fbbf24; --accent-soft:#33270b; --good:#4ade80; --bad:#f87171; --bad-soft:#2c1515;
+    --chip:#26231f; --shadow:none;
   }
 }
 :root[data-theme="dark"]{
-  --bg:#12110f; --card:#1c1a17; --ink:#f5f1ea; --muted:#a8a097; --line:#2e2a25;
-  --brand:#86efac; --brand-ink:#0b2414; --accent:#fbbf24; --accent-soft:#3a2c0a;
-  --good:#4ade80; --bad:#f87171; --chip:#26231f; --shadow:none;
+  --bg:#12110f; --card:#1c1a17; --ink:#f5f1ea; --muted:#a8a097; --line:#2e2a25; --soft:#171512;
+  --brand:#86efac; --brand-ink:#0b2414; --brand-soft:#16261b;
+  --accent:#fbbf24; --accent-soft:#33270b; --good:#4ade80; --bad:#f87171; --bad-soft:#2c1515;
+  --chip:#26231f; --shadow:none;
 }
 *{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
 a{color:inherit}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:8px}
 .wrap{max-width:820px;margin:0 auto;padding:0 16px}
-header{display:flex;align-items:center;justify-content:space-between;padding:18px 0}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:16px 0}
 .logo{display:flex;align-items:center;gap:10px;font-family:Fraunces,Georgia,serif;font-weight:700;font-size:22px;text-decoration:none;letter-spacing:-.01em}
-.logo svg{width:30px;height:30px}
-.hright{display:flex;align-items:center;gap:8px}
-.pill{font-size:13px;padding:6px 10px;border-radius:999px;background:var(--chip);color:var(--muted);white-space:nowrap}
+.logo svg{width:30px;height:30px;flex:none}
+.hright{display:flex;align-items:center;gap:8px;min-width:0}
+.pill{font-size:13px;padding:6px 10px;border-radius:999px;background:var(--chip);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill:empty{display:none}
 .pill.admin{background:var(--accent-soft);color:var(--ink);font-weight:600}
-.lang{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
-.lang button{border:0;background:transparent;color:var(--muted);padding:6px 10px;font:600 13px Inter,sans-serif;cursor:pointer}
-.lang button.on{background:var(--ink);color:var(--bg)}
-.hero{padding:28px 0 18px}
-h1{font-family:Fraunces,Georgia,serif;font-weight:700;font-size:clamp(32px,6vw,52px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px}
+.pill.out{background:var(--bad-soft);color:var(--bad)}
+.lang{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;flex:none}
+.lang button{border:0;background:transparent;color:var(--muted);padding:6px 10px;font-weight:600;font-size:13px;cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.hero{padding:22px 0 18px}
+h1{font-family:Fraunces,Georgia,serif;font-weight:700;font-size:clamp(34px,6.4vw,56px);line-height:1.03;letter-spacing:-.02em;margin:0 0 12px}
 h1 em{font-style:normal;color:var(--brand)}
-.sub{color:var(--muted);font-size:18px;margin:0;max-width:600px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow)}
-textarea{width:100%;min-height:150px;resize:vertical;border:1px solid var(--line);border-radius:12px;padding:14px;font:15px/1.5 Inter,sans-serif;background:var(--bg);color:var(--ink);outline:none}
+.sub{color:var(--muted);font-size:18px;margin:0;max-width:610px}
+.trust{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:14px;font-size:13px;color:var(--muted)}
+.trust span:before{content:"✓ ";color:var(--good);font-weight:700}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:var(--shadow)}
+.flabel{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 2px 8px;font-size:14px;font-weight:600}
+.flabel small{font-weight:500;color:var(--bad);font-size:12px;text-align:right}
+textarea{width:100%;min-height:140px;resize:vertical;border:1px solid var(--line);border-radius:12px;padding:14px;font:15px/1.5 Inter,sans-serif;background:var(--soft);color:var(--ink);outline:none;transition:border-color .15s}
 textarea:focus{border-color:var(--brand)}
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+textarea:focus-visible{outline:0;box-shadow:0 0 0 3px var(--brand-soft)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.tbtn{border:1px solid var(--line);background:transparent;border-radius:10px;padding:7px 11px;font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.tbtn:hover{background:var(--chip)}
+.count{margin-left:auto;font-size:13px;color:var(--muted)}
+.preview{display:none;align-items:center;gap:12px;margin-top:12px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}
+.preview.show{display:flex}
+.preview img{width:96px;height:54px;object-fit:cover;border-radius:8px;flex:none;background:var(--chip)}
+.preview b{display:block;font-size:14px;line-height:1.3}
+.preview span{font-size:12px;color:var(--muted)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:6px 12px;font:500 14px Inter,sans-serif;cursor:pointer}
-.chip.on{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
+.chip{border:1px solid var(--line);background:transparent;border-radius:999px;padding:6px 12px;font-size:14px;font-weight:500;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
 .label{font-size:13px;color:var(--muted);margin-right:4px}
-.btn{border:0;border-radius:12px;background:var(--brand);color:var(--brand-ink);font:700 16px Inter,sans-serif;padding:14px 20px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
-.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn{border:0;border-radius:12px;background:var(--brand);color:var(--brand-ink);font-weight:700;font-size:16px;padding:14px 22px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;transition:transform .1s,filter .15s}
+.btn:hover{filter:brightness(1.08)}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none;filter:none}
 .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:600;font-size:14px;padding:10px 14px}
-.go{margin-left:auto}
-.hint{font-size:13px;color:var(--muted);margin:10px 2px 0}
-.hint b{color:var(--ink)}
-.err{margin-top:12px;padding:12px 14px;border-radius:12px;background:rgba(185,28,28,.08);color:var(--bad);font-size:14px;display:none}
+.btn.ghost:hover{background:var(--chip)}
+.gorow{display:flex;align-items:center;gap:12px;margin-top:16px}
+.gorow .kbd{font-size:12px;color:var(--muted)}
+.gorow .btn{margin-left:auto}
+details.help{margin-top:14px;font-size:14px;color:var(--muted)}
+details.help summary{cursor:pointer;font-weight:600;color:var(--ink);list-style:none}
+details.help summary::-webkit-details-marker{display:none}
+details.help summary:before{content:"▸ ";color:var(--muted)}
+details.help[open] summary:before{content:"▾ "}
+details.help ol{margin:8px 0 0;padding-left:20px}
+details.help li{margin-bottom:4px}
+.err{margin-top:14px;padding:14px;border-radius:12px;background:var(--bad-soft);color:var(--bad);font-size:14px;display:none}
 .err.show{display:block}
-.loading{display:none;padding:28px 0;text-align:center;color:var(--muted)}
+.err .eact{display:flex;flex-wrap:wrap;gap:8px}
+.err .eact:not(:empty){margin-top:10px}
+.err .eact .btn{font-size:13px;padding:8px 12px;color:var(--ink)}
+.loading{display:none;margin-top:16px}
 .loading.show{display:block}
-.spin{width:28px;height:28px;border:3px solid var(--line);border-top-color:var(--brand);border-radius:50%;animation:s 0.9s linear infinite;margin:0 auto 12px}
+.steps{list-style:none;margin:0;padding:0}
+.steps li{display:flex;align-items:center;gap:10px;padding:7px 0;color:var(--muted);font-size:15px}
+.steps li i{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);flex:none;display:grid;place-items:center;font-style:normal;font-size:12px}
+.steps li.on{color:var(--ink);font-weight:600}
+.steps li.on i{border-color:var(--brand);border-top-color:transparent;animation:s .9s linear infinite}
+.steps li.ok{color:var(--ink)}
+.steps li.ok i{background:var(--good);border-color:var(--good);color:#fff}
+.steps li.ok i:after{content:"✓"}
 @keyframes s{to{transform:rotate(360deg)}}
-.result{display:none;margin-top:22px}
+.ltime{font-size:13px;color:var(--muted);margin-top:6px}
+.result{display:none;animation:fade .35s ease}
 .result.show{display:block}
-.rhead{display:flex;gap:14px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
-.rhead h2{font-family:Fraunces,Georgia,serif;font-size:28px;line-height:1.15;margin:0 0 6px;letter-spacing:-.01em}
-.src{font-size:14px;color:var(--muted)}
-.score{min-width:92px;text-align:center;border:1px solid var(--line);border-radius:14px;padding:8px 10px}
-.score b{display:block;font-family:Fraunces,serif;font-size:28px;line-height:1}
-.score span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
-.tldr{font-family:Fraunces,Georgia,serif;font-size:21px;line-height:1.35;margin:18px 0;padding:16px 18px;border-left:4px solid var(--accent);background:var(--accent-soft);border-radius:0 12px 12px 0}
-section.blk{margin-top:16px}
-section.blk h3{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 10px;display:flex;align-items:center;gap:8px}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.rtop{margin-bottom:14px}
+.rhead{display:flex;gap:14px;align-items:flex-start}
+.rthumb{width:132px;aspect-ratio:16/9;object-fit:cover;border-radius:10px;flex:none;background:var(--chip);display:block}
+.rhead h2{font-family:Fraunces,Georgia,serif;font-size:28px;line-height:1.15;margin:0 0 6px;letter-spacing:-.01em;overflow-wrap:anywhere}
+.rmeta{font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 10px}
+.rmeta a{color:var(--brand);font-weight:600;text-decoration:none}
+.score{flex:none;min-width:84px;text-align:center;border-radius:14px;padding:8px 10px;background:var(--chip)}
+.score b{display:block;font-family:Fraunces,serif;font-size:26px;line-height:1}
+.score span{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.score.hi{background:var(--brand-soft)} .score.hi b{color:var(--good)}
+.score.lo{background:var(--accent-soft)}
+.note{margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--accent-soft);font-size:13px}
+.tldr{font-family:Fraunces,Georgia,serif;font-size:21px;line-height:1.38;margin:16px 0;padding:16px 18px;border-left:4px solid var(--accent);background:var(--accent-soft);border-radius:0 12px 12px 0}
+.jump{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none}
+.jump::-webkit-scrollbar{display:none}
+.jump a{flex:none;font-size:13px;font-weight:600;text-decoration:none;padding:6px 11px;border-radius:999px;background:var(--chip)}
+section.blk{margin-top:22px;scroll-margin-top:12px}
+section.blk h3{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .summary p{margin:0 0 10px}
 .ideas{counter-reset:i;list-style:none;margin:0;padding:0}
 .ideas li{counter-increment:i;padding:10px 0 10px 40px;position:relative;border-top:1px solid var(--line)}
@@ -87,60 +142,95 @@ section.blk h3{font-size:13px;text-transform:uppercase;letter-spacing:.08em;colo
 .ideas b{display:block}
 .ideas span{color:var(--muted);font-size:15px}
 .todo{list-style:none;margin:0;padding:0}
-.todo li{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--line);align-items:flex-start}
+.todo li{display:flex;gap:12px;padding:12px 10px;margin:0 -10px;border-top:1px solid var(--line);align-items:flex-start;border-radius:10px}
 .todo li:first-child{border-top:0}
-.todo input{width:22px;height:22px;margin-top:2px;accent-color:var(--good);flex:none;cursor:pointer}
-.todo .t{flex:1}
+.todo label{display:flex;gap:12px;align-items:flex-start;flex:1;min-width:0;cursor:pointer}
+.todo input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--good);flex:none;cursor:pointer}
+.todo .t{flex:1;min-width:0}
 .todo .t b{display:block}
 .todo .t span{color:var(--muted);font-size:15px}
 .todo li.done .t b{text-decoration:line-through;color:var(--muted)}
-.meta{font-size:12px;color:var(--muted);white-space:nowrap;background:var(--chip);border-radius:999px;padding:2px 8px;margin-top:2px}
-.progress{height:8px;background:var(--chip);border-radius:999px;overflow:hidden;flex:1;max-width:160px}
+.todo li.now{background:var(--brand-soft)}
+.todo .tag{font-size:11px;font-weight:700;color:var(--good);text-transform:uppercase;letter-spacing:.05em;margin-left:8px}
+.meta{font-size:12px;color:var(--muted);white-space:nowrap;background:var(--chip);border-radius:999px;padding:2px 8px;margin-top:2px;flex:none}
+.prog{display:flex;align-items:center;gap:8px;margin-left:auto;text-transform:none;letter-spacing:0;font-size:12px}
+.progress{height:8px;width:110px;background:var(--chip);border-radius:999px;overflow:hidden}
 .progress i{display:block;height:100%;background:var(--good);width:0;transition:width .3s}
-.ptxt{font-size:12px;color:var(--muted);text-transform:none;letter-spacing:0}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-@media(max-width:640px){.grid2{grid-template-columns:1fr}}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 22px}
 .quote{font-family:Fraunces,Georgia,serif;font-size:18px;margin:0 0 10px;padding-left:14px;border-left:3px solid var(--line)}
 .plain{margin:0;padding-left:18px}
 .plain li{margin-bottom:6px}
-.remind{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
-.remind input[type=time]{border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--bg);color:var(--ink);font:inherit}
+.remind{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px;padding:12px;border-radius:12px;background:var(--soft);border:1px dashed var(--line)}
+.remind input[type=time]{border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--card);color:var(--ink);font:inherit}
+.remind .hint{font-size:13px;color:var(--muted)}
+.verdict{margin-top:22px;padding:14px 16px;border-radius:12px;background:var(--soft);border:1px solid var(--line);font-size:15px}
+.verdict b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:4px}
 .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
-.verdict{margin-top:16px;font-size:15px;color:var(--muted)}
-.verdict b{color:var(--ink)}
 .hist{margin:28px 0 10px}
 .hist h3{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 8px}
-.hist a{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line);text-decoration:none}
-.hist a span{color:var(--muted);font-size:13px;white-space:nowrap}
+.hcard{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line);text-decoration:none}
+.hcard b{display:block;font-weight:600;line-height:1.3}
+.hcard small{color:var(--muted);font-size:12px}
+.hcard .hp{flex:none;font-size:12px;font-weight:700;color:var(--good)}
 .how{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:26px 0}
-.how div{padding:14px;border:1px solid var(--line);border-radius:14px}
+.how div{padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
 .how b{display:block;font-family:Fraunces,serif;font-size:18px;margin-bottom:4px}
 .how span{color:var(--muted);font-size:14px}
-@media(max-width:640px){.how{grid-template-columns:1fr}}
 footer{padding:30px 0 40px;color:var(--muted);font-size:13px;text-align:center}
-.admin-box input{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;margin:8px 0}
+footer p{margin:4px 0}
+.admin-box input{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--soft);color:var(--ink);font:inherit;margin:8px 0}
+.hint{font-size:13px;color:var(--muted)}
 table{width:100%;border-collapse:collapse;font-size:14px}
 td,th{text-align:left;padding:8px 6px;border-top:1px solid var(--line);vertical-align:top}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
 .stats div{border:1px solid var(--line);border-radius:12px;padding:12px}
 .stats b{display:block;font-family:Fraunces,serif;font-size:26px}
-.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
-.toast.show{opacity:1}
+.stats span{font-size:12px;color:var(--muted)}
+.diag{font:12px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:8px;display:none;overflow-wrap:anywhere}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(10px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;max-width:calc(100% - 32px);text-align:center;z-index:9}
+.toast.show{opacity:1;transform:translateX(-50%)}
 .hidden{display:none!important}
-@media(max-width:640px){.todo li{flex-wrap:wrap}.todo .t{flex:1 1 calc(100% - 60px);min-width:0}.todo .meta{margin-left:34px}.tldr{font-size:18px}.card{padding:14px}.rhead h2{font-size:24px}.pill{font-size:12px;padding:5px 8px}}
+@media(max-width:640px){
+  .hero{padding:10px 0 14px}
+  .sub{font-size:16px}
+  .card{padding:14px}
+  .gorow{flex-direction:column-reverse;align-items:stretch;gap:8px}
+  .gorow .btn{margin-left:0;width:100%}
+  .gorow .kbd{display:none}
+  .how{grid-template-columns:1fr}
+  .grid2{grid-template-columns:1fr}
+  .rthumb{width:96px}
+  .rhead{flex-wrap:wrap}
+  .rhead > div{flex:1 1 100%!important;order:3}
+  .rhead .score{margin-left:auto}
+  .rhead h2{font-size:22px}
+  .tldr{font-size:18px}
+  .pill{font-size:12px;padding:5px 8px;max-width:150px}
+  .todo li{flex-wrap:wrap}
+  .todo label{flex:1 1 calc(100% - 4px)}
+  .todo .meta{margin-left:34px}
+  .progress{width:70px}
+}
+@media print{
+  header,.actions,.jump,.remind,footer,.hist,#home,.rtop,.toast{display:none!important}
+  body{background:#fff;color:#000}
+  .card{box-shadow:none;border:0;padding:0}
+  .result{display:block!important}
+}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <a class="logo" href="/" data-nav>
+    <a class="logo" href="/" data-nav aria-label="Linkveo">
       <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="var(--brand)"/><path d="M24 18l22 14-22 14z" fill="#fde68a"/></svg>
       linkveo
     </a>
     <div class="hright">
-      <span class="pill" id="quota"></span>
-      <div class="lang" role="group" aria-label="Language">
-        <button data-lang="es">ES</button><button data-lang="en">EN</button>
+      <span class="pill" id="quota" aria-live="polite"></span>
+      <div class="lang" role="group" aria-label="Idioma / Language">
+        <button data-lang="es" aria-pressed="false">ES</button><button data-lang="en" aria-pressed="false">EN</button>
       </div>
     </div>
   </header>
@@ -150,25 +240,36 @@ td,th{text-align:left;padding:8px 6px;border-top:1px solid var(--line);vertical-
     <div class="hero">
       <h1 data-i18n-html="h1"></h1>
       <p class="sub" data-i18n="sub"></p>
+      <div class="trust" id="trust"></div>
     </div>
 
     <div class="card">
-      <textarea id="input" data-i18n-ph="ph" spellcheck="false"></textarea>
+      <div class="flabel"><label for="input" data-i18n="flabel"></label><small id="limitNote"></small></div>
+      <textarea id="input" data-i18n-ph="ph" spellcheck="false" autocomplete="off"></textarea>
+      <div class="tools">
+        <button class="tbtn" id="paste" type="button">📋 <span data-i18n="paste"></span></button>
+        <button class="tbtn" id="example" type="button">🎲 <span data-i18n="example"></span></button>
+        <button class="tbtn hidden" id="clear" type="button">✕ <span data-i18n="clear"></span></button>
+        <span class="count" id="count"></span>
+      </div>
+      <div class="preview" id="preview"><img id="pvImg" alt=""><div><b id="pvTitle"></b><span id="pvSub"></span></div></div>
       <div class="row">
         <span class="label" data-i18n="focus"></span>
-        <div class="chips" id="chips"></div>
+        <div class="chips" id="chips" role="group"></div>
       </div>
-      <div class="row">
-        <span class="hint" id="count"></span>
-        <button class="btn go" id="go"><span data-i18n="go"></span></button>
+      <div class="gorow">
+        <span class="kbd" data-i18n="kbd"></span>
+        <button class="btn" id="go" type="button"><span data-i18n="go"></span> →</button>
       </div>
-      <p class="hint" data-i18n-html="tip"></p>
-      <div class="err" id="err"></div>
+      <details class="help" id="help"><summary data-i18n="helpT"></summary><ol id="helpSteps"></ol></details>
+      <div class="err" id="err" role="alert"><div id="errMsg"></div><div class="eact" id="errAct"></div></div>
+      <div class="loading" id="loading" aria-live="polite">
+        <ul class="steps" id="steps"></ul>
+        <div class="ltime" id="ltime"></div>
+      </div>
     </div>
 
-    <div class="loading" id="loading"><div class="spin"></div><div id="lstep"></div></div>
-
-    <div class="how" id="how">
+    <div class="how">
       <div><b data-i18n="h1t"></b><span data-i18n="h1d"></span></div>
       <div><b data-i18n="h2t"></b><span data-i18n="h2d"></span></div>
       <div><b data-i18n="h3t"></b><span data-i18n="h3d"></span></div>
@@ -176,6 +277,7 @@ td,th{text-align:left;padding:8px 6px;border-top:1px solid var(--line);vertical-
   </main>
 
   <!-- RESULT -->
+  <div class="loading card" id="loading2"><ul class="steps"><li class="on"><i></i><span data-i18n="opening"></span></li></ul></div>
   <article class="result card" id="result"></article>
 
   <!-- ADMIN -->
@@ -185,7 +287,7 @@ td,th{text-align:left;padding:8px 6px;border-top:1px solid var(--line);vertical-
       <div id="adminLogin">
         <p class="hint" data-i18n="adminTxt"></p>
         <input id="akey" type="password" autocomplete="off" placeholder="Admin key">
-        <button class="btn" id="asave">OK</button>
+        <button class="btn" id="asave" type="button">OK</button>
       </div>
       <div id="adminPanel" class="hidden">
         <div class="stats">
@@ -194,88 +296,126 @@ td,th{text-align:left;padding:8px 6px;border-top:1px solid var(--line);vertical-
           <div><b id="sTotal">-</b><span data-i18n="sTotal"></span></div>
         </div>
         <table><thead><tr><th data-i18n="tWhen"></th><th data-i18n="tTitle"></th><th></th></tr></thead><tbody id="arows"></tbody></table>
-        <div class="actions"><button class="btn ghost" id="alogout" data-i18n="logout"></button></div>
+        <h3 style="margin:22px 0 4px;font-size:15px" data-i18n="diagT"></h3>
+        <div class="tools"><input id="dv" placeholder="https://youtube.com/watch?v=..." style="flex:1;margin:0"><button class="btn ghost" id="dgo" type="button">Test</button></div>
+        <pre class="diag" id="dout"></pre>
+        <div class="actions"><button class="btn ghost" id="alogout" type="button" data-i18n="logout"></button></div>
       </div>
     </div>
   </section>
 
   <div class="hist hidden" id="hist"><h3 data-i18n="hist"></h3><div id="histList"></div></div>
 
-  <footer><span data-i18n="foot"></span> · <a href="/admin" data-nav style="text-decoration:none;opacity:.5">admin</a></footer>
+  <footer>
+    <p data-i18n="foot"></p>
+    <p data-i18n="privacy"></p>
+    <p id="adminLink" class="hidden"><a href="/admin" data-nav>admin</a></p>
+  </footer>
 </div>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status"></div>
 
 <script>
 (() => {
+const EXAMPLES = ['iG9CE55wbtY', 'H14bBuluwB8', 'UF8uR6Z6KLc', 'arj7oStGLkU', '5MuIMqhT8DM'];
 const T = {
   es: {
     h1: 'Pega un vídeo.<br><em>Llévate un plan.</em>',
-    sub: 'Linkveo convierte cualquier vídeo de YouTube o texto largo en las mejores ideas y en lo que puedes aplicar hoy para mejorar en lo personal y lo profesional.',
-    ph: 'Pega aquí el enlace de YouTube, o la transcripción o el texto completo...',
+    sub: 'Linkveo convierte cualquier vídeo de YouTube o texto largo en sus mejores ideas y en lo que puedes aplicar hoy para mejorar en lo personal y lo profesional.',
+    trust: ['Gratis, sin registro', '1 resumen al día', 'Español e inglés', 'Plan de 7 días con recordatorios'],
+    flabel: 'Enlace de YouTube o texto',
+    ph: 'Pega aquí el enlace de YouTube (o la transcripción, un artículo, notas de un podcast...)',
+    paste: 'Pegar', example: 'Probar un ejemplo', clear: 'Borrar',
     focus: 'Quiero mejorar en:',
-    f_all: 'Todo', f_personal: 'Personal', f_professional: 'Profesional', f_health: 'Salud', f_money: 'Dinero', f_relationships: 'Relaciones',
-    go: 'Crear mi resumen',
-    tip: '¿El vídeo no tiene subtítulos? En YouTube abre la descripción, pulsa <b>Mostrar transcripción</b>, cópiala y pégala aquí.',
+    f_all: '✨ Todo', f_personal: '🌱 Personal', f_professional: '💼 Profesional', f_health: '💪 Salud', f_money: '💰 Dinero', f_relationships: '❤️ Relaciones',
+    go: 'Crear mi plan', kbd: 'Ctrl / ⌘ + Enter',
+    helpT: '¿Sin subtítulos o falla el enlace? Pega la transcripción',
+    help: ['Abre el vídeo en YouTube (mejor en el ordenador).', 'Debajo del vídeo, abre la descripción y pulsa "Mostrar transcripción".', 'Selecciona todo el texto de la transcripción, cópialo y pégalo aquí.'],
     chars: n => n.toLocaleString('es-ES') + ' caracteres',
-    link: 'Enlace de YouTube detectado',
-    free: n => n > 0 ? '1 resumen gratis hoy' : 'Vuelve mañana',
+    link: '🎬 Enlace de YouTube',
+    free: n => n > 0 ? '1 resumen gratis hoy' : 'Hoy ya lo usaste',
+    resetIn: t => 'Siguiente gratis a las ' + t,
     admin: 'Admin · ilimitado',
-    steps: ['Leyendo el contenido...', 'Sacando las mejores ideas...', 'Convirtiéndolas en acciones para tu día...', 'Montando tu plan de 7 días...'],
+    steps: ['Leyendo el vídeo o el texto', 'Sacando las mejores ideas', 'Convirtiéndolas en acciones para tu día', 'Montando tu plan de 7 días'],
+    elapsed: s => s + ' s · suele tardar entre 15 y 40 s',
+    opening: 'Abriendo el resumen...',
     e_empty: 'Pega un enlace de YouTube o un texto.',
-    e_too_short: 'El texto es muy corto. Pega la transcripción completa o un texto más largo.',
-    e_only_youtube: 'De momento solo enlaces de YouTube. Para otras webs, copia y pega el texto.',
-    e_no_transcript: 'No he podido sacar los subtítulos de este vídeo. Abre en YouTube la descripción, pulsa "Mostrar transcripción", copia todo y pégalo aquí.',
-    e_limit: 'Ya has usado tu resumen gratis de hoy. Vuelve mañana para el siguiente.',
-    e_busy: 'Hoy hay mucha demanda y hemos llegado al tope diario. Prueba mañana.',
-    e_ai_failed: 'La IA ha fallado. No se ha gastado tu resumen del día, prueba otra vez.',
-    e_generic: 'Algo ha fallado. Prueba otra vez.',
-    tldr: 'La idea en una frase', summary: 'Resumen', ideas: 'Las mejores ideas', today: 'Aplica hoy', habits: 'Hábitos', plan: 'Tu plan de 7 días',
-    quotes: 'Frases', questions: 'Para pensar', watch: 'Ojo con', verdict: 'Veredicto', useful: 'utilidad', min: 'min', day: 'Día',
-    remind: 'Recordatorios diarios a las', addcal: 'Añadir al calendario', copy: 'Copiar', share: 'Compartir enlace', again: 'Otro resumen',
-    copied: 'Copiado', shared: 'Enlace copiado', calOk: 'Archivo de calendario descargado: ábrelo para añadir los 7 recordatorios',
-    done: (a,b) => a + ' de ' + b + ' hechas', when: 'Cuándo:',
+    e_too_short: 'El texto es muy corto (mínimo 200 caracteres). Pega la transcripción completa o un texto más largo.',
+    e_only_youtube: 'De momento solo enlaces de YouTube. Para otras webs, copia el texto y pégalo aquí.',
+    e_no_transcript: 'No hemos podido leer los subtítulos de este vídeo (no tiene, o YouTube nos bloquea ahora mismo). Pega la transcripción y funciona igual:',
+    e_limit: 'Ya has usado tu resumen gratis de hoy.',
+    e_busy: 'Hoy hay mucha demanda y hemos llegado al tope diario. Vuelve mañana.',
+    e_ai_failed: 'La IA ha fallado. No se ha gastado tu resumen del día: prueba otra vez.',
+    e_generic: 'Algo ha fallado (¿conexión?). Prueba otra vez.',
+    openYt: 'Abrir en YouTube', howTo: 'Cómo copiar la transcripción', retry: 'Reintentar',
+    summary: 'Resumen', ideas: 'Las mejores ideas', today: 'Aplica hoy', habits: 'Hábitos', plan: 'Plan de 7 días',
+    quotes: 'Frases', questions: 'Para pensar', watch: 'Ojo con', verdict: 'Veredicto', useful: 'utilidad', min: 'min', day: 'Día', todayTag: 'hoy',
+    jToday: '⚡ Hoy', jPlan: '🗓️ Plan', jIdeas: '💡 Ideas', jHabits: '🔁 Hábitos', jSummary: '📝 Resumen',
+    remind: 'Recordatorio diario a las', addcal: 'Añadir 7 recordatorios (.ics)', gcal: 'Google Calendar (día 1)',
+    copy: 'Copiar', share: 'Compartir', wa: 'WhatsApp', print: 'PDF / imprimir', again: 'Nuevo resumen',
+    copied: 'Copiado', shared: 'Enlace copiado', calOk: 'Calendario descargado: ábrelo para añadir los 7 recordatorios',
+    done: (a,b) => a + '/' + b, allDone: '🎉 ¡Todo hecho! Vuelve mañana a por el siguiente.',
+    when: 'Cuándo:', truncated: 'El vídeo era muy largo: el resumen cubre aproximadamente la primera parte.',
+    tomorrow: ' (mañana)',
     hist: 'Tus resúmenes', foot: 'Linkveo · resúmenes con IA para mejorar cada día',
+    privacy: 'Sin registro. Tus casillas y tu historial se guardan solo en este navegador.',
     h1t: '1. Pega', h1d: 'Un enlace de YouTube o el texto de cualquier vídeo, podcast o artículo.',
-    h2t: '2. Elige', h2d: 'En qué quieres mejorar: personal, profesional, salud, dinero...',
-    h3t: '3. Aplica', h3d: 'Ideas clave, acciones para hoy, hábitos y un plan de 7 días con recordatorios.',
+    h2t: '2. Elige', h2d: 'En qué quieres mejorar: personal, profesional, salud, dinero o relaciones.',
+    h3t: '3. Aplica', h3d: 'Acciones para hoy, hábitos y un plan de 7 días con recordatorios en tu calendario.',
     adminTxt: 'Pega tu clave de admin. Se guarda solo en este navegador.',
-    sToday: 'resúmenes hoy', sUsers: 'usuarios hoy', sTotal: 'en total', tWhen: 'Cuándo', tTitle: 'Título', logout: 'Salir de admin',
-    notfound: 'Este resumen no existe.',
+    sToday: 'resúmenes hoy', sUsers: 'usuarios hoy', sTotal: 'en total', tWhen: 'Cuándo', tTitle: 'Título', logout: 'Salir de admin', diagT: 'Probar subtítulos de un vídeo',
+    notfound: 'Este resumen no existe o el enlace está mal.',
+    pasteFail: 'No puedo leer el portapapeles: pega con Ctrl/⌘ + V',
+    homeTitle: 'Linkveo · De vídeo a plan de acción',
     areas: {personal:'personal',professional:'profesional',health:'salud',money:'dinero',relationships:'relaciones',mindset:'mentalidad',productivity:'productividad'}
   },
   en: {
     h1: 'Paste a video.<br><em>Leave with a plan.</em>',
     sub: 'Linkveo turns any YouTube video or long text into its best ideas and what you can apply today to grow personally and professionally.',
-    ph: 'Paste a YouTube link, or the transcript or full text here...',
+    trust: ['Free, no sign-up', '1 summary a day', 'English and Spanish', '7-day plan with reminders'],
+    flabel: 'YouTube link or text',
+    ph: 'Paste a YouTube link here (or a transcript, an article, podcast notes...)',
+    paste: 'Paste', example: 'Try an example', clear: 'Clear',
     focus: 'I want to improve in:',
-    f_all: 'Everything', f_personal: 'Personal', f_professional: 'Career', f_health: 'Health', f_money: 'Money', f_relationships: 'Relationships',
-    go: 'Create my summary',
-    tip: 'No captions on the video? On YouTube open the description, tap <b>Show transcript</b>, copy it and paste it here.',
+    f_all: '✨ Everything', f_personal: '🌱 Personal', f_professional: '💼 Career', f_health: '💪 Health', f_money: '💰 Money', f_relationships: '❤️ Relationships',
+    go: 'Create my plan', kbd: 'Ctrl / ⌘ + Enter',
+    helpT: 'No captions or the link fails? Paste the transcript',
+    help: ['Open the video on YouTube (easier on a computer).', 'Under the video, open the description and tap "Show transcript".', 'Select all the transcript text, copy it and paste it here.'],
     chars: n => n.toLocaleString('en-US') + ' characters',
-    link: 'YouTube link detected',
-    free: n => n > 0 ? '1 free summary today' : 'Come back tomorrow',
+    link: '🎬 YouTube link',
+    free: n => n > 0 ? '1 free summary today' : 'Used for today',
+    resetIn: t => 'Next free one at ' + t,
     admin: 'Admin · unlimited',
-    steps: ['Reading the content...', 'Pulling out the best ideas...', 'Turning them into actions for your day...', 'Building your 7-day plan...'],
+    steps: ['Reading the video or text', 'Pulling out the best ideas', 'Turning them into actions for your day', 'Building your 7-day plan'],
+    elapsed: s => s + ' s · usually takes 15 to 40 s',
+    opening: 'Opening the summary...',
     e_empty: 'Paste a YouTube link or some text.',
-    e_too_short: 'That text is too short. Paste the full transcript or a longer text.',
-    e_only_youtube: 'Only YouTube links for now. For other sites, copy and paste the text.',
-    e_no_transcript: 'I could not get captions for this video. On YouTube open the description, tap "Show transcript", copy it all and paste it here.',
-    e_limit: 'You already used today\'s free summary. Come back tomorrow for the next one.',
-    e_busy: 'Demand is high today and we hit the daily cap. Try again tomorrow.',
-    e_ai_failed: 'The AI failed. Your daily summary was not used, please try again.',
-    e_generic: 'Something went wrong. Please try again.',
-    tldr: 'The idea in one line', summary: 'Summary', ideas: 'Best ideas', today: 'Apply today', habits: 'Habits', plan: 'Your 7-day plan',
-    quotes: 'Quotes', questions: 'To reflect on', watch: 'Watch out', verdict: 'Verdict', useful: 'usefulness', min: 'min', day: 'Day',
-    remind: 'Daily reminders at', addcal: 'Add to calendar', copy: 'Copy', share: 'Share link', again: 'New summary',
-    copied: 'Copied', shared: 'Link copied', calOk: 'Calendar file downloaded: open it to add the 7 reminders',
-    done: (a,b) => a + ' of ' + b + ' done', when: 'When:',
+    e_too_short: 'That text is too short (200 characters minimum). Paste the full transcript or a longer text.',
+    e_only_youtube: 'Only YouTube links for now. For other sites, copy the text and paste it here.',
+    e_no_transcript: 'We could not read this video\'s captions (it has none, or YouTube is blocking us right now). Paste the transcript and it works the same:',
+    e_limit: 'You already used today\'s free summary.',
+    e_busy: 'Demand is high today and we hit the daily cap. Come back tomorrow.',
+    e_ai_failed: 'The AI failed. Your daily summary was not used: please try again.',
+    e_generic: 'Something went wrong (connection?). Please try again.',
+    openYt: 'Open on YouTube', howTo: 'How to copy the transcript', retry: 'Retry',
+    summary: 'Summary', ideas: 'Best ideas', today: 'Apply today', habits: 'Habits', plan: '7-day plan',
+    quotes: 'Quotes', questions: 'To reflect on', watch: 'Watch out', verdict: 'Verdict', useful: 'usefulness', min: 'min', day: 'Day', todayTag: 'today',
+    jToday: '⚡ Today', jPlan: '🗓️ Plan', jIdeas: '💡 Ideas', jHabits: '🔁 Habits', jSummary: '📝 Summary',
+    remind: 'Daily reminder at', addcal: 'Add 7 reminders (.ics)', gcal: 'Google Calendar (day 1)',
+    copy: 'Copy', share: 'Share', wa: 'WhatsApp', print: 'PDF / print', again: 'New summary',
+    copied: 'Copied', shared: 'Link copied', calOk: 'Calendar downloaded: open it to add the 7 reminders',
+    done: (a,b) => a + '/' + b, allDone: '🎉 All done! Come back tomorrow for the next one.',
+    when: 'When:', truncated: 'The video was very long: the summary covers roughly the first part.',
+    tomorrow: ' (tomorrow)',
     hist: 'Your summaries', foot: 'Linkveo · AI summaries to get better every day',
+    privacy: 'No sign-up. Your checkboxes and history are stored only in this browser.',
     h1t: '1. Paste', h1d: 'A YouTube link or the text of any video, podcast or article.',
-    h2t: '2. Choose', h2d: 'What you want to improve: personal, career, health, money...',
-    h3t: '3. Apply', h3d: 'Key ideas, actions for today, habits and a 7-day plan with reminders.',
+    h2t: '2. Choose', h2d: 'What you want to improve: personal, career, health, money or relationships.',
+    h3t: '3. Apply', h3d: 'Actions for today, habits and a 7-day plan with calendar reminders.',
     adminTxt: 'Paste your admin key. It is stored only in this browser.',
-    sToday: 'summaries today', sUsers: 'users today', sTotal: 'total', tWhen: 'When', tTitle: 'Title', logout: 'Log out of admin',
-    notfound: 'This summary does not exist.',
+    sToday: 'summaries today', sUsers: 'users today', sTotal: 'total', tWhen: 'When', tTitle: 'Title', logout: 'Log out of admin', diagT: 'Test a video\'s captions',
+    notfound: 'This summary does not exist or the link is wrong.',
+    pasteFail: 'Can\'t read the clipboard: paste with Ctrl/⌘ + V',
+    homeTitle: 'Linkveo · From video to action plan',
     areas: {personal:'personal',professional:'career',health:'health',money:'money',relationships:'relationships',mindset:'mindset',productivity:'productivity'}
   }
 };
@@ -287,48 +427,83 @@ const store = {
   del(k){ try { localStorage.removeItem(k); } catch {} }
 };
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ytId = s => { const m = String(s).match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|live\/|embed\/|v\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/); return m ? m[1] : null; };
+const loc = () => lang === 'es' ? 'es-ES' : 'en-GB';
 
 let lang = store.get('lv_lang', null) || ((navigator.language || 'es').toLowerCase().startsWith('es') ? 'es' : 'en');
 let focus = store.get('lv_focus', 'all');
-let me = null;
-let current = null;
+let me = null, current = null, lastErr = null, busy = false;
 
-// clave de admin desde /admin#k=XXXX
 if (location.hash.startsWith('#k=')) {
   store.set('lv_admin', decodeURIComponent(location.hash.slice(3)));
   history.replaceState(null, '', location.pathname);
 }
 const adminKey = () => store.get('lv_admin', '');
 const hdrs = () => { const h = {'content-type': 'application/json'}; const k = adminKey(); if (k) h['x-admin-key'] = k; return h; };
+const t = k => T[lang][k];
 
-function t(k){ return T[lang][k]; }
-
+// ---------- idioma ----------
 function applyLang(){
   document.documentElement.lang = lang;
   document.querySelectorAll('[data-i18n]').forEach(el => { const v = t(el.dataset.i18n); if (typeof v === 'string') el.textContent = v; });
   document.querySelectorAll('[data-i18n-html]').forEach(el => { el.innerHTML = t(el.dataset.i18nHtml); });
   document.querySelectorAll('[data-i18n-ph]').forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
-  document.querySelectorAll('.lang button').forEach(b => b.classList.toggle('on', b.dataset.lang === lang));
-  renderChips(); renderQuota(); updateCount(); renderHist();
+  document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === lang));
+  $('#trust').innerHTML = t('trust').map(x => `<span>${esc(x)}</span>`).join('');
+  $('#helpSteps').innerHTML = t('help').map(x => `<li>${esc(x)}</li>`).join('');
+  if (!current) document.title = t('homeTitle');
+  renderChips(); renderQuota(); updateInput(); renderHist();
+  if (lastErr) showErr(lastErr.code, lastErr.extra);
   if (current) renderResult(current);
 }
 
 function renderChips(){
   const keys = ['all','personal','professional','health','money','relationships'];
-  $('#chips').innerHTML = keys.map(k => `<button class="chip ${k===focus?'on':''}" data-f="${k}">${t('f_'+k)}</button>`).join('');
+  $('#chips').innerHTML = keys.map(k => `<button class="chip" type="button" data-f="${k}" aria-pressed="${k===focus}">${t('f_'+k)}</button>`).join('');
+}
+
+function resetTime(iso){
+  if (!iso) return '';
+  const d = new Date(iso);
+  return d.toLocaleTimeString(loc(), {hour: '2-digit', minute: '2-digit'}) + (d.toDateString() === new Date().toDateString() ? '' : t('tomorrow'));
 }
 
 function renderQuota(){
   const q = $('#quota');
-  if (!me) { q.textContent = ''; q.className = 'pill'; return; }
-  if (me.admin) { q.textContent = t('admin'); q.className = 'pill admin'; }
-  else { q.textContent = t('free')(me.remaining); q.className = 'pill'; }
+  $('#adminLink').classList.toggle('hidden', !adminKey());
+  if (!me) { q.textContent = ''; q.className = 'pill'; $('#limitNote').textContent = ''; }
+  else if (me.admin) { q.textContent = t('admin'); q.className = 'pill admin'; $('#limitNote').textContent = ''; }
+  else {
+    q.textContent = t('free')(me.remaining);
+    q.className = 'pill' + (me.remaining > 0 ? '' : ' out');
+    $('#limitNote').textContent = me.remaining > 0 ? '' : t('resetIn')(resetTime(me.reset_at));
+  }
+  $('#go').disabled = busy || (!!me && !me.admin && me.remaining <= 0);
 }
 
-function updateCount(){
+// ---------- entrada ----------
+let metaTimer = null, metaFor = null;
+function updateInput(){
   const v = $('#input').value.trim();
-  const isYt = /(youtube\.com|youtu\.be)\//i.test(v) && v.length < 300;
-  $('#count').textContent = !v ? '' : (isYt ? t('link') : t('chars')(v.length));
+  const id = v.length < 300 ? ytId(v) : null;
+  $('#count').textContent = !v ? '' : (id ? t('link') : t('chars')(v.length));
+  $('#clear').classList.toggle('hidden', !v);
+  const pv = $('#preview');
+  if (!id) { pv.classList.remove('show'); metaFor = null; return; }
+  if (metaFor === id) return;
+  metaFor = id;
+  $('#pvImg').src = `https://i.ytimg.com/vi/${id}/mqdefault.jpg`;
+  $('#pvTitle').textContent = 'YouTube'; $('#pvSub').textContent = '';
+  pv.classList.add('show');
+  clearTimeout(metaTimer);
+  metaTimer = setTimeout(async () => {
+    try {
+      const r = await fetch('/api/meta?v=' + id); const j = await r.json();
+      if (metaFor !== id) return;
+      if (j.title) $('#pvTitle').textContent = j.title;
+      if (j.author) $('#pvSub').textContent = j.author;
+    } catch {}
+  }, 250);
 }
 
 async function loadMe(){
@@ -336,34 +511,56 @@ async function loadMe(){
   renderQuota();
 }
 
-function showErr(code){
-  const el = $('#err');
-  el.textContent = t('e_' + code) || t('e_generic');
-  el.classList.add('show');
-}
-
-let stepTimer = null;
-function loading(on){
-  $('#loading').classList.toggle('show', on);
-  $('#go').disabled = on;
-  clearInterval(stepTimer);
-  if (on) {
-    let i = 0; $('#lstep').textContent = t('steps')[0];
-    stepTimer = setInterval(() => { i = Math.min(i + 1, t('steps').length - 1); $('#lstep').textContent = t('steps')[i]; }, 5000);
+// ---------- errores ----------
+function showErr(code, extra){
+  lastErr = {code, extra};
+  const msg = t('e_' + code) || t('e_generic');
+  const reset = (extra && extra.reset_at) || (me && me.reset_at);
+  $('#errMsg').textContent = code === 'limit' && reset ? msg + ' ' + t('resetIn')(resetTime(reset)) + '.' : msg;
+  const acts = [];
+  if (code === 'no_transcript') {
+    const id = (extra && extra.video_id) || ytId($('#input').value);
+    if (id) acts.push(`<a class="btn ghost" href="https://www.youtube.com/watch?v=${esc(id)}" target="_blank" rel="noopener">▶ ${t('openYt')}</a>`);
+    acts.push(`<button class="btn ghost" type="button" data-act="howto">📄 ${t('howTo')}</button>`);
   }
+  if (code === 'ai_failed' || code === 'generic') acts.push(`<button class="btn ghost" type="button" data-act="retry">↻ ${t('retry')}</button>`);
+  $('#errAct').innerHTML = acts.join('');
+  $('#err').classList.add('show');
+}
+function hideErr(){ lastErr = null; $('#err').classList.remove('show'); }
+
+// ---------- carga ----------
+let stepTimer = null, clockTimer = null;
+function loading(on){
+  busy = on;
+  $('#loading').classList.toggle('show', on);
+  renderQuota();
+  clearInterval(stepTimer); clearInterval(clockTimer);
+  if (!on) return;
+  const steps = t('steps'); let i = 0; const t0 = Date.now();
+  const draw = () => { $('#steps').innerHTML = steps.map((s, k) => `<li class="${k < i ? 'ok' : k === i ? 'on' : ''}"><i></i><span>${esc(s)}</span></li>`).join(''); };
+  draw();
+  stepTimer = setInterval(() => { if (i < steps.length - 1) { i++; draw(); } }, 7000);
+  $('#ltime').textContent = t('elapsed')(0);
+  clockTimer = setInterval(() => { $('#ltime').textContent = t('elapsed')(Math.round((Date.now() - t0) / 1000)); }, 1000);
 }
 
 async function go(){
-  $('#err').classList.remove('show');
+  if (busy) return;
+  hideErr();
   const input = $('#input').value.trim();
-  if (!input) return showErr('empty');
+  if (!input) { showErr('empty'); $('#input').focus(); return; }
   loading(true);
-  $('#result').classList.remove('show');
   try {
     const r = await fetch('/api/summarize', {method:'POST', headers: hdrs(), body: JSON.stringify({input, lang, focus})});
     const j = await r.json().catch(() => ({error:'generic'}));
-    if (!r.ok) { showErr(j.error); if (j.error === 'limit' && me) { me.remaining = 0; renderQuota(); } return; }
-    if (me && !me.admin && typeof j.remaining === 'number') { me.remaining = j.remaining; renderQuota(); }
+    if (!r.ok) {
+      if (j.error === 'limit' && me) { me.remaining = 0; me.reset_at = j.reset_at || me.reset_at; }
+      showErr(j.error || 'generic', j);
+      if (j.error === 'no_transcript') $('#help').open = true;
+      return;
+    }
+    if (me && !me.admin && typeof j.remaining === 'number') me.remaining = j.remaining;
     addHist(j);
     history.pushState(null, '', '/s/' + j.id);
     show(j);
@@ -371,57 +568,76 @@ async function go(){
   finally { loading(false); }
 }
 
+// ---------- resultado ----------
 function show(data){
   current = data;
   $('#home').classList.add('hidden');
   $('#admin').classList.add('hidden');
   renderResult(data);
-  window.scrollTo({top: 0, behavior: 'smooth'});
+  window.scrollTo({top: 0});
+  document.title = (data.title || 'Linkveo') + ' · Linkveo';
+}
+
+// 0 = el día que se creó (el plan empieza al día siguiente)
+function dayIndex(d){
+  const start = new Date(d.created_at || Date.now()); start.setHours(0,0,0,0);
+  const now = new Date(); now.setHours(0,0,0,0);
+  return Math.round((now - start) / 86400000);
 }
 
 function renderResult(d){
   const r = d.result, id = d.id;
   const done = store.get('lv_done_' + id, {});
   const areas = T[lang].areas;
-  const src = d.source_url ? `<a href="${esc(d.source_url)}" target="_blank" rel="noopener">YouTube ↗</a>` : '';
+  const vid = d.source_url ? ytId(d.source_url) : null;
+  const di = dayIndex(d);
+  const sc = r.actionability >= 8 ? 'hi' : r.actionability <= 4 ? 'lo' : '';
+  const date = d.created_at ? new Date(d.created_at).toLocaleDateString(loc(), {day:'numeric', month:'short', year:'numeric'}) : '';
   const el = $('#result');
   el.innerHTML = `
+    <div class="rtop"><a class="btn ghost" href="/" data-nav>← ${t('again')}</a></div>
     <div class="rhead">
-      <div style="flex:1;min-width:220px">
+      ${vid ? `<a href="${esc(d.source_url)}" target="_blank" rel="noopener"><img class="rthumb" src="https://i.ytimg.com/vi/${vid}/mqdefault.jpg" alt=""></a>` : ''}
+      <div style="flex:1;min-width:0">
         <h2>${esc(d.title || r.title)}</h2>
-        <div class="src">${src}</div>
+        <div class="rmeta">${vid ? `<a href="${esc(d.source_url)}" target="_blank" rel="noopener">▶ YouTube</a>` : ''}<span>${esc(date)}</span><span>${esc((d.lang || 'es').toUpperCase())}</span></div>
       </div>
-      <div class="score"><b>${r.actionability}/10</b><span>${t('useful')}</span></div>
+      <div class="score ${sc}"><b>${r.actionability}/10</b><span>${t('useful')}</span></div>
     </div>
+    ${d.truncated ? `<div class="note">ℹ️ ${t('truncated')}</div>` : ''}
     <div class="tldr">${esc(r.tldr)}</div>
+    <nav class="jump">
+      <a href="#s-today">${t('jToday')}</a><a href="#s-plan">${t('jPlan')}</a><a href="#s-ideas">${t('jIdeas')}</a>${r.habits.length ? `<a href="#s-habits">${t('jHabits')}</a>` : ''}<a href="#s-summary">${t('jSummary')}</a>
+    </nav>
 
-    <section class="blk"><h3>⚡ ${t('today')} <div class="progress"><i id="pbar"></i></div><span class="ptxt" id="ptxt"></span></h3>
+    <section class="blk" id="s-today"><h3>⚡ ${t('today')} <span class="prog"><span class="progress"><i id="pbA"></i></span><span id="ptA"></span></span></h3>
       <ul class="todo">${r.apply_today.map((a,i) => `
-        <li class="${done['a'+i]?'done':''}"><input type="checkbox" data-k="a${i}" ${done['a'+i]?'checked':''}>
-          <div class="t"><b>${esc(a.action)}</b><span>${esc(a.how)}</span></div>
+        <li class="${done['a'+i]?'done':''}"><label><input type="checkbox" data-k="a${i}" ${done['a'+i]?'checked':''}>
+          <span class="t"><b>${esc(a.action)}</b><span>${esc(a.how)}</span></span></label>
           <span class="meta">${a.minutes} ${t('min')}${a.area && areas[a.area] ? ' · ' + areas[a.area] : ''}</span></li>`).join('')}
       </ul>
     </section>
 
-    <section class="blk"><h3>💡 ${t('ideas')}</h3>
+    <section class="blk" id="s-plan"><h3>🗓️ ${t('plan')} <span class="prog"><span class="progress"><i id="pbP"></i></span><span id="ptP"></span></span></h3>
+      <ul class="todo">${r.plan_7_days.map((p,i) => `
+        <li class="${done['p'+i]?'done':''} ${di === i + 1 ? 'now' : ''}"><label><input type="checkbox" data-k="p${i}" ${done['p'+i]?'checked':''}>
+          <span class="t"><b>${t('day')} ${p.day}${di === i + 1 ? `<span class="tag">${t('todayTag')}</span>` : ''}</b><span>${esc(p.task)}</span></span></label></li>`).join('')}
+      </ul>
+      <div class="remind"><span class="hint">${t('remind')}</span>
+        <input type="time" id="rtime" value="${esc(store.get('lv_rtime','08:30'))}" aria-label="${t('remind')}">
+        <button class="btn ghost" type="button" id="ics">🔔 ${t('addcal')}</button>
+        <a class="btn ghost" id="gcal" target="_blank" rel="noopener">📅 ${t('gcal')}</a></div>
+    </section>
+
+    <section class="blk" id="s-ideas"><h3>💡 ${t('ideas')}</h3>
       <ol class="ideas">${r.key_ideas.map(k => `<li><b>${esc(k.idea)}</b><span>${esc(k.why_it_matters)}</span></li>`).join('')}</ol>
     </section>
 
-    <section class="blk"><h3>🗓️ ${t('plan')}</h3>
-      <ul class="todo">${r.plan_7_days.map((p,i) => `
-        <li class="${done['p'+i]?'done':''}"><input type="checkbox" data-k="p${i}" ${done['p'+i]?'checked':''}>
-          <div class="t"><b>${t('day')} ${p.day}</b><span>${esc(p.task)}</span></div></li>`).join('')}
-      </ul>
-      <div class="remind"><span class="hint" style="margin:0">${t('remind')}</span>
-        <input type="time" id="rtime" value="${esc(store.get('lv_rtime','08:30'))}">
-        <button class="btn ghost" id="ics">🔔 ${t('addcal')}</button></div>
-    </section>
-
-    ${r.habits.length ? `<section class="blk"><h3>🔁 ${t('habits')}</h3>
-      <ul class="todo">${r.habits.map(h => `<li><div class="t"><b>${esc(h.habit)}</b><span>${t('when')} ${esc(h.trigger)}</span></div><span class="meta">${esc(h.frequency)}</span></li>`).join('')}</ul>
+    ${r.habits.length ? `<section class="blk" id="s-habits"><h3>🔁 ${t('habits')}</h3>
+      <ul class="todo">${r.habits.map(h => `<li><span class="t"><b>${esc(h.habit)}</b><span>${t('when')} ${esc(h.trigger)}</span></span><span class="meta">${esc(h.frequency)}</span></li>`).join('')}</ul>
     </section>` : ''}
 
-    <section class="blk summary"><h3>📝 ${t('summary')}</h3>${r.summary.split(/\n+/).map(p => `<p>${esc(p)}</p>`).join('')}</section>
+    <section class="blk summary" id="s-summary"><h3>📝 ${t('summary')}</h3>${r.summary.split(/\n+/).map(p => `<p>${esc(p)}</p>`).join('')}</section>
 
     <div class="grid2">
       ${r.questions.length ? `<section class="blk"><h3>🤔 ${t('questions')}</h3><ul class="plain">${r.questions.map(q => `<li>${esc(q)}</li>`).join('')}</ul></section>` : ''}
@@ -429,60 +645,92 @@ function renderResult(d){
       ${r.watch_out.length ? `<section class="blk"><h3>⚠️ ${t('watch')}</h3><ul class="plain">${r.watch_out.map(q => `<li>${esc(q)}</li>`).join('')}</ul></section>` : ''}
     </div>
 
-    <p class="verdict"><b>${t('verdict')}:</b> ${esc(r.verdict)}</p>
+    <div class="verdict"><b>${t('verdict')}</b>${esc(r.verdict)}</div>
 
     <div class="actions">
-      <button class="btn ghost" id="copy">📋 ${t('copy')}</button>
-      <button class="btn ghost" id="share">🔗 ${t('share')}</button>
-      <button class="btn" id="again">＋ ${t('again')}</button>
+      <button class="btn ghost" type="button" id="copy">📋 ${t('copy')}</button>
+      <button class="btn ghost" type="button" id="share">🔗 ${t('share')}</button>
+      <a class="btn ghost" id="wa" target="_blank" rel="noopener">💬 ${t('wa')}</a>
+      <button class="btn ghost" type="button" id="print">🖨️ ${t('print')}</button>
+      <a class="btn" href="/" data-nav>＋ ${t('again')}</a>
     </div>`;
   el.classList.add('show');
-  updateProgress();
+  updateProgress(false);
 
   el.querySelectorAll('input[type=checkbox]').forEach(cb => cb.addEventListener('change', () => {
     const m = store.get('lv_done_' + id, {}); m[cb.dataset.k] = cb.checked; store.set('lv_done_' + id, m);
-    cb.closest('li').classList.toggle('done', cb.checked); updateProgress();
+    cb.closest('li').classList.toggle('done', cb.checked); updateProgress(true);
   }));
+  const shareUrl = location.origin + '/s/' + id;
   $('#ics').onclick = () => downloadIcs(d);
-  $('#rtime').onchange = e => store.set('lv_rtime', e.target.value);
-  $('#copy').onclick = () => { navigator.clipboard.writeText(asText(d)).then(() => toast(t('copied'))); };
+  $('#rtime').onchange = e => { store.set('lv_rtime', e.target.value); setGcal(d); };
+  setGcal(d);
+  $('#wa').href = 'https://wa.me/?text=' + encodeURIComponent((d.title || '') + '\n' + r.tldr + '\n' + shareUrl);
+  $('#copy').onclick = () => copyText(asText(d), t('copied'));
   $('#share').onclick = () => {
-    const u = location.origin + '/s/' + id;
-    if (navigator.share) navigator.share({title: d.title, url: u}).catch(() => {});
-    else navigator.clipboard.writeText(u).then(() => toast(t('shared')));
+    if (navigator.share) navigator.share({title: d.title, text: r.tldr, url: shareUrl}).catch(() => {});
+    else copyText(shareUrl, t('shared'));
   };
-  $('#again').onclick = () => { history.pushState(null, '', '/'); route(); $('#input').value = ''; updateCount(); $('#input').focus(); };
+  $('#print').onclick = () => window.print();
 }
 
-function updateProgress(){
-  const all = document.querySelectorAll('#result input[type=checkbox]');
-  const n = [...all].filter(c => c.checked).length;
-  const bar = $('#pbar'); if (!bar) return;
-  bar.style.width = (all.length ? n / all.length * 100 : 0) + '%';
-  $('#ptxt').textContent = t('done')(n, all.length);
+function updateProgress(celebrate){
+  const calc = (prefix, bar, txt) => {
+    const all = [...document.querySelectorAll(`#result input[data-k^="${prefix}"]`)];
+    const n = all.filter(c => c.checked).length;
+    const b = $(bar); if (!b) return [0, 0];
+    b.style.width = (all.length ? n / all.length * 100 : 0) + '%';
+    $(txt).textContent = t('done')(n, all.length);
+    return [n, all.length];
+  };
+  const [a, at] = calc('a', '#pbA', '#ptA');
+  const [p, pt] = calc('p', '#pbP', '#ptP');
+  if (celebrate && at && a === at) toast(t('allDone'));
+  if (current) {
+    const h = store.get('lv_hist', []); const x = h.find(y => y.id === current.id);
+    if (x && at + pt) { x.pct = Math.round((a + p) / (at + pt) * 100); store.set('lv_hist', h); }
+  }
+}
+
+function copyText(s, msg){
+  const ok = () => toast(msg);
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(s).then(ok, () => fallbackCopy(s, ok));
+  else fallbackCopy(s, ok);
+}
+function fallbackCopy(s, ok){
+  const ta = document.createElement('textarea'); ta.value = s; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); ok(); } catch {} ta.remove();
 }
 
 function asText(d){
-  const r = d.result;
-  const L = [];
+  const r = d.result, L = [];
   L.push(d.title, '', r.tldr, '', '⚡ ' + t('today'));
-  r.apply_today.forEach(a => L.push('- ' + a.action + ': ' + a.how));
+  r.apply_today.forEach(a => L.push('☐ ' + a.action + ': ' + a.how));
+  L.push('', '🗓️ ' + t('plan')); r.plan_7_days.forEach(p => L.push('☐ ' + t('day') + ' ' + p.day + ': ' + p.task));
   L.push('', '💡 ' + t('ideas')); r.key_ideas.forEach((k,i) => L.push((i+1) + '. ' + k.idea));
-  L.push('', '🗓️ ' + t('plan')); r.plan_7_days.forEach(p => L.push(t('day') + ' ' + p.day + ': ' + p.task));
   L.push('', location.origin + '/s/' + d.id);
   return L.join('\n');
 }
 
+const pad = n => String(n).padStart(2, '0');
+const fdt = x => x.getFullYear() + pad(x.getMonth()+1) + pad(x.getDate()) + 'T' + pad(x.getHours()) + pad(x.getMinutes()) + '00';
+function startFor(i){
+  const time = (($('#rtime') && $('#rtime').value) || '08:30').split(':');
+  const dt = new Date(); dt.setDate(dt.getDate() + i + 1); dt.setHours(+time[0] || 8, +time[1] || 0, 0, 0); return dt;
+}
+function setGcal(d){
+  const p = d.result.plan_7_days[0]; if (!p || !$('#gcal')) return;
+  const s = startFor(0), e = new Date(s.getTime() + 15 * 60000);
+  $('#gcal').href = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent('Linkveo · ' + t('day') + ' 1: ' + p.task.slice(0, 80)) +
+    '&dates=' + fdt(s) + '/' + fdt(e) + '&details=' + encodeURIComponent(p.task + '\n\n' + location.origin + '/s/' + d.id);
+}
+
 function downloadIcs(d){
-  const time = ($('#rtime').value || '08:30').split(':');
-  const pad = n => String(n).padStart(2, '0');
   const esc2 = s => String(s).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n');
   const stamp = new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
   const ev = d.result.plan_7_days.map((p, i) => {
-    const dt = new Date(); dt.setDate(dt.getDate() + i + 1); dt.setHours(+time[0], +time[1], 0, 0);
-    const end = new Date(dt.getTime() + 15 * 60000);
-    const f = x => x.getFullYear() + pad(x.getMonth()+1) + pad(x.getDate()) + 'T' + pad(x.getHours()) + pad(x.getMinutes()) + '00';
-    return ['BEGIN:VEVENT','UID:' + d.id + '-' + i + '@linkveo.com','DTSTAMP:' + stamp,'DTSTART:' + f(dt),'DTEND:' + f(end),
+    const dt = startFor(i), end = new Date(dt.getTime() + 15 * 60000);
+    return ['BEGIN:VEVENT','UID:' + d.id + '-' + i + '@linkveo.com','DTSTAMP:' + stamp,'DTSTART:' + fdt(dt),'DTEND:' + fdt(end),
       'SUMMARY:' + esc2('Linkveo · ' + t('day') + ' ' + p.day + ': ' + p.task.slice(0, 80)),
       'DESCRIPTION:' + esc2(p.task + '\n\n' + d.title + '\n' + location.origin + '/s/' + d.id),
       'URL:' + location.origin + '/s/' + d.id,
@@ -491,24 +739,25 @@ function downloadIcs(d){
   const ics = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Linkveo//ES','CALSCALE:GREGORIAN', ...ev, 'END:VCALENDAR'].join('\r\n');
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([ics], {type: 'text/calendar'}));
-  a.download = 'linkveo-plan-7-dias.ics';
+  a.download = 'linkveo-' + d.id + '.ics';
   document.body.appendChild(a); a.click(); a.remove();
   toast(t('calOk'));
 }
 
+// ---------- historial ----------
 function addHist(j){
   const h = store.get('lv_hist', []).filter(x => x.id !== j.id);
-  h.unshift({id: j.id, title: j.title, at: Date.now()});
+  h.unshift({id: j.id, title: j.title, at: Date.now(), pct: 0});
   store.set('lv_hist', h.slice(0, 30));
   renderHist();
 }
 function renderHist(){
   const h = store.get('lv_hist', []);
   $('#hist').classList.toggle('hidden', !h.length);
-  $('#histList').innerHTML = h.map(x => `<a href="/s/${esc(x.id)}" data-nav><b>${esc(x.title)}</b><span>${new Date(x.at).toLocaleDateString(lang === 'es' ? 'es-ES' : 'en-GB')}</span></a>`).join('');
+  $('#histList').innerHTML = h.map(x => `<a class="hcard" href="/s/${esc(x.id)}" data-nav><span><b>${esc(x.title)}</b><small>${new Date(x.at).toLocaleDateString(loc(), {day:'numeric', month:'short'})}</small></span><span class="hp">${x.pct ? x.pct + '%' : ''}</span></a>`).join('');
 }
 
-function toast(s){ const el = $('#toast'); el.textContent = s; el.classList.add('show'); setTimeout(() => el.classList.remove('show'), 2600); }
+function toast(s){ const el = $('#toast'); el.textContent = s; el.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('show'), 2800); }
 
 // ---------- admin ----------
 async function loadAdmin(){
@@ -517,30 +766,40 @@ async function loadAdmin(){
   $('#adminPanel').classList.toggle('hidden', !k);
   if (!k) return;
   const r = await fetch('/api/admin/stats', {headers: hdrs()});
-  if (r.status === 403) { store.del('lv_admin'); toast('Wrong key'); return loadAdmin(); }
+  if (r.status === 403) { store.del('lv_admin'); toast('Wrong key'); loadMe(); return loadAdmin(); }
   const s = await r.json();
   $('#sToday').textContent = s.today; $('#sUsers').textContent = s.users_today; $('#sTotal').textContent = s.total;
-  $('#arows').innerHTML = s.recent.map(x => `<tr><td>${esc(x.created_at.slice(5,16).replace('T',' '))}</td><td><a href="/s/${esc(x.id)}" data-nav>${esc(x.title)}</a>${x.is_admin ? ' <span class="meta">admin</span>' : ''}</td><td class="hint">${esc(x.lang)}</td></tr>`).join('');
+  $('#arows').innerHTML = s.recent.map(x => `<tr><td>${esc(new Date(x.created_at).toLocaleString(loc(), {day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit'}))}</td><td><a href="/s/${esc(x.id)}" data-nav>${esc(x.title)}</a>${x.is_admin ? ' <span class="meta">admin</span>' : ''}</td><td class="hint">${esc(x.lang)}</td></tr>`).join('');
+}
+async function diag(){
+  const id = ytId($('#dv').value) || $('#dv').value.trim();
+  const out = $('#dout'); out.style.display = 'block'; out.textContent = '...';
+  try {
+    const r = await fetch('/api/admin/yt?lang=' + lang + '&v=' + encodeURIComponent(id), {headers: hdrs()}); const j = await r.json();
+    out.textContent = (j.ok ? '✅ ' : '❌ ') + j.chars + ' chars · ' + j.ms + ' ms\n' + (j.log || []).join('\n') + (j.sample ? '\n\n' + j.sample : '');
+  } catch (e) { out.textContent = 'Error ' + e; }
 }
 
 // ---------- router ----------
 async function route(){
   const p = location.pathname;
-  $('#err').classList.remove('show');
+  hideErr();
+  $('#loading2').classList.remove('show');
   if (p.startsWith('/s/')) {
     const id = p.slice(3);
     if (current && current.id === id) return show(current);
-    $('#home').classList.add('hidden'); $('#admin').classList.add('hidden');
-    loading(true);
+    $('#home').classList.add('hidden'); $('#admin').classList.add('hidden'); $('#result').classList.remove('show');
+    $('#loading2').classList.add('show');
     try {
       const r = await fetch('/api/s/' + encodeURIComponent(id));
       if (!r.ok) throw 0;
       show(await r.json());
-    } catch { $('#home').classList.remove('hidden'); showErr('generic'); $('#err').textContent = t('notfound'); }
-    finally { loading(false); }
+    } catch { $('#home').classList.remove('hidden'); history.replaceState(null, '', '/'); showErr('generic'); $('#errMsg').textContent = t('notfound'); }
+    finally { $('#loading2').classList.remove('show'); }
     return;
   }
   current = null;
+  document.title = t('homeTitle');
   $('#result').classList.remove('show');
   if (p === '/admin') { $('#home').classList.add('hidden'); $('#admin').classList.remove('hidden'); loadAdmin(); }
   else { $('#admin').classList.add('hidden'); $('#home').classList.remove('hidden'); }
@@ -548,18 +807,37 @@ async function route(){
 
 document.addEventListener('click', e => {
   const a = e.target.closest('a[data-nav]');
-  if (a && a.origin === location.origin && !e.metaKey && !e.ctrlKey) { e.preventDefault(); history.pushState(null, '', a.pathname); route(); window.scrollTo(0,0); }
+  if (a && a.origin === location.origin && !e.metaKey && !e.ctrlKey && !e.shiftKey) {
+    e.preventDefault(); history.pushState(null, '', a.pathname); route(); window.scrollTo(0,0);
+    if (a.pathname === '/') setTimeout(() => $('#input').focus({preventScroll: true}), 50);
+    return;
+  }
   const c = e.target.closest('.chip');
-  if (c) { focus = c.dataset.f; store.set('lv_focus', focus); renderChips(); }
+  if (c) { focus = c.dataset.f; store.set('lv_focus', focus); renderChips(); return; }
   const l = e.target.closest('.lang button');
-  if (l) { lang = l.dataset.lang; store.set('lv_lang', lang); applyLang(); }
+  if (l) { lang = l.dataset.lang; store.set('lv_lang', lang); applyLang(); return; }
+  const act = e.target.closest('[data-act]');
+  if (act && act.dataset.act === 'retry') go();
+  if (act && act.dataset.act === 'howto') { const h = $('#help'); h.open = true; h.scrollIntoView({behavior: 'smooth', block: 'center'}); }
 });
 window.addEventListener('popstate', route);
 $('#go').addEventListener('click', go);
-$('#input').addEventListener('input', updateCount);
-$('#input').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) go(); });
+$('#input').addEventListener('input', () => { updateInput(); if (lastErr && lastErr.code !== 'limit') hideErr(); });
+$('#input').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); go(); } });
+$('#paste').addEventListener('click', async () => {
+  try { const s = await navigator.clipboard.readText(); if (s) { $('#input').value = s.trim(); updateInput(); hideErr(); } }
+  catch { toast(t('pasteFail')); $('#input').focus(); }
+});
+$('#example').addEventListener('click', () => {
+  const cur = ytId($('#input').value); const opts = EXAMPLES.filter(x => x !== cur);
+  $('#input').value = 'https://www.youtube.com/watch?v=' + opts[Math.floor(Math.random() * opts.length)];
+  updateInput(); hideErr();
+});
+$('#clear').addEventListener('click', () => { $('#input').value = ''; updateInput(); hideErr(); $('#input').focus(); });
 $('#asave').addEventListener('click', () => { store.set('lv_admin', $('#akey').value.trim()); loadMe(); loadAdmin(); });
+$('#akey').addEventListener('keydown', e => { if (e.key === 'Enter') $('#asave').click(); });
 $('#alogout').addEventListener('click', () => { store.del('lv_admin'); loadMe(); loadAdmin(); });
+$('#dgo').addEventListener('click', diag);
 
 applyLang();
 loadMe();

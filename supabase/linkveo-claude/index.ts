@@ -11,10 +11,17 @@ const ALLOWED = new Set([
   "claude-sonnet-4-5",
 ]);
 
+// CORS solo para el panel de Cloudflare (despliegue de linkveo desde el navegador de Carlos)
+const CORS = {
+  "access-control-allow-origin": "https://dash.cloudflare.com",
+  "access-control-allow-headers": "content-type, x-linkveo-secret",
+  "access-control-allow-methods": "POST, OPTIONS",
+};
+
 const json = (o: unknown, status = 200) =>
   new Response(JSON.stringify(o), {
     status,
-    headers: { "content-type": "application/json" },
+    headers: { "content-type": "application/json", ...CORS },
   });
 
 const CLIENTS = [
@@ -62,7 +69,34 @@ async function transcript(id: string, lang: string): Promise<string | null> {
   return null;
 }
 
+// Respaldo: ScrapingBee (proxies residenciales). Usa la llave ya guardada en Supabase.
+async function scrapingbee(id: string, lang: string, log: string[]): Promise<string | null> {
+  const key = Deno.env.get("SCRAPINGBEE_API_KEY") || Deno.env.get("scrapingbee");
+  if (!key || !/^[A-Za-z0-9_-]{11}$/.test(id)) { log.push("sb: no key"); return null; }
+  for (const l of [lang, ""]) {
+    try {
+      const u = "https://app.scrapingbee.com/api/v1/youtube/transcript?api_key=" + encodeURIComponent(key.trim()) +
+        "&video_id=" + id + (l ? "&language=" + l : "");
+      const r = await fetch(u);
+      const t = await r.text();
+      log.push("sb " + (l || "any") + ": " + r.status + " " + t.slice(0, 160));
+      if (!r.ok) continue;
+      let text = "";
+      try {
+        const j = JSON.parse(t);
+        // deno-lint-ignore no-explicit-any
+        const pick = (x: any): string => typeof x === "string" ? x : Array.isArray(x) ? x.map((i) => i.text || i.snippet || "").join(" ") : "";
+        text = pick(j.text) || pick(j.transcript) || pick(j.content) || pick(j);
+      } catch { text = t; }
+      text = text.replace(/\s+/g, " ").trim();
+      if (text.length > 50) return text;
+    } catch (e) { log.push("sb error " + (e as Error).message); }
+  }
+  return null;
+}
+
 Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
   if (req.method !== "POST") return json({ error: "method" }, 405);
   const secret = Deno.env.get("LINKVEO_PROXY_SECRET");
   if (!secret || req.headers.get("x-linkveo-secret") !== secret) {
@@ -75,9 +109,27 @@ Deno.serve(async (req) => {
     return json({ error: "bad_json" }, 400);
   }
 
+  // Paquete del Worker guardado en la tabla privada linkveo_deploy (para publicar sin subirlo a nada público)
+  if (body.action === "bundle") {
+    const u = Deno.env.get("SUPABASE_URL"), k = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    const r = await fetch(`${u}/rest/v1/linkveo_deploy?id=eq.${encodeURIComponent(String(body.id || "current"))}&select=content,sha,created_at`, {
+      headers: { apikey: k!, authorization: "Bearer " + k },
+    });
+    const rows = await r.json();
+    return json(rows && rows[0] ? rows[0] : { error: "not_found" }, rows && rows[0] ? 200 : 404);
+  }
+
   if (body.action === "yt") {
-    const text = await transcript(String(body.video_id || ""), String(body.lang || "en"));
-    return json({ text });
+    const vid = String(body.video_id || "");
+    const lang = String(body.lang || "en");
+    const log: string[] = [];
+    let text = await transcript(vid, lang);
+    log.push("direct: " + (text ? text.length : 0));
+    if (!text) {
+      const r = await scrapingbee(vid, lang, log);
+      if (r) text = r;
+    }
+    return json({ text, log });
   }
 
   if (!ALLOWED.has(String(body.model))) return json({ error: "model_not_allowed" }, 400);

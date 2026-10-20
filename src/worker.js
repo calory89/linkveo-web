@@ -3,7 +3,10 @@
 //   GET  /api/me              cupo del usuario y si es admin
 //   POST /api/summarize       crea un resumen (1 al día por usuario, admin ilimitado)
 //   GET  /api/s/:id           devuelve un resumen guardado (enlace para compartir)
+//   GET  /api/meta?v=         título y miniatura de un vídeo
 //   GET  /api/admin/stats     estadísticas (solo admin)
+//   GET  /api/admin/yt?v=     diagnóstico de subtítulos (solo admin)
+//   GET  /s/:id               página de un resumen con título/descripción reales
 //
 // Bindings: DB (D1), PROXY_URL, PROXY_SECRET, ADMIN_KEY, IP_SALT,
 //           DAILY_LIMIT (por usuario), GLOBAL_DAILY_CAP (tope de gasto)
@@ -39,6 +42,8 @@ export default {
           headers: { "content-type": "image/svg+xml", "cache-control": "public, max-age=86400" },
         });
       }
+      const sm = url.pathname.match(/^\/s\/([A-Za-z0-9]{6,20})$/);
+      if (sm) return sharedPage(req, env, sm[1]);
       return page(req);
     } catch (e) {
       return json({ error: "server", detail: String(e && e.message || e) }, 500);
@@ -46,14 +51,38 @@ export default {
   },
 };
 
-function page(req) {
+// Página de un resumen compartido: título y descripción reales para WhatsApp, X, Google...
+async function sharedPage(req, env, sid) {
+  let html = HTML;
+  try {
+    const row = await env.DB.prepare("SELECT title, result_json FROM summaries WHERE id = ?").bind(sid).first();
+    if (row) {
+      const r = JSON.parse(row.result_json);
+      const t = escAttr((row.title || r.title || "Linkveo") + " · Linkveo");
+      const d = escAttr(String(r.tldr || "").slice(0, 200));
+      html = html
+        .replace(/<title>[^<]*<\/title>/, `<title>${t}</title>`)
+        .replace(/<meta name="description" content="[^"]*">/, `<meta name="description" content="${d}">`)
+        .replace(/<meta property="og:title" content="[^"]*">/, `<meta property="og:title" content="${t}">`)
+        .replace(/<meta property="og:description" content="[^"]*">/, `<meta property="og:description" content="${d}">`)
+        .replace(/<meta property="og:url" content="[^"]*">/, `<meta property="og:url" content="https://linkveo.com/s/${sid}">`);
+    }
+  } catch {}
+  return page(req, html);
+}
+
+function escAttr(s) {
+  return String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+}
+
+function page(req, html = HTML) {
   const headers = {
     "content-type": "text/html; charset=utf-8",
     "cache-control": "no-cache",
     "x-content-type-options": "nosniff",
     "referrer-policy": "strict-origin-when-cross-origin",
   };
-  const res = new Response(HTML, { headers });
+  const res = new Response(html, { headers });
   return withDevice(req, res);
 }
 
@@ -68,7 +97,16 @@ async function api(req, env, url) {
     const limit = Number(env.DAILY_LIMIT || 1);
     if (admin) return withDevice(req, json({ admin: true, limit: null, remaining: null }), id);
     const used = await usedToday(env, id);
-    return withDevice(req, json({ admin: false, limit, remaining: Math.max(0, limit - used) }), id);
+    return withDevice(req, json({ admin: false, limit, remaining: Math.max(0, limit - used), reset_at: resetAt() }), id);
+  }
+
+  // Título y miniatura de un vídeo para la vista previa
+  if (p === "/api/meta" && req.method === "GET") {
+    const v = url.searchParams.get("v") || "";
+    if (!/^[A-Za-z0-9_-]{11}$/.test(v)) return json({ error: "bad_id" }, 400);
+    const m = await ytMeta(v);
+    return json({ title: m && m.title || null, author: m && m.author_name || null,
+      thumb: `https://i.ytimg.com/vi/${v}/hqdefault.jpg` }, 200, { "cache-control": "public, max-age=86400" });
   }
 
   if (p === "/api/summarize" && req.method === "POST") return summarize(req, env, admin);
@@ -89,7 +127,9 @@ async function api(req, env, url) {
     if (!admin) return json({ error: "forbidden" }, 403);
     const log = [];
     const t0 = Date.now();
-    const tr = await ytTranscript(url.searchParams.get("v") || "", url.searchParams.get("lang") || "en", log);
+    const v = url.searchParams.get("v") || "", lg = url.searchParams.get("lang") || "en";
+    let tr = await ytTranscript(v, lg, log);
+    if (!tr) { tr = await ytViaProxy(env, v, lg, log); }
     return json({ ok: !!tr, chars: tr ? tr.length : 0, ms: Date.now() - t0, log, sample: tr ? tr.slice(0, 200) : null });
   }
 
@@ -124,7 +164,7 @@ async function summarize(req, env, admin) {
   const day = today();
   const limit = Number(env.DAILY_LIMIT || 1);
   if (!admin && (await usedToday(env, id)) >= limit) {
-    return withDevice(req, json({ error: "limit", limit }, 429), id);
+    return withDevice(req, json({ error: "limit", limit, reset_at: resetAt() }, 429), id);
   }
 
   // 1) Resolver el contenido (enlace de YouTube o texto pegado)
@@ -134,7 +174,7 @@ async function summarize(req, env, admin) {
     sourceUrl = "https://www.youtube.com/watch?v=" + vid;
     const [meta, first] = await Promise.all([ytMeta(vid), ytTranscript(vid, lang).catch(() => null)]);
     let tr = first;
-    if (!tr) tr = await ytViaProxy(env, vid, lang); // YouTube a veces bloquea la IP: probar desde Supabase
+    if (!tr) tr = await ytViaProxy(env, vid, lang); // YouTube bloquea a ratos la IP: Supabase + ScrapingBee (proxies residenciales)
     if (!tr) { // último intento desde Cloudflare
       await new Promise((r) => setTimeout(r, 1200));
       tr = await ytTranscript(vid, lang).catch(() => null);
@@ -155,7 +195,7 @@ async function summarize(req, env, admin) {
   // 2) Reservar el resumen del día (el admin no tiene límite)
   if (!admin) {
     const used = await usedToday(env, id);
-    if (used >= limit) return withDevice(req, json({ error: "limit", limit }, 429), id);
+    if (used >= limit) return withDevice(req, json({ error: "limit", limit, reset_at: resetAt() }, 429), id);
     const g = await env.DB.prepare("SELECT n FROM usage WHERE day = ? AND k = 'all'").bind(day).first();
     if (g && g.n >= Number(env.GLOBAL_DAILY_CAP || 200)) return json({ error: "busy" }, 503);
     await bump(env, day, id, 1);
@@ -182,7 +222,7 @@ async function summarize(req, env, admin) {
   let remaining = null;
   if (!admin) remaining = Math.max(0, Number(env.DAILY_LIMIT || 1) - (await usedToday(env, id)));
   return withDevice(req, json({
-    id: sid, title: finalTitle, source_url: sourceUrl, lang, truncated,
+    id: sid, created_at: now, title: finalTitle, source_url: sourceUrl, lang, truncated,
     admin, remaining, result: out.result,
   }), id);
 }
@@ -452,7 +492,7 @@ async function ytTranscript(id, lang, log) {
   return null;
 }
 
-async function ytViaProxy(env, vid, lang) {
+async function ytViaProxy(env, vid, lang, log) {
   if (!env.PROXY_URL || !env.PROXY_SECRET) return null;
   try {
     const r = await fetch(env.PROXY_URL, {
@@ -460,10 +500,11 @@ async function ytViaProxy(env, vid, lang) {
       headers: { "content-type": "application/json", "x-linkveo-secret": env.PROXY_SECRET },
       body: JSON.stringify({ action: "yt", video_id: vid, lang }),
     });
-    if (!r.ok) return null;
+    if (!r.ok) { log && log.push("proxy: http " + r.status); return null; }
     const j = await r.json();
+    if (log && j.log) log.push(...j.log.map((x) => "proxy " + x));
     return j.text && j.text.length > 50 ? tidy(j.text) : null;
-  } catch { return null; }
+  } catch (e) { log && log.push("proxy error " + e.message); return null; }
 }
 
 function tidy(s) {
@@ -476,6 +517,7 @@ function tidy(s) {
 // ---------- Cupo / identidad ----------
 
 function today() { return new Date().toISOString().slice(0, 10); }
+function resetAt() { const d = new Date(); d.setUTCHours(24, 0, 0, 0); return d.toISOString(); }
 
 async function identity(req, env) {
   const ip = req.headers.get("cf-connecting-ip") || "0.0.0.0";
