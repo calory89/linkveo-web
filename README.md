@@ -1,2 +1,24 @@
-# linkveo-web
-linkveo.com: resumenes de YouTube con Claude para mejorar cada dia (Cloudflare Worker + D1)
+# linkveo.com
+
+Pega un enlace de YouTube o un texto y Linkveo devuelve las mejores ideas, acciones para aplicar hoy, hábitos y un plan de 7 días con recordatorios (.ics). ES / EN.
+
+## Cómo está montado
+- **Cloudflare Worker `linkveo`** (cuenta Equinox, d275d2609c10aa655477fd7a47e9b443): sirve la web y la API. Dominios linkveo.com y www.linkveo.com (www redirige).
+- **Cloudflare D1 `linkveo`** (0cf4008e-fa45-4ef8-88ce-ef390af7045f): tablas `summaries` y `usage` (ver `schema.sql`).
+- **Claude**: el Worker llama a la función de Supabase `linkveo-claude` (proyecto gmdalfsvtfhzepyrdmjj), que tiene la `ANTHROPIC_API_KEY`. Si algún día se pone `ANTHROPIC_API_KEY` como secreto del Worker, llama directo y el puente deja de usarse.
+  - Usuarios: claude-haiku-5-5 (respaldo haiku-4-5). Admin: claude-sonnet-5-5 (respaldo sonnet-4-5).
+- **Despliegue**: Workers Builds conectado a este repo. Cada push a `main` ejecuta `npm run build` y `npx wrangler@4 deploy`.
+
+## Reglas
+- 1 resumen al día por usuario (cuenta por IP y por cookie de dispositivo). Si la IA falla, no se gasta.
+- Admin ilimitado: entrar en `https://linkveo.com/admin#k=<ADMIN_KEY>` una vez en cada navegador.
+- Tope global de gasto: `GLOBAL_DAILY_CAP` resúmenes de usuarios al día (200).
+- Texto máximo 150.000 caracteres (se corta).
+
+## Secretos del Worker (no están en el repo)
+`PROXY_SECRET` (igual que `LINKVEO_PROXY_SECRET` en Supabase), `ADMIN_KEY`, `IP_SALT`.
+
+## Código
+- `src/app.html`: la web (una sola página, ES/EN).
+- `src/worker.js`: API y servidor. `scripts/build.mjs` junta los dos en `dist/worker.js`.
+- `supabase/linkveo-claude/index.ts`: el puente a Anthropic.

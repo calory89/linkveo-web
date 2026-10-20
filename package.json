@@ -1,0 +1,9 @@
+{
+  "name": "linkveo-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "deploy": "node scripts/build.mjs && wrangler deploy"
+  }
+}
