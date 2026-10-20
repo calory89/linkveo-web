@@ -7,13 +7,15 @@ Pega un enlace de YouTube o un texto y Linkveo devuelve las mejores ideas, accio
 - **Cloudflare D1 `linkveo`** (0cf4008e-fa45-4ef8-88ce-ef390af7045f): tablas `summaries` y `usage` (ver `schema.sql`).
 - **Claude**: el Worker llama a la función de Supabase `linkveo-claude` (proyecto gmdalfsvtfhzepyrdmjj), que tiene la `ANTHROPIC_API_KEY`. Si algún día se pone `ANTHROPIC_API_KEY` como secreto del Worker, llama directo y el puente deja de usarse.
   - Usuarios: claude-haiku-5-5 (respaldo haiku-4-5). Admin: claude-sonnet-5-5 (respaldo sonnet-4-5).
-- **Despliegue**: Workers Builds conectado a este repo. Cada push a `main` ejecuta `npm run build` y `npx wrangler@4 deploy`.
+- **Despliegue**: ahora se publica subiendo el script desde el panel de Cloudflare (Workers > linkveo).
+  Para que cada push a `main` se publique solo: Workers > linkveo > Settings > Build > Connect, repo `calory89/linkveo-web`, build `npm run build`, deploy `npx wrangler@4 deploy` (Cloudflare crea su token de build; lo autoriza Carlos).
+- **YouTube**: el Worker saca los subtítulos solo (clientes Android/iOS/TV/web). YouTube bloquea a ratos las IPs de centros de datos (~25% de las veces); entonces la web pide pegar la transcripción. Diagnóstico admin: `/api/admin/yt?v=<id>`.
 
 ## Reglas
 - 1 resumen al día por usuario (cuenta por IP y por cookie de dispositivo). Si la IA falla, no se gasta.
 - Admin ilimitado: entrar en `https://linkveo.com/admin#k=<ADMIN_KEY>` una vez en cada navegador.
 - Tope global de gasto: `GLOBAL_DAILY_CAP` resúmenes de usuarios al día (200).
-- Texto máximo 150.000 caracteres (se corta).
+- Texto máximo 120.000 caracteres (se corta).
 
 ## Secretos del Worker (no están en el repo)
 `PROXY_SECRET` (igual que `LINKVEO_PROXY_SECRET` en Supabase), `ADMIN_KEY`, `IP_SALT`.
