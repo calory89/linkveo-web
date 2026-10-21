@@ -163,6 +163,39 @@ Deno.serve(async (req) => {
     return json({ ok: r.ok, status: r.status, sha, err: r.ok ? undefined : (await r.text()).slice(0, 300) });
   }
 
+  // Trabajos de IA en segundo plano: siguen aunque se corte la conexión del Worker (idempotentes por id)
+  if (body.action === "job_start" || body.action === "job_get") {
+    const id = String(body.id || "");
+    if (!/^[A-Za-z0-9_:.|-]{8,160}$/.test(id)) return json({ error: "bad_id" }, 400);
+    const u = Deno.env.get("SUPABASE_URL"), k = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    const H = { apikey: k!, authorization: "Bearer " + k, "content-type": "application/json" };
+    const getRow = async () => { const r = await fetch(`${u}/rest/v1/linkveo_jobs?id=eq.${encodeURIComponent(id)}&select=status,code,body`, { headers: H }); const j = await r.json(); return j && j[0]; };
+    if (body.action === "job_get") { const row = await getRow(); return json(row || { status: "missing" }); }
+    const ex = await getRow();
+    if (ex) return json({ ok: true, status: ex.status });
+    // deno-lint-ignore no-explicit-any
+    const payload: any = body.payload || {};
+    if (!ALLOWED.has(String(payload.model))) return json({ error: "model_not_allowed" }, 400);
+    payload.max_tokens = Math.min(Number(payload.max_tokens) || 2000, 16000);
+    delete payload.stream;
+    const key = Deno.env.get("ANTHROPIC_API_KEY");
+    if (!key) return json({ error: "no_key" }, 500);
+    await fetch(`${u}/rest/v1/linkveo_jobs`, { method: "POST", headers: { ...H, prefer: "return=minimal,resolution=ignore-duplicates" }, body: JSON.stringify({ id, status: "running" }) });
+    const work = (async () => {
+      let code = 0, txt = "";
+      try {
+        const r = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json" }, body: JSON.stringify(payload) });
+        code = r.status; txt = await r.text();
+      } catch (e) { code = 599; txt = String(e); }
+      await fetch(`${u}/rest/v1/linkveo_jobs?id=eq.${encodeURIComponent(id)}`, { method: "PATCH", headers: { ...H, prefer: "return=minimal" }, body: JSON.stringify({ status: "done", code, body: txt, done_at: new Date().toISOString() }) });
+      // limpieza: trabajos de más de 2 días
+      await fetch(`${u}/rest/v1/linkveo_jobs?created_at=lt.${new Date(Date.now() - 2 * 864e5).toISOString()}`, { method: "DELETE", headers: H }).catch(() => {});
+    })();
+    // deno-lint-ignore no-explicit-any
+    (globalThis as any).EdgeRuntime?.waitUntil ? (globalThis as any).EdgeRuntime.waitUntil(work) : await work;
+    return json({ ok: true, status: "running" });
+  }
+
   if (body.action === "yt") {
     const vid = String(body.video_id || "");
     const lang = String(body.lang || "en");

@@ -231,6 +231,14 @@ async function api(req, env, url, ctx) {
     return json({ ok: true });
   }
 
+  // Fallos vistos en el navegador del usuario (para el panel de admin)
+  if (p === "/api/fail" && req.method === "POST") {
+    const id = await identity(req, env);
+    let b; try { b = await req.json(); } catch { b = {}; }
+    await logFail(env, "client:" + String(b.kind || "").slice(0, 30), String(b.source || "").slice(0, 300), String(b.detail || "").slice(0, 300), id);
+    return json({ ok: true });
+  }
+
   // Eventos de uso (para ver cuánta gente vuelve)
   if (p === "/api/ev" && req.method === "POST") {
     const id = await identity(req, env);
@@ -265,14 +273,15 @@ async function api(req, env, url, ctx) {
     const { readable, writable } = new TransformStream();
     const w = writable.getWriter(); const enc = new TextEncoder();
     const beat = setInterval(() => { w.write(enc.encode(" ")).catch(() => {}); }, 8000);
-    (async () => {
+    // El trabajo sigue aunque se corte la conexión del usuario (ctx.waitUntil): al reintentar, ya está hecho
+    const job = (async () => {
       let res;
       try { res = await summarize(req, env, admin, id, ctx); }
-      catch (e) { res = { error: "server", detail: String(e && e.message || e).slice(0, 200) }; }
+      catch (e) { res = { error: "server", detail: String(e && e.message || e).slice(0, 200) }; await logFail(env, "server", "summarize", res.detail, id); }
       clearInterval(beat);
-      await w.write(enc.encode(JSON.stringify(res)));
-      await w.close();
+      try { await w.write(enc.encode(JSON.stringify(res))); await w.close(); } catch {}
     })();
+    if (ctx) ctx.waitUntil(job);
     return withDevice(req, new Response(readable, { headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } }), id);
   }
 
@@ -418,9 +427,22 @@ async function summarize(req, env, admin, id, ctx) {
     }
   }
 
-  // ¿Le queda resumen hoy? (antes de bajar nada)
-  if (!admin && (await usedToday(env, id)) >= limit) return { error: "limit", limit, reset_at: resetAt() };
+  // Mismo resumen ya en marcha (p. ej. se cortó la conexión y el usuario reintenta): no se duplica, se espera
+  const jobKey = "job:" + (key.source || key.hash) + "|" + lang + "|" + opts;
+  const running = await env.DB.prepare("SELECT created_at FROM extras WHERE k = ?").bind(jobKey).first();
+  const resume = !!(running && Date.now() - new Date(running.created_at).getTime() < 6 * 60000);
 
+  // ¿Le queda resumen hoy? (si retoma uno ya empezado, ya se contó)
+  if (!resume && !admin && (await usedToday(env, id)) >= limit) return { error: "limit", limit, reset_at: resetAt() };
+
+  const lockTs = resume ? running.created_at : new Date().toISOString();
+  if (!resume) await env.DB.prepare("INSERT OR REPLACE INTO extras (k, created_at, json) VALUES (?, ?, '{}')").bind(jobKey, lockTs).run();
+  const jobBase = "lv" + (await sha(jobKey + "|" + lockTs)).slice(0, 28);
+  try { return await summarizeWork(env, admin, id, ctx, { input, lang, focus, len, lvl, opts, goals, vid0, url0, key, day, limit, resume, jobBase }); }
+  finally { await env.DB.prepare("DELETE FROM extras WHERE k = ? AND created_at = ?").bind(jobKey, lockTs).run().catch(() => {}); }
+}
+
+async function summarizeWork(env, admin, id, ctx, { input, lang, focus, len, lvl, opts, goals, vid0, url0, key, day, limit, resume, jobBase }) {
   // 1) Resolver el contenido (enlace de YouTube, enlace a una web o texto pegado)
   let sourceUrl = null, title = null, content = input, author = null;
   const vid = vid0;
@@ -456,8 +478,8 @@ async function summarize(req, env, admin, id, ctx) {
   const truncated = content.length > MAX_INPUT;
   if (truncated) content = content.slice(0, MAX_INPUT);
 
-  // 2) Reservar el resumen del día (el admin no tiene límite)
-  if (!admin) {
+  // 2) Reservar el resumen del día (el admin no tiene límite; si retoma, ya está reservado)
+  if (!admin && !resume) {
     const used = await usedToday(env, id);
     if (used >= limit) return { error: "limit", limit, reset_at: resetAt() };
     const g = await env.DB.prepare("SELECT n FROM usage WHERE day = ? AND k = 'all'").bind(day).first();
@@ -468,14 +490,16 @@ async function summarize(req, env, admin, id, ctx) {
   // 3) Claude
   let out;
   try {
-    out = await callClaude(env, { content, lang, focus, admin, title, truncated, len, lvl, goals });
+    out = await callClaude(env, { content, lang, focus, admin, title, truncated, len, lvl, goals }, jobBase);
   } catch (e) {
-    if (!admin) await bump(env, day, id, -1);
+    if (!admin && !resume) await bump(env, day, id, -1);
     await logFail(env, "ai_failed", sourceUrl || "text", String(e && e.message || e).slice(0, 200), id);
     return { error: "ai_failed", detail: String(e && e.message || e).slice(0, 300) };
   }
 
-  // 4) Guardar
+  // 4) Guardar (si otra petición ya lo guardó, se devuelve ese)
+  const again = await findCached(env, key, lang, admin, opts);
+  if (again) return { id: again.id, created_at: again.created_at, title: again.title, source_url: again.source_url, lang: again.lang, author: again.author, chat: !!again.has_src, truncated, admin, remaining: admin ? null : Math.max(0, limit - (await usedToday(env, id))), cached: true, result: JSON.parse(again.result_json) };
   const sid = randomId(10);
   const now = new Date().toISOString();
   const finalTitle = title || out.result.title || "Linkveo";
@@ -1188,7 +1212,7 @@ function systemPrompt(lang, focus, admin, structured, len = "normal", lvl = "nor
   ].filter(Boolean).join("\n");
 }
 
-async function callClaude(env, { content, lang, focus, admin, title, truncated, len, lvl, goals }) {
+async function callClaude(env, { content, lang, focus, admin, title, truncated, len, lvl, goals }, jobBase) {
   const models = admin ? MODELS_ADMIN : MODELS_USER;
   const userMsg =
     (title ? `Title: ${title}\n` : "") +
@@ -1212,7 +1236,7 @@ async function callClaude(env, { content, lang, focus, admin, title, truncated, 
       payload.tools = [{ name: "deliver_summary", description: "Deliver the structured result", input_schema: SCHEMA }];
       payload.tool_choice = { type: "tool", name: "deliver_summary" };
     }
-    const r = await anthropic(env, payload);
+    const r = jobBase ? await anthropicJob(env, payload, jobBase + "-" + model) : await anthropic(env, payload);
     const t = await r.text();
     if (r.ok) {
       const j = JSON.parse(t);
@@ -1233,6 +1257,22 @@ async function callClaude(env, { content, lang, focus, admin, title, truncated, 
     if (![400, 404, 429, 500, 502, 503, 504, 529, 546].includes(r.status)) break;
   }
   throw new Error(lastErr);
+}
+
+// Llamada a la IA como trabajo en segundo plano (Supabase): sobrevive a cortes de conexión y es idempotente por id
+async function anthropicJob(env, payload, jobId) {
+  if (env.ANTHROPIC_API_KEY || !env.PROXY_URL) return anthropic(env, payload);
+  const call = (b) => fetch(env.PROXY_URL, { method: "POST", headers: { "content-type": "application/json", "x-linkveo-secret": env.PROXY_SECRET }, body: JSON.stringify(b) }).then((r) => r.json());
+  const st = await call({ action: "job_start", id: jobId, payload });
+  if (st.error) throw new Error("job_start " + st.error);
+  const t0 = Date.now();
+  while (Date.now() - t0 < 240000) {
+    await new Promise((r) => setTimeout(r, 2500));
+    let j; try { j = await call({ action: "job_get", id: jobId }); } catch { continue; }
+    if (j.status === "done") return new Response(j.body || "", { status: j.code || 500 });
+    if (j.status === "missing") throw new Error("job_missing");
+  }
+  throw new Error("job_timeout");
 }
 
 function anthropic(env, payload) {

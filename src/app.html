@@ -707,7 +707,7 @@ const T = {
 };
 
 Object.assign(T.es, {
-  readArticle: 'Leer el resumen completo, como un libro', navSum: 'Resúmenes',
+  readArticle: 'Leer el resumen completo, como un libro', stillWorking: 'Seguimos trabajando en tu resumen, no cierres la página…', e_server: 'Ha fallado algo en el servidor. Ya lo estamos registrando: prueba otra vez en un momento.', navSum: 'Resúmenes',
   navHome: 'Inicio', navToday: 'Hoy', navNew: 'Nuevo', navLib: 'Biblioteca', navExplore: 'Explorar', navSet: 'Ajustes',
   fileBtn: 'PDF o archivo', fileReading: 'Leyendo el archivo…', fileFail: 'No he podido leer ese archivo. Prueba a copiar y pegar el texto.', fileOk: n => 'Archivo leído: ' + n.toLocaleString('es-ES') + ' caracteres',
   web: '🌐 Enlace a una web o artículo', multi: n => '🎬 ' + n + ' enlaces: se resumen uno detrás de otro',
@@ -741,7 +741,7 @@ Object.assign(T.es, {
   sFails: 'fallos hoy', sDau: 'activos hoy / 7 días', sRet: 'vuelven día 1 / día 7', failsT: 'Últimos fallos',
 });
 Object.assign(T.en, {
-  readArticle: 'Read the full book-style summary', navSum: 'Summaries',
+  readArticle: 'Read the full book-style summary', stillWorking: 'Still working on your summary, keep this page open…', e_server: 'Something failed on the server. It has been logged: try again in a moment.', navSum: 'Summaries',
   navHome: 'Home', navToday: 'Today', navNew: 'New', navLib: 'Library', navExplore: 'Explore', navSet: 'Settings',
   fileBtn: 'PDF or file', fileReading: 'Reading the file…', fileFail: 'Could not read that file. Try copying and pasting the text.', fileOk: n => 'File read: ' + n.toLocaleString('en-US') + ' characters',
   web: '🌐 Link to a website or article', multi: n => '🎬 ' + n + ' links: summarized one after another',
@@ -889,11 +889,18 @@ function updateInput(){
 // una petición de resumen (con reintento si se cae la conexión)
 async function summarizeOne(input, signal){
   const body = JSON.stringify({input, lang, focus, len: store.get('lv_len', 'normal'), lvl: store.get('lv_lvl', 'normal'), goals: goalsStr()});
-  const call = async () => { const r = await fetch('/api/summarize', {method: 'POST', headers: hdrs(), body, signal}); return [r, await r.json()]; };
-  let r, j;
-  try { [r, j] = await call(); }
-  catch (e) { if (e && e.name === 'AbortError') throw e; await new Promise(x => setTimeout(x, 1500)); [r, j] = await call().catch(err => { if (err && err.name === 'AbortError') throw err; return [{ok: false}, {error: 'generic'}]; }); }
-  if (!r.ok || j.error || !j.result || !j.id) return {error: j.error || 'generic', j};
+  const call = async () => { const r = await fetch('/api/summarize', {method: 'POST', headers: hdrs(), body, signal}); const tx = await r.text(); let j; try { j = JSON.parse(tx); } catch { const e = new Error('bad_json ' + r.status + ' ' + tx.trim().slice(0, 120)); e.name = 'BadJson'; throw e; } return [r, j]; };
+  // Si se corta la conexión, el servidor sigue trabajando: reintentamos sin duplicar (devuelve "pending" hasta que esté listo)
+  let r, j, lastErr = '';
+  for (let k = 0; k < 45; k++) {
+    try { [r, j] = await call(); }
+    catch (e) { if (e && e.name === 'AbortError') throw e; lastErr = String(e && e.message || e); r = null; j = null; }
+    if (j && !j.pending) break;
+    if (j && j.pending) $('#lqueue').textContent = t('stillWorking');
+    await new Promise(x => setTimeout(x, k < 2 ? 2000 : 5000));
+  }
+  if (!j) { post('/api/fail', {kind: 'network', source: input.slice(0, 200), detail: lastErr}); return {error: 'generic', j: {}}; }
+  if (!r.ok || j.error || !j.result || !j.id) { if (!['limit', 'no_transcript', 'too_short', 'empty', 'url_failed'].includes(j.error)) post('/api/fail', {kind: j.error || 'bad', source: input.slice(0, 200), detail: (j.detail || '') + ' status ' + (r && r.status)}); return {error: j.error || 'generic', j}; }
   if (me && !me.admin && typeof j.remaining === 'number') me.remaining = j.remaining;
   return {j};
 }
