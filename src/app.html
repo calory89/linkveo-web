@@ -1079,7 +1079,7 @@ function renderResult(d){
         <h2>${esc(d.title || r.title)}</h2>
         <div class="rmeta">${vid ? `<a href="${esc(d.source_url)}" target="_blank" rel="noopener">▶ YouTube</a>` : web ? `<a href="${esc(web)}" target="_blank" rel="noopener">🌐 ${esc(host)}</a>` : ''}${d.author && !web ? `<span>${esc(t('byAuthor')(d.author))}</span>` : ''}<span>${esc(date)}</span><span>${esc((d._showTr ? d._tr.lang : d.lang || 'es').toUpperCase())}</span></div>
       </div>
-      <div class="score ${sc}"><b>${r.actionability}/10</b><span>${t('useful')}</span></div>
+      ${d.score != null ? `<a class="score ${sc}" href="${esc(d.ranking || '/' + lang + '/ranking')}" style="text-decoration:none" title="Ranking"><b>${Number(d.score).toFixed(1).replace('.', lang === 'es' ? ',' : '.')}</b><span>/100 🏆</span></a>` : `<div class="score ${sc}"><b>${r.actionability}/10</b><span>${t('useful')}</span></div>`}
     </div>
     ${d.truncated ? `<div class="note">ℹ️ ${t('truncated')}</div>` : ''}
     ${typeof d.cost_usd === 'number' ? `<div class="costnote">💶 ${t('thisCost')('$' + d.cost_usd.toFixed(4))}</div>` : ''}
@@ -1793,6 +1793,7 @@ async function renderExplore(){
   document.title = t('exploreT') + ' · Linkveo';
   const el = $('#explore');
   el.innerHTML = `<h2 class="today-h">🔎 ${t('exploreT')}</h2><p class="hint" style="margin:0 0 12px">${t('exploreD')}</p>
+    <a class="artlink" href="/${lang}/ranking">🏆 ${lang === 'es' ? 'Ranking: los vídeos más útiles de emprendimiento y desarrollo personal' : 'Ranking: the most useful entrepreneurship and growth videos'} →</a>
     <div class="lsearch"><input id="xq" type="search" placeholder="${t('xSearch')}" value="${esc(xQ)}"></div>
     <div class="ltags">${[['week', t('xWeek')], ['top', t('xTop')], ['new', t('xNew')]].map(([k, l]) => `<button type="button" data-xs="${k}" class="${k === xSort ? 'on' : ''}">${l}</button>`).join('')}</div>
     <div class="xgrid" id="xgrid">${'<div class="skel" style="height:190px"></div>'.repeat(6)}</div>`;

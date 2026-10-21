@@ -42,5 +42,9 @@ CREATE TABLE IF NOT EXISTS events (day TEXT NOT NULL, device TEXT NOT NULL, ev T
 ALTER TABLE summaries ADD COLUMN slug TEXT;          -- /es/resumen/:slug  /en/summary/:slug
 ALTER TABLE summaries ADD COLUMN article_json TEXT;  -- artículo tipo resumen de libro
 ALTER TABLE summaries ADD COLUMN topic TEXT;         -- tema (productivity, money, business...)
+ALTER TABLE summaries ADD COLUMN score REAL;         -- nota Linkveo 0-100 (5 criterios de 0 a 20)
+ALTER TABLE summaries ADD COLUMN score_json TEXT;    -- desglose + veredicto
+ALTER TABLE summaries ADD COLUMN rank_cat TEXT;      -- biz | grow | other
+CREATE INDEX IF NOT EXISTS idx_rank ON summaries(rank_cat, lang, score);
 CREATE UNIQUE INDEX IF NOT EXISTS idx_sum_slug ON summaries(slug);
 CREATE INDEX IF NOT EXISTS idx_sum_topic ON summaries(topic, lang);
