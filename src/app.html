@@ -656,8 +656,11 @@ function updateInput(){
   }, 250);
 }
 
+const VER = '__VER__';
 async function loadMe(){
-  try { const r = await fetch('/api/me', {headers: hdrs()}); me = await r.json(); } catch { me = null; }
+  try { const r = await fetch('/api/me', {headers: hdrs(), cache: 'no-store'}); me = await r.json(); } catch { me = null; }
+  // pestaña abierta con una versión vieja: recarga sola cuando no está trabajando
+  if (me && me.v && me.v !== VER && !busy && !sessionStorage.getItem('lv_rl_' + me.v)) { try { sessionStorage.setItem('lv_rl_' + me.v, '1'); } catch {} location.reload(); return; }
   renderQuota();
 }
 
@@ -747,7 +750,7 @@ async function go(){
     let r, j;
     try { [r, j] = await call(); }
     catch (e) { if (e && e.name === 'AbortError') throw e; await new Promise(x => setTimeout(x, 1500)); [r, j] = await call().catch(err => { if (err && err.name === 'AbortError') throw err; return [{ok: false}, {error: 'generic'}]; }); }
-    if (!r.ok || j.error || !j.result) {
+    if (!r.ok || j.error || !j.result || !j.id) {
       if (j.error === 'limit' && me) { me.remaining = 0; me.reset_at = j.reset_at || me.reset_at; }
       showErr(j.error || 'generic', j);
       if (j.error === 'no_transcript') $('#help').open = true;
@@ -947,8 +950,10 @@ function downloadIcs(d){
 }
 
 // ---------- biblioteca (historial guardado en este navegador) ----------
-const libGet = () => store.get('lv_hist', []);
+const okId = id => typeof id === 'string' && /^[A-Za-z0-9]{6,20}$/.test(id);
+const libGet = () => store.get('lv_hist', []).filter(x => x && okId(x.id));
 function addHist(j, top = true){
+  if (!j || !okId(j.id)) return;
   const h = libGet(); const old = h.find(x => x.id === j.id);
   const vid = j.source_url ? ytId(j.source_url) : (old && old.vid) || null;
   const item = Object.assign({pct: 0, at: Date.now()}, old || {}, {id: j.id, title: j.title || (old && old.title) || 'Linkveo', vid});
@@ -1144,6 +1149,7 @@ async function route(){
   const p = location.pathname;
   hideErr();
   $('#loading2').classList.remove('show');
+  if (p.startsWith('/s/') && !okId(p.slice(3))) { history.replaceState(null, '', '/'); return route(); }
   if (p.startsWith('/s/')) {
     const id = p.slice(3);
     if (current && current.id === id) return show(current);
@@ -1231,12 +1237,14 @@ $('#libInstall').addEventListener('click', async () => {
   else sheet(`<h3>⬇ ${t('install')}</h3><p>${t('iosInstall')}</p>`);
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !busy) loadMe(); });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
 {
   const q = new URLSearchParams(location.search), lib = q.get('lib');
   if (lib) { history.replaceState(null, '', '/'); importLib(lib.split(',').slice(0, 60)); }
   if (location.hash === '#lib') setTimeout(() => { const l = $('#lib'); if (l) l.scrollIntoView({block: 'start'}); }, 300);
 }
+try { store.set('lv_hist', libGet()); } catch {}
 applyTheme();
 applyLang();
 loadMe();

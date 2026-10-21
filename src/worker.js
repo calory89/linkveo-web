@@ -132,9 +132,9 @@ async function api(req, env, url) {
   if (p === "/api/me" && req.method === "GET") {
     const id = await identity(req, env);
     const limit = Number(env.DAILY_LIMIT || 1);
-    if (admin) return withDevice(req, json({ admin: true, limit: null, remaining: null }), id);
+    if (admin) return withDevice(req, json({ admin: true, limit: null, remaining: null, v: "__VER__" }), id);
     const used = await usedToday(env, id);
-    return withDevice(req, json({ admin: false, limit, remaining: Math.max(0, limit - used), reset_at: resetAt() }), id);
+    return withDevice(req, json({ admin: false, limit, remaining: Math.max(0, limit - used), reset_at: resetAt(), v: "__VER__" }), id);
   }
 
   // Título y miniatura de un vídeo para la vista previa

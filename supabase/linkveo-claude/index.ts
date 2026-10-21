@@ -95,6 +95,35 @@ async function scrapingbee(id: string, lang: string, log: string[]): Promise<str
   return null;
 }
 
+// Último respaldo: Supadata (transcribe con IA vídeos SIN subtítulos). Solo si Carlos pone SUPADATA_API_KEY en los secretos.
+async function supadata(id: string, lang: string, log: string[]): Promise<string | null> {
+  const key = Deno.env.get("SUPADATA_API_KEY");
+  if (!key) { log.push("supadata: no key"); return null; }
+  const H = { "x-api-key": key.trim() };
+  try {
+    const u = "https://api.supadata.ai/v1/transcript?text=true&mode=auto&lang=" + lang + "&url=" + encodeURIComponent("https://www.youtube.com/watch?v=" + id);
+    let r = await fetch(u, { headers: H });
+    // deno-lint-ignore no-explicit-any
+    let j: any = await r.json().catch(() => ({}));
+    log.push("supadata: " + r.status + " " + JSON.stringify(j).slice(0, 120));
+    if (r.status === 202 && j.jobId) {
+      const t0 = Date.now();
+      while (Date.now() - t0 < 130000) {
+        await new Promise((x) => setTimeout(x, 4000));
+        r = await fetch("https://api.supadata.ai/v1/transcript/" + j.jobId, { headers: H });
+        // deno-lint-ignore no-explicit-any
+        const k: any = await r.json().catch(() => ({}));
+        if (k.status === "completed") { j = k; break; }
+        if (k.status === "failed") { log.push("supadata job failed"); return null; }
+      }
+    }
+    const c = j.content;
+    // deno-lint-ignore no-explicit-any
+    const text = (typeof c === "string" ? c : Array.isArray(c) ? c.map((x: any) => x.text).join(" ") : "").replace(/\s+/g, " ").trim();
+    return text.length > 50 ? text : null;
+  } catch (e) { log.push("supadata error " + (e as Error).message); return null; }
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
   if (req.method !== "POST") return json({ error: "method" }, 405);
@@ -144,6 +173,7 @@ Deno.serve(async (req) => {
       const r = await scrapingbee(vid, lang, log);
       if (r) text = r;
     }
+    if (!text) text = await supadata(vid, lang, log);
     return json({ text, log });
   }
 

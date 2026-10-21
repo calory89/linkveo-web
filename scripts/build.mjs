@@ -7,7 +7,9 @@ const png = (name) => {
   const u = new URL(`../assets/${name}`, import.meta.url);
   return JSON.stringify(existsSync(u) ? readFileSync(u).toString("base64") : "");
 };
-js = js.replace("__HTML__", () => JSON.stringify(html))
+const ver = new Date().toISOString().replace(/\D/g, "").slice(0, 12);
+js = js.replace("__HTML__", () => JSON.stringify(html.replaceAll("__VER__", ver)))
+  .replaceAll("__VER__", ver)
   .replace("__OG_PNG__", () => png("og.png"))
   .replace("__ICON180_PNG__", () => png("apple-touch-icon.png"))
   .replace("__ICON192_PNG__", () => png("icon-192.png"))
