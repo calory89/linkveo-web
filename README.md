@@ -27,3 +27,13 @@ Pega un enlace de YouTube o un texto y Linkveo devuelve las mejores ideas, accio
 - `src/app.html`: la web (una sola página, ES/EN).
 - `src/worker.js`: API y servidor. `scripts/build.mjs` junta los dos en `dist/worker.js`.
 - `supabase/linkveo-claude/index.ts`: el puente a Anthropic.
+
+## v4 (21-oct-2026)
+- App: pantalla Hoy (/hoy), barra inferior en móvil, bienvenida de 3 pasos, ajustes (objetivos, hora, letra, borrar/exportar datos), atajos de teclado.
+- Entrada: vídeos, webs/artículos por URL, PDF o .txt (pdf.js), varios enlaces a la vez, compartir desde el móvil (share_target /share).
+- Caché: mismo vídeo, misma web o mismo texto (hash) = al instante y gratis. Si existe en el otro idioma se traduce (Haiku, ~$0.002) en vez de resumir de nuevo.
+- Antes de resumir: /api/check dice si ya está resumido y si el vídeo tiene subtítulos.
+- Resultado: minutos clicables ([m:ss] en la transcripción), chat con el vídeo (/api/ask), tarjetas de repaso, traducir, escuchar (voz del navegador), imagen para historias, notas, modo foco, pasar a mañana, deslizar para completar, confeti, glosario, recursos, valoración, LinkedIn, Markdown, insertar (/embed/:id).
+- Biblioteca: buscar, ordenar, etiquetas por área, guardados, exportar Markdown, deshacer al quitar. Plan maestro con IA (/plan?ids=, /api/master).
+- Explorar (/explorar, /api/explore): top de la semana, top, nuevos. Vistas y valoraciones en D1.
+- Admin: fallos (tabla fails), activos y retención D1/D7 (tabla events).

@@ -14,17 +14,27 @@ CREATE TABLE IF NOT EXISTS summaries (
   in_tokens INTEGER,
   out_tokens INTEGER,
   cost_usd REAL,
-  ms INTEGER
+  ms INTEGER,
+  source_text TEXT,          -- transcripción con marcas [m:ss] (para el chat con el vídeo)
+  author TEXT,               -- canal de YouTube o web de origen
+  input_hash TEXT,           -- sha256 del texto pegado (caché de textos repetidos)
+  opts TEXT,                 -- "largo|nivel", por defecto normal|normal
+  views INTEGER DEFAULT 0,
+  likes INTEGER DEFAULT 0,
+  dislikes INTEGER DEFAULT 0
 );
--- Si la tabla ya existía (v1/v2):
--- ALTER TABLE summaries ADD COLUMN in_tokens INTEGER;
--- ALTER TABLE summaries ADD COLUMN out_tokens INTEGER;
--- ALTER TABLE summaries ADD COLUMN cost_usd REAL;
--- ALTER TABLE summaries ADD COLUMN ms INTEGER;
 CREATE INDEX IF NOT EXISTS idx_summaries_created ON summaries(created_at);
+CREATE INDEX IF NOT EXISTS idx_sum_src ON summaries(source_url);
+CREATE INDEX IF NOT EXISTS idx_sum_hash ON summaries(input_hash);
 CREATE TABLE IF NOT EXISTS usage (
   day TEXT NOT NULL,
   k TEXT NOT NULL,
   n INTEGER NOT NULL DEFAULT 0,
   PRIMARY KEY (day, k)
 );
+-- Vídeos o webs que fallaron (panel de admin)
+CREATE TABLE IF NOT EXISTS fails (id INTEGER PRIMARY KEY AUTOINCREMENT, created_at TEXT, kind TEXT, source TEXT, detail TEXT, device TEXT);
+-- Resultados extra cacheados: tarjetas de repaso, traducciones, planes maestros
+CREATE TABLE IF NOT EXISTS extras (k TEXT PRIMARY KEY, created_at TEXT, json TEXT);
+-- Un evento por dispositivo y día (retención D1/D7)
+CREATE TABLE IF NOT EXISTS events (day TEXT NOT NULL, device TEXT NOT NULL, ev TEXT NOT NULL, PRIMARY KEY (day, device, ev));
