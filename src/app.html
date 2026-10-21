@@ -365,6 +365,7 @@ body.reading .rtools{position:sticky;top:0;background:var(--bg);padding:8px 0;z-
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:60}
 .gloss dt{font-weight:700}.gloss dd{margin:0 0 8px;color:var(--muted)}
 .res a{text-decoration:none;font-weight:600}
+.artlink{display:inline-flex;align-items:center;gap:6px;margin:0 0 10px;font-weight:700;color:var(--brand);text-decoration:none;font-size:15px}
 .kbdhelp td{padding:6px 8px;border:0}.kbdhelp kbd{background:var(--chip);border-radius:6px;padding:2px 8px;font-family:inherit;font-weight:700}
 .iconbtn{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;width:32px;height:32px;cursor:pointer;flex:none;display:grid;place-items:center;padding:0;font-size:15px}
 @media(max-width:640px){
@@ -422,7 +423,7 @@ body.reading .rtools{position:sticky;top:0;background:var(--bg);padding:8px 0;z-
       <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#14532d"/><path d="M21 17.5v29a2 2 0 0 0 3 1.7l23-14.5a2 2 0 0 0 0-3.4L24 15.8a2 2 0 0 0-3 1.7z" fill="#fde68a"/><path d="M50 8l1.9 5.1L57 15l-5.1 1.9L50 22l-1.9-5.1L43 15l5.1-1.9z" fill="#86efac"/></svg>
       linkveo
     </a>
-    <nav class="topnav" aria-label="Menú"><a href="/hoy" data-nav data-tab="today">⚡ <span data-i18n="navToday"></span></a><a href="/explorar" data-nav data-tab="explore">🔎 <span data-i18n="navExplore"></span></a></nav>
+    <nav class="topnav" aria-label="Menú"><a href="/hoy" data-nav data-tab="today">⚡ <span data-i18n="navToday"></span></a><a href="/explorar" data-nav data-tab="explore">🔎 <span data-i18n="navExplore"></span></a><a href="/es/resumenes" id="navSum">📚 <span data-i18n="navSum"></span></a></nav>
     <div class="hright">
       <span class="pill" id="quota" aria-live="polite"></span>
       <button class="iconbtn" id="settings" type="button" aria-label="Ajustes">⚙️</button>
@@ -548,7 +549,7 @@ body.reading .rtools{position:sticky;top:0;background:var(--bg);padding:8px 0;z-
   <footer>
     <p data-i18n="foot"></p>
     <p data-i18n="privacy"></p>
-    <p><a href="/explorar" data-nav data-i18n="navExplore"></a> · <a href="/hoy" data-nav data-i18n="navToday"></a></p>
+    <p><a href="/explorar" data-nav data-i18n="navExplore"></a> · <a href="/hoy" data-nav data-i18n="navToday"></a> · <a href="/es/resumenes">Resúmenes</a> · <a href="/en/summaries">Summaries</a></p>
     <p id="adminLink" class="hidden"><a href="/admin" data-nav>admin</a></p>
   </footer>
 </div>
@@ -706,6 +707,7 @@ const T = {
 };
 
 Object.assign(T.es, {
+  readArticle: 'Leer el resumen completo, como un libro', navSum: 'Resúmenes',
   navHome: 'Inicio', navToday: 'Hoy', navNew: 'Nuevo', navLib: 'Biblioteca', navExplore: 'Explorar', navSet: 'Ajustes',
   fileBtn: 'PDF o archivo', fileReading: 'Leyendo el archivo…', fileFail: 'No he podido leer ese archivo. Prueba a copiar y pegar el texto.', fileOk: n => 'Archivo leído: ' + n.toLocaleString('es-ES') + ' caracteres',
   web: '🌐 Enlace a una web o artículo', multi: n => '🎬 ' + n + ' enlaces: se resumen uno detrás de otro',
@@ -739,6 +741,7 @@ Object.assign(T.es, {
   sFails: 'fallos hoy', sDau: 'activos hoy / 7 días', sRet: 'vuelven día 1 / día 7', failsT: 'Últimos fallos',
 });
 Object.assign(T.en, {
+  readArticle: 'Read the full book-style summary', navSum: 'Summaries',
   navHome: 'Home', navToday: 'Today', navNew: 'New', navLib: 'Library', navExplore: 'Explore', navSet: 'Settings',
   fileBtn: 'PDF or file', fileReading: 'Reading the file…', fileFail: 'Could not read that file. Try copying and pasting the text.', fileOk: n => 'File read: ' + n.toLocaleString('en-US') + ' characters',
   web: '🌐 Link to a website or article', multi: n => '🎬 ' + n + ' links: summarized one after another',
@@ -812,6 +815,7 @@ function applyLang(){
   $('#helpSteps').innerHTML = t('help').map(x => `<li>${esc(x)}</li>`).join('');
   if (!current) document.title = t('homeTitle');
   renderChips(); renderQuota(); updateInput(); renderHist(); renderFaq();
+  { const ns = $('#navSum'); if (ns) ns.href = lang === 'en' ? '/en/summaries' : '/es/resumenes'; }
   if (inspoData && inspoData.lang !== lang) { inspoData = null; renderRecent(); }
   if (lastErr) showErr(lastErr.code, lastErr.extra);
   if (current) renderResult(current);
@@ -1073,6 +1077,7 @@ function renderResult(d){
     ${d.truncated ? `<div class="note">ℹ️ ${t('truncated')}</div>` : ''}
     ${typeof d.cost_usd === 'number' ? `<div class="costnote">💶 ${t('thisCost')('$' + d.cost_usd.toFixed(4))}</div>` : ''}
     <div class="tldr">${esc(r.tldr)}</div>
+    ${d.article ? `<a class="artlink" href="${esc(d.article)}">📖 ${t('readArticle')} →</a>` : ''}
     <div class="rtools">
       <button type="button" id="tListen">${speaking ? t('tStop') : t('tListen')}</button>
       <button type="button" data-goto="s-chat">${t('tAsk')}</button>

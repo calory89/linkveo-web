@@ -37,3 +37,12 @@ Pega un enlace de YouTube o un texto y Linkveo devuelve las mejores ideas, accio
 - Biblioteca: buscar, ordenar, etiquetas por área, guardados, exportar Markdown, deshacer al quitar. Plan maestro con IA (/plan?ids=, /api/master).
 - Explorar (/explorar, /api/explore): top de la semana, top, nuevos. Vistas y valoraciones en D1.
 - Admin: fallos (tabla fails), activos y retención D1/D7 (tabla events).
+
+## v5 SEO (21-oct-2026)
+- Cada resumen público (vídeo de YouTube o web; los textos pegados nunca se publican) genera en segundo plano un artículo tipo resumen de libro en su idioma: `/es/resumen/:slug` y `/en/summary/:slug`.
+- Una sola página por fuente e idioma (no se repiten). Si alguien lo pide en otro idioma, se traduce el resumen y se crea su página en ese idioma, enlazadas con hreflang.
+- Página servida desde el servidor (Google la lee sin JS): H1, lead, ideas clave en 1 minuto, índice, capítulos con negritas, cita, minutos clicables que abren el vídeo en ese punto, checklist "Ponlo en práctica" con progreso, plan de 7 días, glosario, para quién es, FAQ, compartir, relacionados del mismo tema, CTA al plan interactivo.
+- JSON-LD Article + FAQPage + BreadcrumbList, canonical, og:image con la miniatura del vídeo. /s/:id apunta su canonical al artículo.
+- Temas: `/es/temas/:tema`, `/en/topics/:topic` (11 temas) e índices `/es/resumenes`, `/en/summaries`. Sitemap con todo y hreflang.
+- Estilo: prompt de editor humano (sin muletillas de IA, sin rayas, negritas solo en lo clave), con comprobación de idioma y reintento.
+- Coste: Haiku ~$0.002 por artículo (Sonnet si lo crea el admin). Backfill: `GET /api/admin/articles?n=2` (admin), `&fixlang=1` regenera los de idioma equivocado.

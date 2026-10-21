@@ -38,3 +38,9 @@ CREATE TABLE IF NOT EXISTS fails (id INTEGER PRIMARY KEY AUTOINCREMENT, created_
 CREATE TABLE IF NOT EXISTS extras (k TEXT PRIMARY KEY, created_at TEXT, json TEXT);
 -- Un evento por dispositivo y día (retención D1/D7)
 CREATE TABLE IF NOT EXISTS events (day TEXT NOT NULL, device TEXT NOT NULL, ev TEXT NOT NULL, PRIMARY KEY (day, device, ev));
+-- SEO (v5): página-artículo por resumen público
+ALTER TABLE summaries ADD COLUMN slug TEXT;          -- /es/resumen/:slug  /en/summary/:slug
+ALTER TABLE summaries ADD COLUMN article_json TEXT;  -- artículo tipo resumen de libro
+ALTER TABLE summaries ADD COLUMN topic TEXT;         -- tema (productivity, money, business...)
+CREATE UNIQUE INDEX IF NOT EXISTS idx_sum_slug ON summaries(slug);
+CREATE INDEX IF NOT EXISTS idx_sum_topic ON summaries(topic, lang);
