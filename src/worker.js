@@ -361,6 +361,14 @@ async function api(req, env, url, ctx) {
     return json({ out, left: left.n });
   }
 
+  if (p === "/api/admin/mailtest" && req.method === "GET") {
+    if (!admin) return json({ error: "forbidden" }, 403);
+    const r = await fetch(EMAIL_URL, { method: "POST", headers: { "content-type": "application/json", "x-lv-secret": env.PROXY_SECRET || "" }, body: JSON.stringify({ action: "ping" }) });
+    let send = null;
+    if (url.searchParams.get("to")) { const u = await env.DB.prepare("SELECT * FROM users WHERE handle = ?").bind(url.searchParams.get("to")).first(); send = await sendAuthEmail(env, ctx, u, "login", req); }
+    return json({ status: r.status, body: (await r.text()).slice(0, 300), send, lastMail });
+  }
+
   if (p === "/api/admin/score" && req.method === "GET") {
     if (!admin) return json({ error: "forbidden" }, 403);
     const n = Math.min(8, Number(url.searchParams.get("n")) || 4);
@@ -1150,6 +1158,7 @@ const okEmail = (x) => { const e = String(x || "").trim().toLowerCase(); return 
 const EMAIL_URL = "https://oykcsmextclpdnugixqz.supabase.co/functions/v1/linkveo-email";
 
 // Email de confirmar cuenta o de entrar (Brevo, remitente hola@linkveo.com)
+let lastMail = "";
 async function sendAuthEmail(env, ctx, u, kind, req, lang0) {
   try {
     const tk = randomId(32);
@@ -1180,9 +1189,10 @@ async function sendAuthEmail(env, ctx, u, kind, req, lang0) {
 </div></body></html>`;
     const text = `${es ? "Hola" : "Hi"} ${u.name || u.handle}\n\n${lead.replace(/<[^>]+>/g, "")}\n\n${btn}: ${link}\n`;
     const r = await fetch(EMAIL_URL, { method: "POST", headers: { "content-type": "application/json", "x-lv-secret": env.PROXY_SECRET || "" }, body: JSON.stringify({ to: u.email, name: u.name, subject, html, text, tag: kind }) });
-    if (!r.ok) { await logFail(env, "email", kind, (await r.text()).slice(0, 200), null); return false; }
+    const rt = await r.text(); lastMail = r.status + " " + rt.slice(0, 300);
+    if (!r.ok) { await logFail(env, "email", kind, rt.slice(0, 200), null); return false; }
     return true;
-  } catch (e) { await logFail(env, "email", kind, String(e.message || e).slice(0, 200), null).catch(() => {}); return false; }
+  } catch (e) { lastMail = "ERR " + String(e.message || e).slice(0, 300); await logFail(env, "email", kind, String(e.message || e).slice(0, 200), null).catch(() => {}); return false; }
 }
 
 // Páginas /@usuario y /i/usuario: la app, con título y vista previa para compartir
