@@ -404,7 +404,7 @@ details.opts summary::-webkit-details-marker{display:none}
 .undo.show{display:flex}
 .undo button{border:0;background:var(--accent);color:#1c1917;border-radius:999px;padding:7px 13px;font-weight:700;cursor:pointer}
 .xgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.xmeta{font-size:12px;color:var(--muted);padding:0 12px 12px;display:flex;gap:8px;flex-wrap:wrap}
+.xmeta{font-size:12px;color:var(--muted);padding:0 12px 12px;display:flex;gap:8px;flex-wrap:wrap}.xsc{font-weight:700;color:var(--ink)}
 .skel{background:linear-gradient(90deg,var(--chip),var(--soft),var(--chip));background-size:200% 100%;animation:sk 1.2s infinite;border-radius:12px}
 @keyframes sk{to{background-position:-200% 0}}
 .onb .step{display:none}.onb .step.on{display:block}
@@ -773,7 +773,7 @@ Object.assign(T.es, {
   web: '🌐 Enlace a una web o artículo', multi: n => '🎬 ' + n + ' enlaces: se resumen uno detrás de otro',
   optsT: '⚙️ Opciones del resumen', lenT: 'Largo:', lvlT: 'Nivel:', len_short: '⚡ Rápido', len_normal: 'Normal', len_deep: '📚 Completo', lvl_easy: '🧒 Fácil', lvl_normal: 'Normal', lvl_expert: '🎓 Experto',
   bCached: '⚡ Ya resumido: sale al instante y gratis', bCaps: m => '✓ Tiene subtítulos' + (m ? ' · ' + m + ' min' : ''), bNoCaps: '⚠️ Este vídeo no tiene subtítulos. Pega la transcripción o prueba igual.', bOther: '⚡ Ya resumido en otro idioma: te lo traducimos en segundos',
-  goCached: 'Abrir al instante ⚡', cachedToast: '⚡ Ya estaba resumido: al instante y sin gastar tu resumen del día', trToast: '⚡ Ya estaba resumido en otro idioma: traducido sin gastar tu resumen del día',
+  goCached: 'Abrir al instante ⚡', cachedToast: '⚡ Ya estaba resumido: al instante y gratis, no gasta tus resúmenes', trToast: '⚡ Ya estaba resumido en otro idioma: traducido gratis, no gasta tus resúmenes',
   e_url_failed: 'No he podido leer esa web (puede que bloquee lecturas automáticas). Copia el texto y pégalo aquí.',
   e_ask_limit: 'Has llegado al máximo de preguntas por hoy. Vuelve mañana.', e_need_two: 'Elige al menos 2 resúmenes.',
   queue: (i, n) => 'Resumiendo ' + i + ' de ' + n + '…',
@@ -807,7 +807,7 @@ Object.assign(T.en, {
   web: '🌐 Link to a website or article', multi: n => '🎬 ' + n + ' links: summarized one after another',
   optsT: '⚙️ Summary options', lenT: 'Length:', lvlT: 'Level:', len_short: '⚡ Quick', len_normal: 'Normal', len_deep: '📚 Complete', lvl_easy: '🧒 Simple', lvl_normal: 'Normal', lvl_expert: '🎓 Expert',
   bCached: '⚡ Already summarized: instant and free', bCaps: m => '✓ Has captions' + (m ? ' · ' + m + ' min' : ''), bNoCaps: '⚠️ This video has no captions. Paste the transcript or try anyway.', bOther: '⚡ Already summarized in another language: translated in seconds',
-  goCached: 'Open instantly ⚡', cachedToast: '⚡ Already summarized: instant, and your daily summary is not used', trToast: '⚡ Already summarized in another language: translated without using your daily summary',
+  goCached: 'Open instantly ⚡', cachedToast: '⚡ Already summarized: instant and free, it does not use your summaries', trToast: '⚡ Already summarized in another language: translated for free, it does not use your summaries',
   e_url_failed: 'Could not read that website (it may block automated reading). Copy the text and paste it here.',
   e_ask_limit: 'You reached today\'s question limit. Come back tomorrow.', e_need_two: 'Pick at least 2 summaries.',
   queue: (i, n) => 'Summarizing ' + i + ' of ' + n + '…',
@@ -903,7 +903,8 @@ function renderQuota(){
   if (!me) { q.textContent = ''; q.className = 'pill'; $('#limitNote').textContent = ''; }
   else if (me.admin) { q.textContent = t('admin'); q.className = 'pill admin'; $('#limitNote').textContent = ''; }
   else {
-    q.textContent = (me.user && me.user.pro ? 'PRO · ' : '') + t('free')(me.remaining);
+    q.textContent = matchMedia('(max-width:560px)').matches ? (me.user && me.user.pro ? '⭐ ' : '') + me.remaining + ' ' + t('freeS') : (me.user && me.user.pro ? 'PRO · ' : '') + t('free')(me.remaining);
+    q.title = t('free')(me.remaining);
     q.className = 'pill' + (me.remaining > 0 ? '' : ' out');
     $('#limitNote').textContent = me.remaining > 0 ? '' : t('resetIn')(resetTime(me.reset_at));
   }
@@ -1013,14 +1014,15 @@ const VER = '__VER__';
 async function loadMe(){
   try { const r = await fetch('/api/me', {headers: hdrs(), cache: 'no-store'}); me = await r.json(); } catch { me = null; }
   // pestaña abierta con una versión vieja: recarga sola cuando no está trabajando
-  if (me && me.v && me.v !== VER && !busy && !sessionStorage.getItem('lv_rl_' + me.v)) { try { sessionStorage.setItem('lv_rl_' + me.v, '1'); } catch {} location.reload(); return; }
+  if (me && me.v && me.v !== VER && !busy && !window.__auth && !sessionStorage.getItem('lv_rl_' + me.v)) { try { sessionStorage.setItem('lv_rl_' + me.v, '1'); } catch {} location.reload(); return; }
   renderQuota();
 }
 
 // ---------- errores ----------
 function showErr(code, extra){
   lastErr = {code, extra};
-  const msg = t('e_' + code) || t('e_generic');
+  let msg = t('e_' + code) || t('e_generic');
+  if (code === 'limit' && me && me.limit) msg = msg.replace(/\b3\b/, me.limit) + (me.user ? '' : ' ' + t('limitJoin'));
   const reset = (extra && extra.reset_at) || (me && me.reset_at);
   $('#errMsg').textContent = code === 'limit' && reset ? msg + ' ' + t('resetIn')(resetTime(reset)) + '.' : msg;
   const acts = [];
@@ -1100,6 +1102,19 @@ function show(data){
   renderResult(data);
   window.scrollTo({top: 0});
   document.title = (data.title || 'Linkveo') + ' · Linkveo';
+  hydrate(data, 0);
+}
+// completa nota 0-100, ranking, artículo y "visible en tu perfil" (la nota de un resumen nuevo llega unos segundos después)
+async function hydrate(d, n){
+  if (!d || !d.id || (d.score != null && d.mine !== undefined && n > 0)) return;
+  try {
+    const j = await (await fetch('/api/s/' + encodeURIComponent(d.id), {cache: 'no-store'})).json();
+    if (!current || current.id !== d.id || j.error) return;
+    let changed = false;
+    for (const k of ['score', 'ranking', 'article', 'mine']) if (j[k] !== undefined && JSON.stringify(j[k]) !== JSON.stringify(d[k])) { d[k] = j[k]; changed = true; }
+    if (changed) { const y = window.scrollY; renderResult(d); window.scrollTo(0, y); }
+    if ((d.score == null || !d.article) && n < 3) setTimeout(() => hydrate(d, n + 1), [8000, 20000, 45000][n]);
+  } catch {}
 }
 
 // 0 = el día que se creó (el plan empieza al día siguiente)
@@ -1823,7 +1838,7 @@ async function renderExplore(){
     let j; try { j = await (await fetch(`/api/explore?lang=${lang}&sort=${xSort}&q=${encodeURIComponent(xQ)}`)).json(); } catch { j = {items: []}; }
     let items = j.items || [];
     if (!items.length && xSort === 'week' && !xQ) { try { items = (await (await fetch(`/api/explore?lang=${lang}&sort=top`)).json()).items || []; } catch {} }
-    $('#xgrid').innerHTML = items.length ? items.map(x => `<a class="rcard" href="/s/${esc(x.id)}" data-nav>${x.vid ? `<img loading="lazy" src="https://i.ytimg.com/vi/${esc(x.vid)}/mqdefault.jpg" alt="">` : ''}<b>${esc(x.title)}</b><span>${esc(x.tldr || '')}</span><div class="xmeta">${x.author ? `<span>${esc(x.author)}</span>` : ''}<span>⭐ ${x.score || '-'}/10</span>${x.views ? `<span>👁 ${x.views}</span>` : ''}${x.likes ? `<span>👍 ${x.likes}</span>` : ''}</div></a>`).join('') : `<p class="hint">${t('xNone')}</p>`;
+    $('#xgrid').innerHTML = items.length ? items.map(x => `<a class="rcard" href="/s/${esc(x.id)}" data-nav>${x.vid ? `<img loading="lazy" src="https://i.ytimg.com/vi/${esc(x.vid)}/mqdefault.jpg" alt="">` : ''}<b>${esc(x.title)}</b><span>${esc(x.tldr || '')}</span><div class="xmeta">${x.author ? `<span>${esc(x.author)}</span>` : ''}${x.lv != null ? `<span class="xsc">🏆 ${Number(x.lv).toFixed(1).replace('.', lang === 'es' ? ',' : '.')}</span>` : `<span>⭐ ${x.score || '-'}/10</span>`}${x.views ? `<span>👁 ${x.views}</span>` : ''}${x.likes ? `<span>👍 ${x.likes}</span>` : ''}</div></a>`).join('') : `<p class="hint">${t('xNone')}</p>`;
   };
   loadX();
 }
@@ -1993,7 +2008,7 @@ Object.assign(T.es, {
   acNew: 'Cambiar enlace', acSave: 'Guardar', acOut: 'Salir de esta cuenta', acSaved: 'Guardado', loginOk: n => 'Has entrado como @' + n, loginBad: 'Ese enlace de acceso no vale.',
   shOn: '👥 Visible para tus seguidores', shOff: '🔒 Oculto en tu perfil', shToastOn: 'Ahora lo ven tus seguidores', shToastOff: 'Oculto de tu perfil',
   bio: 'Sobre ti (opcional)', loginT: 'Entrando…', profileT: h => '@' + h + ' · Linkveo',
-  suIn: n => '¡Ya estás dentro, ' + n + '!', suEmail2: 'Tu email', suHandleD: 'Tu página pública. Se rellena sola con tu nombre.', suNeedName: 'Escribe tu nombre.', suNeedEmail: 'Escribe un email válido.',
+  freeS: 'gratis', limitJoin: 'Crea tu perfil gratis para guardar tus resúmenes y ver los de tus amigos.', suIn: n => '¡Ya estás dentro, ' + n + '!', suEmail2: 'Tu email', suHandleD: 'Tu página pública. Se rellena sola con tu nombre.', suNeedName: 'Escribe tu nombre.', suNeedEmail: 'Escribe un email válido.',
   suWorking: 'Un momento…', suHave: '¿Ya tienes cuenta?', suLoginB: 'Entra con tu email', suEmailTaken: 'Ese email ya tiene cuenta.',
   suYour: 'Tu perfil:', suMail: e => 'Te hemos enviado un email a <b>' + e + '</b> para confirmar tu cuenta.', suMailPro: e => 'Te hemos enviado un email a <b>' + e + '</b>. Confírmalo para activar tu <b>PRO de por vida</b>.',
   openMail: a => 'Abrir ' + a, goFriends: 'Ir a Amigos', suSpam: '¿No te llega? Mira en spam o promociones.',
@@ -2027,7 +2042,7 @@ Object.assign(T.en, {
   acNew: 'Change link', acSave: 'Save', acOut: 'Sign out here', acSaved: 'Saved', loginOk: n => 'Signed in as @' + n, loginBad: 'That sign-in link is not valid.',
   shOn: '👥 Visible to your followers', shOff: '🔒 Hidden from your profile', shToastOn: 'Your followers can see it now', shToastOff: 'Hidden from your profile',
   bio: 'About you (optional)', loginT: 'Signing in…', profileT: h => '@' + h + ' · Linkveo',
-  suIn: n => 'You are in, ' + n + '!', suEmail2: 'Your email', suHandleD: 'Your public page. It fills in from your name.', suNeedName: 'Type your name.', suNeedEmail: 'Type a valid email.',
+  freeS: 'free', limitJoin: 'Create a free profile to keep your summaries and see what your friends summarize.', suIn: n => 'You are in, ' + n + '!', suEmail2: 'Your email', suHandleD: 'Your public page. It fills in from your name.', suNeedName: 'Type your name.', suNeedEmail: 'Type a valid email.',
   suWorking: 'One moment…', suHave: 'Already have an account?', suLoginB: 'Sign in with your email', suEmailTaken: 'That email already has an account.',
   suYour: 'Your profile:', suMail: e => 'We sent an email to <b>' + e + '</b> to confirm your account.', suMailPro: e => 'We sent an email to <b>' + e + '</b>. Confirm it to activate your <b>PRO for life</b>.',
   openMail: a => 'Open ' + a, goFriends: 'Go to Friends', suSpam: 'Not there? Check spam or promotions.',
@@ -2105,8 +2120,11 @@ function signupSheet(){
       if (j.error === 'email_taken') { err.innerHTML = esc(t('suEmailTaken')) + ` <button type="button" class="lnk" id="suToLogin">${t('suLoginB')}</button>`; $('#suToLogin').onclick = () => loginSheet(eI.value); return; }
       err.textContent = j.error === 'too_many' ? t('suTooMany') : j.error === 'taken' ? t('suTaken') : j.error === 'email' ? t('suNeedEmail') : t('e_generic'); return;
     }
-    store.del('lv_ref'); await loadMe();
+    store.del('lv_ref');
+    const pf = store.get('lv_pfollow', null); if (pf) { store.del('lv_pfollow'); await post('/api/follow', {handle: pf, on: true}); }
+    await loadMe();
     doneSheet(j);
+    if (location.pathname.startsWith('/@') || location.pathname === '/amigos') route();
   };
 }
 
@@ -2142,9 +2160,12 @@ function loginSheet(prefill){
 }
 
 async function doVerify(){
+  window.__auth = true;
   const tk = location.hash.slice(1); history.replaceState(null, '', '/');
   if (!/^[A-Za-z0-9]{32}$/.test(tk)) { toast(t('verBad')); return route(); }
   const j = await post('/api/verify', {token: tk});
+  window.__auth = false;
+  if (!j.ok && me && me.user) { nav('/amigos'); return; } // ya habías entrado con ese enlace
   if (!j.ok) { showView('home'); sheet(`<h3>⏰ ${t('verExpT')}</h3><p>${t('verExp')}</p><div class="opts"><button class="btn" type="button" id="vLogin">${t('liGo')}</button></div>`); $('#vLogin').onclick = () => loginSheet(''); return; }
   await loadMe(); renderAcct();
   toast(j.pro_now ? t('suOkPro') : j.kind === 'login' ? t('loginOk')(j.user.handle) : t('verOk'));
@@ -2206,7 +2227,7 @@ function suggestList(list){
 }
 function bindFollow(root){
   root.querySelectorAll('[data-follow]').forEach(b => b.onclick = async () => {
-    if (!(me && me.user)) return signupSheet();
+    if (!(me && me.user)) { store.set('lv_pfollow', b.dataset.follow); return signupSheet(); }
     const on = !b.classList.contains('on');
     b.disabled = true; const j = await post('/api/follow', {handle: b.dataset.follow, on}); b.disabled = false;
     if (j.ok) { b.classList.toggle('on', on); b.textContent = on ? t('following') : t('follow'); const c = $('#pfFol'); if (c && j.followers != null) c.textContent = j.followers; if (on && location.pathname === '/amigos') setTimeout(renderFriends, 400); }
@@ -2293,7 +2314,7 @@ function showView(v){
   const tab = p === '/amigos' || p.startsWith('/@') ? 'friends' : p === '/explorar' ? 'explore' : p === '/' && location.hash === '#lib' ? 'lib' : p === '/' ? 'home' : '';
   document.querySelectorAll('.bnav [data-tab], .topnav [data-tab]').forEach(a => a.classList.toggle('on', a.dataset.tab === tab));
 }
-function nav(path){ history.pushState(null, '', path); route(); window.scrollTo(0, 0); }
+function nav(path){ closeSheet(); history.pushState(null, '', path); route(); window.scrollTo(0, 0); }
 async function route(){
   const p = location.pathname;
   hideErr();
@@ -2353,7 +2374,7 @@ document.addEventListener('click', e => {
   const a = e.target.closest('a[data-nav]');
   if (a && selMode && a.classList.contains('litem')) { /* selección: lo gestiona más abajo */ }
   else if (a && a.origin === location.origin && !e.metaKey && !e.ctrlKey && !e.shiftKey) {
-    e.preventDefault(); history.pushState(null, '', a.pathname + a.search + a.hash); route(); if (!a.hash) window.scrollTo(0,0);
+    e.preventDefault(); closeSheet(); history.pushState(null, '', a.pathname + a.search + a.hash); route(); if (!a.hash) window.scrollTo(0,0);
     if (a.pathname === '/') setTimeout(() => $('#input').focus({preventScroll: true}), 50);
     return;
   }

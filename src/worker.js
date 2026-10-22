@@ -227,12 +227,13 @@ async function api(req, env, url, ctx) {
     if (sort === "week") where += " AND created_at >= ?", args.push(new Date(Date.now() - 7 * 864e5).toISOString());
     if (q) where += " AND (title LIKE ? OR author LIKE ?)", args.push("%" + q + "%", "%" + q + "%");
     const order = sort === "new" ? "created_at DESC" : "(COALESCE(likes,0) * 5 + COALESCE(views,0) - COALESCE(dislikes,0) * 3) DESC, created_at DESC";
-    const rows = (await env.DB.prepare(`SELECT id, title, source_url, author, views, likes, result_json, created_at FROM summaries WHERE ${where} ORDER BY ${order} LIMIT 40`).bind(...args).all()).results || [];
+    const order2 = sort === "top" ? "lv IS NULL, lv DESC, created_at DESC" : order;
+    const rows = (await env.DB.prepare(`SELECT id, title, source_url, author, views, likes, result_json, created_at, (SELECT MAX(s2.score) FROM summaries s2 WHERE s2.source_url = summaries.source_url) lv FROM summaries WHERE ${where} ORDER BY ${order2} LIMIT 40`).bind(...args).all()).results || [];
     const seen = new Set(), items = [];
     for (const r of rows) {
       if (seen.has(r.source_url)) continue; seen.add(r.source_url);
       let j; try { j = JSON.parse(r.result_json); } catch { continue; }
-      items.push({ id: r.id, title: r.title, vid: youtubeId(r.source_url || ""), author: r.author, views: r.views || 0, likes: r.likes || 0, tldr: j.tldr, score: j.actionability, at: r.created_at });
+      items.push({ id: r.id, title: r.title, vid: youtubeId(r.source_url || ""), author: r.author, views: r.views || 0, likes: r.likes || 0, tldr: j.tldr, score: j.actionability, lv: r.lv, at: r.created_at });
     }
     return json({ items }, 200, { "cache-control": "public, max-age=120" });
   }
@@ -311,6 +312,8 @@ async function api(req, env, url, ctx) {
       "SELECT id, created_at, lang, source_url, title, result_json, author, views, likes, dislikes, slug, score, score_json, rank_cat, source_text IS NOT NULL AS has_src FROM summaries WHERE id = ?"
     ).bind(m[1]).first();
     if (!row) return json({ error: "not_found" }, 404);
+    if (row.score == null && row.source_url) { const o = await env.DB.prepare("SELECT score, score_json, rank_cat FROM summaries WHERE source_url = ? AND score IS NOT NULL ORDER BY score DESC LIMIT 1").bind(row.source_url).first(); if (o) Object.assign(row, o); }
+    if (!row.slug && row.source_url) { const o = await env.DB.prepare("SELECT slug, lang FROM summaries WHERE source_url = ? AND slug IS NOT NULL AND lang = ? LIMIT 1").bind(row.source_url, row.lang).first(); if (o) row.slug = o.slug; }
     const sd = cookie(req, "lv_d");
     const mine = sd ? await env.DB.prepare("SELECT a.shared FROM acts a JOIN user_devices d ON d.user_id = a.user_id WHERE d.device = ? AND a.summary_id = ?").bind(sd, row.id).first().catch(() => null) : null;
     if (!admin && ctx) ctx.waitUntil(env.DB.prepare("UPDATE summaries SET views = COALESCE(views, 0) + 1 WHERE id = ?").bind(row.id).run().catch(() => {}));
@@ -846,8 +849,8 @@ async function scoreSummary(env, sid) {
 }
 
 async function afterCreate(env, sid) {
-  try { await makeArticle(env, sid); } catch {}
-  try { await scoreSummary(env, sid); } catch {}
+  // la nota primero (unos segundos) y el artículo a la vez: así la nota aparece casi al momento en el resumen
+  await Promise.all([scoreSummary(env, sid).catch(() => {}), makeArticle(env, sid).catch(() => {})]);
 }
 
 const fmtScore = (n, lang) => (Math.round(Number(n) * 10) / 10).toFixed(1).replace(".", lang === "es" ? "," : ".");
@@ -1419,7 +1422,7 @@ a{color:inherit}.wrap{max-width:760px;margin:0 auto;padding:0 18px}
 #bar{position:fixed;top:0;left:0;height:3px;background:var(--brand);width:0;z-index:20}
 header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 0}
 .logo{display:flex;align-items:center;gap:9px;font:700 21px Fraunces,Georgia,serif;text-decoration:none}.logo svg{width:28px;height:28px}
-nav.top{display:flex;gap:4px;flex-wrap:wrap}nav.top a{font-size:14px;font-weight:600;text-decoration:none;padding:6px 10px;border-radius:10px;color:var(--muted)}nav.top a:hover{background:var(--line);color:var(--ink)}
+nav.top{display:flex;gap:4px;flex-wrap:wrap}@media(max-width:620px){header{flex-wrap:wrap;row-gap:4px}nav.top{width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -6px}nav.top a{white-space:nowrap;padding:6px 8px}}nav.top a{font-size:14px;font-weight:600;text-decoration:none;padding:6px 10px;border-radius:10px;color:var(--muted)}nav.top a:hover{background:var(--line);color:var(--ink)}
 .crumbs{font-size:13px;color:var(--muted);margin:8px 0 6px}.crumbs a{text-decoration:none;color:var(--brand);font-weight:600}
 h1{font:700 clamp(30px,5.4vw,46px)/1.08 Fraunces,Georgia,serif;letter-spacing:-.02em;margin:6px 0 12px}
 h2{font:700 26px/1.2 Fraunces,Georgia,serif;letter-spacing:-.01em;margin:38px 0 10px;scroll-margin-top:20px}
