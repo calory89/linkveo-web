@@ -256,6 +256,43 @@ td,th{text-align:left;padding:8px 6px;border-top:1px solid var(--line);vertical-
 .inspo blockquote{margin:0;font-family:Fraunces,Georgia,serif;font-size:19px;line-height:1.35;transition:opacity .4s}
 .inspo span{display:block;font-size:12px;color:var(--muted);margin-top:8px;transition:opacity .4s}
 .inspo .fade{opacity:0}
+.acct{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;height:34px;min-width:34px;padding:0 12px;font:600 13px Inter,system-ui,sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
+.acct.in{padding:0;border:0;background:none}
+.av{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;color:#fff;font-weight:700;flex:none;font-family:Inter,system-ui,sans-serif}
+.protag{display:inline-block;margin-left:6px;font:800 10px/1 Inter,sans-serif;letter-spacing:.06em;background:#fde68a;color:#1c1917;padding:3px 6px;border-radius:6px;vertical-align:middle}
+.ulink{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);min-width:0}
+.ulink span{display:flex;flex-direction:column;min-width:0}.ulink b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ulink small{font-size:12px;color:var(--muted)}
+.ulink span b+.protag{margin:2px 0 0;align-self:flex-start}
+.feed{display:grid;gap:12px;margin:14px 0}
+.fitem{border:1px solid var(--line);border-radius:16px;background:var(--card);padding:14px;position:relative}
+.fhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.fago{font-size:12px;color:var(--muted);white-space:nowrap}
+.fbody{display:grid;grid-template-columns:168px 1fr;gap:14px;text-decoration:none;color:var(--ink)}
+.fthumb{position:relative;display:block}.fthumb img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;display:block;background:var(--chip)}
+.fscore{position:absolute;right:6px;bottom:6px;background:rgba(0,0,0,.75);color:#fde68a;font:700 13px Inter,sans-serif;padding:3px 7px;border-radius:8px}
+.ftxt{display:flex;flex-direction:column;gap:4px;min-width:0}.ftxt b{font-size:16px;line-height:1.3}.ftxt small{font-size:12px;color:var(--muted)}.ftxt span{font-size:14px;color:var(--muted);line-height:1.45;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.fpriv{position:absolute;top:14px;right:14px;font-size:11px;background:var(--chip);padding:3px 8px;border-radius:999px}
+@media(max-width:560px){.fbody{grid-template-columns:1fr}}
+.invbox{border:1px solid var(--line);border-radius:16px;padding:16px;background:linear-gradient(135deg,var(--brand-soft),var(--card));margin:10px 0}
+.invbox b{font-size:16px}.invbox p{margin:6px 0 10px;font-size:14px;color:var(--muted)}
+.invlink{display:flex;gap:8px}.invlink input{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;padding:10px;font:14px Inter,sans-serif;background:var(--card);color:var(--ink)}
+.invbanner{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:14px 0 0;padding:14px 16px;border-radius:16px;background:#fef3c7;color:#1c1917;font-size:15px}
+.invbanner .btn{padding:10px 16px;font-size:14px}
+.invnote{background:#fef3c7;color:#1c1917;border-radius:12px;padding:10px 12px;font-size:14px;margin:0 0 12px}
+.suform{display:grid;gap:12px}.suform label{display:grid;gap:5px;font-size:13px;font-weight:600;color:var(--muted)}
+.suform input:not([type=checkbox]){border:1px solid var(--line);border-radius:10px;padding:11px 12px;font:16px Inter,sans-serif;background:var(--card);color:var(--ink);width:100%}
+.suform .hwrap{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;background:var(--card)}.suform .hwrap span{padding:0 0 0 12px;color:var(--muted);font-size:16px}.suform .hwrap input{border:0!important;padding-left:2px!important}
+.suform small{font-weight:600}.suform small.ok{color:var(--good)}.suform small.bad{color:var(--bad)}
+.suform .chk{display:flex;gap:8px;align-items:flex-start;font-weight:500;color:var(--ink)}
+.acthead{display:flex;gap:14px;align-items:center}
+.sugg2{display:grid;gap:8px}.srow{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--card)}.srow .ulink{flex:1}.smeta{font-size:12px;color:var(--muted);white-space:nowrap}
+.fbtn{padding:8px 14px!important;font-size:14px!important}.fbtn.on{background:var(--chip)}
+.btn.fbtn:not(.ghost){background:var(--brand);color:var(--brand-ink)}
+.pfhead{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin:6px 0 12px}.pfinfo{flex:1;min-width:200px}.pfinfo h2{margin:0;font-family:Fraunces,Georgia,serif;font-size:28px}
+.pfbio{margin:8px 0 0;font-size:15px}.pfstats{display:flex;gap:16px;margin-top:10px;font-size:14px;color:var(--muted)}.pfstats b{color:var(--ink)}
+#tShare.on{background:var(--brand-soft);border-color:var(--brand)}
+#quota{max-width:220px;flex-shrink:0}
+@media(max-width:560px){#theme{display:none}.acct:not(.in){padding:0;width:34px}.acct:not(.in) span{font-size:0}.acct:not(.in) span:before{content:"👤";font-size:16px}#quota{max-width:110px;flex-shrink:1}}
 .ebc{display:block;margin-top:14px;padding:20px 20px 18px;border-radius:16px;text-decoration:none;color:#fff;background:linear-gradient(90deg,rgba(10,30,40,.88),rgba(10,30,40,.55) 70%,rgba(10,30,40,.25)),url(/ebc.jpg) center/cover #0f3a4a;box-shadow:0 8px 24px rgba(0,0,0,.12);transition:transform .2s}
 .ebc:hover{transform:translateY(-2px)}
 .ebc small{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.12em;opacity:.85;margin-bottom:8px}
@@ -280,7 +317,7 @@ td,th{text-align:left;padding:8px 6px;border-top:1px solid var(--line);vertical-
 .player iframe{width:100%;height:100%;border:0;display:block}
 .costnote{font-size:12px;color:var(--muted);margin-top:8px}
 .topnav{display:flex;gap:4px;margin-left:auto;margin-right:6px}
-.topnav a{font-size:14px;font-weight:600;text-decoration:none;padding:7px 10px;border-radius:10px;color:var(--muted)}
+.topnav a{font-size:14px;font-weight:600;text-decoration:none;padding:7px 10px;border-radius:10px;color:var(--muted);white-space:nowrap}
 .topnav a:hover,.topnav a.on{background:var(--chip);color:var(--ink)}
 .bnav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:none;grid-template-columns:repeat(5,1fr);background:var(--card);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -6px 20px rgba(0,0,0,.05)}
 .bnav a,.bnav button{display:flex;flex-direction:column;align-items:center;gap:3px;font:600 11px/1.1 Inter,system-ui,sans-serif;color:var(--muted);text-decoration:none;border:0;background:none;padding:4px 0;cursor:pointer}
@@ -429,9 +466,10 @@ body.reading .rtools{position:sticky;top:0;background:var(--bg);padding:8px 0;z-
       <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#14532d"/><path d="M21 17.5v29a2 2 0 0 0 3 1.7l23-14.5a2 2 0 0 0 0-3.4L24 15.8a2 2 0 0 0-3 1.7z" fill="#fde68a"/><path d="M50 8l1.9 5.1L57 15l-5.1 1.9L50 22l-1.9-5.1L43 15l5.1-1.9z" fill="#86efac"/></svg>
       linkveo
     </a>
-    <nav class="topnav" aria-label="Menú"><a href="/ranking" data-tab="rank">🏆 Ranking</a><a href="/explorar" data-nav data-tab="explore">🔎 <span data-i18n="navExplore"></span></a><a href="/es/resumenes" id="navSum">📚 <span data-i18n="navSum"></span></a></nav>
+    <nav class="topnav" aria-label="Menú"><a href="/ranking" data-tab="rank">🏆 Ranking</a><a href="/amigos" data-nav data-tab="friends">👥 <span data-i18n="navFriends"></span></a><a href="/explorar" data-nav data-tab="explore">🔎 <span data-i18n="navExplore"></span></a></nav>
     <div class="hright">
       <span class="pill" id="quota" aria-live="polite"></span>
+      <button class="acct" id="acct" type="button"></button>
       <button class="iconbtn" id="settings" type="button" aria-label="Ajustes">⚙️</button>
       <button class="theme" id="theme" type="button" aria-label="Tema claro / oscuro"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button>
       <div class="lang" role="group" aria-label="Idioma / Language">
@@ -442,6 +480,7 @@ body.reading .rtools{position:sticky;top:0;background:var(--bg);padding:8px 0;z-
 
   <!-- HOME -->
   <main id="home">
+    <div class="invbanner hidden" id="invBanner"></div>
     <div class="hero">
       <h1 data-i18n-html="h1"></h1>
       <p class="sub" data-i18n="sub"></p>
@@ -550,6 +589,8 @@ body.reading .rtools{position:sticky;top:0;background:var(--bg);padding:8px 0;z-
 
   <section id="today" class="hidden"></section>
   <section id="explore" class="hidden"></section>
+  <section id="friends" class="hidden"></section>
+  <section id="profile" class="hidden"></section>
 
   <div class="sheet" id="sheet" role="dialog" aria-modal="true"><div class="box" id="sheetBox"></div></div>
 
@@ -562,7 +603,7 @@ body.reading .rtools{position:sticky;top:0;background:var(--bg);padding:8px 0;z-
 </div>
 <nav class="bnav" id="bnav" aria-label="Menú">
   <a href="/" data-nav data-tab="home"><i>🏠</i><span data-i18n="navHome"></span></a>
-  <a href="/ranking" data-tab="rank"><i>🏆</i><span>Ranking</span></a>
+  <a href="/amigos" data-nav data-tab="friends"><i>👥</i><span data-i18n="navFriends"></span></a>
   <button type="button" class="plus" id="bnNew"><i>＋</i><span data-i18n="navNew"></span></button>
   <a href="/#lib" data-nav data-tab="lib"><i>📚</i><span data-i18n="navLib"></span></a>
   <a href="/explorar" data-nav data-tab="explore"><i>🔎</i><span data-i18n="navExplore"></span></a>
@@ -846,12 +887,13 @@ function resetTime(iso){
 }
 
 function renderQuota(){
+  renderAcct(); renderInviteBanner();
   const q = $('#quota');
   $('#adminLink').classList.toggle('hidden', !adminKey());
   if (!me) { q.textContent = ''; q.className = 'pill'; $('#limitNote').textContent = ''; }
   else if (me.admin) { q.textContent = t('admin'); q.className = 'pill admin'; $('#limitNote').textContent = ''; }
   else {
-    q.textContent = t('free')(me.remaining);
+    q.textContent = (me.user && me.user.pro ? 'PRO · ' : '') + t('free')(me.remaining);
     q.className = 'pill' + (me.remaining > 0 ? '' : ' out');
     $('#limitNote').textContent = me.remaining > 0 ? '' : t('resetIn')(resetTime(me.reset_at));
   }
@@ -1101,6 +1143,7 @@ function renderResult(d){
       <button type="button" id="tStory" class="nr">${t('tStory')}</button>
       <button type="button" id="tRead">${t('tRead')}</button>
       <button type="button" id="tSize" class="nr" aria-label="${t('setFs')}">${t('tSize')}</button>
+      ${shareToggle(d)}
     </div>
     <nav class="jump">
       <a href="#s-ideas">${t('jIdeas')}</a>${r.habits.length ? `<a href="#s-habits">${t('jHabits')}</a>` : ''}<a href="#s-summary">${t('jSummary')}</a><a href="#s-chat">${t('tAsk')}</a>
@@ -1175,6 +1218,7 @@ function renderResult(d){
   $('#tTr').onclick = () => translateResult(d);
   $('#tFav').onclick = () => { toggleFav(id); renderResult(d); };
   $('#tStory').onclick = () => storyImage(d);
+  bindShareToggle(d);
   $('#tRead').onclick = () => { document.body.classList.toggle('reading'); window.scrollTo({top: 0}); };
   $('#tSize').onclick = () => { const z = store.get('lv_fs', 1); const n = z >= 1.3 ? 0.9 : Math.round((z + 0.1) * 10) / 10; store.set('lv_fs', n); el.style.zoom = n; toast('A ' + Math.round(n * 100) + '%'); };
   el.querySelectorAll('[data-hl]').forEach(b => b.onclick = () => { const m = store.get('lv_hl_' + id, {}); m[b.dataset.hl] = !m[b.dataset.hl]; store.set('lv_hl_' + id, m); b.classList.toggle('on', !!m[b.dataset.hl]); b.textContent = m[b.dataset.hl] ? '★' : '☆'; b.closest('li').classList.toggle('hl', !!m[b.dataset.hl]); });
@@ -1913,14 +1957,234 @@ async function diag(){
   } catch (e) { out.textContent = 'Error ' + e; }
 }
 
+
+// ---------- social: perfiles, amigos, feed, invitaciones ----------
+Object.assign(T.es, {
+  navFriends: 'Amigos', acctIn: 'Crear perfil', proTag: 'PRO',
+  suT: 'Crea tu perfil gratis', suD: 'Sigue a tus amigos, mira qué vídeos resumen y aprende con ellos. Sin contraseña.',
+  suInvPro: h => '🎁 Te invita @' + h + ': entras con <b>Linkveo PRO gratis de por vida</b>, 10 resúmenes al día.',
+  suInv: h => '👋 Te invita @' + h + '. Os seguiréis automáticamente.',
+  suHandle: 'Tu @usuario', suName: 'Tu nombre', suEmail: 'Email (opcional, para recuperar tu cuenta)', suShare: 'Mostrar a mis seguidores los vídeos que resumo (puedes ocultar cada uno)',
+  suGo: 'Crear mi perfil', suFree: '✓ Libre', suTaken: 'Ya está cogido', suFormat: '3-20 letras, números, punto o _',
+  suOk: n => '🎉 ¡Bienvenido, ' + n + '!', suOkPro: '🎉 Ya eres PRO de por vida: 10 resúmenes al día',
+  suTooMany: 'Demasiadas cuentas nuevas desde esta conexión hoy. Prueba mañana.',
+  frT: '👥 Amigos', frD: 'Lo que resumen las personas que sigues.', frEmpty: 'Aún no sigues a nadie que haya compartido algo. Empieza por aquí:',
+  frJoinT: 'Mira qué aprenden tus amigos', frJoinD: 'Crea tu perfil en 10 segundos, sigue a gente y verás aquí sus resúmenes.',
+  sugT: 'Gente a la que seguir', follow: 'Seguir', following: 'Siguiendo', followers: 'seguidores', followingN: 'siguiendo', sharedN: 'resúmenes',
+  invT: 'Invita a tus amigos', invD: 'Comparte tu enlace: os seguiréis automáticamente y veréis lo que aprende cada uno.',
+  invDPro: 'Quien entre con tu enlace tiene <b>PRO gratis de por vida</b> (10 resúmenes al día) y os seguís automáticamente.',
+  invMsg: h => 'Te invito a Linkveo: resume cualquier vídeo de YouTube en 1 minuto y así vemos lo que aprende cada uno. Entra con mi enlace:',
+  invMsgPro: 'Te regalo Linkveo PRO de por vida (10 resúmenes de vídeos al día). Entra con mi enlace y así vemos lo que aprende cada uno:',
+  invCopy: 'Copiar enlace', invWa: 'Enviar por WhatsApp',
+  resumed: 'resumió', ago: s => s < 3600 ? 'hace ' + Math.max(1, Math.round(s / 60)) + ' min' : s < 86400 ? 'hace ' + Math.round(s / 3600) + ' h' : 'hace ' + Math.round(s / 86400) + ' d',
+  open: 'Abrir', more2: 'Ver más',
+  pfEmpty: 'Todavía no ha compartido resúmenes.', pfOwnEmpty: 'Tus resúmenes aparecerán aquí. Pega un vídeo para empezar.', pfPrivate: '🔒 Solo tú',
+  acT: 'Tu cuenta', acView: 'Ver mi perfil', acLoginT: 'Entrar desde otro dispositivo', acLoginD: 'Abre este enlace en tu móvil u otro ordenador y entrarás con tu cuenta. No lo compartas: es como tu contraseña.',
+  acNew: 'Cambiar enlace', acSave: 'Guardar', acOut: 'Salir de esta cuenta', acSaved: 'Guardado', loginOk: n => 'Has entrado como @' + n, loginBad: 'Ese enlace de acceso no vale.',
+  shOn: '👥 Visible para tus seguidores', shOff: '🔒 Oculto en tu perfil', shToastOn: 'Ahora lo ven tus seguidores', shToastOff: 'Oculto de tu perfil',
+  bio: 'Sobre ti (opcional)', loginT: 'Entrando…', profileT: h => '@' + h + ' · Linkveo',
+});
+Object.assign(T.en, {
+  navFriends: 'Friends', acctIn: 'Create profile', proTag: 'PRO',
+  suT: 'Create your free profile', suD: 'Follow your friends, see which videos they summarize and learn with them. No password.',
+  suInvPro: h => '🎁 @' + h + ' invites you: you get <b>Linkveo PRO free for life</b>, 10 summaries a day.',
+  suInv: h => '👋 @' + h + ' invites you. You will follow each other automatically.',
+  suHandle: 'Your @username', suName: 'Your name', suEmail: 'Email (optional, to recover your account)', suShare: 'Show my followers the videos I summarize (you can hide each one)',
+  suGo: 'Create my profile', suFree: '✓ Available', suTaken: 'Already taken', suFormat: '3-20 letters, numbers, dot or _',
+  suOk: n => '🎉 Welcome, ' + n + '!', suOkPro: '🎉 You are PRO for life: 10 summaries a day',
+  suTooMany: 'Too many new accounts from this connection today. Try tomorrow.',
+  frT: '👥 Friends', frD: 'What the people you follow are summarizing.', frEmpty: 'You do not follow anyone who has shared yet. Start here:',
+  frJoinT: 'See what your friends are learning', frJoinD: 'Create your profile in 10 seconds, follow people and you will see their summaries here.',
+  sugT: 'People to follow', follow: 'Follow', following: 'Following', followers: 'followers', followingN: 'following', sharedN: 'summaries',
+  invT: 'Invite your friends', invD: 'Share your link: you will follow each other and see what each one is learning.',
+  invDPro: 'Anyone who joins with your link gets <b>PRO free for life</b> (10 summaries a day) and you follow each other automatically.',
+  invMsg: h => 'Join me on Linkveo: it summarizes any YouTube video in 1 minute, and we can see what each other is learning. Use my link:',
+  invMsgPro: 'I am giving you Linkveo PRO for life (10 video summaries a day). Join with my link and we can see what each other is learning:',
+  invCopy: 'Copy link', invWa: 'Send on WhatsApp',
+  resumed: 'summarized', ago: s => s < 3600 ? Math.max(1, Math.round(s / 60)) + ' min ago' : s < 86400 ? Math.round(s / 3600) + ' h ago' : Math.round(s / 86400) + ' d ago',
+  open: 'Open', more2: 'Show more',
+  pfEmpty: 'No shared summaries yet.', pfOwnEmpty: 'Your summaries will show up here. Paste a video to start.', pfPrivate: '🔒 Only you',
+  acT: 'Your account', acView: 'View my profile', acLoginT: 'Sign in on another device', acLoginD: 'Open this link on your phone or another computer to sign in. Do not share it: it works like your password.',
+  acNew: 'Change link', acSave: 'Save', acOut: 'Sign out here', acSaved: 'Saved', loginOk: n => 'Signed in as @' + n, loginBad: 'That sign-in link is not valid.',
+  shOn: '👥 Visible to your followers', shOff: '🔒 Hidden from your profile', shToastOn: 'Your followers can see it now', shToastOff: 'Hidden from your profile',
+  bio: 'About you (optional)', loginT: 'Signing in…', profileT: h => '@' + h + ' · Linkveo',
+});
+
+const AV_COLORS = ['#14532d', '#9a3412', '#1e3a8a', '#6b21a8', '#0f766e', '#b45309', '#be123c', '#334155'];
+const avatar = (u, sz = 40) => { const h = (u && u.handle) || '?'; let n = 0; for (const c of h) n = (n * 31 + c.charCodeAt(0)) >>> 0;
+  return `<span class="av" style="width:${sz}px;height:${sz}px;font-size:${Math.round(sz * .45)}px;background:${AV_COLORS[n % AV_COLORS.length]}">${esc(((u && u.name) || h).trim().charAt(0).toUpperCase())}</span>`; };
+const proBadge = u => u && u.pro ? `<span class="protag">${t('proTag')}</span>` : '';
+const userLink = u => `<a href="/@${esc(u.handle)}" data-nav class="ulink">${avatar(u, 36)}<span><b>${esc(u.name)}</b>${proBadge(u)}<small>@${esc(u.handle)}</small></span></a>`;
+const inviteUrl = () => me && me.user ? location.origin + '/i/' + me.user.handle : location.origin;
+const agoTxt = at => t('ago')(Math.max(60, (Date.now() - new Date(at).getTime()) / 1000));
+
+function renderAcct(){
+  const b = $('#acct'); if (!b) return;
+  const u = me && me.user;
+  b.innerHTML = u ? avatar(u, 30) : `<span>${t('acctIn')}</span>`;
+  b.classList.toggle('in', !!u);
+  b.title = u ? '@' + u.handle : t('acctIn');
+}
+
+function signupSheet(){
+  const ref = store.get('lv_ref', null);
+  const refTxt = ref ? (ref.pro ? t('suInvPro')(esc(ref.h)) : t('suInv')(esc(ref.h))) : '';
+  sheet(`<h3>✨ ${t('suT')}</h3><p>${t('suD')}</p>${refTxt ? `<div class="invnote">${refTxt}</div>` : ''}
+    <form id="suForm" class="suform">
+      <label>${t('suHandle')}<div class="hwrap"><span>@</span><input id="suH" autocomplete="username" maxlength="20" required pattern="[a-z0-9_.]{3,20}" placeholder="maria"></div><small id="suHint"></small></label>
+      <label>${t('suName')}<input id="suN" maxlength="40" autocomplete="name" placeholder="María"></label>
+      <label>${t('suEmail')}<input id="suE" type="email" maxlength="160" autocomplete="email" placeholder="maria@email.com"></label>
+      <label class="chk"><input type="checkbox" id="suS" checked> <span>${t('suShare')}</span></label>
+      <button class="btn" type="submit" id="suGo" style="width:100%;justify-content:center">${t('suGo')} →</button>
+    </form>`);
+  const h = $('#suH'); let tm = null, okH = false;
+  const check = async () => {
+    const v = h.value.trim().toLowerCase().replace(/^@/, ''); h.value = v;
+    if (!/^[a-z0-9_.]{3,20}$/.test(v)) { okH = false; $('#suHint').textContent = v ? t('suFormat') : ''; $('#suHint').className = 'bad'; return; }
+    try { const j = await (await fetch('/api/handle?h=' + encodeURIComponent(v))).json(); okH = j.ok; $('#suHint').textContent = j.ok ? t('suFree') : j.reason === 'format' ? t('suFormat') : t('suTaken'); $('#suHint').className = j.ok ? 'ok' : 'bad'; } catch {}
+  };
+  h.oninput = () => { clearTimeout(tm); tm = setTimeout(check, 300); };
+  setTimeout(() => h.focus(), 60);
+  $('#suForm').onsubmit = async e => {
+    e.preventDefault(); await check(); if (!okH) { h.focus(); return; }
+    $('#suGo').disabled = true;
+    const r = await fetch('/api/signup', {method: 'POST', headers: hdrs(), body: JSON.stringify({handle: h.value, name: $('#suN').value, email: $('#suE').value, autoshare: $('#suS').checked, ref: ref && ref.h, lang, library: libGet().map(x => x.id)})});
+    const j = await r.json().catch(() => ({}));
+    $('#suGo').disabled = false;
+    if (!j.ok) { $('#suHint').textContent = j.error === 'too_many' ? t('suTooMany') : j.error === 'taken' ? t('suTaken') : t('e_generic'); $('#suHint').className = 'bad'; return; }
+    store.del('lv_ref'); closeSheet(); await loadMe(); renderAcct();
+    toast(j.pro_by ? t('suOkPro') : t('suOk')(j.user.name));
+    nav('/amigos');
+  };
+}
+
+async function accountSheet(){
+  const u = me.user;
+  sheet(`<div class="acthead">${avatar(u, 56)}<div><h3 style="margin:0">${esc(u.name)} ${proBadge(u)}</h3><p style="margin:0">@${esc(u.handle)}</p></div></div>
+    <div class="opts" style="margin:14px 0"><a class="btn" href="/@${esc(u.handle)}" data-nav>${t('acView')} →</a></div>
+    ${inviteBox()}
+    <form id="acForm" class="suform">
+      <label>${t('suName')}<input id="acN" maxlength="40" value="${esc(u.name)}"></label>
+      <label>${t('bio')}<input id="acB" maxlength="160" value="${esc(u.bio || '')}"></label>
+      <label>${t('suEmail')}<input id="acE" type="email" maxlength="160" value="${esc(u.email || '')}"></label>
+      <label class="chk"><input type="checkbox" id="acS" ${u.autoshare ? 'checked' : ''}> <span>${t('suShare')}</span></label>
+      <button class="btn ghost" type="submit">${t('acSave')}</button>
+    </form>
+    <h4 style="margin:18px 0 4px">🔑 ${t('acLoginT')}</h4><p>${t('acLoginD')}</p>
+    <div class="opts"><button class="btn ghost" type="button" id="acTok">📱 ${t('acLoginT')}</button></div>
+    <p style="margin:16px 0 0;text-align:center"><button class="lbtn" type="button" id="acOut">${t('acOut')}</button></p>`);
+  bindInvite();
+  $('#acForm').onsubmit = async e => { e.preventDefault(); await post('/api/account', {name: $('#acN').value, bio: $('#acB').value, email: $('#acE').value, autoshare: $('#acS').checked}); await loadMe(); renderAcct(); toast(t('acSaved')); };
+  $('#acTok').onclick = async () => { const j = await (await fetch('/api/token', {headers: hdrs()})).json(); if (j.url) phoneSheet(j.url, 'Linkveo · @' + u.handle); };
+  $('#acOut').onclick = async () => { await post('/api/logout', {}); await loadMe(); renderAcct(); closeSheet(); nav('/'); };
+}
+
+function inviteBox(){
+  if (!(me && me.user)) return '';
+  const pro = me.user.admin;
+  return `<div class="invbox"><b>🎁 ${t('invT')}</b><p>${pro ? t('invDPro') : t('invD')}</p>
+    <div class="invlink"><input readonly value="${esc(inviteUrl())}" id="invUrl"><button class="btn ghost" type="button" data-inv="copy">🔗 ${t('invCopy')}</button></div>
+    <a class="btn" style="width:100%;justify-content:center;margin-top:8px" target="_blank" rel="noopener" data-inv="wa" href="https://wa.me/?text=${encodeURIComponent((pro ? t('invMsgPro') : t('invMsg')(me.user.handle)) + '\n' + inviteUrl())}">💬 ${t('invWa')}</a></div>`;
+}
+function bindInvite(){ document.querySelectorAll('[data-inv="copy"]').forEach(b => b.onclick = () => copyText(inviteUrl(), t('copied'))); }
+
+function feedCard(x, solo){
+  const s = x.score != null ? `<span class="fscore">${Number(x.score).toFixed(1).replace('.', lang === 'es' ? ',' : '.')}</span>` : '';
+  return `<article class="fitem">
+    ${solo ? `<div class="fhead"><span class="fago">${esc(agoTxt(x.at))}</span></div>` : `<div class="fhead">${userLink(x.by)}<span class="fago">${t('resumed')} · ${esc(agoTxt(x.at))}</span></div>`}
+    <a class="fbody" href="/s/${esc(x.id)}" data-nav>${x.vid ? `<span class="fthumb"><img loading="lazy" src="https://i.ytimg.com/vi/${esc(x.vid)}/mqdefault.jpg" alt="">${s}</span>` : ''}
+      <span class="ftxt"><b>${esc(x.title)}</b>${x.author ? `<small>${esc(x.author)}</small>` : ''}<span>${esc(x.tldr)}</span></span></a>
+    ${x.private ? `<span class="fpriv">${t('pfPrivate')}</span>` : ''}</article>`;
+}
+function suggestList(list){
+  if (!list || !list.length) return '';
+  return `<h3 class="today-h" style="font-size:20px;margin-top:22px">${t('sugT')}</h3><div class="sugg2">${list.map(u => `<div class="srow">${userLink(u)}<span class="smeta">${u.shared} ${u.shared === 1 ? (lang === 'es' ? 'resumen' : 'summary') : t('sharedN')}</span>${me && me.user ? `<button class="btn ghost fbtn" type="button" data-follow="${esc(u.handle)}">${t('follow')}</button>` : ''}</div>`).join('')}</div>`;
+}
+function bindFollow(root){
+  root.querySelectorAll('[data-follow]').forEach(b => b.onclick = async () => {
+    if (!(me && me.user)) return signupSheet();
+    const on = !b.classList.contains('on');
+    b.disabled = true; const j = await post('/api/follow', {handle: b.dataset.follow, on}); b.disabled = false;
+    if (j.ok) { b.classList.toggle('on', on); b.textContent = on ? t('following') : t('follow'); const c = $('#pfFol'); if (c && j.followers != null) c.textContent = j.followers; if (on && location.pathname === '/amigos') setTimeout(renderFriends, 400); }
+  });
+}
+
+async function renderFriends(){
+  showView('friends'); current = null;
+  document.title = t('navFriends') + ' · Linkveo';
+  const el = $('#friends');
+  el.innerHTML = `<h2 class="today-h">${t('frT')}</h2><p class="hint" style="margin:0 0 12px">${t('frD')}</p><div class="skel" style="height:140px"></div>`;
+  let j; try { j = await (await fetch('/api/feed', {headers: hdrs()})).json(); } catch { j = {items: [], suggest: []}; }
+  const u = me && me.user;
+  el.innerHTML = `<h2 class="today-h">${t('frT')}</h2><p class="hint" style="margin:0 0 12px">${t('frD')}</p>
+    ${u ? inviteBox() : `<div class="invbox"><b>${t('frJoinT')}</b><p>${t('frJoinD')}</p><button class="btn" type="button" id="frJoin" style="width:100%;justify-content:center">✨ ${t('suT')}</button></div>`}
+    <div class="feed" id="feed">${(j.items || []).map(feedCard).join('') || (u ? `<p class="hint">${t('frEmpty')}</p>` : '')}</div>
+    ${(j.items || []).length >= 30 ? `<button class="btn ghost" type="button" id="feedMore" style="width:100%;justify-content:center">${t('more2')}</button>` : ''}
+    ${suggestList(j.suggest)}`;
+  bindInvite(); bindFollow(el);
+  if ($('#frJoin')) $('#frJoin').onclick = signupSheet;
+  const more = $('#feedMore');
+  if (more) more.onclick = async () => { const last = (j.items || []).slice(-1)[0]; if (!last) return; const k = await (await fetch('/api/feed?before=' + encodeURIComponent(last.at), {headers: hdrs()})).json(); j.items = j.items.concat(k.items || []); $('#feed').insertAdjacentHTML('beforeend', (k.items || []).map(feedCard).join('')); if ((k.items || []).length < 30) more.remove(); };
+}
+
+async function renderProfile(handle){
+  showView('profile'); current = null;
+  const el = $('#profile');
+  el.innerHTML = `<div class="skel" style="height:220px"></div>`;
+  let j; try { const r = await fetch('/api/u/' + encodeURIComponent(handle), {headers: hdrs()}); j = await r.json(); if (!r.ok) throw 0; } catch { el.innerHTML = `<p class="hint">${t('notfound')}</p>`; return; }
+  const u = j.user;
+  document.title = t('profileT')(u.handle);
+  el.innerHTML = `<div class="pfhead">${avatar(u, 76)}<div class="pfinfo"><h2>${esc(u.name)} ${proBadge(u)}</h2><p class="hint" style="margin:0">@${esc(u.handle)}</p>${u.bio ? `<p class="pfbio">${esc(u.bio)}</p>` : ''}
+      <div class="pfstats"><span><b>${u.shared}</b> ${t('sharedN')}</span><span><b id="pfFol">${u.followers}</b> ${t('followers')}</span><span><b>${u.following}</b> ${t('followingN')}</span></div></div>
+      <div class="pfact">${j.own ? `<button class="btn ghost" type="button" id="pfEdit">⚙️ ${t('acT')}</button>` : `<button class="btn ${j.following ? 'ghost on' : ''} fbtn" type="button" data-follow="${esc(u.handle)}">${j.following ? t('following') : t('follow')}</button>`}</div></div>
+    ${j.own ? inviteBox() : ''}
+    <div class="feed">${j.items.map(x => feedCard(x, true)).join('') || `<p class="hint">${j.own ? t('pfOwnEmpty') : t('pfEmpty')}</p>`}</div>`;
+  bindFollow(el); bindInvite();
+  if ($('#pfEdit')) $('#pfEdit').onclick = accountSheet;
+}
+
+async function doLogin(){
+  const tk = location.hash.slice(1); history.replaceState(null, '', '/');
+  if (!/^[A-Za-z0-9]{32}$/.test(tk)) { toast(t('loginBad')); return route(); }
+  const j = await post('/api/login', {token: tk});
+  if (j.ok) { await loadMe(); renderAcct(); toast(t('loginOk')(j.user.handle)); nav('/amigos'); } else { toast(t('loginBad')); route(); }
+}
+
+async function landInvite(h){
+  history.replaceState(null, '', '/');
+  if (!(me && me.user)) {
+    let pro = false;
+    try { const j = await (await fetch('/api/u/' + encodeURIComponent(h))).json(); if (j.user) { pro = j.user.admin; store.set('lv_ref', {h: j.user.handle, pro}); } } catch {}
+    showView('home'); renderInviteBanner();
+    setTimeout(signupSheet, 500);
+  } else { nav('/@' + h); }
+}
+function renderInviteBanner(){
+  const ref = store.get('lv_ref', null), b = $('#invBanner'); if (!b) return;
+  if (!ref || (me && me.user)) { b.classList.add('hidden'); return; }
+  b.innerHTML = `<span>${ref.pro ? t('suInvPro')(esc(ref.h)) : t('suInv')(esc(ref.h))}</span><button class="btn" type="button" id="invGo">${t('suGo')} →</button>`;
+  b.classList.remove('hidden'); $('#invGo').onclick = signupSheet;
+}
+
+// botón "visible para tus seguidores" en el resumen
+function shareToggle(d){
+  if (!(me && me.user) || !d.source_url || !d.mine) return '';
+  const on = d.mine ? d.mine.shared : !!me.user.autoshare;
+  return `<button type="button" id="tShare" class="${on ? 'on' : ''}">${on ? t('shOn') : t('shOff')}</button>`;
+}
+function bindShareToggle(d){
+  const b = $('#tShare'); if (!b) return;
+  b.onclick = async () => { const on = !b.classList.contains('on'); const j = await post('/api/share', {id: d.id, shared: on}); if (j.ok) { d.mine = {shared: on}; b.classList.toggle('on', on); b.textContent = on ? t('shOn') : t('shOff'); toast(on ? t('shToastOn') : t('shToastOff')); } };
+}
+
 // ---------- router ----------
-const VIEWS = ['home', 'admin', 'today', 'explore'];
+const VIEWS = ['home', 'admin', 'today', 'explore', 'friends', 'profile'];
 function showView(v){
   VIEWS.forEach(x => $('#' + x).classList.toggle('hidden', x !== v));
   if (v !== 'result') $('#result').classList.remove('show');
   document.body.classList.remove('reading');
   const p = location.pathname;
-  const tab = p === '/hoy' ? 'today' : p === '/explorar' ? 'explore' : p === '/' && location.hash === '#lib' ? 'lib' : p === '/' ? 'home' : '';
+  const tab = p === '/amigos' || p.startsWith('/@') ? 'friends' : p === '/explorar' ? 'explore' : p === '/' && location.hash === '#lib' ? 'lib' : p === '/' ? 'home' : '';
   document.querySelectorAll('.bnav [data-tab], .topnav [data-tab]').forEach(a => a.classList.toggle('on', a.dataset.tab === tab));
 }
 function nav(path){ history.pushState(null, '', path); route(); window.scrollTo(0, 0); }
@@ -1930,6 +2194,10 @@ async function route(){
   $('#loading2').classList.remove('show');
   if (speaking && window.speechSynthesis) { speechSynthesis.cancel(); speaking = false; }
   if (p.startsWith('/s/') && !okId(p.slice(3))) { history.replaceState(null, '', '/'); return route(); }
+  if (p === '/login') return doLogin();
+  const im = p.match(/^\/i\/([A-Za-z0-9_.]{3,20})$/); if (im) return landInvite(im[1].toLowerCase());
+  const pm = p.match(/^\/@([A-Za-z0-9_.]{3,20})$/); if (pm) return renderProfile(pm[1].toLowerCase());
+  if (p === '/amigos') return renderFriends();
   if (p.startsWith('/s/')) {
     const id = p.slice(3);
     showView('result');
@@ -1973,6 +2241,7 @@ async function route(){
 }
 
 document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#ebc')) ev('ebc_click'); });
+document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#acct')) { e.preventDefault(); (me && me.user) ? accountSheet() : signupSheet(); } });
 document.addEventListener('click', e => {
   const a = e.target.closest('a[data-nav]');
   if (a && selMode && a.classList.contains('litem')) { /* selección: lo gestiona más abajo */ }

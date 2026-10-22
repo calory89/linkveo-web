@@ -72,6 +72,8 @@ export default {
           headers: { "content-type": "image/svg+xml", "cache-control": "public, max-age=86400" },
         });
       }
+      const sp = url.pathname.match(/^\/(?:@|i\/)([A-Za-z0-9_.]{3,20})$/);
+      if (sp) return socialPage(req, env, url.pathname.startsWith("/i/") ? "i" : "u", sp[1].toLowerCase());
       const sm = url.pathname.match(/^\/s\/([A-Za-z0-9]{6,20})$/);
       if (sm) return sharedPage(req, env, sm[1]);
       const am = url.pathname.match(/^\/(es|en)\/(resumen|summary)\/([a-z0-9-]{1,90})$/);
@@ -172,6 +174,7 @@ function page(req, html = HTML) {
 async function api(req, env, url, ctx) {
   const p = url.pathname;
   const admin = isAdmin(req, env);
+  if (["/api/handle", "/api/signup", "/api/login", "/api/logout", "/api/account", "/api/follow", "/api/share", "/api/feed", "/api/token"].includes(p) || p.startsWith("/api/u/")) return social(req, env, url, ctx, admin);
 
   // Antes de resumir: ¿ya lo tenemos? ¿tiene subtítulos? (para avisar en la vista previa)
   if (p === "/api/check" && req.method === "GET") {
@@ -265,10 +268,11 @@ async function api(req, env, url, ctx) {
 
   if (p === "/api/me" && req.method === "GET") {
     const id = await identity(req, env);
-    const limit = Number(env.DAILY_LIMIT || 1);
-    if (admin) return withDevice(req, json({ admin: true, limit: null, remaining: null, v: "__VER__" }), id);
+    const limit = limitFor(env, id);
+    const user = id.user ? { ...pubUser(id.user), email: id.user.email || "", autoshare: !!id.user.autoshare } : null;
+    if (admin) return withDevice(req, json({ admin: true, limit: null, remaining: null, user, v: "__VER__" }), id);
     const used = await usedToday(env, id);
-    return withDevice(req, json({ admin: false, limit, remaining: Math.max(0, limit - used), reset_at: resetAt(), v: "__VER__" }), id);
+    return withDevice(req, json({ admin: false, limit, remaining: Math.max(0, limit - used), reset_at: resetAt(), user, v: "__VER__" }), id);
   }
 
   // Título y miniatura de un vídeo para la vista previa
@@ -289,7 +293,7 @@ async function api(req, env, url, ctx) {
     // El trabajo sigue aunque se corte la conexión del usuario (ctx.waitUntil): al reintentar, ya está hecho
     const job = (async () => {
       let res;
-      try { res = await summarize(req, env, admin, id, ctx); }
+      try { res = await summarize(req, env, admin, id, ctx); if (res && res.id && !res.error && id.user) { await recordAct(env, id.user, res); const a = await env.DB.prepare("SELECT shared FROM acts WHERE user_id = ? AND summary_id = ?").bind(id.user.id, res.id).first(); res.mine = a ? { shared: !!a.shared } : null; } }
       catch (e) { res = { error: "server", detail: String(e && e.message || e).slice(0, 200) }; await logFail(env, "server", "summarize", res.detail, id); }
       clearInterval(beat);
       try { await w.write(enc.encode(JSON.stringify(res))); await w.close(); } catch {}
@@ -307,14 +311,16 @@ async function api(req, env, url, ctx) {
       "SELECT id, created_at, lang, source_url, title, result_json, author, views, likes, dislikes, slug, score, score_json, rank_cat, source_text IS NOT NULL AS has_src FROM summaries WHERE id = ?"
     ).bind(m[1]).first();
     if (!row) return json({ error: "not_found" }, 404);
+    const sd = cookie(req, "lv_d");
+    const mine = sd ? await env.DB.prepare("SELECT a.shared FROM acts a JOIN user_devices d ON d.user_id = a.user_id WHERE d.device = ? AND a.summary_id = ?").bind(sd, row.id).first().catch(() => null) : null;
     if (!admin && ctx) ctx.waitUntil(env.DB.prepare("UPDATE summaries SET views = COALESCE(views, 0) + 1 WHERE id = ?").bind(row.id).run().catch(() => {}));
     return json({
       id: row.id, created_at: row.created_at, lang: row.lang, author: row.author, views: row.views || 0, likes: row.likes || 0,
       chat: !!row.has_src, source_url: row.source_url, title: row.title, result: JSON.parse(row.result_json),
       article: row.slug ? artUrl(row.lang === "en" ? "en" : "es", row.slug) : null,
-      score: row.score, score_parts: row.score_json ? JSON.parse(row.score_json) : null,
+      score: row.score, score_parts: row.score_json ? JSON.parse(row.score_json) : null, mine: mine ? { shared: !!mine.shared } : null,
       ranking: row.score != null && row.rank_cat !== "other" ? rankUrl(row.lang === "en" ? "en" : "es", row.rank_cat) : null,
-    }, 200, { "cache-control": "public, max-age=60" });
+    }, 200, { "cache-control": "private, max-age=20" });
   }
 
   if (p === "/api/admin/yt" && req.method === "GET") {
@@ -415,7 +421,7 @@ async function summarize(req, env, admin, id, ctx) {
   const cheap = !!(admin && body.cheap); // admin: sembrar con Haiku (barato)
 
   const day = today();
-  const limit = Number(env.DAILY_LIMIT || 1);
+  const limit = limitFor(env, id);
 
   // 0) Ya resumido (mismo vídeo, misma web o mismo texto, mismo idioma y opciones): al instante y gratis
   const vid0 = input.length < 300 ? youtubeId(input) : null;
@@ -538,7 +544,7 @@ async function summarizeWork(env, admin, id, ctx, { input, lang, focus, len, lvl
 
   if (vid) await env.DB.prepare("DELETE FROM extras WHERE k LIKE 'ytp:%' AND (k LIKE ? OR created_at < ?)").bind("ytp:" + vid + "|%", new Date(Date.now() - 3600000).toISOString()).run().catch(() => {});
   let remaining = null;
-  if (!admin) remaining = Math.max(0, Number(env.DAILY_LIMIT || 1) - (await usedToday(env, id)));
+  if (!admin) remaining = Math.max(0, limitFor(env, id) - (await usedToday(env, id)));
   // Página SEO tipo resumen de libro (solo vídeos y webs públicas), en segundo plano
   if (ctx && sourceUrl && opts === "normal|normal") ctx.waitUntil(afterCreate(env, sid));
   return {
@@ -917,6 +923,198 @@ ${rows.length ? rankList(rows, lang) : `<p>${es ? "Pronto habrá vídeos en este
   const html = seoShell({ lang, title: title + " | Linkveo", desc, canonical, alternates: [{ lang, url: canonical }, { lang: other, url: rankUrl(other, cat) }], jsonld, body, noindex: items.length < 3 })
     .replace("</style>", RANK_CSS + "</style>");
   return htmlRes(html, 200, "public, max-age=300");
+}
+
+
+// =====================================================================
+// Social: perfiles @usuario, seguir, feed de amigos, invitaciones con PRO
+//   Cuenta = dispositivo(s) enlazados a un usuario (sin contraseña). Enlace de acceso secreto para otros dispositivos.
+//   Invitación de un admin (@carlos) => PRO de por vida (10 resúmenes/día). Invitación de cualquiera => os seguís los dos.
+// =====================================================================
+const RESERVED = new Set(["admin", "linkveo", "api", "www", "root", "soporte", "support", "help", "ayuda", "ranking", "explorar", "amigos", "login", "i", "s", "es", "en", "null", "undefined", "carlos"]);
+const PRO_LIMIT = 10, FREE_USER_LIMIT = 3;
+const cleanHandle = (h) => String(h || "").trim().replace(/^@/, "").toLowerCase();
+const okHandle = (h) => /^[a-z0-9_.]{3,20}$/.test(h) && !/^[._]|[._]$/.test(h);
+
+async function userOf(env, device) {
+  if (!device) return null;
+  return env.DB.prepare("SELECT u.id, u.handle, u.name, u.plan, u.is_admin, u.autoshare, u.email, u.bio, u.created_at, u.ref_by FROM user_devices d JOIN users u ON u.id = d.user_id WHERE d.device = ?").bind(device).first().catch(() => null);
+}
+function limitFor(env, id) {
+  if (id && id.user) return id.user.plan === "pro" ? PRO_LIMIT : FREE_USER_LIMIT;
+  return Number(env.DAILY_LIMIT || 1);
+}
+const pubUser = (u) => u && ({ handle: u.handle, name: u.name || u.handle, pro: u.plan === "pro", admin: !!u.is_admin, bio: u.bio || "" });
+
+async function counts(env, uid) {
+  const [a, b, c] = await Promise.all([
+    env.DB.prepare("SELECT COUNT(*) n FROM follows WHERE followee = ?").bind(uid).first(),
+    env.DB.prepare("SELECT COUNT(*) n FROM follows WHERE follower = ?").bind(uid).first(),
+    env.DB.prepare("SELECT COUNT(*) n FROM acts WHERE user_id = ? AND shared = 1").bind(uid).first(),
+  ]);
+  return { followers: a.n, following: b.n, shared: c.n };
+}
+
+// Guarda en el perfil lo que resume/abre el usuario (solo fuentes públicas se comparten solas)
+async function recordAct(env, user, res) {
+  if (!user || !res || !res.id) return;
+  const shared = user.autoshare && res.source_url ? 1 : 0;
+  await env.DB.prepare("INSERT OR IGNORE INTO acts (user_id, summary_id, created_at, shared) VALUES (?, ?, ?, ?)")
+    .bind(user.id, res.id, new Date().toISOString(), shared).run().catch(() => {});
+}
+
+const FEED_COLS = "a.summary_id id, a.created_at at, s.title, s.source_url, s.author, s.lang, s.score, s.slug, s.result_json, u.handle, u.name, u.plan";
+function feedItem(r) {
+  let tldr = ""; try { tldr = JSON.parse(r.result_json).tldr || ""; } catch {}
+  return { id: r.id, at: r.at, title: r.title, source_url: r.source_url, vid: youtubeId(r.source_url || ""), author: r.author, lang: r.lang, score: r.score,
+    article: r.slug ? artUrl(r.lang === "en" ? "en" : "es", r.slug) : null, tldr: tldr.slice(0, 220), by: { handle: r.handle, name: r.name || r.handle, pro: r.plan === "pro" } };
+}
+
+async function suggestions(env, uid, n = 8) {
+  const rows = (await env.DB.prepare(`SELECT u.id, u.handle, u.name, u.plan, u.is_admin, u.bio, (SELECT COUNT(*) FROM acts a WHERE a.user_id = u.id AND a.shared = 1) n,
+    (SELECT COUNT(*) FROM follows f WHERE f.followee = u.id) fol FROM users u
+    WHERE u.id != ? AND u.id NOT IN (SELECT followee FROM follows WHERE follower = ?) ORDER BY u.is_admin DESC, n DESC, fol DESC LIMIT ?`).bind(uid || "", uid || "", n * 3).all()).results || [];
+  return rows.filter((u) => u.is_admin || u.n > 0).map((u) => ({ ...pubUser(u), shared: u.n, followers: u.fol }));
+}
+
+async function social(req, env, url, ctx, admin) {
+  const p = url.pathname;
+  const id = await identity(req, env);
+  const me = id.user;
+  const body = req.method === "POST" ? await req.json().catch(() => ({})) : {};
+  const out = (o, s = 200) => withDevice(req, json(o, s), id);
+
+  if (p === "/api/handle") { // ¿está libre?
+    const h = cleanHandle(url.searchParams.get("h"));
+    if (!okHandle(h)) return out({ ok: false, reason: "format" });
+    if (RESERVED.has(h)) return out({ ok: false, reason: "taken" });
+    const t = await env.DB.prepare("SELECT 1 FROM users WHERE handle = ?").bind(h).first();
+    return out({ ok: !t, reason: t ? "taken" : null });
+  }
+
+  if (p === "/api/signup" && req.method === "POST") {
+    if (me) return out({ ok: true, user: pubUser(me) });
+    const h = cleanHandle(body.handle);
+    if (!okHandle(h)) return out({ error: "format" }, 400);
+    if ((RESERVED.has(h) && !(admin && h === "carlos"))) return out({ error: "taken" }, 409);
+    if (await env.DB.prepare("SELECT 1 FROM users WHERE handle = ?").bind(h).first()) return out({ error: "taken" }, 409);
+    // como mucho 10 cuentas nuevas por IP al día (evita granjas de cuentas PRO)
+    if (!admin && (await usedKey(env, today(), "signup:" + id.ip)) >= 10) return out({ error: "too_many" }, 429);
+    let ref = null;
+    const rh = cleanHandle(body.ref);
+    if (rh && rh !== h) ref = await env.DB.prepare("SELECT id, handle, is_admin FROM users WHERE handle = ?").bind(rh).first();
+    const uid = randomId(12), now = new Date().toISOString(), token = randomId(32);
+    const plan = admin || (ref && ref.is_admin) ? "pro" : "free";
+    const name = String(body.name || "").replace(/[<>]/g, "").trim().slice(0, 40) || h;
+    const email = /^[^\s@]{1,64}@[^\s@]{1,100}\.[a-z]{2,}$/i.test(String(body.email || "").trim()) ? String(body.email).trim().toLowerCase() : null;
+    await env.DB.batch([
+      env.DB.prepare("INSERT INTO users (id, handle, name, email, created_at, plan, is_admin, autoshare, ref_by, token, lang) VALUES (?,?,?,?,?,?,?,?,?,?,?)")
+        .bind(uid, h, name, email, now, plan, admin ? 1 : 0, body.autoshare === false ? 0 : 1, ref ? ref.id : null, token, body.lang === "en" ? "en" : "es"),
+      env.DB.prepare("INSERT OR REPLACE INTO user_devices (device, user_id, created_at) VALUES (?, ?, ?)").bind(id.device, uid, now),
+      ...(ref ? [env.DB.prepare("INSERT OR IGNORE INTO follows (follower, followee, created_at) VALUES (?, ?, ?)").bind(uid, ref.id, now),
+        env.DB.prepare("INSERT OR IGNORE INTO follows (follower, followee, created_at) VALUES (?, ?, ?)").bind(ref.id, uid, now)] : []),
+    ]);
+    await bumpKey(env, today(), "signup:" + id.ip, 1);
+    // lo que ya resumió en este dispositivo pasa a su perfil
+    const mine = Array.isArray(body.library) ? body.library.filter((x) => /^[A-Za-z0-9]{6,20}$/.test(x)).slice(0, 60) : [];
+    if (mine.length) {
+      const rows = (await env.DB.prepare(`SELECT id, source_url FROM summaries WHERE id IN (${mine.map(() => "?").join(",")})`).bind(...mine).all()).results || [];
+      if (rows.length) await env.DB.batch(rows.map((r) => env.DB.prepare("INSERT OR IGNORE INTO acts (user_id, summary_id, created_at, shared) VALUES (?, ?, ?, ?)").bind(uid, r.id, now, body.autoshare !== false && r.source_url ? 1 : 0)));
+    }
+    const u = await env.DB.prepare("SELECT * FROM users WHERE id = ?").bind(uid).first();
+    return out({ ok: true, user: pubUser(u), token, pro_by: plan === "pro" && ref ? ref.handle : null });
+  }
+
+  if (p === "/api/login" && req.method === "POST") {
+    const tk = String(body.token || "");
+    if (!/^[A-Za-z0-9]{32}$/.test(tk)) return out({ error: "bad_token" }, 400);
+    const u = await env.DB.prepare("SELECT * FROM users WHERE token = ?").bind(tk).first();
+    if (!u) return out({ error: "bad_token" }, 404);
+    await env.DB.prepare("INSERT OR REPLACE INTO user_devices (device, user_id, created_at) VALUES (?, ?, ?)").bind(id.device, u.id, new Date().toISOString()).run();
+    return out({ ok: true, user: pubUser(u) });
+  }
+
+  if (!me && ["/api/logout", "/api/account", "/api/follow", "/api/share", "/api/feed", "/api/token"].includes(p)) {
+    if (p === "/api/feed") return out({ items: [], suggest: await suggestions(env, null), me: null });
+    return out({ error: "login" }, 401);
+  }
+
+  if (p === "/api/logout" && req.method === "POST") {
+    await env.DB.prepare("DELETE FROM user_devices WHERE device = ?").bind(id.device).run();
+    return out({ ok: true });
+  }
+
+  if (p === "/api/token") { // enlace de acceso para otros dispositivos
+    let { token } = await env.DB.prepare("SELECT token FROM users WHERE id = ?").bind(me.id).first();
+    if (url.searchParams.get("new")) { token = randomId(32); await env.DB.prepare("UPDATE users SET token = ? WHERE id = ?").bind(token, me.id).run(); }
+    return out({ token, url: "https://linkveo.com/login#" + token });
+  }
+
+  if (p === "/api/account" && req.method === "POST") {
+    const name = body.name != null ? String(body.name).replace(/[<>]/g, "").trim().slice(0, 40) : me.name;
+    const bio = body.bio != null ? String(body.bio).replace(/[<>]/g, "").trim().slice(0, 160) : me.bio;
+    const email = body.email != null ? (/^[^\s@]{1,64}@[^\s@]{1,100}\.[a-z]{2,}$/i.test(String(body.email).trim()) ? String(body.email).trim().toLowerCase() : null) : me.email;
+    const autoshare = body.autoshare != null ? (body.autoshare ? 1 : 0) : me.autoshare;
+    await env.DB.prepare("UPDATE users SET name = ?, bio = ?, email = ?, autoshare = ? WHERE id = ?").bind(name || me.handle, bio, email, autoshare, me.id).run();
+    return out({ ok: true });
+  }
+
+  if (p === "/api/follow" && req.method === "POST") {
+    const t = await env.DB.prepare("SELECT id FROM users WHERE handle = ?").bind(cleanHandle(body.handle)).first();
+    if (!t || t.id === me.id) return out({ error: "not_found" }, 404);
+    if (body.on === false) await env.DB.prepare("DELETE FROM follows WHERE follower = ? AND followee = ?").bind(me.id, t.id).run();
+    else await env.DB.prepare("INSERT OR IGNORE INTO follows (follower, followee, created_at) VALUES (?, ?, ?)").bind(me.id, t.id, new Date().toISOString()).run();
+    return out({ ok: true, ...(await counts(env, t.id)), on: body.on !== false });
+  }
+
+  if (p === "/api/share" && req.method === "POST") {
+    const sid = String(body.id || "");
+    if (!/^[A-Za-z0-9]{6,20}$/.test(sid)) return out({ error: "bad_id" }, 400);
+    await env.DB.prepare("INSERT INTO acts (user_id, summary_id, created_at, shared) VALUES (?, ?, ?, ?) ON CONFLICT(user_id, summary_id) DO UPDATE SET shared = excluded.shared")
+      .bind(me.id, sid, new Date().toISOString(), body.shared === false ? 0 : 1).run();
+    return out({ ok: true, shared: body.shared !== false });
+  }
+
+  if (p === "/api/feed") {
+    const before = url.searchParams.get("before") || "9999";
+    const rows = (await env.DB.prepare(`SELECT ${FEED_COLS} FROM acts a JOIN summaries s ON s.id = a.summary_id JOIN users u ON u.id = a.user_id
+      WHERE a.shared = 1 AND a.created_at < ? AND a.user_id IN (SELECT followee FROM follows WHERE follower = ?) ORDER BY a.created_at DESC LIMIT 30`).bind(before, me.id).all()).results || [];
+    return out({ items: rows.map(feedItem), suggest: await suggestions(env, me.id), me: { ...pubUser(me), ...(await counts(env, me.id)) } });
+  }
+
+  const um = p.match(/^\/api\/u\/([a-z0-9_.]{3,20})$/);
+  if (um) {
+    const u = await env.DB.prepare("SELECT * FROM users WHERE handle = ?").bind(um[1]).first();
+    if (!u) return out({ error: "not_found" }, 404);
+    const own = me && me.id === u.id;
+    const rows = (await env.DB.prepare(`SELECT ${FEED_COLS} FROM acts a JOIN summaries s ON s.id = a.summary_id JOIN users u ON u.id = a.user_id
+      WHERE a.user_id = ? AND (a.shared = 1 OR ? = 1) ORDER BY a.created_at DESC LIMIT 60`).bind(u.id, own ? 1 : 0).all()).results || [];
+    const fol = me && !own ? await env.DB.prepare("SELECT 1 FROM follows WHERE follower = ? AND followee = ?").bind(me.id, u.id).first() : null;
+    const priv = own ? new Set(((await env.DB.prepare("SELECT summary_id FROM acts WHERE user_id = ? AND shared = 0").bind(u.id).all()).results || []).map((x) => x.summary_id)) : new Set();
+    return out({ user: { ...pubUser(u), since: u.created_at, ...(await counts(env, u.id)) }, own, following: !!fol, items: rows.map((r) => ({ ...feedItem(r), private: priv.has(r.id) })) });
+  }
+  return out({ error: "not_found" }, 404);
+}
+
+// Páginas /@usuario y /i/usuario: la app, con título y vista previa para compartir
+async function socialPage(req, env, kind, handle) {
+  const u = await env.DB.prepare("SELECT handle, name, is_admin FROM users WHERE handle = ?").bind(handle).first().catch(() => null);
+  let html = HTML;
+  if (u) {
+    const es = !/^en/i.test(req.headers.get("accept-language") || "es");
+    const n = escAttr(u.name || u.handle);
+    const title = kind === "i"
+      ? (es ? `${n} te invita a Linkveo` + (u.is_admin ? " · PRO gratis de por vida" : "") : `${n} invites you to Linkveo` + (u.is_admin ? " · free PRO for life" : ""))
+      : (es ? `Lo que aprende ${n} (@${u.handle}) · Linkveo` : `What ${n} (@${u.handle}) is learning · Linkveo`);
+    const desc = kind === "i" && u.is_admin
+      ? (es ? "Entra con su enlace y tendrás Linkveo PRO gratis para siempre: 10 resúmenes de vídeos al día, y verás lo que aprende." : "Join with this link and get Linkveo PRO free forever: 10 video summaries a day, and see what they are learning.")
+      : (es ? "Resúmenes de los mejores vídeos de YouTube: síguele y aprende con lo que ve." : "Summaries of the best YouTube videos: follow along and learn from what they watch.");
+    html = html.replace(/<title>[^<]*<\/title>/, `<title>${title}</title>`)
+      .replace(/(<meta property="og:title" content=")[^"]*"/, `$1${title}"`)
+      .replace(/(<meta property="og:description" content=")[^"]*"/, `$1${desc}"`)
+      .replace(/(<meta name="description" content=")[^"]*"/, `$1${desc}"`);
+  }
+  return page(req, html);
 }
 
 async function sitemap(env) {
@@ -1641,11 +1839,13 @@ async function identity(req, env) {
   let device = cookie(req, "lv_d");
   let fresh = false;
   if (!device || !/^[A-Za-z0-9]{16,40}$/.test(device)) { device = randomId(24); fresh = true; }
-  return { ip: ipHash.slice(0, 32), device, fresh };
+  const user = fresh ? null : await userOf(env, device);
+  return { ip: ipHash.slice(0, 32), device, fresh, user };
 }
 
 async function usedToday(env, id) {
   const day = today();
+  if (id.user) return usedKey(env, day, "u:" + id.user.id); // con cuenta cuenta la persona, no la IP (wifi compartido)
   const r = await env.DB.prepare("SELECT k, n FROM usage WHERE day = ? AND k IN (?, ?)")
     .bind(day, "ip:" + id.ip, "d:" + id.device).all();
   return Math.max(0, ...(r.results || []).map((x) => x.n));
@@ -1658,6 +1858,7 @@ async function bump(env, day, id, delta) {
     env.DB.prepare(q).bind(day, "ip:" + id.ip, v, delta),
     env.DB.prepare(q).bind(day, "d:" + id.device, v, delta),
     env.DB.prepare(q).bind(day, "all", v, delta),
+    ...(id.user ? [env.DB.prepare(q).bind(day, "u:" + id.user.id, v, delta)] : []),
   ]);
 }
 

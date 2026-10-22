@@ -48,3 +48,12 @@ ALTER TABLE summaries ADD COLUMN rank_cat TEXT;      -- biz | grow | other
 CREATE INDEX IF NOT EXISTS idx_rank ON summaries(rank_cat, lang, score);
 CREATE UNIQUE INDEX IF NOT EXISTS idx_sum_slug ON summaries(slug);
 CREATE INDEX IF NOT EXISTS idx_sum_topic ON summaries(topic, lang);
+
+-- v7 social: cuentas, seguir, feed, invitaciones
+CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY, handle TEXT UNIQUE NOT NULL, name TEXT, email TEXT, bio TEXT, created_at TEXT, plan TEXT DEFAULT 'free', is_admin INTEGER DEFAULT 0, autoshare INTEGER DEFAULT 1, ref_by TEXT, token TEXT UNIQUE, lang TEXT);
+CREATE TABLE IF NOT EXISTS user_devices (device TEXT PRIMARY KEY, user_id TEXT NOT NULL, created_at TEXT);
+CREATE INDEX IF NOT EXISTS idx_ud_user ON user_devices(user_id);
+CREATE TABLE IF NOT EXISTS follows (follower TEXT NOT NULL, followee TEXT NOT NULL, created_at TEXT, PRIMARY KEY (follower, followee));
+CREATE INDEX IF NOT EXISTS idx_follows_ee ON follows(followee);
+CREATE TABLE IF NOT EXISTS acts (user_id TEXT NOT NULL, summary_id TEXT NOT NULL, created_at TEXT, shared INTEGER DEFAULT 1, PRIMARY KEY (user_id, summary_id));
+CREATE INDEX IF NOT EXISTS idx_acts_feed ON acts(shared, created_at);
