@@ -13,7 +13,8 @@ js = js.replace("__HTML__", () => JSON.stringify(html.replaceAll("__VER__", ver)
   .replace("__OG_PNG__", () => png("og.png"))
   .replace("__ICON180_PNG__", () => png("apple-touch-icon.png"))
   .replace("__ICON192_PNG__", () => png("icon-192.png"))
-  .replace("__ICON512_PNG__", () => png("icon-512.png"));
+  .replace("__ICON512_PNG__", () => png("icon-512.png"))
+  .replace("__EBC_JPG__", () => png("ebc.jpg"));
 mkdirSync(new URL("../dist/", import.meta.url), { recursive: true });
 writeFileSync(new URL("../dist/worker.js", import.meta.url), js);
 console.log("dist/worker.js", (js.length / 1024).toFixed(1) + " KB");

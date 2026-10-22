@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Linkveo · De vídeo a plan de acción</title>
-<meta name="description" content="Pega un vídeo de YouTube o un texto y Linkveo te da las mejores ideas y lo que puedes aplicar en tu día a día para mejorar. Gratis, en español e inglés.">
-<meta property="og:title" content="Linkveo · Pega un vídeo, llévate un plan">
-<meta property="og:description" content="Las mejores ideas de cualquier vídeo y un plan de 7 días para aplicarlas.">
+<title>Linkveo · Resume cualquier vídeo de YouTube en 1 minuto</title>
+<meta name="description" content="Pega un vídeo de YouTube o un texto y Linkveo te da sus mejores ideas en menos de 1 minuto. Ahorra horas y aprende más rápido. 3 resúmenes gratis al día, en español e inglés.">
+<meta property="og:title" content="Linkveo · Pega un vídeo, quédate con lo mejor">
+<meta property="og:description" content="Las mejores ideas de cualquier vídeo de YouTube en menos de 1 minuto. Ahorra horas y aprende más rápido.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://linkveo.com/">
 <meta name="theme-color" content="#f7f4ee" media="(prefers-color-scheme: light)">
@@ -20,7 +20,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Linkveo","url":"https://linkveo.com/","applicationCategory":"EducationalApplication","operatingSystem":"Any","inLanguage":["es","en"],"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"description":"Pega un vídeo de YouTube o un texto y llévate las mejores ideas y un plan de 7 días para aplicarlas."}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Linkveo","url":"https://linkveo.com/","applicationCategory":"EducationalApplication","operatingSystem":"Any","inLanguage":["es","en"],"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"description":"Pega un vídeo de YouTube o un texto y llévate sus mejores ideas en menos de 1 minuto. Ahorra horas y aprende más rápido."}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -256,6 +256,12 @@ td,th{text-align:left;padding:8px 6px;border-top:1px solid var(--line);vertical-
 .inspo blockquote{margin:0;font-family:Fraunces,Georgia,serif;font-size:19px;line-height:1.35;transition:opacity .4s}
 .inspo span{display:block;font-size:12px;color:var(--muted);margin-top:8px;transition:opacity .4s}
 .inspo .fade{opacity:0}
+.ebc{display:block;margin-top:14px;padding:20px 20px 18px;border-radius:16px;text-decoration:none;color:#fff;background:linear-gradient(90deg,rgba(10,30,40,.88),rgba(10,30,40,.55) 70%,rgba(10,30,40,.25)),url(/ebc.jpg) center/cover #0f3a4a;box-shadow:0 8px 24px rgba(0,0,0,.12);transition:transform .2s}
+.ebc:hover{transform:translateY(-2px)}
+.ebc small{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.12em;opacity:.85;margin-bottom:8px}
+.ebc b{display:block;font:700 22px/1.2 Fraunces,Georgia,serif;margin-bottom:6px;max-width:440px}
+.ebc span{display:block;font-size:14px;line-height:1.45;opacity:.92;max-width:440px}
+.ebc em{display:inline-block;margin-top:12px;font-style:normal;font-weight:700;font-size:14px;background:#fde68a;color:#1c1917;padding:8px 14px;border-radius:999px}
 .lbar{height:6px;border-radius:999px;background:var(--chip);overflow:hidden;margin-top:10px}
 .lbar i{display:block;height:100%;width:0;background:var(--brand);transition:width 1s linear}
 .count-pill{display:inline-block;font-weight:700;color:var(--ink)}
@@ -475,6 +481,7 @@ body.reading .rtools{position:sticky;top:0;background:var(--bg);padding:8px 0;z-
         <div class="ltime" id="lqueue" style="font-weight:600;color:var(--ink)"></div>
         <div class="ltime" id="ltime"></div>
         <div class="inspo hidden" id="inspo"><small data-i18n="inspoT"></small><blockquote id="iq"></blockquote><span id="isrc"></span></div>
+        <a class="ebc" id="ebc" href="https://ecobeachcity.com/?utm_source=linkveo&utm_medium=banner&utm_campaign=loading" target="_blank" rel="noopener"><small data-i18n="ebcK"></small><b data-i18n="ebcT"></b><span data-i18n="ebcD"></span><em data-i18n="ebcB"></em></a>
       </div>
     </div>
 
@@ -569,25 +576,26 @@ body.reading .rtools{position:sticky;top:0;background:var(--bg);padding:8px 0;z-
 const EXAMPLES = ['iG9CE55wbtY', 'H14bBuluwB8', 'UF8uR6Z6KLc', 'arj7oStGLkU', '5MuIMqhT8DM'];
 const T = {
   es: {
-    h1: 'Pega un vídeo.<br><em>Llévate un plan.</em>',
-    sub: 'Linkveo convierte cualquier vídeo de YouTube o texto largo en sus mejores ideas y en lo que puedes aplicar hoy para mejorar en lo personal y lo profesional.',
-    trust: ['Gratis, sin registro', '1 resumen al día', 'Español e inglés', 'Plan de 7 días con recordatorios'],
+    h1: 'Pega un vídeo.<br><em>Quédate con lo mejor.</em>',
+    sub: 'Linkveo resume cualquier vídeo de YouTube o texto largo en sus mejores ideas en menos de 1 minuto. Ahorra horas, aprende más rápido y quédate solo con lo que de verdad importa para crecer en lo personal y lo profesional.',
+    trust: ['Gratis, sin registro', '3 resúmenes gratis al día', 'Ahorra horas de vídeo', 'Ideas clave con su minuto exacto', 'Pregúntale al vídeo', 'Español e inglés'],
     flabel: 'Enlace de YouTube o texto',
     ph: 'Pega aquí el enlace de YouTube (o la transcripción, un artículo, notas de un podcast...)',
     paste: 'Pegar', example: 'Probar un ejemplo', clear: 'Borrar',
     focus: 'Quiero mejorar en:',
     f_all: '✨ Todo', f_personal: '🌱 Personal', f_professional: '💼 Profesional', f_health: '💪 Salud', f_money: '💰 Dinero', f_relationships: '❤️ Relaciones',
-    go: 'Crear mi plan', kbd: 'Ctrl / ⌘ + Enter',
+    go: 'Resumir', kbd: 'Ctrl / ⌘ + Enter',
     helpT: '¿Sin subtítulos o falla el enlace? Pega la transcripción',
     help: ['Abre el vídeo en YouTube (mejor en el ordenador).', 'Debajo del vídeo, abre la descripción y pulsa "Mostrar transcripción".', 'Selecciona todo el texto de la transcripción, cópialo y pégalo aquí.'],
     chars: n => n.toLocaleString('es-ES') + ' caracteres',
     link: '🎬 Enlace de YouTube',
-    free: n => n > 0 ? '1 resumen gratis hoy' : 'Hoy ya lo usaste',
+    free: n => n > 1 ? n + ' resúmenes gratis hoy' : n === 1 ? '1 resumen gratis hoy' : 'Hoy ya los usaste',
     resetIn: t => 'Siguiente gratis a las ' + t,
     admin: 'Admin · ilimitado',
-    steps: ['Leyendo el vídeo o el texto', 'Sacando las mejores ideas', 'Convirtiéndolas en acciones para tu día', 'Montando tu plan de 7 días'],
-    elapsed: s => s + ' s · tarda entre 1 y 2 minutos, no cierres la página',
+    steps: ['Leyendo el vídeo o el texto', 'Sacando las mejores ideas', 'Ordenándolas para ti'],
+    elapsed: s => s + ' s · suele tardar menos de 1 minuto, no cierres la página',
     inspoT: 'Mientras tanto, lo mejor de otros resúmenes',
+    ebcK: 'Eco Beach City · Sumba, Indonesia', ebcT: 'Todo el mundo quiere una casa frente al mar.', ebcD: 'Estamos construyendo un pueblo de playa en Sumba, a una hora de Bali. Tu casa desde 35.000 €.', ebcB: 'Descubre Eco Beach City →',
     kinds: {q: 'Frase', i: 'Idea', a: 'Acción', h: 'Hábito'},
     libT: '📚 Tu biblioteca', select: 'Seleccionar', done2: 'Listo', libEmpty: 'Aquí se guardan tus resúmenes.',
     lsSum: 'resúmenes', lsDone: 'tareas hechas', lsStreak: 'días seguidos',
@@ -598,10 +606,10 @@ const T = {
     imported: n => n + ' resúmenes añadidos a tu biblioteca', mixT: 'Tu plan combinado', mixD: n => 'Lo mejor de ' + n + ' resúmenes en un solo plan',
     mixPlan: n => 'Plan de ' + n + ' días', mixHabits: 'Tus hábitos', mixRem: 'Recordatorio diario a las', mixIcs: n => 'Añadir ' + n + ' recordatorios al calendario', habitDaily: 'Hábitos: recordatorio diario (Google)',
     mixLoading: 'Juntando tus resúmenes…', mixNone: 'No hay resúmenes para juntar.', sendMix: 'Enviar plan al móvil', copyPlan: 'Copiar plan',
-    ready: '✅ Tu plan está listo',
+    ready: '✅ Tu resumen está listo',
     recentT: 'Resúmenes recientes', faqT: 'Preguntas frecuentes',
-    made: n => n.toLocaleString('es-ES') + ' planes creados',
-    faq: [['¿Es gratis?', 'Sí. Tienes 1 resumen gratis al día, sin registro.'], ['¿Qué vídeos funcionan?', 'Cualquier vídeo de YouTube con subtítulos (también los automáticos). Si no los tiene, pega la transcripción o cualquier texto: artículos, notas de podcast, apuntes.'], ['¿Cuánto tarda?', 'Entre 1 y 2 minutos. Leemos todo el contenido y lo convertimos en acciones concretas, no en un resumen genérico.'], ['¿Qué hacéis con mis datos?', 'No pedimos registro. Guardamos el resumen para que puedas compartirlo con su enlace. Tus casillas y tu historial se quedan en tu navegador.']],
+    made: n => n.toLocaleString('es-ES') + ' vídeos resumidos',
+    faq: [['¿Es gratis?', 'Sí. Tienes 3 resúmenes gratis al día, sin registro. Y si el vídeo ya lo resumió otra persona, te sale al instante y no gasta ninguno.'], ['¿Qué vídeos funcionan?', 'Cualquier vídeo de YouTube con subtítulos (también los automáticos). Si no los tiene, pega la transcripción o cualquier texto: artículos, notas de podcast, apuntes.'], ['¿Cuánto tarda?', 'Normalmente menos de 1 minuto. Si alguien ya resumió ese vídeo, al instante. Leemos todo el contenido y sacamos lo mejor, no un resumen genérico.'], ['¿Qué hacéis con mis datos?', 'No pedimos registro. Guardamos el resumen para que puedas compartirlo con su enlace. Tus casillas y tu historial se quedan en tu navegador.']],
     sCostT: 'coste hoy', sCostM: 'coste este mes', sAvg: 'medio usuario / admin', tCost: 'Coste', thisCost: c => 'Coste de este resumen: ' + c,
     watchHere: 'Ver el vídeo aquí',
     opening: 'Abriendo el resumen...',
@@ -609,7 +617,7 @@ const T = {
     e_too_short: 'El texto es muy corto (mínimo 200 caracteres). Pega la transcripción completa o un texto más largo.',
     e_only_youtube: 'De momento solo enlaces de YouTube. Para otras webs, copia el texto y pégalo aquí.',
     e_no_transcript: 'No hemos podido leer los subtítulos de este vídeo (no tiene, o YouTube nos bloquea ahora mismo). Pega la transcripción y funciona igual:',
-    e_limit: 'Ya has usado tu resumen gratis de hoy.',
+    e_limit: 'Ya has usado tus 3 resúmenes gratis de hoy. Los vídeos que ya estén resumidos te siguen saliendo gratis.',
     e_busy: 'Hoy hay mucha demanda y hemos llegado al tope diario. Vuelve mañana.',
     e_ai_failed: 'La IA ha fallado. No se ha gastado tu resumen del día: prueba otra vez.',
     e_generic: 'Algo ha fallado (¿conexión?). Prueba otra vez.',
@@ -628,34 +636,35 @@ const T = {
     privacy: 'Sin registro. Tus casillas y tu historial se guardan solo en este navegador.',
     h1t: '1. Pega', h1d: 'Un enlace de YouTube o el texto de cualquier vídeo, podcast o artículo.',
     h2t: '2. Elige', h2d: 'En qué quieres mejorar: personal, profesional, salud, dinero o relaciones.',
-    h3t: '3. Aplica', h3d: 'Acciones para hoy, hábitos y un plan de 7 días con recordatorios en tu calendario.',
+    h3t: '3. Aprende', h3d: 'Las mejores ideas con el minuto exacto del vídeo, hábitos, frases y un chat para preguntarle al vídeo.',
     adminTxt: 'Pega tu clave de admin. Se guarda solo en este navegador.',
     sToday: 'resúmenes hoy', sUsers: 'usuarios hoy', sTotal: 'en total', tWhen: 'Cuándo', tTitle: 'Título', logout: 'Salir de admin', diagT: 'Probar subtítulos de un vídeo',
     notfound: 'Este resumen no existe o el enlace está mal.',
     pasteFail: 'No puedo leer el portapapeles: pega con Ctrl/⌘ + V',
-    homeTitle: 'Linkveo · De vídeo a plan de acción',
+    homeTitle: 'Linkveo · Resume cualquier vídeo de YouTube en 1 minuto',
     areas: {personal:'personal',professional:'profesional',health:'salud',money:'dinero',relationships:'relaciones',mindset:'mentalidad',productivity:'productividad'}
   },
   en: {
-    h1: 'Paste a video.<br><em>Leave with a plan.</em>',
-    sub: 'Linkveo turns any YouTube video or long text into its best ideas and what you can apply today to grow personally and professionally.',
-    trust: ['Free, no sign-up', '1 summary a day', 'English and Spanish', '7-day plan with reminders'],
+    h1: 'Paste a video.<br><em>Keep the best of it.</em>',
+    sub: 'Linkveo summarizes any YouTube video or long text into its best ideas in under 1 minute. Save hours, learn faster and keep only what really matters to grow personally and professionally.',
+    trust: ['Free, no sign-up', '3 free summaries a day', 'Save hours of video', 'Key ideas with the exact minute', 'Ask the video anything', 'English and Spanish'],
     flabel: 'YouTube link or text',
     ph: 'Paste a YouTube link here (or a transcript, an article, podcast notes...)',
     paste: 'Paste', example: 'Try an example', clear: 'Clear',
     focus: 'I want to improve in:',
     f_all: '✨ Everything', f_personal: '🌱 Personal', f_professional: '💼 Career', f_health: '💪 Health', f_money: '💰 Money', f_relationships: '❤️ Relationships',
-    go: 'Create my plan', kbd: 'Ctrl / ⌘ + Enter',
+    go: 'Summarize', kbd: 'Ctrl / ⌘ + Enter',
     helpT: 'No captions or the link fails? Paste the transcript',
     help: ['Open the video on YouTube (easier on a computer).', 'Under the video, open the description and tap "Show transcript".', 'Select all the transcript text, copy it and paste it here.'],
     chars: n => n.toLocaleString('en-US') + ' characters',
     link: '🎬 YouTube link',
-    free: n => n > 0 ? '1 free summary today' : 'Used for today',
+    free: n => n > 1 ? n + ' free summaries today' : n === 1 ? '1 free summary today' : 'Used for today',
     resetIn: t => 'Next free one at ' + t,
     admin: 'Admin · unlimited',
-    steps: ['Reading the video or text', 'Pulling out the best ideas', 'Turning them into actions for your day', 'Building your 7-day plan'],
-    elapsed: s => s + ' s · takes 1 to 2 minutes, keep this page open',
+    steps: ['Reading the video or text', 'Pulling out the best ideas', 'Putting them in order for you'],
+    elapsed: s => s + ' s · usually under 1 minute, keep this page open',
     inspoT: 'Meanwhile, the best of other summaries',
+    ebcK: 'Eco Beach City · Sumba, Indonesia', ebcT: 'Everyone wants a house by the sea.', ebcD: 'Others build resorts. We are building a beach town in Sumba, one hour from Bali. Your home from €35,000.', ebcB: 'Discover Eco Beach City →',
     kinds: {q: 'Quote', i: 'Idea', a: 'Action', h: 'Habit'},
     libT: '📚 Your library', select: 'Select', done2: 'Done', libEmpty: 'Your summaries are saved here.',
     lsSum: 'summaries', lsDone: 'tasks done', lsStreak: 'day streak',
@@ -666,10 +675,10 @@ const T = {
     imported: n => n + ' summaries added to your library', mixT: 'Your combined plan', mixD: n => 'The best of ' + n + ' summaries in one plan',
     mixPlan: n => n + '-day plan', mixHabits: 'Your habits', mixRem: 'Daily reminder at', mixIcs: n => 'Add ' + n + ' reminders to calendar', habitDaily: 'Habits: daily reminder (Google)',
     mixLoading: 'Combining your summaries…', mixNone: 'Nothing to combine yet.', sendMix: 'Send plan to phone', copyPlan: 'Copy plan',
-    ready: '✅ Your plan is ready',
+    ready: '✅ Your summary is ready',
     recentT: 'Recent summaries', faqT: 'FAQ',
-    made: n => n.toLocaleString('en-US') + ' plans created',
-    faq: [['Is it free?', 'Yes. You get 1 free summary a day, no sign-up.'], ['Which videos work?', 'Any YouTube video with captions (auto captions too). If it has none, paste the transcript or any text: articles, podcast notes, your own notes.'], ['How long does it take?', '1 to 2 minutes. We read all the content and turn it into concrete actions, not a generic summary.'], ['What do you do with my data?', 'No sign-up. We store the summary so you can share it by link. Your checkboxes and history stay in your browser.']],
+    made: n => n.toLocaleString('en-US') + ' videos summarized',
+    faq: [['Is it free?', 'Yes. You get 3 free summaries a day, no sign-up. And if someone already summarized that video, you get it instantly without using any.'], ['Which videos work?', 'Any YouTube video with captions (auto captions too). If it has none, paste the transcript or any text: articles, podcast notes, your own notes.'], ['How long does it take?', 'Usually under 1 minute. If someone already summarized that video, instantly. We read all the content and pull out the best, not a generic summary.'], ['What do you do with my data?', 'No sign-up. We store the summary so you can share it by link. Your checkboxes and history stay in your browser.']],
     sCostT: 'cost today', sCostM: 'cost this month', sAvg: 'avg user / admin', tCost: 'Cost', thisCost: c => 'Cost of this summary: ' + c,
     watchHere: 'Watch the video here',
     opening: 'Opening the summary...',
@@ -677,7 +686,7 @@ const T = {
     e_too_short: 'That text is too short (200 characters minimum). Paste the full transcript or a longer text.',
     e_only_youtube: 'Only YouTube links for now. For other sites, copy the text and paste it here.',
     e_no_transcript: 'We could not read this video\'s captions (it has none, or YouTube is blocking us right now). Paste the transcript and it works the same:',
-    e_limit: 'You already used today\'s free summary.',
+    e_limit: 'You already used your 3 free summaries today. Videos already summarized are still free.',
     e_busy: 'Demand is high today and we hit the daily cap. Come back tomorrow.',
     e_ai_failed: 'The AI failed. Your daily summary was not used: please try again.',
     e_generic: 'Something went wrong (connection?). Please try again.',
@@ -696,12 +705,12 @@ const T = {
     privacy: 'No sign-up. Your checkboxes and history are stored only in this browser.',
     h1t: '1. Paste', h1d: 'A YouTube link or the text of any video, podcast or article.',
     h2t: '2. Choose', h2d: 'What you want to improve: personal, career, health, money or relationships.',
-    h3t: '3. Apply', h3d: 'Actions for today, habits and a 7-day plan with calendar reminders.',
+    h3t: '3. Learn', h3d: 'The best ideas with the exact minute in the video, habits, quotes and a chat to ask the video anything.',
     adminTxt: 'Paste your admin key. It is stored only in this browser.',
     sToday: 'summaries today', sUsers: 'users today', sTotal: 'total', tWhen: 'When', tTitle: 'Title', logout: 'Log out of admin', diagT: 'Test a video\'s captions',
     notfound: 'This summary does not exist or the link is wrong.',
     pasteFail: 'Can\'t read the clipboard: paste with Ctrl/⌘ + V',
-    homeTitle: 'Linkveo · From video to action plan',
+    homeTitle: 'Linkveo · Summarize any YouTube video in 1 minute',
     areas: {personal:'personal',professional:'career',health:'health',money:'money',relationships:'relationships',mindset:'mindset',productivity:'productivity'}
   }
 };
@@ -774,13 +783,13 @@ Object.assign(T.en, {
   sharedIn: 'Link received from another app', installed: 'App installed!',
   sFails: 'failures today', sDau: 'active today / 7 days', sRet: 'return day 1 / day 7', failsT: 'Latest failures',
 });
-T.es.trust = ['Gratis, sin registro', '1 resumen al día', 'Vídeos, webs, PDFs y textos', 'Plan con recordatorios'];
-T.en.trust = ['Free, no sign-up', '1 summary a day', 'Videos, websites, PDFs and text', 'Plan with reminders'];
+T.es.trust = ['Gratis, sin registro', '3 resúmenes gratis al día', 'Ahorra horas de vídeo', 'Ideas clave con su minuto exacto', 'Vídeos, webs, PDFs y textos', 'Pregúntale al vídeo'];
+T.en.trust = ['Free, no sign-up', '3 free summaries a day', 'Save hours of video', 'Key ideas with the exact minute', 'Videos, websites, PDFs and text', 'Ask the video anything'];
 T.es.ph = 'Pega aquí un enlace de YouTube o de una web (o varios, uno por línea), o cualquier texto: transcripción, artículo, notas…';
 T.en.ph = 'Paste a YouTube or website link here (or several, one per line), or any text: transcript, article, notes…';
 T.es.e_only_youtube = T.es.e_url_failed; T.en.e_only_youtube = T.en.e_url_failed;
-T.es.faq = T.es.faq.concat([['¿Puedo resumir webs y PDFs?', 'Sí. Pega el enlace de un artículo o sube un PDF y lo convertimos en un plan igual que un vídeo.'], ['¿Y si alguien ya resumió ese vídeo?', 'Te lo damos al instante, sin esperar y sin gastar tu resumen del día.'], ['¿Se puede instalar como app?', 'Sí. En Android te sale el botón "Instalar"; en iPhone, Compartir → "Añadir a pantalla de inicio".']]);
-T.en.faq = T.en.faq.concat([['Can I summarize websites and PDFs?', 'Yes. Paste an article link or upload a PDF and it becomes a plan just like a video.'], ['What if someone already summarized that video?', 'You get it instantly, with no wait and without using your daily summary.'], ['Can I install it as an app?', 'Yes. On Android you get an "Install" button; on iPhone, Share → "Add to Home Screen".']]);
+T.es.faq = T.es.faq.concat([['¿Puedo resumir webs y PDFs?', 'Sí. Pega el enlace de un artículo o sube un PDF y lo resumimos igual que un vídeo.'], ['¿Y si alguien ya resumió ese vídeo?', 'Te lo damos al instante, sin esperar y sin gastar tu resumen del día.'], ['¿Se puede instalar como app?', 'Sí. En Android te sale el botón "Instalar"; en iPhone, Compartir → "Añadir a pantalla de inicio".']]);
+T.en.faq = T.en.faq.concat([['Can I summarize websites and PDFs?', 'Yes. Paste an article link or upload a PDF and we summarize it just like a video.'], ['What if someone already summarized that video?', 'You get it instantly, with no wait and without using your daily summary.'], ['Can I install it as an app?', 'Yes. On Android you get an "Install" button; on iPhone, Share → "Add to Home Screen".']]);
 
 const $ = s => document.querySelector(s);
 const store = {
@@ -1963,6 +1972,7 @@ async function route(){
   if (location.hash === '#lib') setTimeout(() => { const l = $('#lib'); if (l && !l.classList.contains('hidden')) l.scrollIntoView({block: 'start', behavior: 'smooth'}); }, 80);
 }
 
+document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#ebc')) ev('ebc_click'); });
 document.addEventListener('click', e => {
   const a = e.target.closest('a[data-nav]');
   if (a && selMode && a.classList.contains('litem')) { /* selección: lo gestiona más abajo */ }
@@ -2064,7 +2074,7 @@ loadMe();
 route();
 renderRecent();
 ev('open');
-if (!store.get('lv_onb', 0) && location.pathname === '/' && !location.search && !libGet().length) setTimeout(() => { if (!$('#sheet').classList.contains('show')) onboarding(); }, 900);
+if (false) setTimeout(() => { if (!$('#sheet').classList.contains('show')) onboarding(); }, 900);
 })();
 </script>
 </body>

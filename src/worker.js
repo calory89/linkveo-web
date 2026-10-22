@@ -57,7 +57,7 @@ export default {
           shortcuts: [{ name: "Hoy", url: "/hoy" }, { name: "Mi biblioteca", url: "/#lib" }, { name: "Explorar", url: "/explorar" }],
           share_target: { action: "/share", method: "GET", params: { title: "title", text: "text", url: "url" } },
           background_color: "#f7f4ee", theme_color: "#14532d",
-          description: "Pega un vídeo. Llévate un plan.",
+          description: "Resume cualquier vídeo de YouTube en sus mejores ideas, en menos de 1 minuto.",
           icons: [{ src: "/icon-192.png", sizes: "192x192", type: "image/png" }, { src: "/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any maskable" }],
         }), { headers: { "content-type": "application/manifest+json", "cache-control": "public, max-age=86400" } });
       }
@@ -66,6 +66,7 @@ export default {
       }
       const png = { "/og.png": OG_PNG, "/apple-touch-icon.png": ICON180_PNG, "/icon-192.png": ICON192_PNG, "/icon-512.png": ICON512_PNG }[url.pathname];
       if (png) return new Response(b64(png), { headers: { "content-type": "image/png", "cache-control": "public, max-age=604800" } });
+      if (url.pathname === "/ebc.jpg") return new Response(b64(EBC_JPG), { headers: { "content-type": "image/jpeg", "cache-control": "public, max-age=604800" } });
       if (url.pathname === "/favicon.svg" || url.pathname === "/favicon.ico") {
         return new Response(FAVICON, {
           headers: { "content-type": "image/svg+xml", "cache-control": "public, max-age=86400" },
@@ -184,6 +185,15 @@ async function api(req, env, url, ctx) {
       ytMeta(v),
       ytProbe(v),
     ]);
+    // Pre-carga: mientras el usuario mira el aviso y pulsa el botón, ya bajamos los subtítulos (ahorra 2-10 s)
+    if (!hit && !any && probe.captions && ctx) ctx.waitUntil((async () => {
+      const k = "tr:" + v + "|" + lg;
+      const have = await env.DB.prepare("SELECT 1 FROM extras WHERE k = ?").bind(k).first();
+      if (have) return;
+      let tr = await ytTranscript(v, lg).catch(() => null);
+      if (!tr) tr = await ytViaProxy(env, v, lg).catch(() => null);
+      if (tr && tr.length >= MIN_INPUT) await env.DB.prepare("INSERT OR REPLACE INTO extras (k, created_at, json) VALUES (?, ?, ?)").bind(k, new Date().toISOString(), tr).run();
+    })().catch(() => {}));
     return json({
       cached: hit ? { id: hit.id } : null, other_lang: !hit && !!any,
       captions: any ? true : probe.captions, secs: probe.secs,
@@ -247,7 +257,7 @@ async function api(req, env, url, ctx) {
     const id = await identity(req, env);
     let b; try { b = await req.json(); } catch { b = {}; }
     const ev = String(b.ev || "");
-    if (["open", "summary", "task", "share", "chat", "mix", "install"].includes(ev)) {
+    if (["open", "summary", "task", "share", "chat", "mix", "install", "ebc_click"].includes(ev)) {
       await env.DB.prepare("INSERT OR IGNORE INTO events (day, device, ev) VALUES (?, ?, ?)").bind(today(), id.device, ev).run();
     }
     return withDevice(req, json({ ok: true }), id);
@@ -464,7 +474,8 @@ async function summarizeWork(env, admin, id, ctx, { input, lang, focus, len, lvl
   const vid = vid0;
   if (vid) {
     sourceUrl = "https://www.youtube.com/watch?v=" + vid;
-    const [meta, first] = await Promise.all([ytMeta(vid), ytTranscript(vid, lang).catch(() => null)]);
+    const pre = await env.DB.prepare("SELECT json FROM extras WHERE k = ? AND created_at > ?").bind("tr:" + vid + "|" + lang, new Date(Date.now() - 3600000).toISOString()).first().catch(() => null);
+    const [meta, first] = await Promise.all([ytMeta(vid), pre ? Promise.resolve(pre.json) : ytTranscript(vid, lang).catch(() => null)]);
     author = meta && meta.author_name || null;
     let tr = first;
     if (!tr) tr = await ytViaProxy(env, vid, lang); // YouTube bloquea a ratos la IP: Supabase + ScrapingBee (proxies residenciales)
@@ -525,6 +536,7 @@ async function summarizeWork(env, admin, id, ctx, { input, lang, focus, len, lvl
     admin ? 1 : 0, id.ip, id.device, out.model, out.tin, out.tout, out.cost, Date.now() - t0,
     content, author, key.hash || null, opts).run();
 
+  if (vid) await env.DB.prepare("DELETE FROM extras WHERE k LIKE 'tr:%' AND (k LIKE ? OR created_at < ?)").bind("tr:" + vid + "|%", new Date(Date.now() - 3600000).toISOString()).run().catch(() => {});
   let remaining = null;
   if (!admin) remaining = Math.max(0, Number(env.DAILY_LIMIT || 1) - (await usedToday(env, id)));
   // Página SEO tipo resumen de libro (solo vídeos y webs públicas), en segundo plano
@@ -1712,4 +1724,5 @@ const FAVICON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><re
 const OG_PNG = __OG_PNG__;
 const ICON180_PNG = __ICON180_PNG__;
 const ICON192_PNG = __ICON192_PNG__;
+const EBC_JPG = __EBC_JPG__;
 const ICON512_PNG = __ICON512_PNG__;
