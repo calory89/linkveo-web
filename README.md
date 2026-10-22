@@ -46,3 +46,17 @@ Pega un enlace de YouTube o un texto y Linkveo devuelve las mejores ideas, accio
 - Temas: `/es/temas/:tema`, `/en/topics/:topic` (11 temas) e índices `/es/resumenes`, `/en/summaries`. Sitemap con todo y hreflang.
 - Estilo: prompt de editor humano (sin muletillas de IA, sin rayas, negritas solo en lo clave), con comprobación de idioma y reintento.
 - Coste: Haiku ~$0.002 por artículo (Sonnet si lo crea el admin). Backfill: `GET /api/admin/articles?n=2` (admin), `&fixlang=1` regenera los de idioma equivocado.
+
+## v6 · Ranking "lo más útil" (0-100 con decimales)
+- Cada resumen público recibe una **nota Linkveo** = suma de 5 criterios de 0 a 20 con un decimal: aplicable, profundidad, originalidad, evidencia, claridad (Haiku 5.5, salida JSON estricta, ~$0.001).
+- Categoría automática: `biz` (emprendimiento) · `grow` (desarrollo personal y profesional) · `other` (no entra en ranking).
+- Se calcula en segundo plano tras crear el resumen (`afterCreate` = artículo + nota). Backfill: `GET /api/admin/score?n=8` (o `&id=`).
+- Páginas SEO: `/es/ranking`, `/es/ranking/emprendimiento`, `/es/ranking/desarrollo-personal-y-profesional` y `/en/ranking/...` (ItemList JSON-LD, hreflang, en el sitemap).
+- La nota aparece en el artículo (con barras y puesto en el ranking), en la app (/100 🏆) y Explorar enlaza al ranking.
+- `cheap:true` (solo admin) en `/api/summarize` = resumir con Haiku para sembrar barato.
+
+## v6.1 · Sin plan de 7 días ni "Ponlo en práctica hoy" (22 oct)
+- La IA ya no genera `apply_today` ni `plan_7_days`: salida más corta (max_tokens 3500/6000), más rápida y barata. El resumen va directo a las ideas clave.
+- App: fuera esas secciones, el tiempo estimado, los recordatorios del plan y la pestaña Hoy (ahora 🏆 Ranking en el menú; /hoy redirige a /). Plan combinado = ideas + hábitos.
+- Artículos SEO: fuera las cajas de acciones y plan. Resúmenes antiguos que aún tengan esos campos no los muestran.
+- /ranking redirige a /es/ranking o /en/ranking según el idioma del navegador.

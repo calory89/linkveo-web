@@ -423,7 +423,7 @@ body.reading .rtools{position:sticky;top:0;background:var(--bg);padding:8px 0;z-
       <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#14532d"/><path d="M21 17.5v29a2 2 0 0 0 3 1.7l23-14.5a2 2 0 0 0 0-3.4L24 15.8a2 2 0 0 0-3 1.7z" fill="#fde68a"/><path d="M50 8l1.9 5.1L57 15l-5.1 1.9L50 22l-1.9-5.1L43 15l5.1-1.9z" fill="#86efac"/></svg>
       linkveo
     </a>
-    <nav class="topnav" aria-label="Menú"><a href="/hoy" data-nav data-tab="today">⚡ <span data-i18n="navToday"></span></a><a href="/explorar" data-nav data-tab="explore">🔎 <span data-i18n="navExplore"></span></a><a href="/es/resumenes" id="navSum">📚 <span data-i18n="navSum"></span></a></nav>
+    <nav class="topnav" aria-label="Menú"><a href="/ranking" data-tab="rank">🏆 Ranking</a><a href="/explorar" data-nav data-tab="explore">🔎 <span data-i18n="navExplore"></span></a><a href="/es/resumenes" id="navSum">📚 <span data-i18n="navSum"></span></a></nav>
     <div class="hright">
       <span class="pill" id="quota" aria-live="polite"></span>
       <button class="iconbtn" id="settings" type="button" aria-label="Ajustes">⚙️</button>
@@ -549,13 +549,13 @@ body.reading .rtools{position:sticky;top:0;background:var(--bg);padding:8px 0;z-
   <footer>
     <p data-i18n="foot"></p>
     <p data-i18n="privacy"></p>
-    <p><a href="/explorar" data-nav data-i18n="navExplore"></a> · <a href="/hoy" data-nav data-i18n="navToday"></a> · <a href="/es/resumenes">Resúmenes</a> · <a href="/en/summaries">Summaries</a></p>
+    <p><a href="/explorar" data-nav data-i18n="navExplore"></a> · <a href="/ranking">🏆 Ranking</a> · <a href="/es/resumenes">Resúmenes</a> · <a href="/en/summaries">Summaries</a></p>
     <p id="adminLink" class="hidden"><a href="/admin" data-nav>admin</a></p>
   </footer>
 </div>
 <nav class="bnav" id="bnav" aria-label="Menú">
   <a href="/" data-nav data-tab="home"><i>🏠</i><span data-i18n="navHome"></span></a>
-  <a href="/hoy" data-nav data-tab="today"><i>⚡</i><span data-i18n="navToday"></span></a>
+  <a href="/ranking" data-tab="rank"><i>🏆</i><span>Ranking</span></a>
   <button type="button" class="plus" id="bnNew"><i>＋</i><span data-i18n="navNew"></span></button>
   <a href="/#lib" data-nav data-tab="lib"><i>📚</i><span data-i18n="navLib"></span></a>
   <a href="/explorar" data-nav data-tab="explore"><i>🔎</i><span data-i18n="navExplore"></span></a>
@@ -1061,8 +1061,6 @@ function renderResult(d){
   const di = dayIndex(d);
   const sc = r.actionability >= 8 ? 'hi' : r.actionability <= 4 ? 'lo' : '';
   const date = d.created_at ? new Date(d.created_at).toLocaleDateString(loc(), {day:'numeric', month:'short', year:'numeric'}) : '';
-  const totalMin = r.apply_today.reduce((n, a) => n + (+a.minutes || 0), 0);
-  const dIdx = totalMin <= 30 ? 0 : totalMin <= 90 ? 1 : 2;
   const fav = isFav(id);
   const rated = store.get('lv_rate_' + id, 0);
   const other = (d.lang || 'es') === 'es' ? 'en' : 'es';
@@ -1095,29 +1093,9 @@ function renderResult(d){
       <button type="button" id="tRead">${t('tRead')}</button>
       <button type="button" id="tSize" class="nr" aria-label="${t('setFs')}">${t('tSize')}</button>
     </div>
-    <div class="hint" style="margin:2px 0 8px">⏱ ${t('totalTime')(r.apply_today.length, totalMin)} · ${t('diffL')} ${t('diff')[dIdx]}</div>
     <nav class="jump">
-      <a href="#s-today">${t('jToday')}</a><a href="#s-plan">${t('jPlan')}</a><a href="#s-ideas">${t('jIdeas')}</a>${r.habits.length ? `<a href="#s-habits">${t('jHabits')}</a>` : ''}<a href="#s-summary">${t('jSummary')}</a><a href="#s-chat">${t('tAsk')}</a>
+      <a href="#s-ideas">${t('jIdeas')}</a>${r.habits.length ? `<a href="#s-habits">${t('jHabits')}</a>` : ''}<a href="#s-summary">${t('jSummary')}</a><a href="#s-chat">${t('tAsk')}</a>
     </nav>
-
-    <section class="blk" id="s-today"><h3>⚡ ${t('today')} <span class="prog"><span class="progress"><i id="pbA"></i></span><span id="ptA"></span></span></h3>
-      <ul class="todo">${r.apply_today.map((a, i) => `
-        <li class="${done['a'+i] ? 'done' : ''}"><label><input type="checkbox" data-k="a${i}" ${done['a'+i] ? 'checked' : ''}>
-          <span class="t"><b>${esc(a.action)}</b><span>${esc(a.how)}</span>${noteHtml('a'+i)}</span></label>
-          <span class="meta">${a.minutes} ${t('min')}${a.area && areas[a.area] ? ' · ' + areas[a.area] : ''}</span>${tools('a'+i, a.minutes)}</li>`).join('')}
-      </ul>
-    </section>
-
-    <section class="blk" id="s-plan"><h3>🗓️ ${t('plan')} <span class="prog"><span class="progress"><i id="pbP"></i></span><span id="ptP"></span></span></h3>
-      <ul class="todo">${r.plan_7_days.map((p, i) => `
-        <li class="${done['p'+i] ? 'done' : ''} ${di === i + 1 ? 'now' : ''}"><label><input type="checkbox" data-k="p${i}" ${done['p'+i] ? 'checked' : ''}>
-          <span class="t"><b>${t('day')} ${p.day}${di === i + 1 ? `<span class="tag">${t('todayTag')}</span>` : ''}</b><span>${esc(p.task)}</span>${noteHtml('p'+i)}</span></label>${tools('p'+i, 0)}</li>`).join('')}
-      </ul>
-      <div class="remind"><span class="hint">${t('remind')}</span>
-        <input type="time" id="rtime" value="${esc(store.get('lv_rtime','08:30'))}" aria-label="${t('remind')}">
-        <button class="btn ghost" type="button" id="ics">🔔 ${t('addcal')}</button>
-        <a class="btn ghost" id="gcal" target="_blank" rel="noopener">📅 ${t('gcal')}</a></div>
-    </section>
 
     <section class="blk" id="s-ideas"><h3>💡 ${t('ideas')}</h3>
       <ol class="ideas">${r.key_ideas.map((k, i) => `<li class="${hl[i] ? 'hl' : ''}"><button class="star ${hl[i] ? 'on' : ''}" type="button" data-hl="${i}" aria-label="★">${hl[i] ? '★' : '☆'}</button><b>${esc(k.idea)} ${tsBtn(k.at)}</b><span>${esc(k.why_it_matters)}</span></li>`).join('')}</ol>
@@ -1169,9 +1147,6 @@ function renderResult(d){
   renderChat(d);
   bindTodos(el, id, () => updateProgress(true));
   const shareUrl = location.origin + '/s/' + id;
-  $('#ics').onclick = () => downloadIcs(d);
-  $('#rtime').onchange = e => { store.set('lv_rtime', e.target.value); setGcal(d); };
-  setGcal(d);
   $('#wa').href = 'https://wa.me/?text=' + encodeURIComponent((d.title || '') + '\n' + r.tldr + '\n' + shareUrl);
   $('#lin').href = 'https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent(shareUrl);
   $('#copy').onclick = () => copyText(asText(d), t('copied'));
@@ -1237,7 +1212,7 @@ function bindTodos(root, id, after){
 function syncPct(sid){
   const res = store.get('lv_res_' + sid, null); const h = libGet(); const it = h.find(y => y.id === sid);
   if (!res || !it) return;
-  const tot = res.result.apply_today.length + res.result.plan_7_days.length;
+  const tot = (res.result.apply_today || []).length + (res.result.plan_7_days || []).length; if (!tot) return;
   it.pct = Math.round(Math.min(tot, doneCount(sid)) / tot * 100); store.set('lv_hist', h);
 }
 
@@ -1271,9 +1246,7 @@ function fallbackCopy(s, ok){
 
 function asText(d){
   const r = d.result, L = [];
-  L.push(d.title, '', r.tldr, '', '⚡ ' + t('today'));
-  r.apply_today.forEach(a => L.push('☐ ' + a.action + ': ' + a.how));
-  L.push('', '🗓️ ' + t('plan')); r.plan_7_days.forEach(p => L.push('☐ ' + t('day') + ' ' + p.day + ': ' + p.task));
+  L.push(d.title, '', r.tldr);
   L.push('', '💡 ' + t('ideas')); r.key_ideas.forEach((k,i) => L.push((i+1) + '. ' + k.idea));
   L.push('', location.origin + '/s/' + d.id);
   return L.join('\n');
@@ -1286,7 +1259,7 @@ function startFor(i){
   const dt = new Date(); dt.setDate(dt.getDate() + i + 1); dt.setHours(+time[0] || 8, +time[1] || 0, 0, 0); return dt;
 }
 function setGcal(d){
-  const p = d.result.plan_7_days[0]; if (!p || !$('#gcal')) return;
+  const p = (d.result.plan_7_days || [])[0]; if (!p || !$('#gcal')) return;
   const s = startFor(0), e = new Date(s.getTime() + 15 * 60000);
   $('#gcal').href = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent('Linkveo · ' + t('day') + ' 1: ' + p.task.slice(0, 80)) +
     '&dates=' + fdt(s) + '/' + fdt(e) + '&details=' + encodeURIComponent(p.task + '\n\n' + location.origin + '/s/' + d.id);
@@ -1295,7 +1268,7 @@ function setGcal(d){
 function downloadIcs(d){
   const esc2 = s => String(s).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n');
   const stamp = new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
-  const ev = d.result.plan_7_days.map((p, i) => {
+  const ev = (d.result.plan_7_days || []).map((p, i) => {
     const dt = startFor(i), end = new Date(dt.getTime() + 15 * 60000);
     return ['BEGIN:VEVENT','UID:' + d.id + '-' + i + '@linkveo.com','DTSTAMP:' + stamp,'DTSTART:' + fdt(dt),'DTEND:' + fdt(end),
       'SUMMARY:' + esc2('Linkveo · ' + t('day') + ' ' + p.day + ': ' + p.task.slice(0, 80)),
@@ -1363,7 +1336,7 @@ function renderHist(){
       <span class="lcheck"></span>
       ${x.vid ? `<img class="lthumb" loading="lazy" src="https://i.ytimg.com/vi/${esc(x.vid)}/mqdefault.jpg" alt="">` : `<span class="lthumb">📝</span>`}
       <span class="linfo"><b>${favs.includes(x.id) ? '<span class="lfav">★</span> ' : ''}${esc(x.title)}</b><small>${new Date(x.at).toLocaleDateString(loc(), {day:'numeric', month:'short'})}${tagsOf(x.id).map(tg => ' · #' + esc(T[lang].areas[tg] || tg)).join('')}</small></span>
-      <span class="ring" style="--p:${x.pct || 0}"><i>${x.pct || 0}%</i></span>
+      ${x.pct ? `<span class="ring" style="--p:${x.pct}"><i>${x.pct}%</i></span>` : ''}
       <button class="ldel" type="button" data-del="${esc(x.id)}" aria-label="${t('remove')}">✕</button></a>`).join('') : `<p class="lempty">${t('libNone')}</p>`;
   const more = h.length - 4;
   $('#libMore').classList.toggle('hidden', filtered || more <= 0);
@@ -1436,35 +1409,22 @@ async function renderMix(ids){
   const src = (j) => `<span class="mixsrc">${esc(j.title)}</span>`;
   const isDone = (id, k) => !!store.get('lv_done_' + id, {})[k];
   const cb = (j, k) => `<input type="checkbox" data-id="${esc(j.id)}" data-k="${k}" ${isDone(j.id, k) ? 'checked' : ''}>`;
-  const today = list.flatMap(j => j.result.apply_today.slice(0, 2).map((a, i) => ({j, a, k: 'a' + i})));
-  const tasks = []; for (let d = 0; d < 7; d++) list.forEach(j => { const p = j.result.plan_7_days[d]; if (p) tasks.push({j, p, k: 'p' + d}); });
-  const per = list.length > 3 ? 2 : Math.min(2, list.length) || 1;
-  const days = []; for (let i = 0; i < tasks.length; i += per) days.push(tasks.slice(i, i + per));
+  const days = [];
   const habits = list.flatMap(j => j.result.habits.map(h => ({j, h})));
-  const ideas = list.flatMap(j => j.result.key_ideas.slice(0, 2).map(k => ({j, k})));
+  const ideas = list.flatMap(j => j.result.key_ideas.slice(0, 4).map(k => ({j, k})));
   document.title = t('mixT') + ' · Linkveo';
   el.innerHTML = `
     <div class="rtop"><a class="btn ghost" href="/" data-nav>← ${t('again')}</a></div>
     <h2 style="font-family:Fraunces,Georgia,serif;font-size:30px;margin:4px 0 4px">🧩 ${t('mixT')}</h2>
     <p class="hint" style="margin:0">${t('mixD')(list.length)}</p>
     <div class="mixhead">${list.map(j => { const v = j.source_url ? ytId(j.source_url) : null; return v ? `<a href="/s/${esc(j.id)}" data-nav title="${esc(j.title)}"><img src="https://i.ytimg.com/vi/${v}/mqdefault.jpg" alt=""></a>` : ''; }).join('')}</div>
-    <div class="mixprog"><span class="progress"><i id="mixBar"></i></span><span id="mixTxt"></span></div>
     <div class="tabs" role="tablist">
-      <button type="button" role="tab" data-tab="today" aria-selected="true">${t('jToday')}<small>${today.length}</small></button>
-      <button type="button" role="tab" data-tab="plan" aria-selected="false">${t('jPlan')}<small>${days.length} ${t('day').toLowerCase()}s</small></button>
-      <button type="button" role="tab" data-tab="habits" aria-selected="false">${t('jHabits')}<small>${habits.length}</small></button>
-      <button type="button" role="tab" data-tab="ideas" aria-selected="false">${t('jIdeas')}<small>${ideas.length}</small></button>
+      <button type="button" role="tab" data-tab="ideas" aria-selected="true">${t('jIdeas')}<small>${ideas.length}</small></button>
+      ${habits.length ? `<button type="button" role="tab" data-tab="habits" aria-selected="false">${t('jHabits')}<small>${habits.length}</small></button>` : ''}
     </div>
-    <section class="blk on" data-pane="today"><h3>⚡ ${t('today')}</h3><ul class="todo">${today.map(x => `
-      <li class="${isDone(x.j.id, x.k) ? 'done' : ''}"><label>${cb(x.j, x.k)}<span class="t"><b>${esc(x.a.action)}</b><span>${esc(x.a.how)}</span><br>${src(x.j)}</span></label><span class="meta">${x.a.minutes} ${t('min')}</span></li>`).join('')}</ul></section>
-    <section class="blk" data-pane="plan"><h3>🗓️ ${t('mixPlan')(days.length)}</h3><ul class="todo">${days.map((g, di) => g.map((x, gi) => `
-      <li class="${isDone(x.j.id, x.k) ? 'done' : ''}"><label>${cb(x.j, x.k)}<span class="t"><b>${gi === 0 ? t('day') + ' ' + (di + 1) + ' · ' : ''}${esc(x.p.task)}</b>${src(x.j)}</span></label></li>`).join('')).join('')}</ul>
-      <div class="remind"><span class="hint">${t('mixRem')}</span><input type="time" id="rtime" value="${esc(store.get('lv_rtime','08:30'))}">
-        <button class="btn" id="mixIcs" type="button">🔔 ${t('mixIcs')(days.length)}</button>
-        ${habits.length ? `<a class="btn ghost" id="habG" target="_blank" rel="noopener">📅 ${t('habitDaily')}</a>` : ''}</div>
-    </section>
+    <div class="remind" style="display:none"><input type="time" id="rtime" value="${esc(store.get('lv_rtime','08:30'))}"></div>
     ${habits.length ? `<section class="blk" data-pane="habits"><h3>🔁 ${t('mixHabits')}</h3><ul class="plain">${habits.map(x => `<li><b>${esc(x.h.habit)}</b> · ${esc(x.h.trigger)} ${src(x.j)}</li>`).join('')}</ul></section>` : ''}
-    <section class="blk" data-pane="ideas"><h3>💡 ${t('ideas')}</h3><ol class="plain">${ideas.map(x => `<li>${esc(x.k.idea)} ${src(x.j)}</li>`).join('')}</ol></section>
+    <section class="blk on" data-pane="ideas"><h3>💡 ${t('ideas')}</h3><ol class="plain">${ideas.map(x => `<li>${esc(x.k.idea)} ${src(x.j)}</li>`).join('')}</ol></section>
     <div class="actions">
       <button class="btn" id="mixAI" type="button">${t('aiMerge')}</button>
       <button class="btn ghost" id="mixPhone" type="button">📱 ${t('sendMix')}</button>
@@ -1472,14 +1432,14 @@ async function renderMix(ids){
       <a class="btn ghost" href="/" data-nav>＋ ${t('again')}</a>
     </div>`;
   const prog = () => { const all = [...el.querySelectorAll('input[type=checkbox]')], n = all.filter(c => c.checked).length;
-    $('#mixBar').style.width = (all.length ? n / all.length * 100 : 0) + '%'; $('#mixTxt').textContent = t('done')(n, all.length); };
+    if ($('#mixBar')) { $('#mixBar').style.width = (all.length ? n / all.length * 100 : 0) + '%'; $('#mixTxt').textContent = t('done')(n, all.length); } };
   prog();
   el.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => {
     el.querySelectorAll('[data-tab]').forEach(x => x.setAttribute('aria-selected', x === b));
     el.querySelectorAll('[data-pane]').forEach(x => x.classList.toggle('on', x.dataset.pane === b.dataset.tab));
     store.set('lv_mixtab', b.dataset.tab);
   }));
-  { const tb = el.querySelector(`[data-tab="${store.get('lv_mixtab', 'today')}"]`); if (tb && el.querySelector(`[data-pane="${tb.dataset.tab}"]`)) tb.click(); }
+  { const tb = el.querySelector(`[data-tab="${store.get('lv_mixtab', 'ideas')}"]`); if (tb && el.querySelector(`[data-pane="${tb.dataset.tab}"]`)) tb.click(); }
   bindTodos(el, null, prog);
   const startAt = i => { const tm = ($('#rtime').value || '08:30').split(':'); const dt = new Date(); dt.setDate(dt.getDate() + i + 1); dt.setHours(+tm[0] || 8, +tm[1] || 0, 0, 0); return dt; };
   $('#rtime').onchange = e => { store.set('lv_rtime', e.target.value); setHab(); };
@@ -1487,7 +1447,7 @@ async function renderMix(ids){
     a.href = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent('Linkveo · ' + t('mixHabits')) + '&dates=' + fdt(s0) + '/' + fdt(e0) +
       '&recur=' + encodeURIComponent('RRULE:FREQ=DAILY;COUNT=30') + '&details=' + encodeURIComponent(habits.map(x => '• ' + x.h.habit + ' (' + x.h.trigger + ')').join('\n') + '\n\n' + location.href); };
   setHab();
-  $('#mixIcs').onclick = () => {
+  if ($('#mixIcs')) $('#mixIcs').onclick = () => {
     const e2 = s => String(s).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n');
     const stamp = new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
     const ev = days.map((g, i) => { const dt = startAt(i), end = new Date(dt.getTime() + 15 * 60000);
@@ -1499,8 +1459,7 @@ async function renderMix(ids){
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ics], {type: 'text/calendar'})); a.download = 'linkveo-plan.ics';
     document.body.appendChild(a); a.click(); a.remove(); toast(t('calOk'));
   };
-  const planText = () => [t('mixT'), '', '⚡ ' + t('today'), ...today.map(x => '☐ ' + x.a.action), '', '🗓️ ' + t('mixPlan')(days.length),
-    ...days.map((g, i) => t('day') + ' ' + (i + 1) + ': ' + g.map(x => x.p.task).join(' / ')), '', location.href].join('\n');
+  const planText = () => [t('mixT'), '', '💡 ' + t('ideas'), ...ideas.map(x => '• ' + x.k.idea + ' (' + x.j.title + ')'), '', ...(habits.length ? ['🔁 ' + t('mixHabits'), ...habits.map(x => '• ' + x.h.habit), ''] : []), location.href].join('\n');
   $('#mixCopy').onclick = () => copyText(planText(), t('copied'));
   $('#mixPhone').onclick = () => phoneSheet(location.href, t('mixT'));
   $('#mixAI').onclick = () => nav('/plan?ids=' + list.map(j => j.id).join(','));
@@ -1595,7 +1554,7 @@ function speak(d){
   const s = window.speechSynthesis; if (!s) return;
   if (speaking) { s.cancel(); speaking = false; renderResult(d); return; }
   const r = d._showTr && d._tr ? d._tr.result : d.result;
-  const txt = [d.title, r.tldr, t('ideas') + '.', ...r.key_ideas.map((k, i) => (i + 1) + '. ' + k.idea), t('today') + '.', ...r.apply_today.map(a => a.action + '. ' + a.how)].join('\n');
+  const txt = [d.title, r.tldr, t('ideas') + '.', ...r.key_ideas.map((k, i) => (i + 1) + '. ' + k.idea)].join('\n');
   const u = new SpeechSynthesisUtterance(txt);
   const lg = d._showTr && d._tr ? d._tr.lang : d.lang || lang;
   u.lang = lg === 'en' ? 'en-US' : 'es-ES';
@@ -1661,7 +1620,7 @@ async function storyImage(d){
   for (const l of lines) { x.fillText(l, 90, y); y += lh; }
   x.fillStyle = '#86efac'; x.font = '600 38px Inter, sans-serif';
   for (const l of wrapText(x, d.title || '', 900).slice(0, 3)) { y += 50; x.fillText(l, 90, y + 30); }
-  x.fillStyle = '#fde68a'; x.font = '700 40px Inter, sans-serif'; x.fillText('⚡ ' + r.apply_today.length + ' ' + (lang === 'es' ? 'acciones para aplicar hoy' : 'actions to apply today'), 90, 1700);
+  x.fillStyle = '#fde68a'; x.font = '700 40px Inter, sans-serif'; x.fillText('💡 ' + r.key_ideas.length + ' ' + (lang === 'es' ? 'ideas clave' : 'key ideas'), 90, 1700);
   x.fillStyle = 'rgba(255,255,255,.75)'; x.font = '500 34px Inter, sans-serif'; x.fillText('linkveo.com/s/' + d.id, 90, 1780);
   const blob = await new Promise(res => c.toBlob(res, 'image/png'));
   const url = URL.createObjectURL(blob);
@@ -1706,9 +1665,7 @@ function seek(at){
 // markdown (Obsidian / Notion)
 function toMd(d){
   const r = d.result, done = store.get('lv_done_' + d.id, {}), notes = store.get('lv_notes_' + d.id, {});
-  const L = ['# ' + (d.title || r.title), '', d.source_url ? 'Fuente: ' + d.source_url : '', 'Linkveo: ' + location.origin + '/s/' + d.id, '', '> ' + r.tldr, '', '## ' + t('today')];
-  r.apply_today.forEach((a, i) => { L.push(`- [${done['a' + i] ? 'x' : ' '}] **${a.action}**: ${a.how} (${a.minutes} min)`); if (notes['a' + i]) L.push('  - 📝 ' + notes['a' + i]); });
-  L.push('', '## ' + t('plan')); r.plan_7_days.forEach((p, i) => L.push(`- [${done['p' + i] ? 'x' : ' '}] ${t('day')} ${p.day}: ${p.task}`));
+  const L = ['# ' + (d.title || r.title), '', d.source_url ? 'Fuente: ' + d.source_url : '', 'Linkveo: ' + location.origin + '/s/' + d.id, '', '> ' + r.tldr];
   L.push('', '## ' + t('ideas')); r.key_ideas.forEach((k, i) => L.push(`${i + 1}. **${k.idea}**${k.at ? ' (' + k.at + ')' : ''}: ${k.why_it_matters}`));
   if (r.habits.length) { L.push('', '## ' + t('habits')); r.habits.forEach(h => L.push(`- ${h.habit} · ${h.trigger} · ${h.frequency}`)); }
   L.push('', '## ' + t('summary'), r.summary);
@@ -1989,7 +1946,7 @@ async function route(){
   }
   current = null;
   document.title = t('homeTitle');
-  if (p === '/hoy') return renderToday();
+  if (p === '/hoy') { history.replaceState(null, '', '/'); return route(); }
   if (p === '/explorar') return renderExplore();
   if (p === '/admin') { showView('admin'); loadAdmin(); return; }
   if (p === '/share') {
@@ -2076,7 +2033,7 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape') { closeSheet(); document.body.classList.remove('reading'); return; }
   const tg = e.target; if (e.metaKey || e.ctrlKey || e.altKey || (tg && (/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName) || tg.isContentEditable))) return;
   if (e.key === '/') { e.preventDefault(); nav('/'); setTimeout(() => $('#input').focus(), 60); }
-  else if (e.key === 'h') nav('/hoy');
+  else if (e.key === 'h') location.href = '/ranking';
   else if (e.key === 'e') nav('/explorar');
   else if (e.key === 'b') nav('/#lib');
   else if (e.key === 'r' && $('#result').classList.contains('show')) document.body.classList.toggle('reading');
