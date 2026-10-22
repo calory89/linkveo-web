@@ -186,8 +186,8 @@ async function api(req, env, url, ctx) {
       ytProbe(v),
     ]);
     // Pre-carga: mientras el usuario mira el aviso y pulsa el botón, ya bajamos los subtítulos (ahorra 2-10 s)
-    if (!hit && !any && probe.captions && ctx) ctx.waitUntil((async () => {
-      const k = "tr:" + v + "|" + lg;
+    if (!hit && !any && probe.captions !== false && ctx) ctx.waitUntil((async () => {
+      const k = "ytp:" + v + "|" + lg;
       const have = await env.DB.prepare("SELECT 1 FROM extras WHERE k = ?").bind(k).first();
       if (have) return;
       let tr = await ytTranscript(v, lg).catch(() => null);
@@ -474,7 +474,7 @@ async function summarizeWork(env, admin, id, ctx, { input, lang, focus, len, lvl
   const vid = vid0;
   if (vid) {
     sourceUrl = "https://www.youtube.com/watch?v=" + vid;
-    const pre = await env.DB.prepare("SELECT json FROM extras WHERE k = ? AND created_at > ?").bind("tr:" + vid + "|" + lang, new Date(Date.now() - 3600000).toISOString()).first().catch(() => null);
+    const pre = await env.DB.prepare("SELECT json FROM extras WHERE k = ? AND created_at > ?").bind("ytp:" + vid + "|" + lang, new Date(Date.now() - 3600000).toISOString()).first().catch(() => null);
     const [meta, first] = await Promise.all([ytMeta(vid), pre ? Promise.resolve(pre.json) : ytTranscript(vid, lang).catch(() => null)]);
     author = meta && meta.author_name || null;
     let tr = first;
@@ -536,7 +536,7 @@ async function summarizeWork(env, admin, id, ctx, { input, lang, focus, len, lvl
     admin ? 1 : 0, id.ip, id.device, out.model, out.tin, out.tout, out.cost, Date.now() - t0,
     content, author, key.hash || null, opts).run();
 
-  if (vid) await env.DB.prepare("DELETE FROM extras WHERE k LIKE 'tr:%' AND (k LIKE ? OR created_at < ?)").bind("tr:" + vid + "|%", new Date(Date.now() - 3600000).toISOString()).run().catch(() => {});
+  if (vid) await env.DB.prepare("DELETE FROM extras WHERE k LIKE 'ytp:%' AND (k LIKE ? OR created_at < ?)").bind("ytp:" + vid + "|%", new Date(Date.now() - 3600000).toISOString()).run().catch(() => {});
   let remaining = null;
   if (!admin) remaining = Math.max(0, Number(env.DAILY_LIMIT || 1) - (await usedToday(env, id)));
   // Página SEO tipo resumen de libro (solo vídeos y webs públicas), en segundo plano
