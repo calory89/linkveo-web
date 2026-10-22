@@ -57,3 +57,7 @@ CREATE TABLE IF NOT EXISTS follows (follower TEXT NOT NULL, followee TEXT NOT NU
 CREATE INDEX IF NOT EXISTS idx_follows_ee ON follows(followee);
 CREATE TABLE IF NOT EXISTS acts (user_id TEXT NOT NULL, summary_id TEXT NOT NULL, created_at TEXT, shared INTEGER DEFAULT 1, PRIMARY KEY (user_id, summary_id));
 CREATE INDEX IF NOT EXISTS idx_acts_feed ON acts(shared, created_at);
+ALTER TABLE users ADD COLUMN email_verified INTEGER DEFAULT 0;
+ALTER TABLE users ADD COLUMN pro_pending INTEGER DEFAULT 0;
+CREATE UNIQUE INDEX IF NOT EXISTS idx_users_email ON users(email);
+CREATE TABLE IF NOT EXISTS email_tokens (token TEXT PRIMARY KEY, user_id TEXT NOT NULL, kind TEXT, created_at TEXT, used_at TEXT);

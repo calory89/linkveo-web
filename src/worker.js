@@ -174,7 +174,7 @@ function page(req, html = HTML) {
 async function api(req, env, url, ctx) {
   const p = url.pathname;
   const admin = isAdmin(req, env);
-  if (["/api/handle", "/api/signup", "/api/login", "/api/logout", "/api/account", "/api/follow", "/api/share", "/api/feed", "/api/token"].includes(p) || p.startsWith("/api/u/")) return social(req, env, url, ctx, admin);
+  if (["/api/handle", "/api/signup", "/api/login", "/api/logout", "/api/account", "/api/follow", "/api/share", "/api/feed", "/api/token", "/api/verify", "/api/email-login", "/api/resend"].includes(p) || p.startsWith("/api/u/")) return social(req, env, url, ctx, admin);
 
   // Antes de resumir: ¿ya lo tenemos? ¿tiene subtítulos? (para avisar en la vista previa)
   if (p === "/api/check" && req.method === "GET") {
@@ -269,7 +269,7 @@ async function api(req, env, url, ctx) {
   if (p === "/api/me" && req.method === "GET") {
     const id = await identity(req, env);
     const limit = limitFor(env, id);
-    const user = id.user ? { ...pubUser(id.user), email: id.user.email || "", autoshare: !!id.user.autoshare } : null;
+    const user = id.user ? { ...pubUser(id.user), email: id.user.email || "", autoshare: !!id.user.autoshare, verified: !!id.user.email_verified, pro_pending: !!id.user.pro_pending } : null;
     if (admin) return withDevice(req, json({ admin: true, limit: null, remaining: null, user, v: "__VER__" }), id);
     const used = await usedToday(env, id);
     return withDevice(req, json({ admin: false, limit, remaining: Math.max(0, limit - used), reset_at: resetAt(), user, v: "__VER__" }), id);
@@ -938,7 +938,7 @@ const okHandle = (h) => /^[a-z0-9_.]{3,20}$/.test(h) && !/^[._]|[._]$/.test(h);
 
 async function userOf(env, device) {
   if (!device) return null;
-  return env.DB.prepare("SELECT u.id, u.handle, u.name, u.plan, u.is_admin, u.autoshare, u.email, u.bio, u.created_at, u.ref_by FROM user_devices d JOIN users u ON u.id = d.user_id WHERE d.device = ?").bind(device).first().catch(() => null);
+  return env.DB.prepare("SELECT u.id, u.handle, u.name, u.plan, u.is_admin, u.autoshare, u.email, u.bio, u.created_at, u.ref_by, u.email_verified, u.pro_pending, u.lang FROM user_devices d JOIN users u ON u.id = d.user_id WHERE d.device = ?").bind(device).first().catch(() => null);
 }
 function limitFor(env, id) {
   if (id && id.user) return id.user.plan === "pro" ? PRO_LIMIT : FREE_USER_LIMIT;
@@ -1004,12 +1004,16 @@ async function social(req, env, url, ctx, admin) {
     const rh = cleanHandle(body.ref);
     if (rh && rh !== h) ref = await env.DB.prepare("SELECT id, handle, is_admin FROM users WHERE handle = ?").bind(rh).first();
     const uid = randomId(12), now = new Date().toISOString(), token = randomId(32);
-    const plan = admin || (ref && ref.is_admin) ? "pro" : "free";
     const name = String(body.name || "").replace(/[<>]/g, "").trim().slice(0, 40) || h;
-    const email = /^[^\s@]{1,64}@[^\s@]{1,100}\.[a-z]{2,}$/i.test(String(body.email || "").trim()) ? String(body.email).trim().toLowerCase() : null;
+    const email = okEmail(body.email);
+    if (!email && !admin) return out({ error: "email" }, 400);
+    if (email && await env.DB.prepare("SELECT 1 FROM users WHERE email = ?").bind(email).first()) return out({ error: "email_taken" }, 409);
+    const proPending = !admin && ref && ref.is_admin ? 1 : 0; // el PRO se activa al confirmar el email
+    const plan = admin ? "pro" : "free";
+    const lg = body.lang === "en" ? "en" : "es";
     await env.DB.batch([
-      env.DB.prepare("INSERT INTO users (id, handle, name, email, created_at, plan, is_admin, autoshare, ref_by, token, lang) VALUES (?,?,?,?,?,?,?,?,?,?,?)")
-        .bind(uid, h, name, email, now, plan, admin ? 1 : 0, body.autoshare === false ? 0 : 1, ref ? ref.id : null, token, body.lang === "en" ? "en" : "es"),
+      env.DB.prepare("INSERT INTO users (id, handle, name, email, created_at, plan, is_admin, autoshare, ref_by, token, lang, email_verified, pro_pending) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)")
+        .bind(uid, h, name, email, now, plan, admin ? 1 : 0, body.autoshare === false ? 0 : 1, ref ? ref.id : null, token, lg, 0, proPending),
       env.DB.prepare("INSERT OR REPLACE INTO user_devices (device, user_id, created_at) VALUES (?, ?, ?)").bind(id.device, uid, now),
       ...(ref ? [env.DB.prepare("INSERT OR IGNORE INTO follows (follower, followee, created_at) VALUES (?, ?, ?)").bind(uid, ref.id, now),
         env.DB.prepare("INSERT OR IGNORE INTO follows (follower, followee, created_at) VALUES (?, ?, ?)").bind(ref.id, uid, now)] : []),
@@ -1022,7 +1026,38 @@ async function social(req, env, url, ctx, admin) {
       if (rows.length) await env.DB.batch(rows.map((r) => env.DB.prepare("INSERT OR IGNORE INTO acts (user_id, summary_id, created_at, shared) VALUES (?, ?, ?, ?)").bind(uid, r.id, now, body.autoshare !== false && r.source_url ? 1 : 0)));
     }
     const u = await env.DB.prepare("SELECT * FROM users WHERE id = ?").bind(uid).first();
-    return out({ ok: true, user: pubUser(u), token, pro_by: plan === "pro" && ref ? ref.handle : null });
+    let sent = false;
+    if (email) sent = await sendAuthEmail(env, ctx, u, "verify", req);
+    return out({ ok: true, user: pubUser(u), email, sent, pro_pending: !!proPending, pro_by: proPending ? ref.handle : null });
+  }
+
+  if (p === "/api/verify" && req.method === "POST") { // enlace del email: confirma y entra en este dispositivo
+    const tk = String(body.token || "");
+    if (!/^[A-Za-z0-9]{32}$/.test(tk)) return out({ error: "bad_token" }, 400);
+    const t = await env.DB.prepare("SELECT * FROM email_tokens WHERE token = ?").bind(tk).first();
+    const maxAge = t && t.kind === "login" ? 3600e3 : 14 * 86400e3;
+    if (!t || t.used_at || Date.now() - new Date(t.created_at).getTime() > maxAge) return out({ error: "expired" }, 410);
+    const u = await env.DB.prepare("SELECT * FROM users WHERE id = ?").bind(t.user_id).first();
+    if (!u) return out({ error: "expired" }, 410);
+    const now = new Date().toISOString();
+    const pro = u.pro_pending ? 1 : 0;
+    await env.DB.batch([
+      env.DB.prepare("UPDATE email_tokens SET used_at = ? WHERE token = ?").bind(now, tk),
+      env.DB.prepare("UPDATE users SET email_verified = 1, pro_pending = 0, plan = CASE WHEN ? = 1 THEN 'pro' ELSE plan END WHERE id = ?").bind(pro, u.id),
+      env.DB.prepare("INSERT OR REPLACE INTO user_devices (device, user_id, created_at) VALUES (?, ?, ?)").bind(id.device, u.id, now),
+    ]);
+    const u2 = await env.DB.prepare("SELECT * FROM users WHERE id = ?").bind(u.id).first();
+    return out({ ok: true, user: pubUser(u2), kind: t.kind, pro_now: !!pro });
+  }
+
+  if (p === "/api/email-login" && req.method === "POST") { // "entrar con mi email": manda un enlace
+    const email = okEmail(body.email);
+    if (!email) return out({ error: "email" }, 400);
+    if ((await usedKey(env, today(), "mail:" + id.ip)) >= 10) return out({ error: "too_many" }, 429);
+    await bumpKey(env, today(), "mail:" + id.ip, 1);
+    const u = await env.DB.prepare("SELECT * FROM users WHERE email = ?").bind(email).first();
+    if (u) await sendAuthEmail(env, ctx, u, "login", req, body.lang);
+    return out({ ok: true }); // misma respuesta exista o no (no revela qué emails tienen cuenta)
   }
 
   if (p === "/api/login" && req.method === "POST") {
@@ -1032,6 +1067,15 @@ async function social(req, env, url, ctx, admin) {
     if (!u) return out({ error: "bad_token" }, 404);
     await env.DB.prepare("INSERT OR REPLACE INTO user_devices (device, user_id, created_at) VALUES (?, ?, ?)").bind(id.device, u.id, new Date().toISOString()).run();
     return out({ ok: true, user: pubUser(u) });
+  }
+
+  if (p === "/api/resend" && req.method === "POST") {
+    if (!me || !me.email) return out({ error: "login" }, 401);
+    const u = await env.DB.prepare("SELECT * FROM users WHERE id = ?").bind(me.id).first();
+    if (u.email_verified) return out({ ok: true, already: true });
+    if ((await usedKey(env, today(), "mail:u:" + me.id)) >= 5) return out({ error: "too_many" }, 429);
+    await bumpKey(env, today(), "mail:u:" + me.id, 1);
+    return out({ ok: await sendAuthEmail(env, ctx, u, "verify", req) });
   }
 
   if (!me && ["/api/logout", "/api/account", "/api/follow", "/api/share", "/api/feed", "/api/token"].includes(p)) {
@@ -1053,10 +1097,15 @@ async function social(req, env, url, ctx, admin) {
   if (p === "/api/account" && req.method === "POST") {
     const name = body.name != null ? String(body.name).replace(/[<>]/g, "").trim().slice(0, 40) : me.name;
     const bio = body.bio != null ? String(body.bio).replace(/[<>]/g, "").trim().slice(0, 160) : me.bio;
-    const email = body.email != null ? (/^[^\s@]{1,64}@[^\s@]{1,100}\.[a-z]{2,}$/i.test(String(body.email).trim()) ? String(body.email).trim().toLowerCase() : null) : me.email;
+    const email = body.email != null ? okEmail(body.email) : me.email;
+    if (body.email != null && String(body.email).trim() && !email) return out({ error: "email" }, 400);
+    const changed = (email || null) !== (me.email || null);
+    if (changed && email && await env.DB.prepare("SELECT 1 FROM users WHERE email = ? AND id != ?").bind(email, me.id).first()) return out({ error: "email_taken" }, 409);
     const autoshare = body.autoshare != null ? (body.autoshare ? 1 : 0) : me.autoshare;
-    await env.DB.prepare("UPDATE users SET name = ?, bio = ?, email = ?, autoshare = ? WHERE id = ?").bind(name || me.handle, bio, email, autoshare, me.id).run();
-    return out({ ok: true });
+    await env.DB.prepare("UPDATE users SET name = ?, bio = ?, email = ?, autoshare = ?, email_verified = CASE WHEN ? THEN 0 ELSE email_verified END WHERE id = ?").bind(name || me.handle, bio, email, autoshare, changed ? 1 : 0, me.id).run();
+    let sent = false;
+    if (changed && email) sent = await sendAuthEmail(env, ctx, { ...(await env.DB.prepare("SELECT * FROM users WHERE id = ?").bind(me.id).first()) }, "verify", req);
+    return out({ ok: true, sent });
   }
 
   if (p === "/api/follow" && req.method === "POST") {
@@ -1094,6 +1143,46 @@ async function social(req, env, url, ctx, admin) {
     return out({ user: { ...pubUser(u), since: u.created_at, ...(await counts(env, u.id)) }, own, following: !!fol, items: rows.map((r) => ({ ...feedItem(r), private: priv.has(r.id) })) });
   }
   return out({ error: "not_found" }, 404);
+}
+
+
+const okEmail = (x) => { const e = String(x || "").trim().toLowerCase(); return /^[^\s@]{1,64}@[^\s@]{1,190}\.[a-z]{2,}$/.test(e) ? e : null; };
+const EMAIL_URL = "https://oykcsmextclpdnugixqz.supabase.co/functions/v1/linkveo-email";
+
+// Email de confirmar cuenta o de entrar (Brevo, remitente hola@linkveo.com)
+async function sendAuthEmail(env, ctx, u, kind, req, lang0) {
+  try {
+    const tk = randomId(32);
+    await env.DB.prepare("INSERT INTO email_tokens (token, user_id, kind, created_at) VALUES (?, ?, ?, ?)").bind(tk, u.id, kind, new Date().toISOString()).run();
+    const es = (lang0 || u.lang || "es") !== "en";
+    const link = "https://linkveo.com/verify#" + tk;
+    const n = escAttr(u.name || u.handle);
+    const pro = u.pro_pending && kind === "verify";
+    const subject = kind === "login"
+      ? (es ? "Tu enlace para entrar en Linkveo" : "Your Linkveo sign-in link")
+      : pro ? (es ? "Confirma tu email y activa tu PRO de por vida" : "Confirm your email to activate PRO for life")
+      : (es ? "Confirma tu email en Linkveo" : "Confirm your email on Linkveo");
+    const lead = kind === "login"
+      ? (es ? "Pulsa el botón para entrar en tu cuenta de Linkveo en este dispositivo. El enlace caduca en 1 hora." : "Tap the button to sign in to your Linkveo account on this device. The link expires in 1 hour.")
+      : pro ? (es ? "Te han invitado con <b>Linkveo PRO gratis de por vida</b>: 10 resúmenes de vídeos al día. Confirma tu email para activarlo." : "You were invited with <b>Linkveo PRO free for life</b>: 10 video summaries a day. Confirm your email to activate it.")
+      : (es ? "Confirma tu email para proteger tu cuenta: si cambias de móvil o borras el navegador, entrarás con él." : "Confirm your email to protect your account: if you change phone or clear your browser, you will sign in with it.");
+    const btn = kind === "login" ? (es ? "Entrar en Linkveo" : "Sign in to Linkveo") : pro ? (es ? "Confirmar y activar PRO" : "Confirm and activate PRO") : (es ? "Confirmar mi email" : "Confirm my email");
+    const html = `<!doctype html><html><body style="margin:0;background:#f7f4ee;font-family:Inter,Arial,sans-serif;color:#1c1917">
+<div style="max-width:520px;margin:0 auto;padding:32px 20px">
+<div style="font:700 24px Georgia,serif;color:#14532d;margin-bottom:22px">▶ linkveo</div>
+<div style="background:#fff;border:1px solid #e7e1d6;border-radius:18px;padding:28px">
+<h1 style="font:700 24px/1.25 Georgia,serif;margin:0 0 12px">${es ? "Hola" : "Hi"} ${n} 👋</h1>
+<p style="font-size:16px;line-height:1.6;margin:0 0 22px;color:#44403c">${lead}</p>
+<a href="${link}" style="display:inline-block;background:#14532d;color:#fff;text-decoration:none;font-weight:700;font-size:16px;padding:14px 22px;border-radius:12px">${btn} →</a>
+<p style="font-size:13px;color:#6b645c;margin:22px 0 0">${es ? "Tu perfil" : "Your profile"}: <a href="https://linkveo.com/@${u.handle}" style="color:#14532d">linkveo.com/@${u.handle}</a></p>
+</div>
+<p style="font-size:12px;color:#8a8178;margin:18px 4px 0;line-height:1.5">${es ? "Si no has sido tú, ignora este email." : "If this was not you, just ignore this email."} · Linkveo · ${es ? "Resume cualquier vídeo de YouTube en 1 minuto" : "Summarize any YouTube video in 1 minute"}</p>
+</div></body></html>`;
+    const text = `${es ? "Hola" : "Hi"} ${u.name || u.handle}\n\n${lead.replace(/<[^>]+>/g, "")}\n\n${btn}: ${link}\n`;
+    const r = await fetch(EMAIL_URL, { method: "POST", headers: { "content-type": "application/json", "x-lv-secret": env.PROXY_SECRET || "" }, body: JSON.stringify({ to: u.email, name: u.name, subject, html, text, tag: kind }) });
+    if (!r.ok) { await logFail(env, "email", kind, (await r.text()).slice(0, 200), null); return false; }
+    return true;
+  } catch (e) { await logFail(env, "email", kind, String(e.message || e).slice(0, 200), null).catch(() => {}); return false; }
 }
 
 // Páginas /@usuario y /i/usuario: la app, con título y vista previa para compartir

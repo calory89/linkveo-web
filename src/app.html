@@ -256,7 +256,7 @@ td,th{text-align:left;padding:8px 6px;border-top:1px solid var(--line);vertical-
 .inspo blockquote{margin:0;font-family:Fraunces,Georgia,serif;font-size:19px;line-height:1.35;transition:opacity .4s}
 .inspo span{display:block;font-size:12px;color:var(--muted);margin-top:8px;transition:opacity .4s}
 .inspo .fade{opacity:0}
-.acct{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;height:34px;min-width:34px;padding:0 12px;font:600 13px Inter,system-ui,sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
+.acct{flex-shrink:0;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;height:34px;min-width:34px;padding:0 12px;font:600 13px Inter,system-ui,sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
 .acct.in{padding:0;border:0;background:none}
 .av{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;color:#fff;font-weight:700;flex:none;font-family:Inter,system-ui,sans-serif}
 .protag{display:inline-block;margin-left:6px;font:800 10px/1 Inter,sans-serif;letter-spacing:.06em;background:#fde68a;color:#1c1917;padding:3px 6px;border-radius:6px;vertical-align:middle}
@@ -291,6 +291,15 @@ td,th{text-align:left;padding:8px 6px;border-top:1px solid var(--line);vertical-
 .pfhead{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin:6px 0 12px}.pfinfo{flex:1;min-width:200px}.pfinfo h2{margin:0;font-family:Fraunces,Georgia,serif;font-size:28px}
 .pfbio{margin:8px 0 0;font-size:15px}.pfstats{display:flex;gap:16px;margin-top:10px;font-size:14px;color:var(--muted)}.pfstats b{color:var(--ink)}
 #tShare.on{background:var(--brand-soft);border-color:var(--brand)}
+.suform .hwrap:focus-within{outline:2px solid var(--brand);outline-offset:1px;border-color:var(--brand)}
+.suform .hwrap input:focus{outline:none}.suform .hwrap span{white-space:nowrap;font-size:15px!important}
+.suform input:not([type=checkbox]):focus{outline:2px solid var(--brand);outline-offset:1px}
+.suerr{color:var(--bad);font-size:14px;font-weight:600;min-height:0}.suerr:empty{display:none}
+.sualt{text-align:center;font-size:14px;color:var(--muted);margin:2px 0 0!important}
+.lnk{border:0;background:none;padding:0;color:var(--brand);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
+.emok{color:var(--good);font-weight:700}.emno{color:var(--bad);font-weight:700}
+.invbanner.vb{background:var(--brand-soft);color:var(--ink)}.vbb{display:flex;gap:6px;align-items:center}.x2{border:0;background:none;cursor:pointer;font-size:16px;color:var(--muted)}
+@media(min-width:700px){.sheet{align-items:center}.sheet .box{border-radius:22px}}
 #quota{max-width:220px;flex-shrink:0}
 @media(max-width:560px){#theme{display:none}.acct:not(.in){padding:0;width:34px}.acct:not(.in) span{font-size:0}.acct:not(.in) span:before{content:"👤";font-size:16px}#quota{max-width:110px;flex-shrink:1}}
 .ebc{display:block;margin-top:14px;padding:20px 20px 18px;border-radius:16px;text-decoration:none;color:#fff;background:linear-gradient(90deg,rgba(10,30,40,.88),rgba(10,30,40,.55) 70%,rgba(10,30,40,.25)),url(/ebc.jpg) center/cover #0f3a4a;box-shadow:0 8px 24px rgba(0,0,0,.12);transition:transform .2s}
@@ -481,6 +490,7 @@ body.reading .rtools{position:sticky;top:0;background:var(--bg);padding:8px 0;z-
   <!-- HOME -->
   <main id="home">
     <div class="invbanner hidden" id="invBanner"></div>
+    <div class="invbanner vb hidden" id="verBanner"></div>
     <div class="hero">
       <h1 data-i18n-html="h1"></h1>
       <p class="sub" data-i18n="sub"></p>
@@ -1983,6 +1993,15 @@ Object.assign(T.es, {
   acNew: 'Cambiar enlace', acSave: 'Guardar', acOut: 'Salir de esta cuenta', acSaved: 'Guardado', loginOk: n => 'Has entrado como @' + n, loginBad: 'Ese enlace de acceso no vale.',
   shOn: '👥 Visible para tus seguidores', shOff: '🔒 Oculto en tu perfil', shToastOn: 'Ahora lo ven tus seguidores', shToastOff: 'Oculto de tu perfil',
   bio: 'Sobre ti (opcional)', loginT: 'Entrando…', profileT: h => '@' + h + ' · Linkveo',
+  suIn: n => '¡Ya estás dentro, ' + n + '!', suEmail2: 'Tu email', suHandleD: 'Tu página pública. Se rellena sola con tu nombre.', suNeedName: 'Escribe tu nombre.', suNeedEmail: 'Escribe un email válido.',
+  suWorking: 'Un momento…', suHave: '¿Ya tienes cuenta?', suLoginB: 'Entra con tu email', suEmailTaken: 'Ese email ya tiene cuenta.',
+  suYour: 'Tu perfil:', suMail: e => 'Te hemos enviado un email a <b>' + e + '</b> para confirmar tu cuenta.', suMailPro: e => 'Te hemos enviado un email a <b>' + e + '</b>. Confírmalo para activar tu <b>PRO de por vida</b>.',
+  openMail: a => 'Abrir ' + a, goFriends: 'Ir a Amigos', suSpam: '¿No te llega? Mira en spam o promociones.',
+  liT: 'Entra con tu email', liD: 'Te mandamos un enlace para entrar en tu cuenta en este dispositivo. Sin contraseñas.', liGo: 'Enviarme el enlace', liNo: '¿No tienes cuenta?',
+  liSentT: 'Revisa tu email', liSent: e => 'Si <b>' + e + '</b> tiene cuenta en Linkveo, te acaba de llegar un enlace para entrar. Caduca en 1 hora.',
+  verOk: '✅ Email confirmado', verBad: 'Ese enlace no vale.', verExpT: 'Este enlace ha caducado', verExp: 'Pide uno nuevo y entra en un momento.',
+  vb: e => 'Confirma tu email (' + e + ') para no perder tu cuenta.', vbPro: e => 'Confirma tu email (' + e + ') para activar tu PRO de por vida.', resend: 'Reenviar email', resent: '📩 Email reenviado',
+  emOk: '✓ Confirmado', emNo: 'Sin confirmar',
 });
 Object.assign(T.en, {
   navFriends: 'Friends', acctIn: 'Create profile', proTag: 'PRO',
@@ -2008,6 +2027,15 @@ Object.assign(T.en, {
   acNew: 'Change link', acSave: 'Save', acOut: 'Sign out here', acSaved: 'Saved', loginOk: n => 'Signed in as @' + n, loginBad: 'That sign-in link is not valid.',
   shOn: '👥 Visible to your followers', shOff: '🔒 Hidden from your profile', shToastOn: 'Your followers can see it now', shToastOff: 'Hidden from your profile',
   bio: 'About you (optional)', loginT: 'Signing in…', profileT: h => '@' + h + ' · Linkveo',
+  suIn: n => 'You are in, ' + n + '!', suEmail2: 'Your email', suHandleD: 'Your public page. It fills in from your name.', suNeedName: 'Type your name.', suNeedEmail: 'Type a valid email.',
+  suWorking: 'One moment…', suHave: 'Already have an account?', suLoginB: 'Sign in with your email', suEmailTaken: 'That email already has an account.',
+  suYour: 'Your profile:', suMail: e => 'We sent an email to <b>' + e + '</b> to confirm your account.', suMailPro: e => 'We sent an email to <b>' + e + '</b>. Confirm it to activate your <b>PRO for life</b>.',
+  openMail: a => 'Open ' + a, goFriends: 'Go to Friends', suSpam: 'Not there? Check spam or promotions.',
+  liT: 'Sign in with your email', liD: 'We email you a link to sign in to your account on this device. No passwords.', liGo: 'Send me the link', liNo: 'No account yet?',
+  liSentT: 'Check your email', liSent: e => 'If <b>' + e + '</b> has a Linkveo account, a sign-in link just arrived. It expires in 1 hour.',
+  verOk: '✅ Email confirmed', verBad: 'That link is not valid.', verExpT: 'This link has expired', verExp: 'Ask for a new one and sign in in a moment.',
+  vb: e => 'Confirm your email (' + e + ') so you never lose your account.', vbPro: e => 'Confirm your email (' + e + ') to activate your PRO for life.', resend: 'Resend email', resent: '📩 Email sent again',
+  emOk: '✓ Confirmed', emNo: 'Not confirmed',
 });
 
 const AV_COLORS = ['#14532d', '#9a3412', '#1e3a8a', '#6b21a8', '#0f766e', '#b45309', '#be123c', '#334155'];
@@ -2026,36 +2054,111 @@ function renderAcct(){
   b.title = u ? '@' + u.handle : t('acctIn');
 }
 
+const slugH = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '').slice(0, 18);
 function signupSheet(){
+  if (me && me.user) return accountSheet();
   const ref = store.get('lv_ref', null);
   const refTxt = ref ? (ref.pro ? t('suInvPro')(esc(ref.h)) : t('suInv')(esc(ref.h))) : '';
+  const adm = !!(me && me.admin);
   sheet(`<h3>✨ ${t('suT')}</h3><p>${t('suD')}</p>${refTxt ? `<div class="invnote">${refTxt}</div>` : ''}
-    <form id="suForm" class="suform">
-      <label>${t('suHandle')}<div class="hwrap"><span>@</span><input id="suH" autocomplete="username" maxlength="20" required pattern="[a-z0-9_.]{3,20}" placeholder="maria"></div><small id="suHint"></small></label>
-      <label>${t('suName')}<input id="suN" maxlength="40" autocomplete="name" placeholder="María"></label>
-      <label>${t('suEmail')}<input id="suE" type="email" maxlength="160" autocomplete="email" placeholder="maria@email.com"></label>
+    <form id="suForm" class="suform" autocomplete="on" novalidate>
+      <label>${t('suName')}<input id="suN" name="name" maxlength="40" autocomplete="name" placeholder="María López" required></label>
+      <label>${t('suEmail2')}<input id="suE" name="email" type="email" inputmode="email" maxlength="160" autocomplete="email" placeholder="maria@email.com" ${adm ? '' : 'required'}></label>
+      <label>${t('suHandle')}<div class="hwrap"><span>linkveo.com/@</span><input id="suH" name="lv-handle" maxlength="20" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore placeholder="marialopez"></div><small id="suHint">${t('suHandleD')}</small></label>
       <label class="chk"><input type="checkbox" id="suS" checked> <span>${t('suShare')}</span></label>
+      <div class="suerr" id="suErr" role="alert"></div>
       <button class="btn" type="submit" id="suGo" style="width:100%;justify-content:center">${t('suGo')} →</button>
+      <p class="sualt">${t('suHave')} <button type="button" class="lnk" id="suLogin">${t('suLoginB')}</button></p>
     </form>`);
-  const h = $('#suH'); let tm = null, okH = false;
-  const check = async () => {
-    const v = h.value.trim().toLowerCase().replace(/^@/, ''); h.value = v;
-    if (!/^[a-z0-9_.]{3,20}$/.test(v)) { okH = false; $('#suHint').textContent = v ? t('suFormat') : ''; $('#suHint').className = 'bad'; return; }
-    try { const j = await (await fetch('/api/handle?h=' + encodeURIComponent(v))).json(); okH = j.ok; $('#suHint').textContent = j.ok ? t('suFree') : j.reason === 'format' ? t('suFormat') : t('suTaken'); $('#suHint').className = j.ok ? 'ok' : 'bad'; } catch {}
+  const h = $('#suH'), nI = $('#suN'), eI = $('#suE'); let tm = null, okH = false, touched = false, seq = 0;
+  const hint = (txt, cls) => { $('#suHint').textContent = txt; $('#suHint').className = cls || ''; };
+  const check = async (auto) => {
+    const v = h.value.trim().toLowerCase().replace(/^@/, '').replace(/[^a-z0-9_.]/g, ''); h.value = v;
+    if (!v) { okH = false; hint(t('suHandleD')); return; }
+    if (!/^[a-z0-9_.]{3,20}$/.test(v)) { okH = false; hint(t('suFormat'), 'bad'); return; }
+    const my = ++seq;
+    try {
+      let j = await (await fetch('/api/handle?h=' + encodeURIComponent(v))).json();
+      if (my !== seq) return;
+      if (!j.ok && auto) { // si el automático está cogido, probamos con números
+        for (let i = 2; i < 30 && !j.ok; i++) { const c = (v.slice(0, 17) + i); j = await (await fetch('/api/handle?h=' + c)).json(); if (j.ok) { h.value = c; } }
+      }
+      if (my !== seq) return;
+      okH = j.ok; hint(j.ok ? t('suFree') : j.reason === 'format' ? t('suFormat') : t('suTaken'), j.ok ? 'ok' : 'bad');
+    } catch {}
   };
-  h.oninput = () => { clearTimeout(tm); tm = setTimeout(check, 300); };
-  setTimeout(() => h.focus(), 60);
+  nI.oninput = () => { if (touched) return; h.value = slugH(nI.value); clearTimeout(tm); tm = setTimeout(() => check(true), 350); };
+  h.oninput = () => { touched = true; clearTimeout(tm); tm = setTimeout(() => check(false), 300); };
+  setTimeout(() => nI.focus(), 80);
+  $('#suLogin').onclick = () => loginSheet(eI.value);
   $('#suForm').onsubmit = async e => {
-    e.preventDefault(); await check(); if (!okH) { h.focus(); return; }
-    $('#suGo').disabled = true;
-    const r = await fetch('/api/signup', {method: 'POST', headers: hdrs(), body: JSON.stringify({handle: h.value, name: $('#suN').value, email: $('#suE').value, autoshare: $('#suS').checked, ref: ref && ref.h, lang, library: libGet().map(x => x.id)})});
+    e.preventDefault(); const err = $('#suErr'); err.textContent = '';
+    if (!nI.value.trim()) { nI.focus(); err.textContent = t('suNeedName'); return; }
+    if (!adm && !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(eI.value.trim())) { eI.focus(); err.textContent = t('suNeedEmail'); return; }
+    if (!h.value) { h.value = slugH(nI.value); }
+    await check(!touched); if (!okH) { h.focus(); err.textContent = t('suTaken'); return; }
+    const go = $('#suGo'); go.disabled = true; go.textContent = t('suWorking');
+    const r = await fetch('/api/signup', {method: 'POST', headers: hdrs(), body: JSON.stringify({handle: h.value, name: nI.value, email: eI.value.trim(), autoshare: $('#suS').checked, ref: ref && ref.h, lang, library: libGet().map(x => x.id)})});
     const j = await r.json().catch(() => ({}));
-    $('#suGo').disabled = false;
-    if (!j.ok) { $('#suHint').textContent = j.error === 'too_many' ? t('suTooMany') : j.error === 'taken' ? t('suTaken') : t('e_generic'); $('#suHint').className = 'bad'; return; }
-    store.del('lv_ref'); closeSheet(); await loadMe(); renderAcct();
-    toast(j.pro_by ? t('suOkPro') : t('suOk')(j.user.name));
-    nav('/amigos');
+    go.disabled = false; go.textContent = t('suGo') + ' →';
+    if (!j.ok) {
+      if (j.error === 'email_taken') { err.innerHTML = esc(t('suEmailTaken')) + ` <button type="button" class="lnk" id="suToLogin">${t('suLoginB')}</button>`; $('#suToLogin').onclick = () => loginSheet(eI.value); return; }
+      err.textContent = j.error === 'too_many' ? t('suTooMany') : j.error === 'taken' ? t('suTaken') : j.error === 'email' ? t('suNeedEmail') : t('e_generic'); return;
+    }
+    store.del('lv_ref'); await loadMe();
+    doneSheet(j);
   };
+}
+
+const mailApp = e => { const d = String(e || '').split('@')[1] || ''; return /gmail|googlemail/.test(d) ? ['Gmail', 'https://mail.google.com/mail/u/0/#inbox'] : /outlook|hotmail|live|msn/.test(d) ? ['Outlook', 'https://outlook.live.com/mail/'] : /yahoo/.test(d) ? ['Yahoo Mail', 'https://mail.yahoo.com/'] : /icloud|me\.com|mac\.com/.test(d) ? ['iCloud Mail', 'https://www.icloud.com/mail'] : null; };
+function doneSheet(j){
+  const app = mailApp(j.email);
+  sheet(`<div style="text-align:center"><div style="font-size:46px;line-height:1">🎉</div><h3 style="margin:8px 0 6px">${t('suIn')(esc(j.user.name.split(' ')[0]))}</h3>
+    <p>${t('suYour')} <b>linkveo.com/@${esc(j.user.handle)}</b></p>
+    ${j.email ? `<div class="invnote" style="text-align:left">📩 ${j.pro_pending ? t('suMailPro')(esc(j.email)) : t('suMail')(esc(j.email))}</div>` : ''}
+    <div class="opts">${app ? `<a class="btn" href="${app[1]}" target="_blank" rel="noopener">${t('openMail')(app[0])}</a>` : ''}
+      <a class="btn ${app ? 'ghost' : ''}" href="/amigos" data-nav>👥 ${t('goFriends')}</a></div>
+    <p style="margin:12px 0 0;font-size:13px">${t('suSpam')}</p></div>`);
+}
+
+function loginSheet(prefill){
+  sheet(`<h3>🔑 ${t('liT')}</h3><p>${t('liD')}</p>
+    <form id="liForm" class="suform" novalidate><label>${t('suEmail2')}<input id="liE" type="email" inputmode="email" autocomplete="email" maxlength="160" value="${esc(prefill || '')}" placeholder="maria@email.com"></label>
+    <div class="suerr" id="liErr" role="alert"></div>
+    <button class="btn" type="submit" id="liGo" style="width:100%;justify-content:center">${t('liGo')} →</button>
+    <p class="sualt">${t('liNo')} <button type="button" class="lnk" id="liSu">${t('suGo')}</button></p></form>`);
+  setTimeout(() => $('#liE').focus(), 80);
+  $('#liSu').onclick = signupSheet;
+  $('#liForm').onsubmit = async e => {
+    e.preventDefault(); const v = $('#liE').value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(v)) { $('#liErr').textContent = t('suNeedEmail'); return; }
+    $('#liGo').disabled = true; $('#liGo').textContent = t('suWorking');
+    const j = await post('/api/email-login', {email: v, lang});
+    if (j.error) { $('#liGo').disabled = false; $('#liGo').textContent = t('liGo') + ' →'; $('#liErr').textContent = j.error === 'too_many' ? t('suTooMany') : t('e_generic'); return; }
+    const app = mailApp(v);
+    sheet(`<div style="text-align:center"><div style="font-size:46px;line-height:1">📩</div><h3 style="margin:8px 0 6px">${t('liSentT')}</h3><p>${t('liSent')(esc(v))}</p>
+      <div class="opts">${app ? `<a class="btn" href="${app[1]}" target="_blank" rel="noopener">${t('openMail')(app[0])}</a>` : ''}</div><p style="margin:12px 0 0;font-size:13px">${t('suSpam')}</p></div>`);
+  };
+}
+
+async function doVerify(){
+  const tk = location.hash.slice(1); history.replaceState(null, '', '/');
+  if (!/^[A-Za-z0-9]{32}$/.test(tk)) { toast(t('verBad')); return route(); }
+  const j = await post('/api/verify', {token: tk});
+  if (!j.ok) { showView('home'); sheet(`<h3>⏰ ${t('verExpT')}</h3><p>${t('verExp')}</p><div class="opts"><button class="btn" type="button" id="vLogin">${t('liGo')}</button></div>`); $('#vLogin').onclick = () => loginSheet(''); return; }
+  await loadMe(); renderAcct();
+  toast(j.pro_now ? t('suOkPro') : j.kind === 'login' ? t('loginOk')(j.user.handle) : t('verOk'));
+  nav('/amigos');
+}
+
+function renderVerifyBanner(){
+  const b = $('#verBanner'); if (!b) return;
+  const u = me && me.user;
+  if (!u || u.verified || !u.email || store.get('lv_vb_hide', '') === u.email) { b.classList.add('hidden'); return; }
+  b.innerHTML = `<span>📩 ${u.pro_pending ? t('vbPro')(esc(u.email)) : t('vb')(esc(u.email))}</span><span class="vbb"><button class="btn ghost" type="button" id="vbRe">${t('resend')}</button><button class="x2" type="button" id="vbX" aria-label="✕">✕</button></span>`;
+  b.classList.remove('hidden');
+  $('#vbRe').onclick = async () => { const j = await post('/api/resend', {}); toast(j.ok ? t('resent') : j.error === 'too_many' ? t('suTooMany') : t('e_generic')); };
+  $('#vbX').onclick = () => { store.set('lv_vb_hide', u.email); b.classList.add('hidden'); };
 }
 
 async function accountSheet(){
@@ -2066,7 +2169,7 @@ async function accountSheet(){
     <form id="acForm" class="suform">
       <label>${t('suName')}<input id="acN" maxlength="40" value="${esc(u.name)}"></label>
       <label>${t('bio')}<input id="acB" maxlength="160" value="${esc(u.bio || '')}"></label>
-      <label>${t('suEmail')}<input id="acE" type="email" maxlength="160" value="${esc(u.email || '')}"></label>
+      <label>${t('suEmail2')} ${u.email ? (u.verified ? `<span class="emok">${t('emOk')}</span>` : `<span class="emno">${t('emNo')}</span> <button type="button" class="lnk" id="acRe">${t('resend')}</button>`) : ''}<input id="acE" type="email" inputmode="email" autocomplete="email" maxlength="160" value="${esc(u.email || '')}"></label>
       <label class="chk"><input type="checkbox" id="acS" ${u.autoshare ? 'checked' : ''}> <span>${t('suShare')}</span></label>
       <button class="btn ghost" type="submit">${t('acSave')}</button>
     </form>
@@ -2074,7 +2177,8 @@ async function accountSheet(){
     <div class="opts"><button class="btn ghost" type="button" id="acTok">📱 ${t('acLoginT')}</button></div>
     <p style="margin:16px 0 0;text-align:center"><button class="lbtn" type="button" id="acOut">${t('acOut')}</button></p>`);
   bindInvite();
-  $('#acForm').onsubmit = async e => { e.preventDefault(); await post('/api/account', {name: $('#acN').value, bio: $('#acB').value, email: $('#acE').value, autoshare: $('#acS').checked}); await loadMe(); renderAcct(); toast(t('acSaved')); };
+  if ($('#acRe')) $('#acRe').onclick = async () => { const j = await post('/api/resend', {}); toast(j.ok ? t('resent') : t('e_generic')); };
+  $('#acForm').onsubmit = async e => { e.preventDefault(); const j = await post('/api/account', {name: $('#acN').value, bio: $('#acB').value, email: $('#acE').value, autoshare: $('#acS').checked}); if (!j.ok) { toast(j.error === 'email_taken' ? t('suEmailTaken') : j.error === 'email' ? t('suNeedEmail') : t('e_generic')); return; } await loadMe(); renderAcct(); toast(j.sent ? t('resent') : t('acSaved')); };
   $('#acTok').onclick = async () => { const j = await (await fetch('/api/token', {headers: hdrs()})).json(); if (j.url) phoneSheet(j.url, 'Linkveo · @' + u.handle); };
   $('#acOut').onclick = async () => { await post('/api/logout', {}); await loadMe(); renderAcct(); closeSheet(); nav('/'); };
 }
@@ -2152,14 +2256,16 @@ async function doLogin(){
 
 async function landInvite(h){
   history.replaceState(null, '', '/');
+  if (!me) await loadMe();
   if (!(me && me.user)) {
     let pro = false;
     try { const j = await (await fetch('/api/u/' + encodeURIComponent(h))).json(); if (j.user) { pro = j.user.admin; store.set('lv_ref', {h: j.user.handle, pro}); } } catch {}
     showView('home'); renderInviteBanner();
-    setTimeout(signupSheet, 500);
+    setTimeout(() => { if (!(me && me.user) && !$('#sheet').classList.contains('show')) signupSheet(); }, 400);
   } else { nav('/@' + h); }
 }
 function renderInviteBanner(){
+  renderVerifyBanner();
   const ref = store.get('lv_ref', null), b = $('#invBanner'); if (!b) return;
   if (!ref || (me && me.user)) { b.classList.add('hidden'); return; }
   b.innerHTML = `<span>${ref.pro ? t('suInvPro')(esc(ref.h)) : t('suInv')(esc(ref.h))}</span><button class="btn" type="button" id="invGo">${t('suGo')} →</button>`;
@@ -2195,6 +2301,7 @@ async function route(){
   if (speaking && window.speechSynthesis) { speechSynthesis.cancel(); speaking = false; }
   if (p.startsWith('/s/') && !okId(p.slice(3))) { history.replaceState(null, '', '/'); return route(); }
   if (p === '/login') return doLogin();
+  if (p === '/verify') return doVerify();
   const im = p.match(/^\/i\/([A-Za-z0-9_.]{3,20})$/); if (im) return landInvite(im[1].toLowerCase());
   const pm = p.match(/^\/@([A-Za-z0-9_.]{3,20})$/); if (pm) return renderProfile(pm[1].toLowerCase());
   if (p === '/amigos') return renderFriends();
