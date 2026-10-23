@@ -399,6 +399,8 @@ footer a:hover{color:var(--ink)}
 .wdots{display:flex;gap:6px;justify-content:center;margin-top:14px}.wdots i{width:7px;height:7px;border-radius:50%;background:var(--line)}.wdots i.on{background:var(--acc);width:20px;border-radius:4px}
 .steps2{padding:16px 18px;margin:0 0 12px}.stp2{display:flex;gap:10px;align-items:center;padding:9px 2px;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink);font-weight:600;font-size:15px}.stp2:last-child{border-bottom:0}.stp2 span{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--line);font-size:13px;flex:none}.stp2.ok{color:var(--muted);text-decoration:line-through}.stp2.ok span{background:var(--good);border-color:var(--good);color:#fff}
 .vtip{font-size:12.5px;color:var(--muted);margin-top:4px;line-height:1.35}
+.bdg{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:8px}.bdg div{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;padding:10px 4px;border-radius:14px;background:var(--soft);opacity:.55}.bdg div.on{opacity:1;background:var(--acc-soft)}.bdg span{font-size:26px}.bdg small{font-size:11.5px;font-weight:600;line-height:1.2}
+.pass{display:flex;flex-wrap:wrap;gap:12px}.stamp{border:3px double var(--acc);color:var(--acc);border-radius:14px;padding:8px 12px;transform:rotate(var(--r));display:flex;flex-direction:column;align-items:center;min-width:92px;text-transform:uppercase}.stamp b{font-size:14px;letter-spacing:.04em}.stamp span{font-size:11px;font-weight:700}.stamp small{font-size:10.5px;text-transform:none;opacity:.85}
 </style>
 </head>
 <body>
@@ -660,6 +662,7 @@ Object.assign(T.es, {
   wSlides:[['🗺️', 'Un mapa con miles de sitios', 'Hoteles, restaurantes, museos y planes. Los rosas aún no tienen vídeo: son misiones.'], ['🎥', 'Grábalo por dentro', 'Ve al sitio y graba hasta 60 s en vertical. El GPS confirma que estás allí (menos de 150 m).'], ['💸', 'Gana con cada reserva', 'Cuando alguien reserva desde tu vídeo te llevas el 2 %. Sin seguidores, sin contratos.']],
   wSkip:'Saltar', wNext:'Siguiente', wLater:'Ahora no', wLocB:'📍 Ver misiones cerca', wLocP:'Usamos tu ubicación solo en este móvil para enseñarte misiones a menos de 5 minutos andando. Puedes cambiarlo cuando quieras.',
   fmH:(m) => `Tu primera misión está a ${m} min`, fmSee:'Ver ficha', fmRec:'Grabar ya', fmGo:'Cómo llegar', refBy:(h) => `Te invita @${h}: empezáis los dos con ventaja`,
+  bgH:'Logros', bg1:'Primer vídeo', bg5:'5 vídeos', bg10:'10 vídeos', bgFirst:'Pionero de un sitio', bgFirst5:'5 sitios estrenados', bgHotels:'5 hoteles', bgMuseum:'3 museos', bgFood:'3 restaurantes', bgCity3:'3 ciudades', bgCity10:'10 ciudades', bg100:'100 vistas', bg1k:'1.000 vistas', bgBook:'Primera reserva', bgStreak:'Racha de 7 días', bgInv:'Amigo creador', ppH:'Tu pasaporte', ppN:(n) => `${n} ${n === 1 ? 'vídeo' : 'vídeos'}`,
   stH:'Primeros pasos', stName:'Pon tu nombre', stVid:'Graba tu primer sitio', stPay:'Añade dónde cobrar', stInv:'Invita a un amigo (+25 puntos)', stShare:'Comparte tu perfil (10 vistas)',
   eConf:'Ganado (confirmado)', eEst:'Estimado por tus clics', eMin:(m, f) => `Pago mínimo ${m}: te faltan ${f}`, eReady:'✓ Llegas al mínimo: cobras este mes', eEstP:'El estimado supone que 3 de cada 100 clics reservan ~150 €. Solo cuenta lo confirmado por Booking.',
   c30:'Últimos 30 días', cAvg:(m, a) => `Tus vídeos: ${m} vistas de media. Media de Linkveo: ${a}.`,
@@ -686,6 +689,7 @@ Object.assign(T.en, {
   wSlides:[['🗺️', 'A map with thousands of places', 'Hotels, restaurants, museums and things to do. Pink ones have no video yet: they are missions.'], ['🎥', 'Film it inside', 'Go there and film up to 60 s vertically. GPS confirms you are on site (under 150 m).'], ['💸', 'Earn on every booking', 'When someone books from your video you get 2%. No followers, no contracts.']],
   wSkip:'Skip', wNext:'Next', wLater:'Not now', wLocB:'📍 Show missions near me', wLocP:'We use your location only on this phone to show missions under 5 minutes away on foot. You can change it any time.',
   fmH:(m) => `Your first mission is ${m} min away`, fmSee:'See place', fmRec:'Film now', fmGo:'Directions', refBy:(h) => `@${h} invited you: you both get a head start`,
+  bgH:'Achievements', bg1:'First video', bg5:'5 videos', bg10:'10 videos', bgFirst:'Pioneer of a place', bgFirst5:'5 places opened', bgHotels:'5 hotels', bgMuseum:'3 museums', bgFood:'3 restaurants', bgCity3:'3 cities', bgCity10:'10 cities', bg100:'100 views', bg1k:'1,000 views', bgBook:'First booking', bgStreak:'7-day streak', bgInv:'Creator friend', ppH:'Your passport', ppN:(n) => `${n} ${n === 1 ? 'video' : 'videos'}`,
   stH:'First steps', stName:'Add your name', stVid:'Film your first place', stPay:'Add where to get paid', stInv:'Invite a friend (+25 points)', stShare:'Share your profile (10 views)',
   eConf:'Earned (confirmed)', eEst:'Estimated from your clicks', eMin:(m, f) => `Minimum payout ${m}: ${f} to go`, eReady:'✓ You reached the minimum: paid this month', eEstP:'The estimate assumes 3 in 100 clicks book ~€150. Only what Booking confirms counts.',
   c30:'Last 30 days', cAvg:(m, a) => `Your videos: ${m} views on average. Linkveo average: ${a}.`,
@@ -1795,6 +1799,19 @@ function chartCard(j){
     <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted)"><span>${fmtD(d[0].d)}</span><span>${fmtD(d[d.length - 1].d)}</span></div>
     ${vids.length && j.avg ? `<p class="muted" style="margin:10px 0 0;font-size:14px">${t('cAvg')(nf(myAvg), nf(j.avg.views))} ${myAvg >= j.avg.views ? '🔥' : ''}</p>` : ''}</div>`;
 }
+// Logros con candado (los conseguidos primero)
+function badgesCard(tt, j){
+  const vs = (j.videos || []).filter((v) => v.status === 'live'), cats = (c) => vs.filter((v) => (v.cat || 'hotel') === c).length;
+  const B = [['🎬', t('bg1'), vs.length >= 1], ['🎞️', t('bg5'), vs.length >= 5], ['🏅', t('bg10'), vs.length >= 10], ['⭐', t('bgFirst'), tt.firsts >= 1], ['🌟', t('bgFirst5'), tt.firsts >= 5], ['🛏️', t('bgHotels'), cats('hotel') >= 5], ['🏛️', t('bgMuseum'), cats('museum') >= 3], ['🍽️', t('bgFood'), cats('food') >= 3], ['🌍', t('bgCity3'), tt.cities >= 3], ['✈️', t('bgCity10'), tt.cities >= 10], ['👀', t('bg100'), tt.views >= 100], ['🚀', t('bg1k'), tt.views >= 1000], ['🛎️', t('bgBook'), tt.bookings >= 1], ['🔥', t('bgStreak'), tt.streak >= 7], ['🤝', t('bgInv'), tt.refsActive >= 1]];
+  const got = B.filter((b) => b[2]).length;
+  return `<div class="card" style="padding:16px 18px;margin:0 0 12px"><h3 style="font-size:18px;margin:0 0 10px">${t('bgH')} · ${got}/${B.length}</h3><div class="bdg">${[...B].sort((a, b) => b[2] - a[2]).map(([e, l, ok]) => `<div class="${ok ? 'on' : ''}" title="${esc(l)}"><span>${ok ? e : '🔒'}</span><small>${esc(l)}</small></div>`).join('')}</div></div>`;
+}
+// Pasaporte: un sello por ciudad grabada
+function passportCard(j){
+  const vs = (j.videos || []).filter((v) => v.status === 'live' && v.city); if (!vs.length) return '';
+  const by = new Map(); vs.forEach((v) => { const c = by.get(v.city) || {n: 0, at: v.at}; c.n++; if (v.at < c.at) c.at = v.at; by.set(v.city, c); });
+  return `<div class="card" style="padding:16px 18px;margin:0 0 12px"><h3 style="font-size:18px;margin:0 0 10px">🛂 ${t('ppH')} · ${by.size}</h3><div class="pass">${[...by].sort((a, b) => a[1].at < b[1].at ? -1 : 1).map(([c, x], i) => `<div class="stamp" style="--r:${(i * 37 % 15) - 7}deg"><b>${esc(c)}</b><span>${fmtD(String(x.at).slice(0, 10))}</span><small>${t('ppN')(x.n)}</small></div>`).join('')}</div></div>`;
+}
 // Consejo para mejorar cada vídeo según sus números
 function vidTip(v, avg){
   if (v.status && v.status !== 'live') return t('tipReview');
@@ -1832,6 +1849,8 @@ async function renderPanel(){
     ${stepsCard(u, tt, j)}
     ${earnCard(tt, j)}
     ${chartCard(j)}
+    ${badgesCard(tt, j)}
+    ${passportCard(j)}
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px">${tt.streak ? `<span class="chip l">${t('bStreak')(tt.streak)}</span>` : ''}${tt.videos ? `<span class="chip">${t('bVid')(tt.videos)}</span>` : ''}${tt.firsts ? `<span class="chip">${t('bFirst')(tt.firsts)}</span>` : ''}${tt.cities ? `<span class="chip">${t('bCity')(tt.cities)}</span>` : ''}<a class="chip" href="/guardados" data-nav style="text-decoration:none">♥ ${t('saved')} (${favs().length})</a><a class="chip" href="/siguiendo" data-nav style="text-decoration:none">👥 ${t('followingB')}</a></div>
     <button class="btn ghost block" type="button" id="cardB" style="margin-bottom:12px">${t('shareCard')}</button>
     <div class="card install"><span style="font-size:30px">🎁</span><div style="flex:1"><b>${t('invite')}</b><span class="muted" style="font-size:14px">${t('inviteP')}${tt.refs ? ' · ' + t('invited')(tt.refs, tt.refsActive) : ''}</span></div><button class="btn sm" type="button" id="invB">${t('inviteB')}</button></div>
