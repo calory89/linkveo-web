@@ -1,7 +1,8 @@
 // Junta src/app.html y las imágenes de assets/ dentro de src/worker.js -> dist/worker.js
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 const html = readFileSync(new URL("../src/app.html", import.meta.url), "utf8");
-let js = readFileSync(new URL("../src/worker.js", import.meta.url), "utf8");
+let js = readFileSync(new URL("../src/worker.js", import.meta.url), "utf8") + "\n" + readFileSync(new URL("../src/lv.js", import.meta.url), "utf8");
+const lvHtml = readFileSync(new URL("../src/videos.html", import.meta.url), "utf8");
 if (!js.includes("__HTML__")) throw new Error("missing __HTML__ placeholder");
 const png = (name) => {
   const u = new URL(`../assets/${name}`, import.meta.url);
@@ -9,8 +10,10 @@ const png = (name) => {
 };
 const ver = new Date().toISOString().replace(/\D/g, "").slice(0, 12);
 js = js.replace("__HTML__", () => JSON.stringify(html.replaceAll("__VER__", ver)))
+  .replace("__LV_HTML__", () => JSON.stringify(lvHtml.replaceAll("__VER__", ver)))
   .replaceAll("__VER__", ver)
   .replace("__OG_PNG__", () => png("og.png"))
+  .replace("__OGV_PNG__", () => png("og-videos.png"))
   .replace("__ICON180_PNG__", () => png("apple-touch-icon.png"))
   .replace("__ICON192_PNG__", () => png("icon-192.png"))
   .replace("__ICON512_PNG__", () => png("icon-512.png"))

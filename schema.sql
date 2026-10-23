@@ -61,3 +61,16 @@ ALTER TABLE users ADD COLUMN email_verified INTEGER DEFAULT 0;
 ALTER TABLE users ADD COLUMN pro_pending INTEGER DEFAULT 0;
 CREATE UNIQUE INDEX IF NOT EXISTS idx_users_email ON users(email);
 CREATE TABLE IF NOT EXISTS email_tokens (token TEXT PRIMARY KEY, user_id TEXT NOT NULL, kind TEXT, created_at TEXT, used_at TEXT);
+
+-- v8 Linkveo Vídeos (app en "/"): hoteles de OpenStreetMap, vídeos en R2 (bucket linkveo-videos, binding VIDEOS)
+CREATE TABLE IF NOT EXISTS lv_hotels (id TEXT PRIMARY KEY, name TEXT NOT NULL, lat REAL NOT NULL, lng REAL NOT NULL, kind TEXT, stars REAL, city TEXT, country TEXT, web TEXT, tile TEXT, updated_at TEXT);
+CREATE INDEX IF NOT EXISTS idx_lvh_ll ON lv_hotels(lat, lng);
+CREATE INDEX IF NOT EXISTS idx_lvh_tile ON lv_hotels(tile);
+CREATE TABLE IF NOT EXISTS lv_tiles (tile TEXT PRIMARY KEY, fetched_at TEXT, n INTEGER);
+CREATE TABLE IF NOT EXISTS lv_videos (id TEXT PRIMARY KEY, user_id TEXT NOT NULL, hotel_id TEXT NOT NULL, r2_key TEXT NOT NULL, thumb_key TEXT, mime TEXT, bytes INTEGER, dur REAL, lat REAL, lng REAL, acc REAL, dist REAL, rec_at TEXT, created_at TEXT, zones TEXT, status TEXT DEFAULT 'live', verified INTEGER DEFAULT 1, first INTEGER DEFAULT 0, views INTEGER DEFAULT 0, clicks INTEGER DEFAULT 0, bookings INTEGER DEFAULT 0);
+CREATE INDEX IF NOT EXISTS idx_lvv_hotel ON lv_videos(hotel_id, status);
+CREATE INDEX IF NOT EXISTS idx_lvv_user ON lv_videos(user_id, status);
+CREATE INDEX IF NOT EXISTS idx_lvv_created ON lv_videos(status, created_at);
+CREATE TABLE IF NOT EXISTS lv_creators (user_id TEXT PRIMARY KEY, adult INTEGER DEFAULT 0, payout TEXT, agreed_at TEXT, created_at TEXT);
+CREATE TABLE IF NOT EXISTS lv_bookings (id INTEGER PRIMARY KEY AUTOINCREMENT, video_id TEXT NOT NULL, amount REAL, currency TEXT, created_at TEXT, note TEXT);
+CREATE TABLE IF NOT EXISTS lv_leads (id INTEGER PRIMARY KEY AUTOINCREMENT, created_at TEXT, name TEXT, email TEXT, hotel TEXT, city TEXT, msg TEXT);

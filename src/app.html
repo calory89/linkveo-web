@@ -8,7 +8,7 @@
 <meta property="og:title" content="Linkveo · Pega un vídeo, quédate con lo mejor">
 <meta property="og:description" content="Las mejores ideas de cualquier vídeo de YouTube en menos de 1 minuto. Ahorra horas y aprende más rápido.">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://linkveo.com/">
+<meta property="og:url" content="https://linkveo.com/youtube">
 <meta name="theme-color" content="#f7f4ee" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#12110f" media="(prefers-color-scheme: dark)">
 <meta property="og:image" content="https://linkveo.com/og.png">
@@ -16,11 +16,11 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://linkveo.com/og.png">
-<link rel="canonical" href="https://linkveo.com/">
+<link rel="canonical" href="https://linkveo.com/youtube">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Linkveo","url":"https://linkveo.com/","applicationCategory":"EducationalApplication","operatingSystem":"Any","inLanguage":["es","en"],"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"description":"Pega un vídeo de YouTube o un texto y llévate sus mejores ideas en menos de 1 minuto. Ahorra horas y aprende más rápido."}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Linkveo","url":"https://linkveo.com/youtube","applicationCategory":"EducationalApplication","operatingSystem":"Any","inLanguage":["es","en"],"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"description":"Pega un vídeo de YouTube o un texto y llévate sus mejores ideas en menos de 1 minuto. Ahorra horas y aprende más rápido."}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -471,11 +471,11 @@ body.reading .rtools{position:sticky;top:0;background:var(--bg);padding:8px 0;z-
 <body>
 <div class="wrap">
   <header>
-    <a class="logo" href="/" data-nav aria-label="Linkveo">
+    <a class="logo" href="/youtube" data-nav aria-label="Linkveo">
       <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#14532d"/><path d="M21 17.5v29a2 2 0 0 0 3 1.7l23-14.5a2 2 0 0 0 0-3.4L24 15.8a2 2 0 0 0-3 1.7z" fill="#fde68a"/><path d="M50 8l1.9 5.1L57 15l-5.1 1.9L50 22l-1.9-5.1L43 15l5.1-1.9z" fill="#86efac"/></svg>
       linkveo
     </a>
-    <nav class="topnav" aria-label="Menú"><a href="/ranking" data-tab="rank">🏆 Ranking</a><a href="/amigos" data-nav data-tab="friends">👥 <span data-i18n="navFriends"></span></a><a href="/explorar" data-nav data-tab="explore">🔎 <span data-i18n="navExplore"></span></a></nav>
+    <nav class="topnav" aria-label="Menú"><a href="/" style="font-weight:700">🎬 Graba y gana</a><a href="/ranking" data-tab="rank">🏆 Ranking</a><a href="/amigos" data-nav data-tab="friends">👥 <span data-i18n="navFriends"></span></a><a href="/explorar" data-nav data-tab="explore">🔎 <span data-i18n="navExplore"></span></a></nav>
     <div class="hright">
       <span class="pill" id="quota" aria-live="polite"></span>
       <button class="acct" id="acct" type="button"></button>
@@ -612,7 +612,7 @@ body.reading .rtools{position:sticky;top:0;background:var(--bg);padding:8px 0;z-
   </footer>
 </div>
 <nav class="bnav" id="bnav" aria-label="Menú">
-  <a href="/" data-nav data-tab="home"><i>🏠</i><span data-i18n="navHome"></span></a>
+  <a href="/youtube" data-nav data-tab="home"><i>🏠</i><span data-i18n="navHome"></span></a>
   <a href="/amigos" data-nav data-tab="friends"><i>👥</i><span data-i18n="navFriends"></span></a>
   <button type="button" class="plus" id="bnNew"><i>＋</i><span data-i18n="navNew"></span></button>
   <a href="/#lib" data-nav data-tab="lib"><i>📚</i><span data-i18n="navLib"></span></a>
@@ -1146,7 +1146,7 @@ function renderResult(d){
   const noteHtml = k => notes[k] ? `<span class="tnote">📝 ${esc(notes[k])}</span>` : '';
   const el = $('#result');
   el.innerHTML = `
-    <div class="rtop"><a class="btn ghost" href="/" data-nav>← ${t('again')}</a></div>
+    <div class="rtop"><a class="btn ghost" href="/youtube" data-nav>← ${t('again')}</a></div>
     <div class="rhead">
       ${vid ? `<a href="${esc(d.source_url)}" target="_blank" rel="noopener"><img class="rthumb" src="https://i.ytimg.com/vi/${vid}/mqdefault.jpg" alt=""></a>` : ''}
       <div class="rtitle" style="flex:1;min-width:0">
@@ -1216,7 +1216,7 @@ function renderResult(d){
       <button class="btn ghost" type="button" id="md">${t('tMd')}</button>
       <button class="btn ghost" type="button" id="emb">${t('tEmbed')}</button>
       <button class="btn ghost" type="button" id="print">🖨️ ${t('print')}</button>
-      <a class="btn" href="/" data-nav>＋ ${t('again')}</a>
+      <a class="btn" href="/youtube" data-nav>＋ ${t('again')}</a>
     </div>`;
   el.classList.add('show');
   el.style.zoom = store.get('lv_fs', 1);
@@ -1482,7 +1482,7 @@ async function renderMix(ids){
   el.innerHTML = `<div class="loading show"><ul class="steps"><li class="on"><i></i><span>${t('mixLoading')}</span></li></ul></div>`;
   el.classList.add('show'); window.scrollTo({top: 0});
   const list = (await Promise.all(ids.map(getRes))).filter(Boolean);
-  if (!list.length) { el.innerHTML = `<div class="rtop"><a class="btn ghost" href="/" data-nav>← ${t('again')}</a></div><p>${t('mixNone')}</p>`; return; }
+  if (!list.length) { el.innerHTML = `<div class="rtop"><a class="btn ghost" href="/youtube" data-nav>← ${t('again')}</a></div><p>${t('mixNone')}</p>`; return; }
   list.forEach(j => addHist(j, false));
   const src = (j) => `<span class="mixsrc">${esc(j.title)}</span>`;
   const isDone = (id, k) => !!store.get('lv_done_' + id, {})[k];
@@ -1492,7 +1492,7 @@ async function renderMix(ids){
   const ideas = list.flatMap(j => j.result.key_ideas.slice(0, 4).map(k => ({j, k})));
   document.title = t('mixT') + ' · Linkveo';
   el.innerHTML = `
-    <div class="rtop"><a class="btn ghost" href="/" data-nav>← ${t('again')}</a></div>
+    <div class="rtop"><a class="btn ghost" href="/youtube" data-nav>← ${t('again')}</a></div>
     <h2 style="font-family:Fraunces,Georgia,serif;font-size:30px;margin:4px 0 4px">🧩 ${t('mixT')}</h2>
     <p class="hint" style="margin:0">${t('mixD')(list.length)}</p>
     <div class="mixhead">${list.map(j => { const v = j.source_url ? ytId(j.source_url) : null; return v ? `<a href="/s/${esc(j.id)}" data-nav title="${esc(j.title)}"><img src="https://i.ytimg.com/vi/${v}/mqdefault.jpg" alt=""></a>` : ''; }).join('')}</div>
@@ -1507,7 +1507,7 @@ async function renderMix(ids){
       <button class="btn" id="mixAI" type="button">${t('aiMerge')}</button>
       <button class="btn ghost" id="mixPhone" type="button">📱 ${t('sendMix')}</button>
       <button class="btn ghost" id="mixCopy" type="button">📋 ${t('copyPlan')}</button>
-      <a class="btn ghost" href="/" data-nav>＋ ${t('again')}</a>
+      <a class="btn ghost" href="/youtube" data-nav>＋ ${t('again')}</a>
     </div>`;
   const prog = () => { const all = [...el.querySelectorAll('input[type=checkbox]')], n = all.filter(c => c.checked).length;
     if ($('#mixBar')) { $('#mixBar').style.width = (all.length ? n / all.length * 100 : 0) + '%'; $('#mixTxt').textContent = t('done')(n, all.length); } };
@@ -1778,7 +1778,7 @@ async function renderToday(){
   const newS = h.filter(x => x.at > Date.now() - 7 * 864e5).length;
   $('#tdWeek').innerHTML = `<h3>📈 ${t('weekRevT')}</h3><p style="margin:0">${esc(t('weekRev')(wsum, newS, best))}</p>`;
   if (!h.length) {
-    $('#tdActs').innerHTML = `<h3>⚡ ${t('todayActs')}</h3><p>${t('todayEmpty')}</p><a class="btn" href="/" data-nav>${t('todayCreate')}</a>`;
+    $('#tdActs').innerHTML = `<h3>⚡ ${t('todayActs')}</h3><p>${t('todayEmpty')}</p><a class="btn" href="/youtube" data-nav>${t('todayCreate')}</a>`;
     $('#tdRev').remove(); return;
   }
   const list = (await Promise.all(h.slice(0, 15).map(x => getRes(x.id)))).filter(Boolean);
@@ -1851,7 +1851,7 @@ async function renderMaster(ids){
   el.innerHTML = `<div class="loading show"><ul class="steps"><li class="on"><i></i><span>${t('masterLoading')}</span></li></ul><div class="skel" style="height:260px;margin-top:12px"></div></div>`;
   el.classList.add('show'); window.scrollTo({top: 0});
   const j = await post('/api/master', {ids, lang});
-  if (j.error || !j.plan) { el.innerHTML = `<div class="rtop"><a class="btn ghost" href="/" data-nav>← ${t('again')}</a></div><div class="err show">${t('e_' + j.error) || t('e_generic')}</div>`; return; }
+  if (j.error || !j.plan) { el.innerHTML = `<div class="rtop"><a class="btn ghost" href="/youtube" data-nav>← ${t('again')}</a></div><div class="err show">${t('e_' + j.error) || t('e_generic')}</div>`; return; }
   ev('mix');
   const P = j.plan, S = j.sources;
   const key = 'm_' + ids.slice().sort().join('').slice(0, 60);
@@ -1859,7 +1859,7 @@ async function renderMaster(ids){
   const src = n => S[n - 1] ? `<a class="mixsrc" href="/s/${esc(S[n - 1].id)}" data-nav>${esc(S[n - 1].title)}</a>` : '';
   const cb = k => `<input type="checkbox" data-id="${key}" data-k="${k}" ${done[k] ? 'checked' : ''}>`;
   document.title = t('masterT') + ' · Linkveo';
-  el.innerHTML = `<div class="rtop"><a class="btn ghost" href="/" data-nav>← ${t('again')}</a></div>
+  el.innerHTML = `<div class="rtop"><a class="btn ghost" href="/youtube" data-nav>← ${t('again')}</a></div>
     <h2 style="font-family:Fraunces,Georgia,serif;font-size:30px;margin:4px 0">✨ ${esc(P.title || t('masterT'))}</h2>
     <p class="hint" style="margin:0">${t('masterD')(S.length)}</p>
     <div class="tldr">${esc(P.tldr)}</div>
@@ -1874,7 +1874,7 @@ async function renderMaster(ids){
     <section class="blk" data-pane="habits"><ul class="todo">${P.habits.map(h => `<li><span class="t"><b>${esc(h.habit)}</b><span>${t('when')} ${esc(h.trigger)}</span><br>${src(h.src)}</span></li>`).join('')}</ul></section>
     <section class="blk" data-pane="ideas"><ol class="plain">${P.ideas.map(x => `<li>${esc(x.idea)} ${src(x.src)}</li>`).join('')}</ol>
       ${P.tensions && P.tensions.length ? `<h3 style="margin-top:16px">⚖️ ${t('tensions')}</h3><ul class="plain">${P.tensions.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}</section>
-    <div class="actions"><button class="btn" type="button" id="mPhone">📱 ${t('sendMix')}</button><button class="btn ghost" type="button" id="mCopy">📋 ${t('copyPlan')}</button><a class="btn ghost" href="/" data-nav>＋ ${t('again')}</a></div>`;
+    <div class="actions"><button class="btn" type="button" id="mPhone">📱 ${t('sendMix')}</button><button class="btn ghost" type="button" id="mCopy">📋 ${t('copyPlan')}</button><a class="btn ghost" href="/youtube" data-nav>＋ ${t('again')}</a></div>`;
   el.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { el.querySelectorAll('[data-tab]').forEach(x => x.setAttribute('aria-selected', x === b)); el.querySelectorAll('[data-pane]').forEach(x => x.classList.toggle('on', x.dataset.pane === b.dataset.tab)); });
   bindTodos(el, key, null);
   $('#mCopy').onclick = () => copyText([P.title, '', P.tldr, '', '⚡ ' + t('today'), ...P.today.map(a => '☐ ' + a.action), '', '🗓️ ' + t('plan14'), ...P.plan.map(p => t('day') + ' ' + p.day + ': ' + p.task), '', location.href].join('\n'), t('copied'));
@@ -2161,13 +2161,14 @@ function loginSheet(prefill){
 
 async function doVerify(){
   window.__auth = true;
-  const tk = location.hash.slice(1); history.replaceState(null, '', '/');
+  const tk = location.hash.slice(1); history.replaceState(null, '', '/youtube');
   if (!/^[A-Za-z0-9]{32}$/.test(tk)) { toast(t('verBad')); return route(); }
   const j = await post('/api/verify', {token: tk});
   window.__auth = false;
   if (!j.ok && me && me.user) { nav('/amigos'); return; } // ya habías entrado con ese enlace
   if (!j.ok) { showView('home'); sheet(`<h3>⏰ ${t('verExpT')}</h3><p>${t('verExp')}</p><div class="opts"><button class="btn" type="button" id="vLogin">${t('liGo')}</button></div>`); $('#vLogin').onclick = () => loginSheet(''); return; }
   await loadMe(); renderAcct();
+  { const nx = store.get('lv_next', ''); if (nx && /^\/(?!\/)/.test(nx)) { store.del('lv_next'); location.replace(nx); return; } }
   toast(j.pro_now ? t('suOkPro') : j.kind === 'login' ? t('loginOk')(j.user.handle) : t('verOk'));
   nav('/amigos');
 }
@@ -2201,7 +2202,7 @@ async function accountSheet(){
   if ($('#acRe')) $('#acRe').onclick = async () => { const j = await post('/api/resend', {}); toast(j.ok ? t('resent') : t('e_generic')); };
   $('#acForm').onsubmit = async e => { e.preventDefault(); const j = await post('/api/account', {name: $('#acN').value, bio: $('#acB').value, email: $('#acE').value, autoshare: $('#acS').checked}); if (!j.ok) { toast(j.error === 'email_taken' ? t('suEmailTaken') : j.error === 'email' ? t('suNeedEmail') : t('e_generic')); return; } await loadMe(); renderAcct(); toast(j.sent ? t('resent') : t('acSaved')); };
   $('#acTok').onclick = async () => { const j = await (await fetch('/api/token', {headers: hdrs()})).json(); if (j.url) phoneSheet(j.url, 'Linkveo · @' + u.handle); };
-  $('#acOut').onclick = async () => { await post('/api/logout', {}); await loadMe(); renderAcct(); closeSheet(); nav('/'); };
+  $('#acOut').onclick = async () => { await post('/api/logout', {}); await loadMe(); renderAcct(); closeSheet(); nav('/youtube'); };
 }
 
 function inviteBox(){
@@ -2269,14 +2270,14 @@ async function renderProfile(handle){
 }
 
 async function doLogin(){
-  const tk = location.hash.slice(1); history.replaceState(null, '', '/');
+  const tk = location.hash.slice(1); history.replaceState(null, '', '/youtube');
   if (!/^[A-Za-z0-9]{32}$/.test(tk)) { toast(t('loginBad')); return route(); }
   const j = await post('/api/login', {token: tk});
-  if (j.ok) { await loadMe(); renderAcct(); toast(t('loginOk')(j.user.handle)); nav('/amigos'); } else { toast(t('loginBad')); route(); }
+  if (j.ok) { const nx = store.get('lv_next', ''); if (nx && /^\/(?!\/)/.test(nx)) { store.del('lv_next'); location.replace(nx); return; } await loadMe(); renderAcct(); toast(t('loginOk')(j.user.handle)); nav('/amigos'); } else { toast(t('loginBad')); route(); }
 }
 
 async function landInvite(h){
-  history.replaceState(null, '', '/');
+  history.replaceState(null, '', '/youtube');
   if (!me) await loadMe();
   if (!(me && me.user)) {
     let pro = false;
@@ -2311,7 +2312,7 @@ function showView(v){
   if (v !== 'result') $('#result').classList.remove('show');
   document.body.classList.remove('reading');
   const p = location.pathname;
-  const tab = p === '/amigos' || p.startsWith('/@') ? 'friends' : p === '/explorar' ? 'explore' : p === '/' && location.hash === '#lib' ? 'lib' : p === '/' ? 'home' : '';
+  const tab = p === '/amigos' || p.startsWith('/@') ? 'friends' : p === '/explorar' ? 'explore' : p === '/youtube' && location.hash === '#lib' ? 'lib' : p === '/youtube' ? 'home' : '';
   document.querySelectorAll('.bnav [data-tab], .topnav [data-tab]').forEach(a => a.classList.toggle('on', a.dataset.tab === tab));
 }
 function nav(path){ closeSheet(); history.pushState(null, '', path); route(); window.scrollTo(0, 0); }
@@ -2320,7 +2321,7 @@ async function route(){
   hideErr();
   $('#loading2').classList.remove('show');
   if (speaking && window.speechSynthesis) { speechSynthesis.cancel(); speaking = false; }
-  if (p.startsWith('/s/') && !okId(p.slice(3))) { history.replaceState(null, '', '/'); return route(); }
+  if (p.startsWith('/s/') && !okId(p.slice(3))) { history.replaceState(null, '', '/youtube'); return route(); }
   if (p === '/login') return doLogin();
   if (p === '/verify') return doVerify();
   const im = p.match(/^\/i\/([A-Za-z0-9_.]{3,20})$/); if (im) return landInvite(im[1].toLowerCase());
@@ -2335,7 +2336,7 @@ async function route(){
       const r = await fetch('/api/s/' + encodeURIComponent(id));
       if (!r.ok) throw 0;
       show(await r.json());
-    } catch { history.replaceState(null, '', '/'); showView('home'); showErr('generic'); $('#errMsg').textContent = t('notfound'); }
+    } catch { history.replaceState(null, '', '/youtube'); showView('home'); showErr('generic'); $('#errMsg').textContent = t('notfound'); }
     finally { $('#loading2').classList.remove('show'); }
     return;
   }
@@ -2351,14 +2352,14 @@ async function route(){
   }
   current = null;
   document.title = t('homeTitle');
-  if (p === '/hoy') { history.replaceState(null, '', '/'); return route(); }
+  if (p === '/hoy') { history.replaceState(null, '', '/youtube'); return route(); }
   if (p === '/explorar') return renderExplore();
   if (p === '/admin') { showView('admin'); loadAdmin(); return; }
   if (p === '/share') {
     const q = new URLSearchParams(location.search);
     const txt = [q.get('url'), q.get('text'), q.get('title')].filter(Boolean).join(' ');
     const link = (txt.match(/https?:\/\/\S+/) || [])[0];
-    history.replaceState(null, '', '/');
+    history.replaceState(null, '', '/youtube');
     showView('home');
     $('#input').value = link || txt; updateInput(); toast(t('sharedIn'));
     setTimeout(async () => { if (!me) await loadMe(); if (me && (me.admin || me.remaining > 0 || pvCached)) go(); }, 900);
@@ -2375,7 +2376,7 @@ document.addEventListener('click', e => {
   if (a && selMode && a.classList.contains('litem')) { /* selección: lo gestiona más abajo */ }
   else if (a && a.origin === location.origin && !e.metaKey && !e.ctrlKey && !e.shiftKey) {
     e.preventDefault(); closeSheet(); history.pushState(null, '', a.pathname + a.search + a.hash); route(); if (!a.hash) window.scrollTo(0,0);
-    if (a.pathname === '/') setTimeout(() => $('#input').focus({preventScroll: true}), 50);
+    if (a.pathname === '/youtube') setTimeout(() => $('#input').focus({preventScroll: true}), 50);
     return;
   }
   const c = e.target.closest('.chip');
@@ -2439,7 +2440,7 @@ $('#libInstall').addEventListener('click', async () => {
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') { closeSheet(); document.body.classList.remove('reading'); return; }
   const tg = e.target; if (e.metaKey || e.ctrlKey || e.altKey || (tg && (/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName) || tg.isContentEditable))) return;
-  if (e.key === '/') { e.preventDefault(); nav('/'); setTimeout(() => $('#input').focus(), 60); }
+  if (e.key === '/') { e.preventDefault(); nav('/youtube'); setTimeout(() => $('#input').focus(), 60); }
   else if (e.key === 'h') location.href = '/ranking';
   else if (e.key === 'e') nav('/explorar');
   else if (e.key === 'b') nav('/#lib');
@@ -2447,7 +2448,7 @@ document.addEventListener('keydown', e => {
   else if (e.key === '?') keysHelp();
 });
 $('#settings').addEventListener('click', settings);
-$('#bnNew').addEventListener('click', () => { nav('/'); setTimeout(() => { $('#input').focus(); $('#input').scrollIntoView({block: 'center', behavior: 'smooth'}); }, 80); });
+$('#bnNew').addEventListener('click', () => { nav('/youtube'); setTimeout(() => { $('#input').focus(); $('#input').scrollIntoView({block: 'center', behavior: 'smooth'}); }, 80); });
 $('#file').addEventListener('click', () => $('#fileIn').click());
 $('#fileIn').addEventListener('change', e => { readFile(e.target.files[0]); e.target.value = ''; });
 $('#lq').addEventListener('input', e => { libQ = e.target.value; renderHist(); });
@@ -2461,7 +2462,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && !b
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
 {
   const q = new URLSearchParams(location.search), lib = q.get('lib');
-  if (lib) { history.replaceState(null, '', '/'); importLib(lib.split(',').slice(0, 60)); }
+  if (lib) { history.replaceState(null, '', '/youtube'); importLib(lib.split(',').slice(0, 60)); }
   if (location.hash === '#lib') setTimeout(() => { const l = $('#lib'); if (l) l.scrollIntoView({block: 'start'}); }, 300);
 }
 try { store.set('lv_hist', libGet()); } catch {}
