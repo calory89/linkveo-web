@@ -374,7 +374,7 @@ const SHARE = 0.02;
 const T = {
 es: {
   nHome:'Inicio', nMap:'Mapa', nTravel:'Viajeros', nTop:'Creadores', nTopS:'Ranking', nBiz:'Hoteles', nRec:'Grabar', nMe:'Yo', enter:'Entrar',
-  heroEy:'Gratis · sin seguidores · en todo el mundo',
+  heroEy:'Gratis · sin seguidores',
   heroH:'Graba hoteles.<br><span class="mark">Gana con cada reserva.</span>',
   heroP:'Elige un hotel en el mapa, grábalo por dentro con tu móvil y cobra comisión cada vez que alguien reserve gracias a tu vídeo.',
   heroCta:'Ver misiones cerca de mí', heroCta2:'Cómo funciona',
@@ -454,7 +454,7 @@ es: {
 },
 en: {
   nHome:'Home', nMap:'Map', nTravel:'Travelers', nTop:'Creators', nTopS:'Ranking', nBiz:'Hotels', nRec:'Film', nMe:'Me', enter:'Sign in',
-  heroEy:'Free · no followers needed · worldwide',
+  heroEy:'Free · no followers needed',
   heroH:'Film hotels.<br><span class="mark">Earn on every booking.</span>',
   heroP:'Pick a hotel on the map, film it inside with your phone and earn commission every time someone books thanks to your video.',
   heroCta:'See missions near me', heroCta2:'How it works',
@@ -842,8 +842,8 @@ async function initMap(){
   await new Promise((r) => map.on('load', r));
   map.addSource('hotels', {type: 'geojson', data: geo(), cluster: true, clusterMaxZoom: 14, clusterRadius: 46, clusterProperties: {nv: ['+', ['get', 'nv']]}});
   map.addSource('sel', {type: 'geojson', data: {type: 'FeatureCollection', features: []}});
-  map.addLayer({id: 'cl', type: 'circle', source: 'hotels', filter: ['has', 'point_count'], paint: {'circle-color': '#0b0b0c', 'circle-radius': ['step', ['get', 'point_count'], 17, 20, 22, 100, 28], 'circle-stroke-width': 3, 'circle-stroke-color': ['case', ['>', ['get', 'nv'], 0], '#d4ff3a', '#ffffff']}});
-  map.addLayer({id: 'cln', type: 'symbol', source: 'hotels', filter: ['has', 'point_count'], layout: {'text-field': ['get', 'point_count_abbreviated'], 'text-font': ['Noto Sans Bold'], 'text-size': 13, 'text-allow-overlap': true}, paint: {'text-color': '#ffffff'}});
+  map.addLayer({id: 'cl', type: 'circle', source: 'hotels', filter: ['has', 'point_count'], paint: {'circle-color': ['case', ['>', ['get', 'point_count'], ['get', 'nv']], '#d4ff3a', '#0b0b0c'], 'circle-radius': ['step', ['get', 'point_count'], 17, 20, 22, 100, 28], 'circle-stroke-width': 2.5, 'circle-stroke-color': ['case', ['>', ['get', 'point_count'], ['get', 'nv']], '#0b0b0c', '#d4ff3a']}});
+  map.addLayer({id: 'cln', type: 'symbol', source: 'hotels', filter: ['has', 'point_count'], layout: {'text-field': ['get', 'point_count_abbreviated'], 'text-font': ['Noto Sans Bold'], 'text-size': 13, 'text-allow-overlap': true}, paint: {'text-color': ['case', ['>', ['get', 'point_count'], ['get', 'nv']], '#0b0b0c', '#ffffff']}});
   map.addLayer({id: 'pt', type: 'circle', source: 'hotels', filter: ['!', ['has', 'point_count']], paint: {'circle-color': ['case', ['>', ['get', 'nv'], 0], '#0b0b0c', '#d4ff3a'], 'circle-radius': ['interpolate', ['linear'], ['zoom'], 11, 6, 17, 11], 'circle-stroke-width': 2.5, 'circle-stroke-color': ['case', ['>', ['get', 'nv'], 0], '#d4ff3a', '#0b0b0c']}});
   map.addLayer({id: 'selr', type: 'circle', source: 'sel', paint: {'circle-color': 'rgba(0,0,0,0)', 'circle-radius': 20, 'circle-stroke-width': 3, 'circle-stroke-color': '#0b0b0c'}});
   map.addLayer({id: 'ptl', type: 'symbol', source: 'hotels', minzoom: 15, filter: ['!', ['has', 'point_count']], layout: {'text-field': ['get', 'name'], 'text-font': ['Noto Sans Bold'], 'text-size': 11.5, 'text-offset': [0, 1.25], 'text-anchor': 'top', 'text-max-width': 9, 'text-optional': true}, paint: {'text-color': '#0b0b0c', 'text-halo-color': '#ffffff', 'text-halo-width': 1.8}});
@@ -910,7 +910,9 @@ async function showNear(){
   if (!p) { updStat(); toast(t('locDenied')); const el = $('#nlist'); el.innerHTML = listHtml([], t('nearT')); el.classList.remove('hidden'); bindList(el); return; }
   setUserMarker(p);
   if (map.getZoom() < 14 || hav(p.lat, p.lng, map.getCenter().lat, map.getCenter().lng) > 2500) { map.jumpTo({center: [p.lng, p.lat], zoom: 15}); await loadBox(true); }
-  const list = [...hotels.values()].filter(passes).map((h) => ({...h, d: hav(p.lat, p.lng, h.lat, h.lng)})).filter((h) => h.d < 5000).sort((a, b) => (a.nv ? 1 : 0) - (b.nv ? 1 : 0) || a.d - b.d).slice(0, 15).sort((a, b) => a.d - b.d);
+  const near = () => [...hotels.values()].filter(passes).map((h) => ({...h, d: hav(p.lat, p.lng, h.lat, h.lng)})).filter((h) => h.d < 5000).sort((a, b) => (a.nv ? 1 : 0) - (b.nv ? 1 : 0) || a.d - b.d).slice(0, 15).sort((a, b) => a.d - b.d);
+  let list = near();
+  if (!list.length) { await loadBox(true); list = near(); }
   const el = $('#nlist'); $('#hcard').classList.add('hidden');
   el.innerHTML = listHtml(list, t('nearT')); el.classList.remove('hidden'); el.scrollTop = 0; bindList(el);
   updStat();
