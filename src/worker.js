@@ -70,8 +70,8 @@ export default {
           id: "/", name: "Linkveo", short_name: "Linkveo", start_url: "/mapa?src=app", display: "standalone", orientation: "portrait",
           shortcuts: [{ name: "Mapa de misiones", url: "/mapa" }, { name: "Mi panel", url: "/panel" }, { name: "Resumir YouTube", url: "/youtube" }],
           share_target: { action: "/share", method: "GET", params: { title: "title", text: "text", url: "url" } },
-          background_color: "#0b0b0c", theme_color: "#0b0b0c",
-          description: "Graba hoteles y gana comisión por cada reserva. Mira cualquier hotel por dentro antes de reservar.",
+          background_color: "#ffffff", theme_color: "#ffffff",
+          description: "Graba hoteles, restaurantes, museos y planes, y gana comisión por cada reserva. Mira cualquier sitio por dentro antes de ir.",
           icons: [{ src: "/icon-192.png", sizes: "192x192", type: "image/png" }, { src: "/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any maskable" }],
         }), { headers: { "content-type": "application/manifest+json", "cache-control": "public, max-age=86400" } });
       }
@@ -2044,7 +2044,7 @@ const FAVICON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><re
 // Imágenes PNG (se rellenan al construir el paquete)
 const OG_PNG = __OG_PNG__;
 const OGV_PNG = __OGV_PNG__;
-const FAVICON_V = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="18" fill="#0b0b0c"/><path d="M32 12c-9 0-16.5 7.1-16.5 16C15.5 40 32 52.5 32 52.5S48.5 40 48.5 28c0-8.9-7.5-16-16.5-16z" fill="#fff"/><path d="M28.5 21.5v13.2c0 .9.9 1.4 1.6.9l10-6.6c.6-.4.6-1.3 0-1.7l-10-6.6c-.7-.5-1.6 0-1.6.8z" fill="#0b0b0c"/><circle cx="50" cy="13.5" r="5.5" fill="#d4ff3a"/></svg>`;
+const FAVICON_V = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff385c"/><stop offset="1" stop-color="#d70466"/></linearGradient></defs><rect width="64" height="64" rx="18" fill="url(#g)"/><path d="M32 12c-9 0-16.5 7.1-16.5 16C15.5 40 32 52.5 32 52.5S48.5 40 48.5 28c0-8.9-7.5-16-16.5-16z" fill="#fff"/><path d="M28.5 21.5v13.2c0 .9.9 1.4 1.6.9l10-6.6c.6-.4.6-1.3 0-1.7l-10-6.6c-.7-.5-1.6 0-1.6.8z" fill="#ff385c"/></svg>`;
 const ICON180_PNG = __ICON180_PNG__;
 const ICON192_PNG = __ICON192_PNG__;
 const EBC_JPG = __EBC_JPG__;

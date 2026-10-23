@@ -86,3 +86,6 @@ CREATE TABLE IF NOT EXISTS lv_likes (video_id TEXT NOT NULL, device TEXT NOT NUL
 ALTER TABLE lv_hotels ADD COLUMN cat TEXT DEFAULT 'hotel';
 CREATE INDEX IF NOT EXISTS idx_lvh_cat ON lv_hotels(cat);
 CREATE TABLE IF NOT EXISTS lv_tiles2 (tile TEXT PRIMARY KEY, fetched_at TEXT, n INTEGER);
+-- v8.4: ficha enriquecida (horario, teléfono, Wikipedia, foto) y enlace exacto de Booking
+ALTER TABLE lv_hotels ADD COLUMN ex TEXT;
+ALTER TABLE lv_hotels ADD COLUMN bk TEXT;

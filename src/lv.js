@@ -98,11 +98,30 @@ function hotelRow(e) {
   const lat = e.lat != null ? e.lat : e.center && e.center.lat, lng = e.lon != null ? e.lon : e.center && e.center.lon;
   if (lat == null || lng == null) return null;
   return { id: e.type[0] + e.id, cat, name: String(t.name).slice(0, 120), lat, lng, kind: t.tourism || t.amenity || t.leisure || t.shop || "hotel", stars: parseFloat(t.stars) || null,
-    city: (t["addr:city"] || t["addr:town"] || t["addr:village"] || "").slice(0, 80), country: (t["addr:country"] || "").slice(0, 3), web: (t.website || t["contact:website"] || "").slice(0, 200) };
+    city: (t["addr:city"] || t["addr:town"] || t["addr:village"] || "").slice(0, 80), country: (t["addr:country"] || "").slice(0, 3), web: osmWeb(t).slice(0, 200), ex: osmEx(t) };
+}
+// Web oficial del sitio: website > url > redes; si no, su página de Wikipedia
+function osmWeb(t) {
+  let w = t.website || t["contact:website"] || t.url || t["contact:instagram"] || t["contact:facebook"] || "";
+  if (w && !/^https?:\/\//i.test(w)) w = /^[\w.-]+\.[a-z]{2,}/i.test(w) ? "https://" + w : "";
+  if (!w && t.wikipedia && /^[a-z]{2,3}:.+/.test(t.wikipedia)) { const [l, ...r] = t.wikipedia.split(":"); w = `https://${l}.wikipedia.org/wiki/${encodeURIComponent(r.join(":").replace(/ /g, "_"))}`; }
+  return w;
+}
+// Datos útiles para la ficha (horario, teléfono, Wikipedia, cocina, dirección). JSON corto o null
+function osmEx(t) {
+  const e = {};
+  if (t.opening_hours) e.h = String(t.opening_hours).slice(0, 120);
+  const ph = t.phone || t["contact:phone"]; if (ph) e.p = String(ph).split(";")[0].slice(0, 30);
+  if (t.wikipedia && /^[a-z]{2,3}:.+/.test(t.wikipedia)) e.w = String(t.wikipedia).slice(0, 120);
+  if (t.cuisine) e.c = String(t.cuisine).split(";").slice(0, 3).join(", ").replace(/_/g, " ").slice(0, 60);
+  const st = [t["addr:street"], t["addr:housenumber"]].filter(Boolean).join(" "); if (st) e.a = st.slice(0, 90);
+  if (t.image && /^https:\/\//.test(t.image)) e.i = String(t.image).slice(0, 220);
+  if (t.fee === "no") e.f = 1;
+  return Object.keys(e).length ? JSON.stringify(e) : null;
 }
 function insHotel(env, h, tile, now) {
-  return env.DB.prepare("INSERT INTO lv_hotels (id, name, lat, lng, kind, stars, city, country, web, tile, updated_at, src, cat) VALUES (?,?,?,?,?,?,?,?,?,?,?,'s',?) ON CONFLICT(id) DO UPDATE SET src='s', cat=excluded.cat, name=excluded.name, lat=excluded.lat, lng=excluded.lng, kind=excluded.kind, stars=excluded.stars, city=CASE WHEN excluded.city != '' THEN excluded.city ELSE lv_hotels.city END, web=excluded.web, tile=excluded.tile, updated_at=excluded.updated_at")
-    .bind(h.id, h.name, h.lat, h.lng, h.kind, h.stars, h.city, h.country, h.web, tile, now, h.cat || "hotel");
+  return env.DB.prepare("INSERT INTO lv_hotels (id, name, lat, lng, kind, stars, city, country, web, tile, updated_at, src, cat, ex) VALUES (?,?,?,?,?,?,?,?,?,?,?,'s',?,?) ON CONFLICT(id) DO UPDATE SET src='s', cat=excluded.cat, name=excluded.name, lat=excluded.lat, lng=excluded.lng, kind=excluded.kind, stars=excluded.stars, city=CASE WHEN excluded.city != '' THEN excluded.city ELSE lv_hotels.city END, web=CASE WHEN excluded.web != '' THEN excluded.web ELSE lv_hotels.web END, ex=COALESCE(excluded.ex, lv_hotels.ex), tile=excluded.tile, updated_at=excluded.updated_at")
+    .bind(h.id, h.name, h.lat, h.lng, h.kind, h.stars, h.city, h.country, h.web, tile, now, h.cat || "hotel", h.ex || null);
 }
 
 // Cuadrículas de 0,1° que faltan en la caché para esta zona
@@ -168,6 +187,76 @@ async function hotelById(env, hid) {
   return env.DB.prepare("SELECT * FROM lv_hotels WHERE id = ?").bind(hid).first();
 }
 
+// ---------- enriquecer la ficha (ciudad, Wikipedia, enlace exacto de Booking) ----------
+const exOf = (h) => { try { return h && h.ex ? JSON.parse(h.ex) : {}; } catch { return {}; } };
+const BUA = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1";
+// Ciudad por coordenadas (Photon reverse) cuando OpenStreetMap no la trae
+async function ensureCity(env, h) {
+  if (h.city) return h.city;
+  try {
+    const r = await fetch(`https://photon.komoot.io/reverse?lat=${h.lat}&lon=${h.lng}&limit=1`, { headers: { "user-agent": UA }, signal: AbortSignal.timeout(3500) });
+    const pr = ((await r.json()).features || [])[0];
+    const c = pr && (pr.properties.city || pr.properties.town || pr.properties.village || pr.properties.county || "");
+    if (c) { h.city = String(c).slice(0, 80); await env.DB.prepare("UPDATE lv_hotels SET city = ? WHERE id = ? AND (city IS NULL OR city = '')").bind(h.city, h.id).run(); }
+  } catch {}
+  return h.city || "";
+}
+// Resumen y foto de Wikipedia (museos, monumentos, hoteles históricos)
+async function ensureWiki(env, h) {
+  const ex = exOf(h);
+  if (!ex.w || ex.d !== undefined) return ex;
+  try {
+    const [l, ...r] = ex.w.split(":");
+    const res = await fetch(`https://${l}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(r.join(":").replace(/ /g, "_"))}`, { headers: { "user-agent": UA }, signal: AbortSignal.timeout(3500) });
+    const j = res.ok ? await res.json() : {};
+    ex.d = String(j.extract || "").slice(0, 420);
+    if (j.thumbnail && j.thumbnail.source) ex.img = j.thumbnail.source;
+    else if (j.originalimage && j.originalimage.source) ex.img = j.originalimage.source;
+  } catch { ex.d = ""; }
+  h.ex = JSON.stringify(ex);
+  await env.DB.prepare("UPDATE lv_hotels SET ex = ? WHERE id = ?").bind(h.ex, h.id).run().catch(() => {});
+  return ex;
+}
+// Busca el hotel exacto en Booking (autocompletado) y guarda su enlace. "-" = no está en Booking
+async function bookingAuto(q) {
+  const r = await fetch("https://accommodations.booking.com/autocomplete.json", { method: "POST", headers: { "content-type": "application/json", accept: "application/json", "user-agent": BUA, origin: "https://www.booking.com", referer: "https://www.booking.com/" }, body: JSON.stringify({ query: q, language: "es", size: 6 }), signal: AbortSignal.timeout(4500) });
+  if (!r.ok) throw new Error("bk " + r.status);
+  return r.json();
+}
+const normN = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\b(hotel|hostal|hostel|apartamentos?|apartments?|the|el|la|los|las|de|del|and|y)\b/g, " ").replace(/[^a-z0-9]+/g, " ").trim();
+async function ensureBooking(env, h) {
+  if (h.bk) return h.bk === "-" ? null : h.bk;
+  let url = null, sure = false;
+  try {
+    const city = await ensureCity(env, h);
+    const j = await bookingAuto(h.name + (city ? " " + city : ""));
+    sure = true;
+    const want = normN(h.name);
+    const cands = (j.results || []).filter((x) => x.dest_type === "hotel" && x.dest_id);
+    const score = (x) => {
+      const la = +x.latitude, lo = +x.longitude, d = Number.isFinite(la) && la ? haversine(h.lat, h.lng, la, lo) : null;
+      const n = normN(x.value || x.label || ""), sim = want && (n.includes(want) || want.includes(n.split(" ").slice(0, 3).join(" ")));
+      return { x, d, ok: (d != null && d < 400) || (sim && (d == null || d < 3000)) };
+    };
+    const best = cands.map(score).filter((c) => c.ok).sort((a, b) => (a.d ?? 9e9) - (b.d ?? 9e9))[0];
+    if (best) url = `https://www.booking.com/searchresults.html?dest_id=${encodeURIComponent(best.x.dest_id)}&dest_type=hotel`;
+  } catch {}
+  if (sure || url) { h.bk = url || "-"; await env.DB.prepare("UPDATE lv_hotels SET bk = ? WHERE id = ?").bind(h.bk, h.id).run().catch(() => {}); }
+  return url;
+}
+// Enlace al sitio de verdad: web oficial > Google Maps del sitio exacto
+const mapsUrl = (h) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(h.name + (h.city ? ", " + h.city : " " + (+h.lat).toFixed(5) + "," + (+h.lng).toFixed(5)))}`;
+// Destino final del botón de reservar/entradas de un sitio (con afiliado si lo hay)
+async function placeOut(env, h, sid) {
+  const cat = h.cat || "hotel", a = AFF[cat];
+  if (!a) return h.web || mapsUrl(h);
+  const city = await ensureCity(env, h);
+  let dest = cat === "hotel" ? await ensureBooking(env, h) : null;
+  if (cat === "hotel" && !dest) dest = "https://www.booking.com/searchresults.html?ss=" + encodeURIComponent([h.name, city].filter(Boolean).join(", "));
+  if (!dest) dest = a.url(h.name, city);
+  return `https://www.kqzyfj.com/click-${LV_CJ.pid}-${a.aid}?sid=${encodeURIComponent(sid)}&url=${encodeURIComponent(dest)}`;
+}
+
 const VCOLS = "v.id, v.hotel_id, v.r2_key, v.thumb_key, v.dur, v.zones, v.created_at, v.views, v.clicks, v.bookings, v.verified, v.first, v.dist, v.likes, u.handle, u.name";
 function pubVideo(v) {
   return { id: v.id, hotel: v.hotel_id, src: "/media/" + v.r2_key, thumb: v.thumb_key ? "/media/" + v.thumb_key : null, dur: v.dur, zones: (v.zones || "").split(",").filter(Boolean),
@@ -221,7 +310,7 @@ async function lvApi(req, env, url, ctx) {
         if (ctx) ctx.waitUntil(full.catch((err) => logFail(env, "osm", info.bb.join(","), String(err.message || err).slice(0, 300), null)));
       }
     }
-    const rows = (await env.DB.prepare(`SELECT h.id, h.name, h.lat, h.lng, h.kind, h.cat, h.stars, h.city, COALESCE(h.views, 0) hv, (SELECT COUNT(*) FROM lv_videos v WHERE v.hotel_id = h.id AND v.status = 'live') nv
+    const rows = (await env.DB.prepare(`SELECT h.id, h.name, h.lat, h.lng, h.kind, h.cat, h.stars, h.city, COALESCE(h.views, 0) hv, (COALESCE(h.web, '') != '') w, (SELECT COUNT(*) FROM lv_videos v WHERE v.hotel_id = h.id AND v.status = 'live') nv
       FROM lv_hotels h WHERE h.lat BETWEEN ? AND ? AND h.lng BETWEEN ? AND ? LIMIT 4000`).bind(s, n, w, e).all()).results || [];
     return out({ hotels: rows, ...(partial ? { partial: true } : {}) });
   }
@@ -244,7 +333,11 @@ async function lvApi(req, env, url, ctx) {
     if (!h) return out({ error: "not_found" }, 404);
     if (ctx) ctx.waitUntil((async () => { const k = "lvh:" + h.id + ":" + id.device; if (await usedKey(env, today(), k)) return; await bumpKey(env, today(), k, 1); await env.DB.prepare("UPDATE lv_hotels SET views = COALESCE(views, 0) + 1 WHERE id = ?").bind(h.id).run(); })().catch(() => {}));
     const vids = (await env.DB.prepare(`SELECT ${VCOLS} FROM lv_videos v JOIN users u ON u.id = v.user_id WHERE v.hotel_id = ? AND v.status = 'live' ORDER BY (v.bookings * 50 + v.clicks * 3 + v.views / 20) DESC, v.created_at DESC LIMIT 60`).bind(h.id).all()).results || [];
-    return out({ hotel: { id: h.id, name: h.name, lat: h.lat, lng: h.lng, kind: h.kind, stars: h.stars, city: h.city, country: h.country, web: h.web, cat: h.cat || "hotel", hot: (h.views || 0) >= HOT, book: lvAff(h.cat, h.name, h.city, "lv_h_" + h.id), aff: AFF[h.cat || "hotel"] ? AFF[h.cat || "hotel"].name : null }, videos: vids.map(pubVideo) });
+    await Promise.all([ensureCity(env, h), ensureWiki(env, h)]);
+    if ((h.cat || "hotel") === "hotel" && !h.bk && ctx) ctx.waitUntil(ensureBooking(env, h).catch(() => {}));
+    const ex = exOf(h);
+    return out({ hotel: { id: h.id, name: h.name, lat: h.lat, lng: h.lng, kind: h.kind, stars: h.stars, city: h.city, country: h.country, web: h.web, maps: mapsUrl(h), cat: h.cat || "hotel", hot: (h.views || 0) >= HOT, book: AFF[h.cat || "hotel"] ? "/goh/" + h.id : null, aff: AFF[h.cat || "hotel"] ? AFF[h.cat || "hotel"].name : null, exact: !!(h.bk && h.bk !== "-"),
+      hours: ex.h || null, phone: ex.p || null, cuisine: ex.c || null, addr: ex.a || null, desc: ex.d || null, img: ex.img || ex.i || null, free: !!ex.f }, videos: vids.map(pubVideo) });
   }
 
   const sv = p.match(/^\/api\/lv\/video\/([A-Za-z0-9]{8,14})$/);
@@ -359,11 +452,17 @@ async function lvApi(req, env, url, ctx) {
   if (p === "/api/lv/admin/seed") { // precarga una zona completa: ?bbox=s,w,n,e (máx. 0,4° x 0,4°)
     const b = (url.searchParams.get("bbox") || "").split(",").map(Number);
     if (b.length !== 4 || b.some((x) => !isFinite(x))) return out({ error: "bbox" }, 400);
-    const info = await missingTiles(env, ...b);
+    const info = url.searchParams.get("force") ? { bb: b } : await missingTiles(env, ...b);
     if (info.tooBig) return out({ error: "too_big" }, 400);
     if (!info.bb) return out({ ok: true, cached: true });
     try { const j = await overpass(osmQuery(info.bb)); return out({ ok: true, n: await storeHotels(env, j.elements, info.bb, "s") }); }
     catch (e) { return out({ ok: false, err: String(e.message || e).slice(0, 300) }); }
+  }
+  if (p === "/api/lv/admin/bk") { // prueba el autocompletado de Booking: ?q=  o  ?id= (resuelve y guarda)
+    try {
+      if (url.searchParams.get("id")) { const h = await env.DB.prepare("SELECT * FROM lv_hotels WHERE id = ?").bind(url.searchParams.get("id")).first(); if (h) h.bk = null; return out({ url: h ? await ensureBooking(env, h) : null, city: h && h.city }); }
+      return out(await bookingAuto(url.searchParams.get("q") || "Hotel Molina Lario Malaga"));
+    } catch (e) { return out({ err: String(e.message || e) }); }
   }
   if (p === "/api/lv/admin/osm") {
     const t0 = Date.now();
@@ -515,14 +614,15 @@ async function lvMedia(req, env, key) {
 }
 
 async function lvGoHotel(req, env, hid) {
-  const h = await env.DB.prepare("SELECT name, city, cat, web, lat, lng FROM lv_hotels WHERE id = ?").bind(hid).first();
+  const h = await env.DB.prepare("SELECT * FROM lv_hotels WHERE id = ?").bind(hid).first();
   if (!h) return Response.redirect("https://linkveo.com/mapa", 302);
-  const to = lvAff(h.cat, h.name, h.city, "lv_h_" + hid) || h.web || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(h.name + " " + (h.city || ""))}`;
-  return new Response(null, { status: 302, headers: { location: to, "cache-control": "no-store" } });
+  const u = new URL(req.url);
+  const to = u.searchParams.get("to") === "web" ? (h.web || mapsUrl(h)) : u.searchParams.get("to") === "maps" ? mapsUrl(h) : await placeOut(env, h, "lv_h_" + hid);
+  return new Response(null, { status: 302, headers: { location: to, "cache-control": "no-store", "referrer-policy": "no-referrer-when-downgrade" } });
 }
 
 async function lvGo(req, env, vid, ctx) {
-  const v = await env.DB.prepare("SELECT v.id, h.name, h.city, h.cat, h.web FROM lv_videos v JOIN lv_hotels h ON h.id = v.hotel_id WHERE v.id = ?").bind(vid).first();
+  const v = await env.DB.prepare("SELECT v.id AS vid, h.* FROM lv_videos v JOIN lv_hotels h ON h.id = v.hotel_id WHERE v.id = ?").bind(vid).first();
   if (!v) return Response.redirect("https://linkveo.com/", 302);
   const id = await identity(req, env);
   ctx.waitUntil((async () => {
@@ -531,7 +631,7 @@ async function lvGo(req, env, vid, ctx) {
     await bumpKey(env, today(), k, 1);
     await env.DB.prepare("UPDATE lv_videos SET clicks = clicks + 1 WHERE id = ?").bind(vid).run();
   })().catch(() => {}));
-  return new Response(null, { status: 302, headers: { location: lvAff(v.cat, v.name, v.city, "lv_" + vid) || v.web || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(v.name + " " + (v.city || ""))}`, "cache-control": "no-store", "referrer-policy": "no-referrer-when-downgrade" } });
+  return new Response(null, { status: 302, headers: { location: await placeOut(env, v, "lv_" + vid), "cache-control": "no-store", "referrer-policy": "no-referrer-when-downgrade" } });
 }
 
 // Páginas de la app con título y vista previa reales (WhatsApp, Google)
@@ -560,11 +660,13 @@ async function lvPage(req, env, url) {
         es ? `Mira ${v.name}${v.city ? " (" + v.city + ")" : ""} por dentro, grabado por @${v.handle} en el sitio. Sin fotos retocadas.` : `See ${v.name}${v.city ? " (" + v.city + ")" : ""} inside, filmed on site by @${v.handle}. No retouched photos.`,
         v.thumb_key ? "https://linkveo.com/media/" + v.thumb_key : null, "https://linkveo.com/v/" + vm[1]);
     } else if (hm) {
-      const h = await env.DB.prepare("SELECT name, city, lat, lng, (SELECT thumb_key FROM lv_videos v WHERE v.hotel_id = lv_hotels.id AND v.status = 'live' AND thumb_key IS NOT NULL ORDER BY views DESC LIMIT 1) t FROM lv_hotels WHERE id = ?").bind(hm[1]).first();
-      if (h) ld = { "@context": "https://schema.org", "@type": "Hotel", name: h.name, ...(h.city ? { address: { "@type": "PostalAddress", addressLocality: h.city } } : {}), geo: { "@type": "GeoCoordinates", latitude: h.lat, longitude: h.lng }, url: "https://linkveo.com/hotel/" + hm[1] };
+      const h = await env.DB.prepare("SELECT name, city, lat, lng, cat, ex, (SELECT thumb_key FROM lv_videos v WHERE v.hotel_id = lv_hotels.id AND v.status = 'live' AND thumb_key IS NOT NULL ORDER BY views DESC LIMIT 1) t FROM lv_hotels WHERE id = ?").bind(hm[1]).first();
+      const SCH = { hotel: "Hotel", museum: "Museum", sight: "TouristAttraction", food: "Restaurant", night: "BarOrPub", beach: "LocalBusiness", spa: "DaySpa", boat: "LocalBusiness", car: "AutoRental" };
+      const hx = h ? exOf(h) : {};
+      if (h) ld = { "@context": "https://schema.org", "@type": SCH[h.cat || "hotel"] || "Place", name: h.name, ...(hx.img ? { image: hx.img } : {}), ...(h.city ? { address: { "@type": "PostalAddress", addressLocality: h.city } } : {}), geo: { "@type": "GeoCoordinates", latitude: h.lat, longitude: h.lng }, url: "https://linkveo.com/hotel/" + hm[1] };
       if (h) set(es ? `${h.name}${h.city ? ", " + h.city : ""}: vídeos reales por dentro · Linkveo` : `${h.name}${h.city ? ", " + h.city : ""}: real videos inside · Linkveo`,
-        es ? `Vídeos de ${h.name} grabados en el sitio por viajeros: habitaciones, baños, vistas y zonas comunes. Míralo antes de reservar.` : `Videos of ${h.name} filmed on site by travelers: rooms, bathrooms, views and common areas. See it before you book.`,
-        h.t ? "https://linkveo.com/media/" + h.t : null, "https://linkveo.com/hotel/" + hm[1]);
+        es ? `Vídeos de ${h.name} grabados allí mismo por viajeros. Míralo por dentro antes de ir o reservar.` : `Videos of ${h.name} filmed right there by travelers. See it inside before you go or book.`,
+        h.t ? "https://linkveo.com/media/" + h.t : (hx.img || null), "https://linkveo.com/hotel/" + hm[1]);
     } else if (cm) {
       const u = await env.DB.prepare("SELECT handle, name FROM users WHERE handle = ?").bind(cm[1].toLowerCase()).first();
       if (u) set(es ? `${u.name || u.handle} (@${u.handle}) · creador en Linkveo` : `${u.name || u.handle} (@${u.handle}) · Linkveo creator`,
