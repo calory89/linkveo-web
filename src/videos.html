@@ -201,7 +201,7 @@ footer a:hover{color:var(--ink)}
 .fsep{flex:none;width:1px;background:var(--line);margin:4px 2px}
 .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
 .pc{overflow:hidden;padding:0}.pci{position:relative;display:grid;place-items:center;aspect-ratio:4/3;background:var(--soft);font-size:44px;text-decoration:none}.pci img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}.pci i{position:absolute;top:10px;left:10px;font-style:normal;font-size:12px}
-.pcb{padding:12px 14px}.pcb a{text-decoration:none}.pcb b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pcb span{font-size:13px}.pcb .row{display:flex;gap:8px;margin-top:10px}.pcb .row .btn.acc{flex:1}
+.pcb{padding:12px 14px}.pcb a{text-decoration:none}.pcb b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pcb span{font-size:13px}.pcb .row{display:flex;gap:8px;margin-top:10px}.pcb .row .btn.acc{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .filters a.fl{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 12px;font-weight:700;font-size:13px;text-decoration:none;box-shadow:var(--shadow)}.filters a.fl.on{background:var(--ink);color:var(--bg)}
 @media (max-width:760px){.pgrid{grid-template-columns:1fr 1fr;gap:10px}.pcb .row .btn.acc{font-size:12.5px;padding:9px 8px}}
 .xrow{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
@@ -1269,7 +1269,7 @@ async function renderRecord(hid){
   if (!me) await loadMe();
   const hh = hotels.get(hid); const j = await api('/api/lv/hotel/' + encodeURIComponent(hid) + (hh && hh.src === 'v' ? `?n=${encodeURIComponent(hh.name)}&lat=${hh.lat}&lng=${hh.lng}&c=${hh.cat}` : ''));
   if (!j.hotel) { renderNotFound(); return; }
-  const h = j.hotel;
+  const h = j.hotel; document.title = (lang === 'es' ? 'Grabar ' : 'Film ') + h.name + ' · Linkveo';
   stopRecorder();
   const el = document.createElement('div'); el.className = 'recw';
   el.innerHTML = `<video id="rv" playsinline muted autoplay></video>
@@ -1459,6 +1459,7 @@ function lvlCard(pts){
 }
 async function renderPanel(){
   setView(`<div class="wrap page"><p class="muted">…</p></div>`, 'panel');
+  document.title = t('pH') + ' · Linkveo';
   if (!me) await loadMe();
   if (!(me && me.user)) { V.innerHTML = `<div class="wrap page"><div class="card empty"><div class="e">👤</div><h3 style="margin:8px 0">${t('accT')}</h3><p class="muted">${t('accP')}</p><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn acc" type="button" id="pSu">${t('accB')}</button><button class="btn ghost" type="button" id="pLi">${t('enter')}</button></div></div></div>${footer()}`; $('#pSu').onclick = () => authSheet('signup', renderPanel, t('accP')); $('#pLi').onclick = () => authSheet('login', renderPanel); return; }
   const j = await api('/api/lv/panel');
@@ -1516,10 +1517,10 @@ async function renderTop(scope = 'week', city = ''){
 async function renderTravel(){
   setView(`<section class="hero" style="padding-bottom:10px"><div class="wrap" style="position:relative">
     <div class="eyebrow">${t('nTravel')}</div><h1 style="max-width:820px">${t('trH')}</h1><p class="lead" style="margin:16px 0 22px">${t('trP')}</p>
-    <form id="tf" style="display:flex;gap:8px;max-width:560px"><input id="tq" class="card" style="flex:1;height:54px;padding:0 18px;font-size:17px;border-radius:16px" placeholder="${t('trQ')}" required><button class="btn" type="submit">${t('trGo')}</button></form>
+    <form id="tf" style="display:flex;gap:8px;max-width:560px"><input id="tq" class="card" style="flex:1;min-width:0;height:54px;padding:0 18px;font-size:17px;border-radius:16px" placeholder="${t('trQ')}" required><button class="btn" type="submit">${t('trGo')}</button></form>
   </div></section>
   <section class="sec" style="padding-top:20px"><div class="wrap"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="font-size:28px">${t('trLatest')}</h2><button class="btn ghost sm hidden" type="button" id="tFeed">${t('feedMode')}</button></div><div id="tv" style="margin-top:16px"><p class="muted">…</p></div></div></section>${footer()}`, 'travel');
-  document.title = (lang === 'es' ? 'Mira hoteles por dentro antes de reservar' : 'See hotels inside before you book') + ' · Linkveo';
+  document.title = (lang === 'es' ? 'Mira cualquier sitio por dentro antes de ir' : 'See any place inside before you go') + ' · Linkveo';
   $('#tf').onsubmit = (e) => { e.preventDefault(); nav('/mapa?q=' + encodeURIComponent($('#tq').value.trim())); };
   const j = await api('/api/lv/feed'); const vs = j.videos || [];
   $('#tv').innerHTML = vs.length ? `<div class="vgrid">${vs.map((v) => vcard(v)).join('')}</div>` : `<div class="card empty"><div class="e">🎬</div><p class="muted">${t('trEmpty')}</p><a class="btn" href="/" data-nav>${t('heroH').replace(/<[^>]+>/g, ' ')}</a></div>`;
@@ -1527,13 +1528,14 @@ async function renderTravel(){
   if (vs.length > 1) { $('#tFeed').classList.remove('hidden'); $('#tFeed').onclick = () => { ev('feed_mode'); openPlayer(vs[0]); }; }
 }
 async function renderFollowing(){
+  document.title = t('followFeed') + ' · Linkveo';
   setView(`<div class="wrap page"><div class="phead"><h1>${t('followFeed')}</h1></div><div id="fv"><p class="muted">…</p></div></div>${footer()}`, 'panel');
   const j = await api('/api/lv/feed?following=1'); const vs = j.videos || [];
   $('#fv').innerHTML = vs.length ? `<div class="vgrid">${vs.map((v) => vcard(v)).join('')}</div>` : `<div class="card empty"><div class="e">👥</div><p class="muted">${t('followNone')}</p><a class="btn" href="/creadores" data-nav>${t('nTop')}</a></div>`;
   bindCards($('#fv'), vs);
 }
 function renderSaved(){
-  const f = favs();
+  const f = favs(); document.title = t('savedT') + ' · Linkveo';
   setView(`<div class="wrap page"><div class="phead"><h1>${t('savedT')}</h1></div>${f.length ? `<div class="card" style="padding:4px 14px">${f.map((h) => `<div class="pv"><span style="font-size:22px">${catE(h.cat)}</span><div class="pvm"><a href="/hotel/${esc(h.id)}" data-nav style="text-decoration:none"><b>${esc(h.name)}</b></a><div class="muted" style="font-size:13px">${esc(h.city || '')}</div></div><a class="btn sm" href="/grabar/${esc(h.id)}" data-nav>🎥</a><button class="ibtn" type="button" data-un="${esc(h.id)}" aria-label="✕">♥</button></div>`).join('')}</div>` : `<div class="card empty"><div class="e">♡</div><p class="muted">${t('savedNone')}</p><a class="btn" href="/mapa" data-nav>${t('finCta')}</a></div>`}</div>${footer()}`, 'panel');
   $$('[data-un]').forEach((b) => b.onclick = () => { toggleFav({id: b.dataset.un}); renderSaved(); });
 }

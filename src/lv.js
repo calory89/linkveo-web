@@ -715,6 +715,8 @@ async function lvPage(req, env, url) {
     }
   } catch {}
   if (ld) html = html.replace("</head>", `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script></head>`);
+  // en el mapa y al grabar, la librería del mapa empieza a bajar desde el primer byte
+  if (/^\/(mapa|grabar\/)/.test(url.pathname)) html = html.replace("</head>", '<link rel="preload" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" as="script"><link rel="preload" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" as="style"></head>');
   return page(req, html);
 }
 
