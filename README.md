@@ -71,3 +71,13 @@ Pega un enlace de YouTube o un texto y Linkveo devuelve las mejores ideas, accio
 - **Puntos**: 10 por vídeo, +10 primero del hotel, +1 cada 20 vistas, +3 por clic, +50 por reserva.
 - Despliegue: igual que siempre, pero `deployCode` lleva ahora el binding `{type:'r2_bucket', name:'VIDEOS', bucket_name:'linkveo-videos'}` y DAILY_LIMIT 3 / GLOBAL_DAILY_CAP 300.
 - Imágenes: `python3 scripts/make_og_videos.py assets` (og-videos.png e iconos violeta).
+
+## v10 · Hoteles que convierten (23 oct 2026)
+- **Ficha** (`/hotel/:id`): selector de fechas y huéspedes (se guarda en `lv_trip`; atajos esta noche / finde / próximo finde / 1 semana) que viaja a Booking por `/goh/:id?ci=&co=&ad=&ch=&ro=` y `/go/:videoId?...` (`tripOf` + `bookingHotel` en `lv.js`). Botón Reservar fijo al bajar, servicios de OSM (wifi, parking, piscina, mascotas, accesibilidad, habitaciones, check-in/out, WhatsApp, email, carta → `osmEx`), vídeo destacado, mapa OSM, migas + BreadcrumbList, ⭐ media de los creadores, reclamar ficha (`/negocios?h=`) y QR.
+- **Mapa**: filtro ⭐ 3+/4+/5, lista ordenable, recientes y ciudades populares, ⓘ leyenda + compartir vista, escala, % grabado, última zona en `lv_zone`, duplicados unidos (`dedupe`).
+- **Viajeros**: `/comparar?ids=` (hasta 3, `lv_cmp`), `/lista?ids=&t=`, Top 10 en `/sitios/:ciudad/:tipo` con ItemList. API `GET /api/lv/places?ids=`.
+- **Vídeo**: reproductor propio (progreso, doble toque, sonido, velocidad, teclado, precarga), `POST /api/lv/report/:id` (extras `rp:`; 3 = status `review`), `POST /api/lv/vmeta/:id` (nota/valoración/precio del creador, extras `vm:`).
+- **Grabación**: guion por categoría (`rScript`), pausa, GPS ±m, aviso de poca luz.
+- **Legal**: `/privacidad`, `/cookies`, `/como-ganamos`, `/negocios/condiciones`.
+- Sin cambios de esquema D1: todo lo nuevo va en `extras` o en el JSON `ex` de `lv_hotels`. Los servicios nuevos aparecen cuando la zona se vuelve a cargar de OSM (caché de 30 días).
+- Pruebas en local: `wrangler dev --local` con D1/R2 locales + Playwright (ver sesión).

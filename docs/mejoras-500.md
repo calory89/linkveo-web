@@ -1,4 +1,4 @@
-# Linkveo: 500 mejoras de UX y funcionalidad (23 oct, actualizado v8.8)
+# Linkveo: 500 mejoras de UX y funcionalidad (23 oct, actualizado v10.4)
 
 Ordenadas por bloque y, dentro de cada bloque, por impacto. Las marcadas con ✅ ya están en producción (v8.4). (C) = necesita una cuenta o un acuerdo externo de Carlos.
 
@@ -23,6 +23,13 @@ Ordenadas por bloque y, dentro de cada bloque, por impacto. Las marcadas con ✅
 - ✅ Ficha para Google según el tipo: Museum, Restaurant, TouristAttraction…
 - ✅ La foto de la ficha sirve de imagen al compartir si no hay vídeo.
 - ✅ Ciudad y país se rellenan solos cuando OpenStreetMap no los trae.
+
+## Hecho hoy (v10.0 – v10.4)
+- ✅ Ficha que convierte: fechas y huéspedes antes de Booking, botón Reservar fijo, servicios, vídeo destacado, mapa, migas, reclamar y QR.
+- ✅ Mapa: estrellas, ordenar lista, recientes y ciudades, leyenda, compartir vista, escala, % grabado, caché de zona, sin duplicados.
+- ✅ Viajeros: comparar hoteles, listas compartibles, Top 10 por ciudad, fechas en /viajeros.
+- ✅ Reproductor y grabación: progreso, doble toque, sonido, velocidad, teclado, reportar, precarga; guion por categoría, pausa, GPS ±m, poca luz, nota del creador.
+- ✅ Legal: privacidad, cookies, cómo ganamos dinero, condiciones para negocios.
 
 ## 1. Primer minuto (onboarding)
 1. Bienvenida en 3 pantallas deslizables con mini-animación en lugar de lista.
@@ -61,12 +68,12 @@ Ordenadas por bloque y, dentro de cada bloque, por impacto. Las marcadas con ✅
 32. Precargar las teselas vecinas al moverte.
 33. Mapa de calor de "muy buscados".
 34. ✅ Filtro "Abierto ahora" con el horario de OSM.
-35. Filtro por estrellas en hoteles.
+35. ✅ Filtro por estrellas en hoteles.
 36. Filtro por precio (C: datos de Booking).
 37. Filtro "Misiones a menos de X min andando".
 38. Filtro por cocina en restaurantes.
 39. Filtro "Gratis" (museos y miradores sin entrada).
-40. Ordenar la lista por distancia, puntos o popularidad.
+40. ✅ Ordenar la lista por distancia, puntos o popularidad.
 41. Lista en pantalla dividida mapa/lista en escritorio.
 42. Al pasar el ratón por la lista se resalta el pin.
 43. La tarjeta del sitio se arrastra hacia arriba para ver la ficha completa (bottom sheet).
@@ -84,32 +91,32 @@ Ordenadas por bloque y, dentro de cada bloque, por impacto. Las marcadas con ✅
 55. Misiones caducables (24 h) con contador.
 56. Búsqueda de sitios por nombre en todo el mundo, no solo en lo cargado.
 57. ✅ Búsqueda por categoría ("sushi en Málaga").
-58. Historial de búsquedas recientes.
-59. Sugerencias de ciudades populares en la búsqueda vacía.
+58. ✅ Historial de búsquedas recientes.
+59. ✅ Sugerencias de ciudades populares en la búsqueda vacía.
 60. Búsqueda por voz.
 61. Atajos: "Cerca de mí", "Mi hotel", "Guardados".
-62. Compartir la vista del mapa con un enlace.
+62. ✅ Compartir la vista del mapa con un enlace.
 63. Botón de pantalla completa del mapa en escritorio.
 64. Teclado: flechas para moverse, + y -, Enter abre el sitio.
 65. Accesibilidad: lista alternativa navegable por lector de pantalla.
 66. Clústeres con anillo de progreso (% grabado de la zona).
-67. Contador "Málaga: 12 % grabado".
+67. ✅ Contador "Málaga: 12 % grabado".
 68. Barrios con barra de progreso de conquista.
-69. Escala del mapa y botón de norte.
-70. Leyenda plegable de colores de pines.
+69. ✅ Escala del mapa y botón de norte.
+70. ✅ Leyenda plegable de colores de pines.
 71. Ocultar pines con vídeo ya visto.
 72. Aviso de "estás fuera de cobertura" con reintento.
 73. Modo sin conexión con los sitios guardados.
-74. Cachear en el navegador los sitios de la última zona.
+74. ✅ Cachear en el navegador los sitios de la última zona.
 75. Mapa más ligero en móviles lentos (menos etiquetas).
 
 ## 3. Ficha del sitio
 76. Galería de fotos (Wikimedia Commons y OSM).
-77. Valoración media de los vídeos (útil o no).
+77. ✅ Valoración media de los vídeos (útil o no). (valoración de los creadores)
 78. Precio "desde" en hoteles (C: API de Booking/Expedia).
 79. Disponibilidad por fechas (C).
-80. Selector de fechas y huéspedes antes de ir a Booking.
-81. Mapa pequeño con el pin y los sitios de alrededor.
+80. ✅ Selector de fechas y huéspedes antes de ir a Booking.
+81. ✅ Mapa pequeño con el pin y los sitios de alrededor. (mapa OSM en la ficha)
 82. ✅ "Cerca de aquí": 6 sitios similares.
 83. "También grabado por": otros creadores de la zona.
 84. Etiquetas automáticas de los vídeos (piscina, vistas, terraza).
@@ -117,9 +124,9 @@ Ordenadas por bloque y, dentro de cada bloque, por impacto. Las marcadas con ✅
 86. Preguntas y respuestas de la comunidad.
 87. Botón "¿Sigue abierto?" para corregir datos.
 88. Reportar datos erróneos (nombre, ubicación).
-89. Horario con "Abierto ahora / Cierra a las 19:00".
-90. Accesibilidad del sitio (wheelchair de OSM).
-91. Wifi, aparcamiento y mascotas (tags de OSM).
+89. ✅ Horario con "Abierto ahora / Cierra a las 19:00".
+90. ✅ Accesibilidad del sitio (wheelchair de OSM).
+91. ✅ Wifi, aparcamiento y mascotas (tags de OSM).
 92. Enlace a la carta del restaurante.
 93. Reservar mesa (C: TheFork).
 94. Entradas exactas del museo (C: Tiqets, GetYourGuide).
@@ -127,30 +134,30 @@ Ordenadas por bloque y, dentro de cada bloque, por impacto. Las marcadas con ✅
 96. Clima del sitio hoy.
 97. Mejor hora para ir (afluencia).
 98. Traducir la descripción al idioma del usuario.
-99. Botón de llamar en restaurantes y spas.
-100. WhatsApp del negocio si OSM lo tiene.
+99. ✅ Botón de llamar en restaurantes y spas.
+100. ✅ WhatsApp del negocio si OSM lo tiene.
 101. Compartir la ficha como story con la foto.
-102. Código QR de la ficha para el negocio.
-103. "Reclamar este negocio" en la propia ficha.
+102. ✅ Código QR de la ficha para el negocio.
+103. ✅ "Reclamar este negocio" en la propia ficha.
 104. Insignia "Negocio verificado" cuando lo reclaman.
-105. Historial: "Primer vídeo por @x el 12 oct".
-106. Contador de vistas de la ficha.
+105. ✅ Historial: "Primer vídeo por @x el 12 oct".
+106. ✅ Contador de vistas de la ficha.
 107. "Ranking de este sitio": mejor vídeo de la semana.
-108. Vídeo destacado en grande arriba.
-109. Reproducción automática silenciada del mejor vídeo.
+108. ✅ Vídeo destacado en grande arriba.
+109. ✅ Reproducción automática silenciada del mejor vídeo.
 110. Datos estructurados de reseñas cuando haya valoraciones.
-111. Breadcrumbs: País > Ciudad > Categoría > Sitio.
+111. ✅ Breadcrumbs: País > Ciudad > Categoría > Sitio. (también en JSON-LD)
 112. ✅ Páginas SEO por ciudad y categoría (/malaga/restaurantes).
 113. Ficha en inglés con hreflang.
 114. Enlaces internos a sitios cercanos para SEO.
 115. Ficha imprimible o en PDF para el negocio.
 
 ## 4. Grabación
-116. Guion por categoría (restaurante: entrada, mesa, plato, ambiente).
+116. ✅ Guion por categoría (restaurante: entrada, mesa, plato, ambiente).
 117. Guía de planos en pantalla con siluetas.
-118. Avisar si el vídeo está oscuro o movido.
+118. ✅ Avisar si el vídeo está oscuro o movido.
 119. Estabilización y aviso de "más despacio".
-120. Pausar y reanudar la grabación.
+120. ✅ Pausar y reanudar la grabación.
 121. Varios clips en una misión (edición simple).
 122. Recortar el principio y el final antes de subir.
 123. Música libre de derechos opcional.
@@ -168,42 +175,42 @@ Ordenadas por bloque y, dentro de cada bloque, por impacto. Las marcadas con ✅
 135. Guardar el borrador si cierras la app.
 136. Cola de subidas offline (grabar sin cobertura).
 137. Miniatura elegible entre 3 fotogramas.
-138. Título y nota del vídeo (opcional).
+138. ✅ Título y nota del vídeo (opcional). (nota corta)
 139. Etiquetar lo que sale (zonas) con un toque.
-140. Valoración rápida del sitio (1-5) al terminar.
-141. Precio pagado (opcional) para la comunidad.
+140. ✅ Valoración rápida del sitio (1-5) al terminar.
+141. ✅ Precio pagado (opcional) para la comunidad.
 142. Misión doble: hotel + restaurante del hotel.
 143. Retos: "graba 3 sitios en 1 hora".
 144. Cámara frontal para comentar.
 145. Modo selfie con el sitio de fondo.
-146. Indicador de GPS con precisión en metros.
-147. Explicar por qué no deja grabar (lejos, sin GPS).
+146. ✅ Indicador de GPS con precisión en metros.
+147. ✅ Explicar por qué no deja grabar (lejos, sin GPS).
 148. Modo interior: aceptar GPS con peor precisión si estuvo cerca antes.
 149. Verificación extra con la wifi o el nombre del sitio (anti-fraude).
 150. Marca de agua opcional para cuentas Pro.
 
 ## 5. Vídeo y reproductor
 151. Feed vertical infinito tipo TikTok en /viajeros.
-152. Doble toque para dar like con corazón animado.
-153. Barra de progreso fina arriba.
-154. Silenciar y activar con un toque.
-155. Precargar el siguiente vídeo.
+152. ✅ Doble toque para dar like con corazón animado.
+153. ✅ Barra de progreso fina arriba.
+154. ✅ Silenciar y activar con un toque.
+155. ✅ Precargar el siguiente vídeo.
 156. Calidad adaptativa (HLS) (C: Cloudflare Stream).
 157. Subtítulos en el reproductor.
 158. Comentarios en los vídeos.
 159. Guardar un vídeo.
 160. Compartir el vídeo con el enlace de referido del creador.
 161. Descargar el vídeo propio sin marca para el creador.
-162. Velocidad 1,5x.
+162. ✅ Velocidad 1,5x.
 163. Pantalla completa horizontal en escritorio.
 164. "Ver la ficha" desde el vídeo.
-165. Botón de reservar que aparece a los 3 s (más clics).
-166. Contador "X personas reservaron desde este vídeo".
+165. ✅ Botón de reservar que aparece a los 3 s (más clics).
+166. ✅ Contador "X personas reservaron desde este vídeo".
 167. Insertar en otras webs (/e/:id) con un botón visible.
-168. Reproductor accesible por teclado.
+168. ✅ Reproductor accesible por teclado.
 169. Vídeos relacionados al terminar.
 170. Ocultar vídeos que el usuario no quiere ver.
-171. Reportar vídeo (contenido inapropiado).
+171. ✅ Reportar vídeo (contenido inapropiado).
 172. Moderación automática de desnudos y violencia (C: IA).
 173. Detectar vídeos duplicados por imagen, no solo por hash.
 174. Miniaturas en WebP o AVIF.
@@ -264,13 +271,13 @@ Ordenadas por bloque y, dentro de cada bloque, por impacto. Las marcadas con ✅
 225. Marketplace: negocios que pagan por vídeos (C).
 
 ## 8. Viajeros (lado comprador)
-226. Home de viajero: "¿A dónde vas?" con fechas.
+226. ✅ Home de viajero: "¿A dónde vas?" con fechas. (fechas en /viajeros)
 227. Planificador de viaje con sitios guardados.
-228. Listas compartibles ("Mi Málaga").
-229. Comparar 2-3 hoteles con sus vídeos lado a lado.
+228. ✅ Listas compartibles ("Mi Málaga"). (/lista)
+229. ✅ Comparar 2-3 hoteles con sus vídeos lado a lado. (/comparar)
 230. Alertas de precio en hoteles guardados (C).
 231. Itinerario por días generado con IA.
-232. "Lo mejor de X en vídeos" (top 10 por ciudad).
+232. ✅ "Lo mejor de X en vídeos" (top 10 por ciudad). (Top 10 en /sitios)
 233. Vídeos por tipo de viaje: pareja, familia, negocios.
 234. Filtro "con piscina", "con vistas" según etiquetas.
 235. Reseña rápida tras la estancia (email).
@@ -338,7 +345,7 @@ Ordenadas por bloque y, dentro de cada bloque, por impacto. Las marcadas con ✅
 291. Etiquetar subID por creador, vídeo y categoría (✅ sid existe).
 292. Panel de ingresos por programa.
 293. Test A/B de textos del botón de reservar.
-294. Botón de reservar fijo en la ficha al hacer scroll.
+294. ✅ Botón de reservar fijo en la ficha al hacer scroll.
 295. Aviso de cancelación gratis cuando se sepa.
 296. Precios en la moneda local.
 297. Programa de afiliados de Linkveo para otras webs.
@@ -391,10 +398,10 @@ Ordenadas por bloque y, dentro de cada bloque, por impacto. Las marcadas con ✅
 340. Presupuesto de rendimiento en CI.
 
 ## 14. Datos y calidad
-341. Quitar duplicados (mismo sitio como nodo y como vía).
-342. Ignorar sitios cerrados (disused, abandoned).
-343. Normalizar nombres raros (mayúsculas, códigos).
-344. Más categorías: cafeterías, heladerías, rooftops, discotecas, campings, glampings.
+341. ✅ Quitar duplicados (mismo sitio como nodo y como vía).
+342. ✅ Ignorar sitios cerrados (disused, abandoned).
+343. ✅ Normalizar nombres raros (mayúsculas, códigos).
+344. ✅ Más categorías: cafeterías, heladerías, rooftops, discotecas, campings, glampings. (campings, chalets y refugios)
 345. Categorías de experiencias: surf, buceo, kayak, yoga, clases de cocina.
 346. Bodegas y catas (craft=winery).
 347. Parques temáticos y acuáticos aparte.
@@ -415,22 +422,22 @@ Ordenadas por bloque y, dentro de cada bloque, por impacto. Las marcadas con ✅
 ## 15. Confianza, seguridad y legal
 361. Normas de grabación claras en la cámara.
 362. Botón "el personal me ha pedido parar".
-363. Política de privacidad completa.
-364. Página de cookies.
-365. Términos para negocios.
-366. Retirada de vídeo a petición del negocio en 24 h.
+363. ✅ Política de privacidad completa.
+364. ✅ Página de cookies.
+365. ✅ Términos para negocios.
+366. ✅ Retirada de vídeo a petición del negocio en 24 h.
 367. Formulario de derechos de imagen.
 368. Verificación de edad suave sin mencionar el 18+ en grande.
 369. Antifraude de clics (IP, dispositivo, velocidad).
 370. Antifraude de GPS (saltos imposibles, emuladores).
 371. Revisión manual de los primeros 3 vídeos de cada creador.
 372. Puntuación de confianza del creador.
-373. Bloqueo automático por reportes.
+373. ✅ Bloqueo automático por reportes. (3 reportes = revisión)
 374. Registro de auditoría de moderación.
 375. Cumplir la DSA europea (aviso de contenido).
-376. Aviso de afiliación en cada botón de reservar.
-377. Datos de contacto y empresa en el pie.
-378. Página "Cómo ganamos dinero".
+376. ✅ Aviso de afiliación en cada botón de reservar.
+377. ✅ Datos de contacto y empresa en el pie. (contacto en el pie; falta razón social)
+378. ✅ Página "Cómo ganamos dinero".
 379. Exportar y borrar mis datos (RGPD).
 380. 2FA opcional para cuentas con ganancias.
 
@@ -495,7 +502,7 @@ Ordenadas por bloque y, dentro de cada bloque, por impacto. Las marcadas con ✅
 432. Subtítulos en todos los vídeos.
 433. Modo texto grande.
 434. Formatos de fecha y número por país (✅ es/en).
-435. Unidades en millas para EE. UU. y Reino Unido.
+435. ✅ Unidades en millas para EE. UU. y Reino Unido. (escala del mapa)
 436. Monedas locales en las estimaciones.
 437. Idioma árabe con RTL.
 438. Traducción automática de títulos de los vídeos.
