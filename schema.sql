@@ -82,3 +82,7 @@ ALTER TABLE lv_videos ADD COLUMN hot INTEGER DEFAULT 0;
 ALTER TABLE lv_videos ADD COLUMN likes INTEGER DEFAULT 0;
 CREATE INDEX IF NOT EXISTS idx_lvv_sha ON lv_videos(sha);
 CREATE TABLE IF NOT EXISTS lv_likes (video_id TEXT NOT NULL, device TEXT NOT NULL, created_at TEXT, PRIMARY KEY (video_id, device));
+-- v8.3: más categorías de sitios (no solo hoteles)
+ALTER TABLE lv_hotels ADD COLUMN cat TEXT DEFAULT 'hotel';
+CREATE INDEX IF NOT EXISTS idx_lvh_cat ON lv_hotels(cat);
+CREATE TABLE IF NOT EXISTS lv_tiles2 (tile TEXT PRIMARY KEY, fetched_at TEXT, n INTEGER);
