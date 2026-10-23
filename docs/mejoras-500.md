@@ -1,4 +1,4 @@
-# Linkveo: 500 mejoras de UX y funcionalidad (23 oct)
+# Linkveo: 500 mejoras de UX y funcionalidad (23 oct, actualizado v8.8)
 
 Ordenadas por bloque y, dentro de cada bloque, por impacto. Las marcadas con ✅ ya están en producción (v8.4). (C) = necesita una cuenta o un acuerdo externo de Carlos.
 
@@ -29,7 +29,7 @@ Ordenadas por bloque y, dentro de cada bloque, por impacto. Las marcadas con ✅
 2. Pedir ubicación con una explicación previa ("para enseñarte misiones a menos de 5 min").
 3. Detectar el idioma por país y no solo por navegador.
 4. Demo interactiva: "toca este pin" sobre un mapa falso antes del real.
-5. Elegir intereses al entrar (comida, museos, noche…) y prefiltrar el mapa.
+5. ✅ Elegir intereses al entrar (comida, museos, noche…) y prefiltrar el mapa.
 6. Mensaje "Tu primera misión está a 3 min" con la más cercana.
 7. Cuenta solo con email o con Google/Apple (C).
 8. Saltar la bienvenida para siempre si ya grabó.
@@ -60,7 +60,7 @@ Ordenadas por bloque y, dentro de cada bloque, por impacto. Las marcadas con ✅
 31. Carga progresiva: los pines aparecen con animación.
 32. Precargar las teselas vecinas al moverte.
 33. Mapa de calor de "muy buscados".
-34. Filtro "Abierto ahora" con el horario de OSM.
+34. ✅ Filtro "Abierto ahora" con el horario de OSM.
 35. Filtro por estrellas en hoteles.
 36. Filtro por precio (C: datos de Booking).
 37. Filtro "Misiones a menos de X min andando".
@@ -70,7 +70,7 @@ Ordenadas por bloque y, dentro de cada bloque, por impacto. Las marcadas con ✅
 41. Lista en pantalla dividida mapa/lista en escritorio.
 42. Al pasar el ratón por la lista se resalta el pin.
 43. La tarjeta del sitio se arrastra hacia arriba para ver la ficha completa (bottom sheet).
-44. Deslizar entre tarjetas de sitios cercanos (carrusel tipo Airbnb).
+44. ✅ Deslizar entre tarjetas de sitios cercanos (carrusel tipo Airbnb). (botones ‹ › y deslizar)
 45. Rumbo hacia la misión con la brújula del móvil.
 46. Línea de ruta real andando, no recta (C: OSRM/Valhalla).
 47. Tiempo andando real en la tarjeta.
@@ -83,7 +83,7 @@ Ordenadas por bloque y, dentro de cada bloque, por impacto. Las marcadas con ✅
 54. Misiones del día destacadas con aro dorado.
 55. Misiones caducables (24 h) con contador.
 56. Búsqueda de sitios por nombre en todo el mundo, no solo en lo cargado.
-57. Búsqueda por categoría ("sushi en Málaga").
+57. ✅ Búsqueda por categoría ("sushi en Málaga").
 58. Historial de búsquedas recientes.
 59. Sugerencias de ciudades populares en la búsqueda vacía.
 60. Búsqueda por voz.
@@ -110,7 +110,7 @@ Ordenadas por bloque y, dentro de cada bloque, por impacto. Las marcadas con ✅
 79. Disponibilidad por fechas (C).
 80. Selector de fechas y huéspedes antes de ir a Booking.
 81. Mapa pequeño con el pin y los sitios de alrededor.
-82. "Cerca de aquí": 6 sitios similares.
+82. ✅ "Cerca de aquí": 6 sitios similares.
 83. "También grabado por": otros creadores de la zona.
 84. Etiquetas automáticas de los vídeos (piscina, vistas, terraza).
 85. Resumen con IA de lo que se ve en los vídeos.
@@ -140,7 +140,7 @@ Ordenadas por bloque y, dentro de cada bloque, por impacto. Las marcadas con ✅
 109. Reproducción automática silenciada del mejor vídeo.
 110. Datos estructurados de reseñas cuando haya valoraciones.
 111. Breadcrumbs: País > Ciudad > Categoría > Sitio.
-112. Páginas SEO por ciudad y categoría (/malaga/restaurantes).
+112. ✅ Páginas SEO por ciudad y categoría (/malaga/restaurantes).
 113. Ficha en inglés con hreflang.
 114. Enlaces internos a sitios cercanos para SEO.
 115. Ficha imprimible o en PDF para el negocio.
@@ -275,13 +275,13 @@ Ordenadas por bloque y, dentro de cada bloque, por impacto. Las marcadas con ✅
 234. Filtro "con piscina", "con vistas" según etiquetas.
 235. Reseña rápida tras la estancia (email).
 236. Reservar vuelo + hotel (C: Kiwi o Booking).
-237. Traslados del aeropuerto (C: Booking Taxi 17322565, ya aprobado).
-238. Coche de alquiler en la ficha del hotel (Holiday Autos, ya activo).
+237. ✅ Traslados del aeropuerto (C: Booking Taxi 17322565, ya aprobado).
+238. ✅ Coche de alquiler en la ficha del hotel (Holiday Autos, ya activo).
 239. eSIM para el viaje (C: Airalo).
 240. Seguro de viaje (C: Heymondo).
 241. Consigna de equipaje cerca (C: Radical Storage).
 242. Trenes y buses entre ciudades (C: Omio).
-243. Experiencias y tours (C: GetYourGuide o Civitatis).
+243. ✅ Experiencias y tours (C: GetYourGuide o Civitatis). (GetYourGuide activo al 18 %)
 244. Barcos por horas (C: Click&Boat).
 245. Mesas en restaurantes (C: TheFork).
 246. Conciertos y planes (C: Fever).
@@ -330,8 +330,8 @@ Ordenadas por bloque y, dentro de cada bloque, por impacto. Las marcadas con ✅
 283. TheFork para restaurantes (C).
 284. Click&Boat para barcos (C).
 285. DiscoverCars en lugar de Holiday Autos (más comisión) (C).
-286. Booking Taxi en hoteles y aeropuertos (ya aprobado: añadir botón).
-287. Booking Vuelos (17288982, ya aprobado): botón "Llegar" en ciudades.
+286. ✅ Booking Taxi en hoteles y aeropuertos (ya aprobado: añadir botón).
+287. ✅ Booking Vuelos (17288982, ya aprobado): botón "Llegar" en ciudades.
 288. Expedia como segunda opción de hotel (C).
 289. Comparar Booking y Expedia y mandar al que más paga.
 290. Deep link al hotel exacto con su ID de Booking (C: API o feed de Booking).
@@ -364,7 +364,7 @@ Ordenadas por bloque y, dentro de cada bloque, por impacto. Las marcadas con ✅
 315. Botones con estado de carga (spinner).
 316. Empty states con llamada a la acción en todas las listas.
 317. Errores amables con reintento.
-318. 404 con mapa y misiones cercanas.
+318. ✅ 404 con mapa y misiones cercanas.
 319. Página de estado del servicio.
 320. Favicon con contador de notificaciones.
 
@@ -435,8 +435,8 @@ Ordenadas por bloque y, dentro de cada bloque, por impacto. Las marcadas con ✅
 380. 2FA opcional para cuentas con ganancias.
 
 ## 16. Crecimiento
-381. Páginas SEO automáticas por ciudad × categoría (miles de URLs).
-382. Sitemap por ciudad.
+381. ✅ Páginas SEO automáticas por ciudad × categoría (miles de URLs). (396 páginas)
+382. ✅ Sitemap por ciudad.
 383. Schema VideoObject en cada vídeo (✅ existe).
 384. Blog con "Los 10 mejores X en vídeo".
 385. Vídeos de Linkveo en YouTube Shorts y TikTok automáticos (C).
@@ -529,7 +529,7 @@ Ordenadas por bloque y, dentro de cada bloque, por impacto. Las marcadas con ✅
 464. Integrar Happy Low Cost: chollo + vídeo del hotel.
 465. Integrar top3hotels: el top 3 de cada ciudad con vídeos.
 466. Vídeos de habitaciones concretas (número de habitación).
-467. "Antes de reservar, pide un vídeo": un viajero pide y un creador cercano lo graba (bounty).
+467. ✅ "Antes de reservar, pide un vídeo": un viajero pide y un creador cercano lo graba (bounty). (botón "Quiero verlo por dentro")
 468. Bounties pagados por viajeros (2-5 €) (C: Stripe).
 469. Preguntas en vídeo: "¿cómo es la piscina?" y un creador responde.
 470. IA que contesta dudas del hotel viendo los vídeos.
