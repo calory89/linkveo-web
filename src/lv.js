@@ -456,7 +456,9 @@ async function lvApi(req, env, url, ctx) {
     const leads = (await env.DB.prepare("SELECT * FROM lv_leads ORDER BY id DESC LIMIT 50").all()).results || [];
     const bk = (await env.DB.prepare("SELECT * FROM lv_bookings ORDER BY id DESC LIMIT 50").all()).results || [];
     const funnel = (await env.DB.prepare("SELECT ev, COUNT(*) n FROM events WHERE ev LIKE 'lv_%' AND day >= ? GROUP BY ev ORDER BY n DESC").bind(new Date(Date.now() - 7 * 86400e3).toISOString().slice(0, 10)).all()).results || [];
-    return out({ videos: rows.map((r) => ({ ...pubVideo(r), status: r.status, acc: r.acc, bytes: r.bytes })), leads, bookings: bk, funnel });
+    const cj = (await env.DB.prepare("SELECT advertiser, COUNT(*) n, ROUND(SUM(sale_usd), 2) sale, ROUND(SUM(comm_usd), 2) comm, SUM(video_id IS NOT NULL) vids FROM lv_cj GROUP BY advertiser ORDER BY comm DESC").all().catch(() => ({ results: [] }))).results || [];
+    const cjLast = (await env.DB.prepare("SELECT * FROM lv_cj ORDER BY posted_at DESC LIMIT 30").all().catch(() => ({ results: [] }))).results || [];
+    return out({ videos: rows.map((r) => ({ ...pubVideo(r), status: r.status, acc: r.acc, bytes: r.bytes })), leads, bookings: bk, funnel, cj, cjLast });
   }
   if (p === "/api/lv/admin/seed") { // precarga una zona completa: ?bbox=s,w,n,e (máx. 0,4° x 0,4°)
     const b = (url.searchParams.get("bbox") || "").split(",").map(Number);
@@ -478,6 +480,10 @@ async function lvApi(req, env, url, ctx) {
     if (!["live", "hidden"].includes(b.status)) return out({ error: "status" }, 400);
     await env.DB.prepare("UPDATE lv_videos SET status = ? WHERE id = ?").bind(b.status, String(b.id || "")).run();
     return out({ ok: true });
+  }
+  if (p === "/api/lv/admin/cj") { // sincroniza comisiones de CJ ahora: ?days=30
+    try { return out(await lvCjSync(env, Math.min(31, Math.max(1, +url.searchParams.get("days") || 3)))); }
+    catch (e) { return out({ ok: false, err: String(e.message || e).slice(0, 300) }); }
   }
   if (p === "/api/lv/admin/booking" && req.method === "POST") {
     const b = await req.json().catch(() => ({}));
@@ -736,4 +742,37 @@ async function lvWeekly(env) {
   }
   await logFail(env, "lv_weekly", "cron", `sent ${sent} of ${rows.length}`, null).catch(() => {});
   return sent;
+}
+
+
+// ---------- CJ: comisiones reales (Commission Detail API) ----------
+// Cada clic sale con sid = lv_<vídeo> (reserva atribuida al creador), lv_h_<sitio>, lv_taxi_<sitio>…
+// Cron cada hora: trae las comisiones de los últimos días y apunta las reservas de cada vídeo.
+async function lvCjSync(env, days = 3) {
+  if (!env.CJ_TOKEN) return { ok: false, err: "no CJ_TOKEN" };
+  const now = new Date(), since = new Date(now.getTime() - days * 86400e3);
+  const q = `{ publisherCommissions(forPublishers: ["8094558"], sincePostingDate: "${since.toISOString().slice(0, 19)}Z", beforePostingDate: "${now.toISOString().slice(0, 19)}Z") { count payloadComplete records { commissionId actionStatus postingDate advertiserName shopperId saleAmountUsd pubCommissionAmountUsd } } }`;
+  const r = await fetch("https://commissions.api.cj.com/query", { method: "POST", headers: { authorization: "Bearer " + env.CJ_TOKEN, "content-type": "application/json" }, body: JSON.stringify({ query: q }), signal: AbortSignal.timeout(25000) });
+  const j = await r.json();
+  if (!j.data) return { ok: false, err: JSON.stringify(j.errors || j).slice(0, 300) };
+  const recs = (j.data.publisherCommissions.records || []).filter((x) => /^lv_/.test(x.shopperId || ""));
+  let added = 0, bookings = 0;
+  for (const x of recs) {
+    const sid = x.shopperId, vm = sid.match(/^lv_([A-Za-z0-9]{8,14})$/), hm = sid.match(/_([nwr]\d{1,14})$/);
+    let vid = vm ? vm[1] : null;
+    if (vid && !(await env.DB.prepare("SELECT 1 FROM lv_videos WHERE id = ?").bind(vid).first())) vid = null;
+    const res = await env.DB.prepare("INSERT OR IGNORE INTO lv_cj (commission_id, sid, video_id, hotel_id, advertiser, sale_usd, comm_usd, status, posted_at, synced_at) VALUES (?,?,?,?,?,?,?,?,?,?)")
+      .bind(String(x.commissionId), sid, vid, hm ? hm[1] : null, String(x.advertiserName || "").trim().slice(0, 80), +x.saleAmountUsd || 0, +x.pubCommissionAmountUsd || 0, x.actionStatus || "", x.postingDate, now.toISOString()).run();
+    if (!res.meta || !res.meta.changes) { await env.DB.prepare("UPDATE lv_cj SET status = ? WHERE commission_id = ?").bind(x.actionStatus || "", String(x.commissionId)).run(); continue; }
+    added++;
+    if (vid) {
+      const amt = +x.saleAmountUsd || 0;
+      await env.DB.batch([
+        env.DB.prepare("INSERT INTO lv_bookings (video_id, amount, currency, created_at, note) VALUES (?,?,?,?,?)").bind(vid, amt, "USD", x.postingDate, "CJ " + x.commissionId + " · " + String(x.advertiserName || "").trim()),
+        env.DB.prepare("UPDATE lv_videos SET bookings = MAX(0, bookings + ?) WHERE id = ?").bind(amt > 0 ? 1 : amt < 0 ? -1 : 0, vid),
+      ]);
+      bookings++;
+    }
+  }
+  return { ok: true, total: j.data.publisherCommissions.count, linkveo: recs.length, added, bookings };
 }

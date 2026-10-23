@@ -40,7 +40,9 @@ const MIN_INPUT = 200;
 
 export default {
   async scheduled(event, env, ctx) {
-    ctx.waitUntil(lvWeekly(env));
+    // lunes 7:17 UTC: email semanal; cada hora: comisiones de CJ
+    if (event.cron === "17 7 * * 1") ctx.waitUntil(lvWeekly(env));
+    ctx.waitUntil(lvCjSync(env, 3).catch(() => {}));
   },
   async fetch(req, env, ctx) {
     const url = new URL(req.url);

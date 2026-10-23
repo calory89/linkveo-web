@@ -89,3 +89,6 @@ CREATE TABLE IF NOT EXISTS lv_tiles2 (tile TEXT PRIMARY KEY, fetched_at TEXT, n 
 -- v8.4: ficha enriquecida (horario, teléfono, Wikipedia, foto) y enlace exacto de Booking
 ALTER TABLE lv_hotels ADD COLUMN ex TEXT;
 ALTER TABLE lv_hotels ADD COLUMN bk TEXT;
+-- v8.9: comisiones reales de CJ (API Commission Detail) atribuidas por sid
+CREATE TABLE IF NOT EXISTS lv_cj (commission_id TEXT PRIMARY KEY, sid TEXT, video_id TEXT, hotel_id TEXT, advertiser TEXT, sale_usd REAL, comm_usd REAL, status TEXT, posted_at TEXT, synced_at TEXT);
+CREATE INDEX IF NOT EXISTS idx_lvcj_video ON lv_cj(video_id);
