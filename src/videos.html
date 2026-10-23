@@ -497,7 +497,7 @@ es: {
   open:'🎯 Misión abierta · puntos x2', openS:'🎯 Misión', hasV:(n) => `🎥 ${n} ${n === 1 ? 'vídeo' : 'vídeos'}`,
   earnLine:'Si tu vídeo se hace viral: <b>≈ 200 €/mes</b> (50 reservas × 200 € × 2 %). Ejemplo, no garantía.', earnBy:{food:'Si tu vídeo se hace viral: <b>≈ 40 €/mes</b> (50 planes × 40 € × 2 %). Ejemplo, no garantía.', night:'Si tu vídeo se hace viral: <b>≈ 40 €/mes</b> (50 planes × 40 € × 2 %). Ejemplo, no garantía.', beach:'Si tu vídeo se hace viral: <b>≈ 40 €/mes</b> (50 planes × 40 € × 2 %). Ejemplo, no garantía.', spa:'Si tu vídeo se hace viral: <b>≈ 40 €/mes</b> (50 experiencias × 40 € × 2 %). Ejemplo, no garantía.', boat:'Si tu vídeo se hace viral: <b>≈ 60 €/mes</b> (50 paseos × 60 € × 2 %). Ejemplo, no garantía.', museum:'Si tu vídeo se hace viral: <b>≈ 25 €/mes</b> (50 entradas × 25 € × 2 %). Ejemplo, no garantía.', sight:'Si tu vídeo se hace viral: <b>≈ 30 €/mes</b> (50 entradas × 30 € × 2 %). Ejemplo, no garantía.', car:'Si tu vídeo se hace viral: <b>≈ 250 €/mes</b> (50 alquileres × 250 € × 2 %). Ejemplo, no garantía.'},
   recMis:'🎥 Grabar misión', seeHotel:'Ver ficha', seeVids:'▶ Ver vídeos', away:(d) => `a ${d}`,
-  kinds:{hotel:'Hotel', hostel:'Hostel', guest_house:'Casa de huéspedes', motel:'Motel', apartment:'Apartamentos'},
+  kinds:{hotel:'Hotel', hostel:'Hostel', guest_house:'Casa de huéspedes', motel:'Motel', apartment:'Apartamentos', chalet:'Chalet', camp_site:'Camping', alpine_hut:'Refugio'},
   book:'Reservar', bookHotel:'Ver precios y reservar', share:'Compartir', vidsOf:'Vídeos de este sitio',
   noVids:'Este sitio aún no tiene vídeos.', noVidsP:'Sé el primero en grabarlo: te llevas el doble de puntos y todas las reservas que salgan de aquí.',
   by:'por', verified:'✓ Verificado', firstB:'⭐ Primero',
@@ -587,7 +587,7 @@ en: {
   open:'🎯 Open mission · double points', openS:'🎯 Mission', hasV:(n) => `🎥 ${n} ${n === 1 ? 'video' : 'videos'}`,
   earnLine:'If your video goes viral: <b>≈ €200/month</b> (50 bookings × €200 × 2%). An example, not a promise.', earnBy:{food:'If your video goes viral: <b>≈ €40/month</b> (50 plans × €40 × 2%). An example, not a promise.', night:'If your video goes viral: <b>≈ €40/month</b> (50 plans × €40 × 2%). An example, not a promise.', beach:'If your video goes viral: <b>≈ €40/month</b> (50 plans × €40 × 2%). An example, not a promise.', spa:'If your video goes viral: <b>≈ €40/month</b> (50 experiences × €40 × 2%). An example, not a promise.', boat:'If your video goes viral: <b>≈ €60/month</b> (50 trips × €60 × 2%). An example, not a promise.', museum:'If your video goes viral: <b>≈ €25/month</b> (50 tickets × €25 × 2%). An example, not a promise.', sight:'If your video goes viral: <b>≈ €30/month</b> (50 tickets × €30 × 2%). An example, not a promise.', car:'If your video goes viral: <b>≈ €250/month</b> (50 rentals × €250 × 2%). An example, not a promise.'},
   recMis:'🎥 Film mission', seeHotel:'See details', seeVids:'▶ See videos', away:(d) => `${d} away`,
-  kinds:{hotel:'Hotel', hostel:'Hostel', guest_house:'Guest house', motel:'Motel', apartment:'Apartments'},
+  kinds:{hotel:'Hotel', hostel:'Hostel', guest_house:'Guest house', motel:'Motel', apartment:'Apartments', chalet:'Chalet', camp_site:'Campsite', alpine_hut:'Mountain hut'},
   book:'Book', bookHotel:'See prices and book', share:'Share', vidsOf:'Videos of this place',
   noVids:'This place has no videos yet.', noVidsP:'Be the first to film it: you get double points and every booking that comes from here.',
   by:'by', verified:'✓ Verified', firstB:'⭐ First',
@@ -984,7 +984,7 @@ function setView(html, tab){
   V.innerHTML = html; window.scrollTo(0, 0);
   $$('[data-tab]').forEach((a) => a.classList.toggle('on', a.dataset.tab === tab));
 }
-const footer = () => `<footer><div class="wrap" style="display:block;margin-bottom:14px"><b style="color:var(--ink)">${t('explore')}</b><div style="display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px">${SEO_TOP.map((x) => `<a href="/sitios/${x[0]}/hoteles" data-nav>${t('cats').hotel[1]} · ${esc(x[1])}</a><a href="/sitios/${x[0]}/restaurantes" data-nav>${t('cats').food[1]} · ${esc(x[1])}</a>`).join('')}</div></div><div class="wrap"><span>© ${new Date().getFullYear()} Linkveo · ${t('fAff')}</span><span style="display:flex;flex-wrap:wrap;gap:14px"><a href="/viajeros" data-nav>${t('fTravel')}</a><a href="/negocios" data-nav>${t('fBiz')}</a><a href="/youtube">${t('fYt')}</a><a href="/condiciones" data-nav>${t('fTerms')}</a></span></div></footer>`;
+const footer = () => `<footer><div class="wrap" style="display:block;margin-bottom:14px"><b style="color:var(--ink)">${t('explore')}</b><div style="display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px">${SEO_TOP.map((x) => `<a href="/sitios/${x[0]}/hoteles" data-nav>${t('cats').hotel[1]} · ${esc(x[1])}</a><a href="/sitios/${x[0]}/restaurantes" data-nav>${t('cats').food[1]} · ${esc(x[1])}</a>`).join('')}</div></div><div class="wrap"><span>© ${new Date().getFullYear()} Linkveo · ${t('fAff')}</span><span style="display:flex;flex-wrap:wrap;gap:14px"><a href="/viajeros" data-nav>${t('fTravel')}</a><a href="/negocios" data-nav>${t('fBiz')}</a><a href="/youtube">${t('fYt')}</a><a href="/condiciones" data-nav>${t('fTerms')}</a><a href="/privacidad" data-nav>${lang === 'es' ? 'Privacidad' : 'Privacy'}</a><a href="/cookies" data-nav>Cookies</a><a href="/como-ganamos" data-nav>${lang === 'es' ? 'Cómo ganamos dinero' : 'How we make money'}</a><a href="mailto:hola@linkveo.com">hola@linkveo.com</a></span></div></footer>`;
 
 async function renderHome(){
   setView(`
@@ -1120,13 +1120,24 @@ function catCounts(){
 }
 let catsT = 0;
 const renderCatsSoon = () => { clearTimeout(catsT); catsT = setTimeout(renderCats, 250); };
+// Quitar duplicados (mismo sitio como nodo y como edificio en OSM): mismo nombre a ~100 m -> se queda el que tiene vídeos
+function dedupe(list){
+  const byName = new Map(), out = [];
+  for (const h of list) {
+    const k = (h.name || '').toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, ''), g = byName.get(k) || [];
+    const o = g.find((i) => hav(out[i].lat, out[i].lng, h.lat, h.lng) < 120);
+    if (o == null) { g.push(out.length); byName.set(k, g); out.push(h); }
+    else if ((h.nv || 0) > (out[o].nv || 0) || (!out[o].nv && out[o].src === 'v' && h.src !== 'v')) out[o] = h;
+  }
+  return out;
+}
 function geo(){
-  return {type: 'FeatureCollection', features: [...hotels.values()].filter(passes).map((h) => ({type: 'Feature', geometry: {type: 'Point', coordinates: [h.lng, h.lat]}, properties: {id: h.id, name: h.name, nv: h.nv || 0, hot: !h.nv && (h.hv || 0) >= 3 ? 1 : 0, icon: (h.cat || 'hotel') + (h.nv ? '-v' : !h.nv && (h.hv || 0) >= 3 ? '-h' : '-o')}}))};
+  return {type: 'FeatureCollection', features: dedupe([...hotels.values()].filter(passes)).map((h) => ({type: 'Feature', geometry: {type: 'Point', coordinates: [h.lng, h.lat]}, properties: {id: h.id, name: h.name, nv: h.nv || 0, hot: !h.nv && (h.hv || 0) >= 3 ? 1 : 0, icon: (h.cat || 'hotel') + (h.nv ? '-v' : !h.nv && (h.hv || 0) >= 3 ? '-h' : '-o')}}))};
 }
 let zoneT = 0;
 function refreshSource(){ const s = map && map.getSource('hotels'); if (s) s.setData(geo()); updStat(); renderCatsSoon();
   clearTimeout(zoneT); zoneT = setTimeout(() => { if (!map || map.getZoom() < 12) return; const b = map.getBounds(); store.set('lv_zone', [...hotels.values()].filter((h) => b.contains([h.lng, h.lat])).slice(0, 400).map(({id, name, lat, lng, cat, kind, stars, city, nv, hv, oh}) => ({id, name, lat, lng, cat, kind, stars, city, nv, hv, oh}))); }, 1500); }
-function inView(){ if (!map) return []; const b = map.getBounds(); return [...hotels.values()].filter((h) => passes(h) && b.contains([h.lng, h.lat])); }
+function inView(){ if (!map) return []; const b = map.getBounds(); return dedupe([...hotels.values()].filter((h) => passes(h) && b.contains([h.lng, h.lat]))); }
 function updStat(txt, busy){
   const el = $('#mstat'); if (!el) return;
   if (txt) { el.innerHTML = (busy ? '<span class="spin"></span>' : '') + esc(txt); el.classList.remove('hidden'); return; }
@@ -1171,7 +1182,7 @@ async function initMap(){
   startAlerts();
 }
 // Sitios al instante desde el propio mapa (capa POI de OpenFreeMap, datos de OpenStreetMap): no hay que esperar al servidor
-const POI_CAT = {hotel: 'hotel', hostel: 'hotel', guest_house: 'hotel', motel: 'hotel', apartment: 'hotel', museum: 'museum', gallery: 'museum', attraction: 'sight', viewpoint: 'sight', zoo: 'sight', aquarium: 'sight', theme_park: 'sight', water_park: 'sight', restaurant: 'food', bar: 'night', pub: 'night', nightclub: 'night', biergarten: 'night', beach_resort: 'beach', sauna: 'spa', massage: 'spa', public_bath: 'spa', boat_rental: 'boat', marina: 'boat', car_rental: 'car'};
+const POI_CAT = {hotel: 'hotel', hostel: 'hotel', guest_house: 'hotel', motel: 'hotel', apartment: 'hotel', chalet: 'hotel', camp_site: 'hotel', alpine_hut: 'hotel', museum: 'museum', gallery: 'museum', attraction: 'sight', viewpoint: 'sight', zoo: 'sight', aquarium: 'sight', theme_park: 'sight', water_park: 'sight', restaurant: 'food', bar: 'night', pub: 'night', nightclub: 'night', biergarten: 'night', beach_resort: 'beach', sauna: 'spa', massage: 'spa', public_bath: 'spa', boat_rental: 'boat', marina: 'boat', car_rental: 'car'};
 let harvT = 0;
 const harvestSoon = () => { clearTimeout(harvT); harvT = setTimeout(harvestPOI, 300); };
 function harvestPOI(){
@@ -1911,6 +1922,54 @@ function renderTerms(){
   document.title = t('termsH');
 }
 
+// ---------- páginas legales y de confianza (v10.4) ----------
+function renderLegal(kind){
+  const es = lang === 'es', upd = es ? 'Última actualización: 23 de octubre de 2026.' : 'Last updated: 23 October 2026.';
+  const P = {
+    privacidad: es ? ['Política de privacidad', `<p>${upd}</p>
+      <p>Esta política explica qué datos trata linkveo.com, para qué y cómo puedes ejercer tus derechos. Responsable: el titular de linkveo.com. Contacto: <a href="mailto:hola@linkveo.com">hola@linkveo.com</a>.</p>
+      <h2>1. Qué datos tratamos</h2><ul><li><b>Cuenta</b>: email, nombre y usuario que eliges. Si eres creador: confirmación de mayoría de edad, aceptación de las condiciones y los datos de cobro que nos das (PayPal o IBAN).</li><li><b>Vídeos</b>: el vídeo, su miniatura, la duración y la ubicación GPS del momento de grabar (con su precisión), para comprobar que se grabó en el sitio.</li><li><b>Uso</b>: un identificador de dispositivo en una cookie técnica (<code>lv_d</code>), la IP cifrada con una clave (no guardamos la IP en claro), vistas, clics en reservar y eventos de uso anónimos para medir el producto y evitar el fraude.</li><li><b>En tu navegador</b>: preferencias como el idioma, tus fechas de viaje, guardados y la última zona del mapa se guardan solo en tu dispositivo (almacenamiento local) y no nos llegan.</li></ul>
+      <h2>2. Para qué</h2><ul><li>Darte el servicio: mapa, fichas, grabar y publicar vídeos, panel del creador.</li><li>Calcular y pagar comisiones a creadores y prevenir el fraude (base: contrato e interés legítimo).</li><li>Enviarte el enlace para entrar y avisos de tu cuenta (contrato). El email semanal de creadores puedes darlo de baja cuando quieras.</li></ul>
+      <h2>3. Con quién se comparten</h2><ul><li><b>Cloudflare</b> aloja la web, la base de datos y los vídeos.</li><li><b>Supabase</b> envía los emails de acceso.</li><li>Cuando pulsas reservar, vas a <b>Booking.com, GetYourGuide u otros socios</b> a través de la red de afiliados <b>CJ</b>; ellos ven tu clic y la reserva, nosotros solo un identificador del vídeo, nunca tus datos de pago.</li><li>Mapas y datos de sitios: <b>OpenFreeMap / OpenStreetMap</b>; fotos y resúmenes: <b>Wikipedia</b>; búsqueda de ciudades: <b>Nominatim / Photon</b>. Tu navegador se conecta a ellos para cargar esos contenidos.</li><li>Los vídeos son públicos una vez publicados, con tu usuario.</li></ul>
+      <h2>4. Cuánto tiempo</h2><p>Los datos de la cuenta y los vídeos, mientras tengas la cuenta. Los datos de comisiones y pagos, el tiempo que exija la ley fiscal. Los registros de uso, como máximo 13 meses.</p>
+      <h2>5. Tus derechos</h2><p>Puedes pedir acceso, rectificación, borrado, portabilidad, limitación u oposición escribiendo a <a href="mailto:hola@linkveo.com">hola@linkveo.com</a>. Puedes borrar tus vídeos desde tu panel. Si no estás conforme, puedes reclamar ante la autoridad de protección de datos de tu país (en España, la AEPD).</p>
+      <h2>6. Menores</h2><p>Para grabar y cobrar hay que ser mayor de 18 años. No grabes a menores.</p>`]
+    : ['Privacy policy', `<p>${upd}</p>
+      <p>This policy explains what data linkveo.com processes, why, and how to exercise your rights. Controller: the owner of linkveo.com. Contact: <a href="mailto:hola@linkveo.com">hola@linkveo.com</a>.</p>
+      <h2>1. Data we process</h2><ul><li><b>Account</b>: email, name and the username you choose. For creators: age confirmation, acceptance of the terms and the payout details you give us (PayPal or IBAN).</li><li><b>Videos</b>: the video, its thumbnail, length and the GPS location at the time of filming (with its accuracy), to check it was filmed on site.</li><li><b>Usage</b>: a device identifier in a technical cookie (<code>lv_d</code>), your IP hashed with a key (we never store it in clear), views, booking clicks and anonymous usage events to improve the product and prevent fraud.</li><li><b>In your browser</b>: preferences such as language, trip dates, saved places and your last map area stay on your device only (local storage) and never reach us.</li></ul>
+      <h2>2. Why</h2><ul><li>To provide the service: map, place pages, filming and publishing videos, creator dashboard.</li><li>To calculate and pay creator commissions and prevent fraud (contract and legitimate interest).</li><li>To send your sign-in link and account notices (contract). You can unsubscribe from the weekly creator email at any time.</li></ul>
+      <h2>3. Who we share it with</h2><ul><li><b>Cloudflare</b> hosts the site, database and videos.</li><li><b>Supabase</b> sends sign-in emails.</li><li>When you tap book, you go to <b>Booking.com, GetYourGuide or other partners</b> through the <b>CJ</b> affiliate network; they see your click and booking, we only see a video identifier, never your payment details.</li><li>Maps and place data: <b>OpenFreeMap / OpenStreetMap</b>; photos and summaries: <b>Wikipedia</b>; city search: <b>Nominatim / Photon</b>. Your browser connects to them to load that content.</li><li>Published videos are public, with your username.</li></ul>
+      <h2>4. How long</h2><p>Account data and videos, while you keep your account. Commission and payout records, as long as tax law requires. Usage logs, 13 months at most.</p>
+      <h2>5. Your rights</h2><p>You can request access, correction, deletion, portability, restriction or object by writing to <a href="mailto:hola@linkveo.com">hola@linkveo.com</a>. You can delete your videos from your dashboard. You may also complain to your data protection authority.</p>
+      <h2>6. Minors</h2><p>You must be 18+ to film and earn. Do not film minors.</p>`],
+    cookies: es ? ['Cookies', `<p>${upd}</p><p>Linkveo usa <b>una sola cookie</b>, técnica y necesaria: <code>lv_d</code> (1 año), que identifica tu dispositivo para mantener tu sesión, contar el resumen o la vista una sola vez y evitar el fraude. No usamos cookies de publicidad ni de analítica de terceros, por eso no te mostramos un banner.</p><p>Además guardamos en tu navegador (almacenamiento local, no son cookies y no nos llegan) tu idioma, tus fechas de viaje, guardados, búsquedas recientes y la última zona del mapa. Puedes borrarlos desde los ajustes de tu navegador.</p><p>Al pulsar Reservar sales a la web del socio (Booking.com, GetYourGuide…), que usa sus propias cookies para atribuir la reserva. Consulta sus políticas.</p>`]
+      : ['Cookies', `<p>${upd}</p><p>Linkveo uses <b>a single cookie</b>, technical and necessary: <code>lv_d</code> (1 year), which identifies your device to keep you signed in, count views once and prevent fraud. We use no advertising or third-party analytics cookies, so there is no banner.</p><p>We also keep in your browser (local storage, not cookies, never sent to us) your language, trip dates, saved places, recent searches and last map area. You can clear them in your browser settings.</p><p>When you tap Book you leave for the partner site (Booking.com, GetYourGuide…), which uses its own cookies to attribute the booking. See their policies.</p>`],
+    'como-ganamos': es ? ['Cómo ganamos dinero', `<p class="lead">Linkveo es gratis para viajeros y creadores. Ganamos cuando alguien reserva después de ver un sitio por dentro.</p>
+      <div class="steps" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:22px 0">${[['🛏️', 'Reservas', 'Al pulsar Reservar vas a Booking.com (hoteles), GetYourGuide (planes y museos) u otros socios. Si reservas, el socio nos paga una comisión. Tú pagas lo mismo.'], ['🎥', 'Creadores', 'Repartimos parte de esa comisión con quien grabó el vídeo desde el que reservaste: el 2 % del importe de la reserva confirmada.'], ['🤝', 'Negocios', 'Reclamar la ficha es gratis. En el futuro habrá opciones de pago para destacar, siempre marcadas como tales.']].map(([e, h, p]) => `<div class="card ben"><span class="e">${e}</span><h3>${h}</h3><p>${p}</p></div>`).join('')}</div>
+      <h2>Lo que nunca hacemos</h2><ul><li>Cobrarte más por reservar desde Linkveo.</li><li>Ordenar los sitios porque nos paguen sin decirlo: el orden depende de los vídeos, las vistas y la cercanía.</li><li>Vender tus datos personales.</li><li>Publicar vídeos pagados por un hotel como si fueran de un viajero.</li></ul>
+      <p>Todos los botones de reservar son enlaces de afiliado y lo indicamos junto al botón.</p>`]
+      : ['How we make money', `<p class="lead">Linkveo is free for travelers and creators. We earn when someone books after seeing a place inside.</p>
+      <div class="steps" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:22px 0">${[['🛏️', 'Bookings', 'When you tap Book you go to Booking.com (hotels), GetYourGuide (tours and museums) or other partners. If you book, the partner pays us a commission. You pay the same.'], ['🎥', 'Creators', 'We share part of that commission with whoever filmed the video you booked from: 2% of the confirmed booking amount.'], ['🤝', 'Businesses', 'Claiming a page is free. In the future there will be paid options to be featured, always labelled as such.']].map(([e, h, p]) => `<div class="card ben"><span class="e">${e}</span><h3>${h}</h3><p>${p}</p></div>`).join('')}</div>
+      <h2>What we never do</h2><ul><li>Charge you more for booking through Linkveo.</li><li>Rank places because they pay us without saying so: order depends on videos, views and distance.</li><li>Sell your personal data.</li><li>Publish videos paid for by a hotel as if a traveler made them.</li></ul>
+      <p>Every book button is an affiliate link and we say so next to it.</p>`],
+    'negocios/condiciones': es ? ['Condiciones para negocios', `<p>${upd}</p>
+      <h2>1. Reclamar la ficha</h2><p>Cualquier negocio puede reclamar gratis su ficha. Verificamos que eres el responsable por teléfono o por un email del dominio del negocio. Una vez verificado verás la insignia "Negocio verificado".</p>
+      <h2>2. Qué puedes hacer</h2><ul><li>Corregir datos (horario, web, teléfono, servicios).</li><li>Pedir que destaquemos uno de los vídeos existentes.</li><li>Responder a los vídeos como propietario.</li></ul>
+      <h2>3. Vídeos de tu negocio</h2><p>Los vídeos los graban viajeros verificados por GPS en zonas públicas o en su propia habitación. No puedes borrar un vídeo porque no te guste, pero sí pedir su retirada si muestra a personas sin permiso, datos personales, zonas privadas o información falsa: <b>lo revisamos y, si procede, lo retiramos en 24 horas</b> (<a href="mailto:hola@linkveo.com?subject=Retirada%20de%20v%C3%ADdeo">hola@linkveo.com</a>, o el botón ⚑ del vídeo).</p>
+      <h2>4. Grabar en tu negocio</h2><p>Si no quieres que se grabe en tus instalaciones, dínoslo y bloqueamos la misión. Los creadores deben parar si el personal se lo pide.</p>
+      <h2>5. Transparencia</h2><p>No aceptamos pagos por vídeos positivos. Si en el futuro hay opciones de pago (misión destacada), se mostrarán como "Patrocinado".</p>`]
+      : ['Terms for businesses', `<p>${upd}</p>
+      <h2>1. Claiming your page</h2><p>Any business can claim its page for free. We verify you are in charge by phone or an email at the business domain. Once verified you get the "Verified business" badge.</p>
+      <h2>2. What you can do</h2><ul><li>Fix details (hours, website, phone, amenities).</li><li>Ask us to feature one of the existing videos.</li><li>Reply to videos as the owner.</li></ul>
+      <h2>3. Videos of your business</h2><p>Videos are filmed by GPS-verified travelers in public areas or their own room. You cannot delete a video because you dislike it, but you can request removal if it shows people without consent, personal data, private areas or false information: <b>we review and, where appropriate, remove it within 24 hours</b> (<a href="mailto:hola@linkveo.com?subject=Video%20removal">hola@linkveo.com</a>, or the ⚑ button on the video).</p>
+      <h2>4. Filming at your venue</h2><p>If you do not want filming on your premises, tell us and we block the mission. Creators must stop if staff ask.</p>
+      <h2>5. Transparency</h2><p>We never accept payment for positive videos. Any future paid option (featured mission) will be labelled "Sponsored".</p>`],
+  };
+  const [h, body] = P[kind];
+  setView(`<div class="wrap page prose"><h1 style="font-size:38px;margin-bottom:16px">${h}</h1>${body}<p class="muted" style="margin-top:26px">${[['privacidad', es ? 'Privacidad' : 'Privacy'], ['cookies', 'Cookies'], ['como-ganamos', es ? 'Cómo ganamos dinero' : 'How we make money'], ['condiciones', es ? 'Condiciones para creadores' : 'Creator terms'], ['negocios/condiciones', es ? 'Condiciones para negocios' : 'Business terms']].filter(([k]) => k !== kind).map(([k, l]) => `<a href="/${k}" data-nav>${l}</a>`).join(' · ')}</p></div>${footer()}`, '');
+  document.title = h + ' · Linkveo';
+}
+
 // ---------- moderation ----------
 async function renderMod(){
   setView(`<div class="wrap page"><h1 style="font-size:36px">${t('modH')}</h1><div id="mod"><p class="muted">…</p></div></div>`, '');
@@ -1968,6 +2027,7 @@ async function route(){ setTimeout(cmpPill, 0);
   if (p === '/viajeros' || p === '/explorar-hoteles') return renderTravel();
   if (p === '/negocios') return renderBiz();
   if (p === '/condiciones') return renderTerms();
+  if (p === '/privacidad' || p === '/cookies' || p === '/como-ganamos' || p === '/negocios/condiciones') return renderLegal(p.slice(1));
   if (p === '/moderar') return renderMod();
   if (p === '/guardados') return renderSaved();
   if (p === '/comparar') return renderCompare();

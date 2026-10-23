@@ -30,7 +30,7 @@ const SEO_CATS = { hoteles: "hotel", museos: "museum", "que-ver": "sight", resta
 const LV_CJ = { pid: "101900924", aid: "17288959" }; // CJ · Booking.com hoteles
 // Categorías de sitios (OpenStreetMap) y con quién se monetiza cada una. Cambiar aquí al aprobar nuevos afiliados.
 const CATS = {
-  hotel: { q: [["tourism", "hotel|hostel|guest_house|motel|apartment"]] },
+  hotel: { q: [["tourism", "hotel|hostel|guest_house|motel|apartment|chalet|camp_site|alpine_hut"]] },
   museum: { q: [["tourism", "museum|gallery"]] },
   sight: { q: [["tourism", "attraction|zoo|aquarium|theme_park|viewpoint"], ["leisure", "water_park"]] },
   food: { q: [["amenity", "restaurant"]] },
@@ -105,11 +105,20 @@ const ALLQ = Object.values(CATS).flatMap((c) => c.q);
 function hotelRow(e) {
   const t = e.tags || {};
   if (!t.name) return null;
+  // cerrados o abandonados fuera (v10.4)
+  if (/^(yes|closed)$/.test(t.disused || t.abandoned || "") || /^closed$/i.test(t.opening_hours || "") || t["end_date"]) return null;
   const cat = catOf(t); if (!cat) return null;
   const lat = e.lat != null ? e.lat : e.center && e.center.lat, lng = e.lon != null ? e.lon : e.center && e.center.lon;
   if (lat == null || lng == null) return null;
-  return { id: e.type[0] + e.id, cat, name: String(t.name).slice(0, 120), lat, lng, kind: t.tourism || t.amenity || t.leisure || t.shop || "hotel", stars: parseFloat(t.stars) || null,
+  return { id: e.type[0] + e.id, cat, name: niceName(t.name).slice(0, 120), lat, lng, kind: t.tourism || t.amenity || t.leisure || t.shop || "hotel", stars: parseFloat(t.stars) || null,
     city: (t["addr:city"] || t["addr:town"] || t["addr:village"] || "").slice(0, 80), country: (t["addr:country"] || "").slice(0, 3), web: osmWeb(t).slice(0, 200), ex: osmEx(t) };
+}
+// Nombres en MAYÚSCULAS de OSM -> "Hotel Sol Y Mar" (respeta siglas cortas como NH, AC)
+function niceName(n) {
+  n = String(n).replace(/\s+/g, " ").trim();
+  const letters = n.replace(/[^A-Za-zÀ-ÿ]/g, "");
+  if (letters.length > 5 && letters === letters.toUpperCase()) n = n.toLowerCase().replace(/(^|[\s\-'(\/])(\p{L})/gu, (m, a, b) => a + b.toUpperCase()).replace(/\b(Nh|Ac|Me|B&b)\b/g, (x) => x.toUpperCase());
+  return n;
 }
 // Web oficial del sitio: website > url > redes; si no, su página de Wikipedia
 function osmWeb(t) {
