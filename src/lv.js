@@ -429,6 +429,13 @@ async function lvApi(req, env, url, ctx) {
     return out({ ok: true });
   }
 
+  // "Quiero verlo por dentro": un viajero pide vídeo de un sitio -> sube a muy buscado (puntos x3 para quien lo grabe)
+  const wm = p.match(/^\/api\/lv\/want\/([nwr]\d{1,14})$/);
+  if (wm && req.method === "POST") {
+    const k = "lvw:" + wm[1] + ":" + id.device;
+    if (!(await usedKey(env, today(), k))) { await bumpKey(env, today(), k, 1); await env.DB.prepare("UPDATE lv_hotels SET views = COALESCE(views, 0) + ? WHERE id = ?").bind(HOT, wm[1]).run(); }
+    return out({ ok: true });
+  }
   if (p === "/api/lv/lead" && req.method === "POST") {
     const b = await req.json().catch(() => ({}));
     const email = okEmail(b.email);
