@@ -85,10 +85,10 @@ function haversine(a, b, c, d) {
 const tileOf = (lat, lng) => Math.floor(lat * 10) + "_" + Math.floor(lng * 10);
 
 // Pregunta a todos los espejos de Overpass a la vez y se queda con la primera respuesta buena
-async function overpass(q, diag) {
+async function overpass(q, diag, ms = 28000) {
   const one = async (u) => {
     const t0 = Date.now();
-    const r = await fetch(u, { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded", "user-agent": UA, accept: "application/json" }, body: "data=" + encodeURIComponent(q), signal: AbortSignal.timeout(28000) });
+    const r = await fetch(u, { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded", "user-agent": UA, accept: "application/json" }, body: "data=" + encodeURIComponent(q), signal: AbortSignal.timeout(ms) });
     if (!r.ok) throw new Error(u.split("/")[2] + " " + r.status + " " + (Date.now() - t0) + "ms");
     const j = await r.json();
     if (!j || !j.elements) throw new Error(u.split("/")[2] + " badjson");
@@ -457,8 +457,8 @@ async function lvApi(req, env, url, ctx) {
     const info = url.searchParams.get("force") ? { bb: b } : await missingTiles(env, ...b);
     if (info.tooBig) return out({ error: "too_big" }, 400);
     if (!info.bb) return out({ ok: true, cached: true });
-    try { const j = await overpass(osmQuery(info.bb)); return out({ ok: true, n: await storeHotels(env, j.elements, info.bb, "s") }); }
-    catch (e) { return out({ ok: false, err: String(e.message || e).slice(0, 300) }); }
+    try { const j = await overpass(osmQuery(info.bb), null, 60000); return out({ ok: true, n: await storeHotels(env, j.elements, info.bb, "s") }); }
+    catch (e) { const ph = await photon(info.bb).catch(() => []); const n = ph.length ? await storeHotelsOnly(env, ph) : 0; return out({ ok: false, photon: n, err: String(e.message || e).slice(0, 120) }); }
   }
   if (p === "/api/lv/admin/osm") {
     const t0 = Date.now();
