@@ -75,3 +75,10 @@ CREATE TABLE IF NOT EXISTS lv_creators (user_id TEXT PRIMARY KEY, adult INTEGER 
 CREATE TABLE IF NOT EXISTS lv_bookings (id INTEGER PRIMARY KEY AUTOINCREMENT, video_id TEXT NOT NULL, amount REAL, currency TEXT, created_at TEXT, note TEXT);
 CREATE TABLE IF NOT EXISTS lv_leads (id INTEGER PRIMARY KEY AUTOINCREMENT, created_at TEXT, name TEXT, email TEXT, hotel TEXT, city TEXT, msg TEXT);
 ALTER TABLE lv_hotels ADD COLUMN src TEXT DEFAULT 's';
+-- v8.2: hoteles muy buscados, me gusta, duplicados
+ALTER TABLE lv_hotels ADD COLUMN views INTEGER DEFAULT 0;
+ALTER TABLE lv_videos ADD COLUMN sha TEXT;
+ALTER TABLE lv_videos ADD COLUMN hot INTEGER DEFAULT 0;
+ALTER TABLE lv_videos ADD COLUMN likes INTEGER DEFAULT 0;
+CREATE INDEX IF NOT EXISTS idx_lvv_sha ON lv_videos(sha);
+CREATE TABLE IF NOT EXISTS lv_likes (video_id TEXT NOT NULL, device TEXT NOT NULL, created_at TEXT, PRIMARY KEY (video_id, device));

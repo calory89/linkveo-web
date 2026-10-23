@@ -23,7 +23,7 @@
 // ===================================================================
 
 const LV_HTML = __LV_HTML__;
-const LV_PATHS = /^\/(?:$|mapa\/?$|explorar-hoteles\/?$|viajeros\/?$|negocios\/?$|creadores\/?$|panel\/?$|moderar\/?$|condiciones\/?$|hotel\/[nwr]\d{1,14}\/?$|grabar\/[nwr]\d{1,14}\/?$|c\/[A-Za-z0-9_.]{3,20}\/?$|v\/[A-Za-z0-9]{8,14}\/?$)/;
+const LV_PATHS = /^\/(?:$|guardados\/?$|siguiendo\/?$|mapa\/?$|explorar-hoteles\/?$|viajeros\/?$|negocios\/?$|creadores\/?$|panel\/?$|moderar\/?$|condiciones\/?$|hotel\/[nwr]\d{1,14}\/?$|grabar\/[nwr]\d{1,14}\/?$|c\/[A-Za-z0-9_.]{3,20}\/?$|v\/[A-Za-z0-9]{8,14}\/?$)/;
 const LV_CJ = { pid: "101900924", aid: "17288959" }; // CJ · Booking.com hoteles
 const LV_MAX_DIST = 150;      // metros al hotel para que cuente
 const LV_MAX_BYTES = 95e6;    // ~60 s a 2,5 Mbps cabe de sobra
@@ -140,13 +140,15 @@ async function hotelById(env, hid) {
   return env.DB.prepare("SELECT * FROM lv_hotels WHERE id = ?").bind(hid).first();
 }
 
-const VCOLS = "v.id, v.hotel_id, v.r2_key, v.thumb_key, v.dur, v.zones, v.created_at, v.views, v.clicks, v.bookings, v.verified, v.first, v.dist, u.handle, u.name";
+const VCOLS = "v.id, v.hotel_id, v.r2_key, v.thumb_key, v.dur, v.zones, v.created_at, v.views, v.clicks, v.bookings, v.verified, v.first, v.dist, v.likes, u.handle, u.name";
 function pubVideo(v) {
   return { id: v.id, hotel: v.hotel_id, src: "/media/" + v.r2_key, thumb: v.thumb_key ? "/media/" + v.thumb_key : null, dur: v.dur, zones: (v.zones || "").split(",").filter(Boolean),
-    at: v.created_at, views: v.views || 0, clicks: v.clicks || 0, verified: !!v.verified, first: !!v.first, by: { handle: v.handle, name: v.name || v.handle },
+    at: v.created_at, views: v.views || 0, clicks: v.clicks || 0, verified: !!v.verified, first: !!v.first, likes: v.likes || 0, by: { handle: v.handle, name: v.name || v.handle },
     hotel_name: v.hname, city: v.hcity, lat: v.hlat, lng: v.hlng };
 }
-const POINTS = "(10 + 10 * v.first + v.views / 20 + 3 * v.clicks + 50 * v.bookings)";
+const POINTS = "(10 + 10 * v.first + 10 * COALESCE(v.hot, 0) + v.views / 20 + 3 * v.clicks + 50 * v.bookings + 2 * COALESCE(v.likes, 0))";
+const REF_PTS = "25 * (SELECT COUNT(*) FROM users r WHERE r.ref_by = u.id AND EXISTS (SELECT 1 FROM lv_videos x WHERE x.user_id = r.id AND x.status = 'live'))";
+const HOT = 3; // vistas de ficha para que un hotel sin vídeo sea "muy buscado"
 
 async function lvApi(req, env, url, ctx) {
   const p = url.pathname;
@@ -191,7 +193,7 @@ async function lvApi(req, env, url, ctx) {
         if (ctx) ctx.waitUntil(full.catch((err) => logFail(env, "osm", info.bb.join(","), String(err.message || err).slice(0, 300), null)));
       }
     }
-    const rows = (await env.DB.prepare(`SELECT h.id, h.name, h.lat, h.lng, h.kind, h.stars, h.city, (SELECT COUNT(*) FROM lv_videos v WHERE v.hotel_id = h.id AND v.status = 'live') nv
+    const rows = (await env.DB.prepare(`SELECT h.id, h.name, h.lat, h.lng, h.kind, h.stars, h.city, COALESCE(h.views, 0) hv, (SELECT COUNT(*) FROM lv_videos v WHERE v.hotel_id = h.id AND v.status = 'live') nv
       FROM lv_hotels h WHERE h.lat BETWEEN ? AND ? AND h.lng BETWEEN ? AND ? LIMIT 4000`).bind(s, n, w, e).all()).results || [];
     return out({ hotels: rows, ...(partial ? { partial: true } : {}) });
   }
@@ -212,8 +214,9 @@ async function lvApi(req, env, url, ctx) {
   if (hm) {
     const h = await hotelById(env, hm[1]);
     if (!h) return out({ error: "not_found" }, 404);
+    if (ctx) ctx.waitUntil((async () => { const k = "lvh:" + h.id + ":" + id.device; if (await usedKey(env, today(), k)) return; await bumpKey(env, today(), k, 1); await env.DB.prepare("UPDATE lv_hotels SET views = COALESCE(views, 0) + 1 WHERE id = ?").bind(h.id).run(); })().catch(() => {}));
     const vids = (await env.DB.prepare(`SELECT ${VCOLS} FROM lv_videos v JOIN users u ON u.id = v.user_id WHERE v.hotel_id = ? AND v.status = 'live' ORDER BY (v.bookings * 50 + v.clicks * 3 + v.views / 20) DESC, v.created_at DESC LIMIT 60`).bind(h.id).all()).results || [];
-    return out({ hotel: { id: h.id, name: h.name, lat: h.lat, lng: h.lng, kind: h.kind, stars: h.stars, city: h.city, country: h.country, web: h.web, book: lvBooking(h.name, h.city, "lv_h_" + h.id) }, videos: vids.map(pubVideo) });
+    return out({ hotel: { id: h.id, name: h.name, lat: h.lat, lng: h.lng, kind: h.kind, stars: h.stars, city: h.city, country: h.country, web: h.web, hot: (h.views || 0) >= HOT, book: lvBooking(h.name, h.city, "lv_h_" + h.id) }, videos: vids.map(pubVideo) });
   }
 
   const sv = p.match(/^\/api\/lv\/video\/([A-Za-z0-9]{8,14})$/);
@@ -236,6 +239,18 @@ async function lvApi(req, env, url, ctx) {
     return out({ results: res });
   }
 
+  if (p === "/api/lv/feed" && url.searchParams.get("following")) {
+    if (!me) return out({ videos: [] });
+    const rows = (await env.DB.prepare(`SELECT ${VCOLS}, h.name hname, h.city hcity, h.lat hlat, h.lng hlng FROM lv_videos v JOIN users u ON u.id = v.user_id JOIN lv_hotels h ON h.id = v.hotel_id
+      WHERE v.status = 'live' AND v.user_id IN (SELECT followee FROM follows WHERE follower = ?) ORDER BY v.created_at DESC LIMIT 40`).bind(me.id).all()).results || [];
+    return out({ videos: rows.map(pubVideo) });
+  }
+
+  if (p === "/api/lv/cities") {
+    const rows = (await env.DB.prepare("SELECT h.city, COUNT(*) n FROM lv_videos v JOIN lv_hotels h ON h.id = v.hotel_id WHERE v.status = 'live' AND h.city != '' GROUP BY h.city ORDER BY n DESC LIMIT 30").all()).results || [];
+    return out({ cities: rows }, 200, { "cache-control": "public, max-age=120" });
+  }
+
   if (p === "/api/lv/feed") {
     const city = url.searchParams.get("city");
     const rows = (await env.DB.prepare(`SELECT ${VCOLS}, h.name hname, h.city hcity, h.lat hlat, h.lng hlng FROM lv_videos v JOIN users u ON u.id = v.user_id JOIN lv_hotels h ON h.id = v.hotel_id
@@ -245,8 +260,9 @@ async function lvApi(req, env, url, ctx) {
 
   if (p === "/api/lv/top") {
     const since = url.searchParams.get("scope") === "week" ? new Date(Date.now() - 7 * 86400e3).toISOString() : "0";
-    const rows = (await env.DB.prepare(`SELECT u.handle, u.name, COUNT(v.id) videos, SUM(v.views) views, SUM(v.bookings) bookings, CAST(SUM(${POINTS}) AS INTEGER) points
-      FROM lv_videos v JOIN users u ON u.id = v.user_id WHERE v.status = 'live' AND v.created_at > ? GROUP BY u.id ORDER BY points DESC LIMIT 100`).bind(since).all()).results || [];
+    const city = url.searchParams.get("city");
+    const rows = (await env.DB.prepare(`SELECT u.handle, u.name, COUNT(v.id) videos, SUM(v.views) views, SUM(v.bookings) bookings, CAST(SUM(${POINTS}) AS INTEGER) + ${city ? "0" : REF_PTS} points
+      FROM lv_videos v JOIN users u ON u.id = v.user_id ${city ? "JOIN lv_hotels h ON h.id = v.hotel_id" : ""} WHERE v.status = 'live' AND v.created_at > ? ${city ? "AND h.city = ?" : ""} GROUP BY u.id ORDER BY points DESC LIMIT 100`).bind(since, ...(city ? [city] : [])).all()).results || [];
     return out({ creators: rows }, 200, { "cache-control": "public, max-age=60" });
   }
 
@@ -256,8 +272,10 @@ async function lvApi(req, env, url, ctx) {
     if (!u) return out({ error: "not_found" }, 404);
     const rows = (await env.DB.prepare(`SELECT ${VCOLS}, h.name hname, h.city hcity, h.lat hlat, h.lng hlng FROM lv_videos v JOIN users u ON u.id = v.user_id JOIN lv_hotels h ON h.id = v.hotel_id
       WHERE v.user_id = ? AND v.status = 'live' ORDER BY v.created_at DESC LIMIT 100`).bind(u.id).all()).results || [];
-    const pts = await env.DB.prepare(`SELECT CAST(COALESCE(SUM(${POINTS}),0) AS INTEGER) points, COALESCE(SUM(v.views),0) views FROM lv_videos v WHERE v.user_id = ? AND v.status = 'live'`).bind(u.id).first();
-    return out({ user: { handle: u.handle, name: u.name || u.handle, since: u.created_at, points: pts.points, views: pts.views }, videos: rows.map(pubVideo) });
+    const pts = await env.DB.prepare(`SELECT CAST(COALESCE(SUM(${POINTS}),0) AS INTEGER) points, COALESCE(SUM(v.views),0) views, COALESCE(SUM(v.first),0) firsts FROM lv_videos v WHERE v.user_id = ? AND v.status = 'live'`).bind(u.id).first();
+    const fol = await env.DB.prepare("SELECT (SELECT COUNT(*) FROM follows WHERE followee = ?) followers, (SELECT COUNT(*) FROM follows WHERE followee = ? AND follower = ?) me").bind(u.id, u.id, me ? me.id : "").first();
+    const cities = new Set(rows.map((r) => r.hcity).filter(Boolean)).size;
+    return out({ user: { handle: u.handle, name: u.name || u.handle, since: u.created_at, points: pts.points, views: pts.views, firsts: pts.firsts, cities, followers: fol.followers, following: !!fol.me, own: !!(me && me.id === u.id) }, videos: rows.map(pubVideo) });
   }
 
   const vm = p.match(/^\/api\/lv\/view\/([A-Za-z0-9]{8,14})$/);
@@ -267,6 +285,22 @@ async function lvApi(req, env, url, ctx) {
       await bumpKey(env, today(), k, 1);
       await env.DB.prepare("UPDATE lv_videos SET views = views + 1 WHERE id = ?").bind(vm[1]).run();
     }
+    return out({ ok: true });
+  }
+
+  const lk = p.match(/^\/api\/lv\/like\/([A-Za-z0-9]{8,14})$/);
+  if (lk && req.method === "POST") {
+    const b = await req.json().catch(() => ({}));
+    if (b.on === false) { const r = await env.DB.prepare("DELETE FROM lv_likes WHERE video_id = ? AND device = ?").bind(lk[1], id.device).run(); if (r.meta.changes) await env.DB.prepare("UPDATE lv_videos SET likes = MAX(0, COALESCE(likes, 0) - 1) WHERE id = ?").bind(lk[1]).run(); }
+    else { const r = await env.DB.prepare("INSERT OR IGNORE INTO lv_likes (video_id, device, created_at) VALUES (?, ?, ?)").bind(lk[1], id.device, new Date().toISOString()).run(); if (r.meta.changes) await env.DB.prepare("UPDATE lv_videos SET likes = COALESCE(likes, 0) + 1 WHERE id = ?").bind(lk[1]).run(); }
+    const v = await env.DB.prepare("SELECT likes FROM lv_videos WHERE id = ?").bind(lk[1]).first();
+    return out({ ok: true, likes: v ? v.likes || 0 : 0 });
+  }
+
+  if (p === "/api/lv/ev" && req.method === "POST") {
+    const b = await req.json().catch(() => ({}));
+    const ev = String(b.ev || "").replace(/[^a-z_]/g, "").slice(0, 24);
+    if (ev) await env.DB.prepare("INSERT OR IGNORE INTO events (day, device, ev) VALUES (?, ?, ?)").bind(today(), id.device, "lv_" + ev).run().catch(() => {});
     return out({ ok: true });
   }
 
@@ -289,7 +323,8 @@ async function lvApi(req, env, url, ctx) {
       WHERE v.status IN ('live', 'review', 'hidden') ORDER BY (v.status = 'review') DESC, v.created_at DESC LIMIT 300`).all()).results || [];
     const leads = (await env.DB.prepare("SELECT * FROM lv_leads ORDER BY id DESC LIMIT 50").all()).results || [];
     const bk = (await env.DB.prepare("SELECT * FROM lv_bookings ORDER BY id DESC LIMIT 50").all()).results || [];
-    return out({ videos: rows.map((r) => ({ ...pubVideo(r), status: r.status, acc: r.acc, bytes: r.bytes })), leads, bookings: bk });
+    const funnel = (await env.DB.prepare("SELECT ev, COUNT(*) n FROM events WHERE ev LIKE 'lv_%' AND day >= ? GROUP BY ev ORDER BY n DESC").bind(new Date(Date.now() - 7 * 86400e3).toISOString().slice(0, 10)).all()).results || [];
+    return out({ videos: rows.map((r) => ({ ...pubVideo(r), status: r.status, acc: r.acc, bytes: r.bytes })), leads, bookings: bk, funnel });
   }
   if (p === "/api/lv/admin/seed") { // precarga una zona completa: ?bbox=s,w,n,e (máx. 0,4° x 0,4°)
     const b = (url.searchParams.get("bbox") || "").split(",").map(Number);
@@ -360,13 +395,17 @@ async function lvApi(req, env, url, ctx) {
     if ((await usedKey(env, today(), "up:" + me.id)) >= 25 && !admin) return out({ error: "too_many" }, 429);
     const ct = (req.headers.get("content-type") || "").split(";")[0];
     if (!/^video\/(mp4|webm|quicktime)$/.test(ct)) return out({ error: "type" }, 415);
+    const sha = String(q.get("sha") || "").replace(/[^a-f0-9]/g, "").slice(0, 64);
+    if (sha && await env.DB.prepare("SELECT 1 FROM lv_videos WHERE sha = ? AND status != 'deleted'").bind(sha).first()) return out({ error: "dup" }, 409);
+    if (!admin && (await env.DB.prepare("SELECT COUNT(*) n FROM lv_videos WHERE user_id = ? AND hotel_id = ? AND status = 'live'").bind(me.id, hid).first()).n >= 3) return out({ error: "hotel_limit" }, 429);
     const vid = randomId(10), ext = ct === "video/webm" ? "webm" : ct === "video/quicktime" ? "mov" : "mp4";
     const key = `v/${hid}/${vid}.${ext}`;
     await env.VIDEOS.put(key, req.body, { httpMetadata: { contentType: ct, cacheControl: "public, max-age=31536000, immutable" } });
     const first = (await env.DB.prepare("SELECT 1 FROM lv_videos WHERE hotel_id = ? AND status = 'live' LIMIT 1").bind(hid).first()) ? 0 : 1;
     const zones = String(q.get("zones") || "").split(",").filter((z) => /^[a-z]{2,12}$/.test(z)).slice(0, 8).join(",");
-    await env.DB.prepare("INSERT INTO lv_videos (id, user_id, hotel_id, r2_key, mime, bytes, dur, lat, lng, acc, dist, rec_at, created_at, zones, status, verified, first, views, clicks, bookings) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,0,0,0)")
-      .bind(vid, me.id, hid, key, ct, len, Number(q.get("dur")) || null, lat || null, lng || null, acc, Math.round(dist), rec ? new Date(rec).toISOString() : null, new Date().toISOString(), zones, "live", verified ? 1 : 0, first).run();
+    const hot = first && (h.views || 0) >= HOT ? 1 : 0;
+    await env.DB.prepare("INSERT INTO lv_videos (id, user_id, hotel_id, r2_key, mime, bytes, dur, lat, lng, acc, dist, rec_at, created_at, zones, status, verified, first, views, clicks, bookings, sha, hot, likes) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,0,0,0,?,?,0)")
+      .bind(vid, me.id, hid, key, ct, len, Number(q.get("dur")) || null, lat || null, lng || null, acc, Math.round(dist), rec ? new Date(rec).toISOString() : null, new Date().toISOString(), zones, "live", verified ? 1 : 0, first, sha || null, hot).run();
     await bumpKey(env, today(), "up:" + me.id, 1);
     if (h.src === "c") ctx.waitUntil((async () => { // hotel traído por el navegador: se confirma con OpenStreetMap
       const type = { n: "node", w: "way", r: "relation" }[hid[0]];
@@ -376,7 +415,7 @@ async function lvApi(req, env, url, ctx) {
       if (row && haversine(row.lat, row.lng, h.lat, h.lng) < 100) await insHotel(env, row, tileOf(row.lat, row.lng), new Date().toISOString()).run();
       else await env.DB.prepare("UPDATE lv_videos SET status = 'review' WHERE id = ?").bind(vid).run();
     })().catch(() => {}));
-    return out({ ok: true, id: vid, first: !!first, verified, dist: Math.round(dist), url: "https://linkveo.com/v/" + vid });
+    return out({ ok: true, id: vid, first: !!first, hot: !!hot, verified, dist: Math.round(dist), url: "https://linkveo.com/v/" + vid });
   }
 
   const tm2 = p.match(/^\/api\/lv\/thumb\/([A-Za-z0-9]{8,14})$/);
@@ -401,6 +440,13 @@ async function lvApi(req, env, url, ctx) {
     tot.earned = Math.round(tot.earned * 100) / 100;
     const rank = await env.DB.prepare(`SELECT COUNT(*) + 1 n FROM (SELECT v.user_id, SUM(${POINTS}) pts FROM lv_videos v WHERE v.status = 'live' GROUP BY v.user_id) t WHERE t.pts > ?`).bind(tot.points).first();
     const cr = await env.DB.prepare("SELECT adult, payout, agreed_at FROM lv_creators WHERE user_id = ?").bind(me.id).first();
+    const refs = await env.DB.prepare("SELECT COUNT(*) n, SUM(CASE WHEN EXISTS (SELECT 1 FROM lv_videos x WHERE x.user_id = r.id AND x.status = 'live') THEN 1 ELSE 0 END) active FROM users r WHERE r.ref_by = ?").bind(me.id).first();
+    tot.points += 25 * (refs.active || 0);
+    const days = [...new Set(vids.map((v) => String(v.at).slice(0, 10)))].sort().reverse();
+    const daySet = new Set(days), dayStr = (n) => new Date(Date.now() - n * 86400e3).toISOString().slice(0, 10);
+    let streak = 0, off = daySet.has(dayStr(0)) ? 0 : 1;
+    while (daySet.has(dayStr(off + streak))) streak++;
+    tot.streak = streak; tot.cities = new Set(vids.map((v) => v.city).filter(Boolean)).size; tot.firsts = vids.filter((v) => v.first).length; tot.refs = refs.n || 0; tot.refsActive = refs.active || 0;
     return out({ user: { ...pubUser(me), email: me.email || "", verified: !!me.email_verified }, creator: cr ? { adult: !!cr.adult, payout: cr.payout || "", agreed: !!cr.agreed_at } : null, totals: tot, rank: tot.videos ? rank.n : null, videos: vids, share: LV_SHARE });
   }
 
@@ -471,17 +517,20 @@ async function lvPage(req, env, url) {
     if (img) html = html.replace(/(<meta property="og:image" content=")[^"]*"/, `$1${img}"`).replace(/(<meta name="twitter:image" content=")[^"]*"/, `$1${img}"`);
   };
   const es = !/^en/i.test(req.headers.get("accept-language") || "es");
+  let ld = null;
   try {
     const vm = url.pathname.match(/^\/v\/([A-Za-z0-9]{8,14})/);
     const hm = url.pathname.match(/^\/hotel\/([nwr]\d{1,14})/);
     const cm = url.pathname.match(/^\/c\/([A-Za-z0-9_.]{3,20})/);
     if (vm) {
-      const v = await env.DB.prepare("SELECT v.thumb_key, h.name, h.city, u.handle FROM lv_videos v JOIN lv_hotels h ON h.id = v.hotel_id JOIN users u ON u.id = v.user_id WHERE v.id = ? AND v.status = 'live'").bind(vm[1]).first();
+      const v = await env.DB.prepare("SELECT v.thumb_key, v.r2_key, v.created_at, v.dur, h.name, h.city, u.handle FROM lv_videos v JOIN lv_hotels h ON h.id = v.hotel_id JOIN users u ON u.id = v.user_id WHERE v.id = ? AND v.status = 'live'").bind(vm[1]).first();
+      if (v) ld = { "@context": "https://schema.org", "@type": "VideoObject", name: `${v.name} por dentro`, description: `Vídeo real grabado en ${v.name}${v.city ? ", " + v.city : ""} por @${v.handle}.`, thumbnailUrl: v.thumb_key ? "https://linkveo.com/media/" + v.thumb_key : "https://linkveo.com/og-videos.png", uploadDate: v.created_at, contentUrl: "https://linkveo.com/media/" + v.r2_key, embedUrl: "https://linkveo.com/e/" + vm[1], ...(v.dur ? { duration: "PT" + Math.round(v.dur) + "S" } : {}) };
       if (v) set(es ? `${v.name} por dentro · vídeo real · Linkveo` : `${v.name} inside · real video · Linkveo`,
         es ? `Mira ${v.name}${v.city ? " (" + v.city + ")" : ""} por dentro, grabado por @${v.handle} en el sitio. Sin fotos retocadas.` : `See ${v.name}${v.city ? " (" + v.city + ")" : ""} inside, filmed on site by @${v.handle}. No retouched photos.`,
         v.thumb_key ? "https://linkveo.com/media/" + v.thumb_key : null, "https://linkveo.com/v/" + vm[1]);
     } else if (hm) {
-      const h = await env.DB.prepare("SELECT name, city, (SELECT thumb_key FROM lv_videos v WHERE v.hotel_id = lv_hotels.id AND v.status = 'live' AND thumb_key IS NOT NULL ORDER BY views DESC LIMIT 1) t FROM lv_hotels WHERE id = ?").bind(hm[1]).first();
+      const h = await env.DB.prepare("SELECT name, city, lat, lng, (SELECT thumb_key FROM lv_videos v WHERE v.hotel_id = lv_hotels.id AND v.status = 'live' AND thumb_key IS NOT NULL ORDER BY views DESC LIMIT 1) t FROM lv_hotels WHERE id = ?").bind(hm[1]).first();
+      if (h) ld = { "@context": "https://schema.org", "@type": "Hotel", name: h.name, ...(h.city ? { address: { "@type": "PostalAddress", addressLocality: h.city } } : {}), geo: { "@type": "GeoCoordinates", latitude: h.lat, longitude: h.lng }, url: "https://linkveo.com/hotel/" + hm[1] };
       if (h) set(es ? `${h.name}${h.city ? ", " + h.city : ""}: vídeos reales por dentro · Linkveo` : `${h.name}${h.city ? ", " + h.city : ""}: real videos inside · Linkveo`,
         es ? `Vídeos de ${h.name} grabados en el sitio por viajeros: habitaciones, baños, vistas y zonas comunes. Míralo antes de reservar.` : `Videos of ${h.name} filmed on site by travelers: rooms, bathrooms, views and common areas. See it before you book.`,
         h.t ? "https://linkveo.com/media/" + h.t : null, "https://linkveo.com/hotel/" + hm[1]);
@@ -493,5 +542,50 @@ async function lvPage(req, env, url) {
       html = html.replace(/(<link rel="canonical" href=")[^"]*"/, `$1https://linkveo.com${url.pathname.replace(/\/$/, "")}"`);
     }
   } catch {}
+  if (ld) html = html.replace("</head>", `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script></head>`);
   return page(req, html);
+}
+
+// Sitemap de vídeos (Google Vídeos)
+async function lvVideoSitemap(env) {
+  const rows = (await env.DB.prepare("SELECT v.id, v.r2_key, v.thumb_key, v.created_at, v.dur, h.name, h.city, u.handle FROM lv_videos v JOIN lv_hotels h ON h.id = v.hotel_id JOIN users u ON u.id = v.user_id WHERE v.status = 'live' AND v.thumb_key IS NOT NULL ORDER BY v.created_at DESC LIMIT 20000").all()).results || [];
+  const x = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const body = rows.map((r) => `<url><loc>https://linkveo.com/v/${r.id}</loc><video:video><video:thumbnail_loc>https://linkveo.com/media/${x(r.thumb_key)}</video:thumbnail_loc><video:title>${x(r.name)} por dentro</video:title><video:description>${x(`Vídeo real de ${r.name}${r.city ? ", " + r.city : ""} grabado por @${r.handle}`)}</video:description><video:content_loc>https://linkveo.com/media/${x(r.r2_key)}</video:content_loc>${r.dur ? `<video:duration>${Math.round(r.dur)}</video:duration>` : ""}<video:publication_date>${r.created_at}</video:publication_date></video:video></url>`).join("");
+  return new Response(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">${body}</urlset>`, { headers: { "content-type": "application/xml", "cache-control": "public, max-age=3600" } });
+}
+
+// Vídeo para insertar en otras webs (/e/:id)
+async function lvEmbed(env, vid) {
+  const v = await env.DB.prepare("SELECT v.id, v.r2_key, v.thumb_key, h.name, h.city, u.handle FROM lv_videos v JOIN lv_hotels h ON h.id = v.hotel_id JOIN users u ON u.id = v.user_id WHERE v.id = ? AND v.status = 'live'").bind(vid).first();
+  if (!v) return new Response("Not found", { status: 404 });
+  const e = escAttr;
+  return new Response(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${e(v.name)} · Linkveo</title>
+<style>html,body{margin:0;height:100%;background:#000;font:600 14px Inter,system-ui,sans-serif;color:#fff}video{width:100%;height:100%;object-fit:cover}.b{position:absolute;left:0;right:0;bottom:0;padding:14px;background:linear-gradient(transparent,rgba(0,0,0,.8));display:flex;gap:8px;align-items:center}.b span{flex:1;min-width:0}.b small{display:block;opacity:.75;font-weight:500}a{background:#d4ff3a;color:#0b0b0c;text-decoration:none;font-weight:800;border-radius:10px;padding:10px 12px;white-space:nowrap}</style></head>
+<body><video src="/media/${e(v.r2_key)}" ${v.thumb_key ? `poster="/media/${e(v.thumb_key)}"` : ""} playsinline muted autoplay loop controls></video><div class="b"><span>${e(v.name)}<small>${e(v.city || "")} · @${e(v.handle)} · linkveo</small></span><a href="https://linkveo.com/go/${v.id}" target="_blank" rel="sponsored noopener">Reservar</a></div></body></html>`,
+    { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=600" } });
+}
+
+// Email semanal a los creadores (lunes por la mañana, cron del Worker)
+async function lvWeekly(env) {
+  const rows = (await env.DB.prepare(`SELECT u.id, u.email, u.name, u.handle, u.lang, COUNT(v.id) videos, SUM(v.views) views, SUM(v.clicks) clicks, SUM(v.bookings) bookings, CAST(SUM(${POINTS}) AS INTEGER) points
+    FROM lv_videos v JOIN users u ON u.id = v.user_id WHERE v.status = 'live' AND u.email IS NOT NULL AND u.email_verified = 1 GROUP BY u.id ORDER BY points DESC LIMIT 2000`).all()).results || [];
+  let sent = 0;
+  for (let i = 0; i < rows.length; i++) {
+    const r = rows[i], es = (r.lang || "es") !== "en", n = escAttr(r.name || r.handle);
+    const k = "lvweek:" + r.id;
+    if (await usedKey(env, today(), k)) continue;
+    const subject = es ? `Tu semana en Linkveo: ${r.views || 0} vistas · puesto #${i + 1}` : `Your Linkveo week: ${r.views || 0} views · rank #${i + 1}`;
+    const cell = (v, l) => `<td style="padding:12px;border-radius:12px;background:#f3ffd0;text-align:center"><b style="font-size:22px;display:block">${v}</b><span style="font-size:12px;color:#55554f">${l}</span></td>`;
+    const html = `<!doctype html><html><body style="margin:0;background:#f7f7f4;font-family:Inter,Arial,sans-serif;color:#0b0b0c"><div style="max-width:520px;margin:0 auto;padding:28px 18px">
+<div style="font:800 22px Arial;margin-bottom:18px">● linkveo</div><div style="background:#fff;border:1px solid #e8e8e2;border-radius:18px;padding:24px">
+<h1 style="font:800 24px/1.2 Arial;margin:0 0 10px">${es ? "Hola" : "Hi"} ${n} 👋</h1><p style="color:#55554f;margin:0 0 18px">${es ? `Así van tus ${r.videos} vídeos. Estás en el puesto <b>#${i + 1}</b> del ranking.` : `Here is how your ${r.videos} videos are doing. You are <b>#${i + 1}</b> on the ranking.`}</p>
+<table style="width:100%;border-spacing:8px"><tr>${cell(r.views || 0, es ? "vistas" : "views")}${cell(r.clicks || 0, es ? "clics a reservar" : "booking clicks")}${cell(r.points || 0, es ? "puntos" : "points")}</tr></table>
+<p style="margin:18px 0"><a href="https://linkveo.com/mapa?near=1" style="display:inline-block;background:#0b0b0c;color:#fff;text-decoration:none;font-weight:700;padding:14px 20px;border-radius:12px">${es ? "Grabar otra misión →" : "Film another mission →"}</a></p>
+<p style="font-size:13px;color:#6b6b66;margin:0">${es ? "Consejo: el primer vídeo de un hotel da el doble de puntos, y los hoteles 🔥 muy buscados, el triple." : "Tip: the first video of a hotel gets double points, and 🔥 hot hotels triple."}</p></div>
+<p style="font-size:12px;color:#8a8a84;margin:16px 4px">Linkveo · <a href="https://linkveo.com/panel" style="color:#8a8a84">${es ? "Tu panel" : "Your dashboard"}</a></p></div></body></html>`;
+    const r2 = await fetch(EMAIL_URL, { method: "POST", headers: { "content-type": "application/json", "x-lv-secret": env.PROXY_SECRET || "" }, body: JSON.stringify({ to: r.email, name: r.name, subject, html, text: subject + "\nhttps://linkveo.com/panel", tag: "lv_weekly" }) }).catch(() => null);
+    if (r2 && r2.ok) { sent++; await bumpKey(env, today(), k, 1); }
+  }
+  await logFail(env, "lv_weekly", "cron", `sent ${sent} of ${rows.length}`, null).catch(() => {});
+  return sent;
 }

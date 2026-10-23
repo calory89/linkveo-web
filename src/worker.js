@@ -39,6 +39,9 @@ function costOf(model, u) {
 const MIN_INPUT = 200;
 
 export default {
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(lvWeekly(env));
+  },
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
     if (url.hostname.startsWith("www.")) {
@@ -56,9 +59,12 @@ export default {
       if (lvIsPath(url.pathname)) return await lvPage(req, env, url);
       if (url.pathname === "/youtube/") return Response.redirect("https://linkveo.com/youtube", 301);
       if (url.pathname === "/robots.txt") {
-        return text("User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /admin\nDisallow: /go/\nDisallow: /goh/\nDisallow: /panel\nDisallow: /moderar\nSitemap: https://linkveo.com/sitemap.xml\n");
+        return text("User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /admin\nDisallow: /go/\nDisallow: /goh/\nDisallow: /panel\nDisallow: /moderar\nSitemap: https://linkveo.com/sitemap.xml\nSitemap: https://linkveo.com/sitemap-videos.xml\n");
       }
       if (url.pathname === "/sitemap.xml") return sitemap(env);
+      if (url.pathname === "/sitemap-videos.xml") return lvVideoSitemap(env);
+      const ev = url.pathname.match(/^\/e\/([A-Za-z0-9]{8,14})$/);
+      if (ev) return lvEmbed(env, ev[1]);
       if (url.pathname === "/manifest.webmanifest") {
         return new Response(JSON.stringify({
           id: "/", name: "Linkveo", short_name: "Linkveo", start_url: "/mapa?src=app", display: "standalone", orientation: "portrait",
