@@ -28,7 +28,7 @@ const LV_CJ = { pid: "101900924", aid: "17288959" }; // CJ · Booking.com hotele
 const LV_MAX_DIST = 150;      // metros al hotel para que cuente
 const LV_MAX_BYTES = 95e6;    // ~60 s a 2,5 Mbps cabe de sobra
 const LV_SHARE = 0.02;        // comisión del creador: 2 % del importe de la reserva
-const OVERPASS = ["https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter", "https://maps.mail.ru/osm/tools/overpass/api/interpreter"];
+const OVERPASS = ["https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter", "https://lz4.overpass-api.de/api/interpreter", "https://z.overpass-api.de/api/interpreter", "https://maps.mail.ru/osm/tools/overpass/api/interpreter"];
 const UA = "linkveo.com (hola@linkveo.com)";
 
 function lvIsPath(p) { return LV_PATHS.test(p); }
@@ -48,15 +48,20 @@ function haversine(a, b, c, d) {
 const tileOf = (lat, lng) => Math.floor(lat * 10) + "_" + Math.floor(lng * 10);
 
 async function overpass(q) {
-  let last = "";
+  const errs = [];
   for (const u of OVERPASS) {
-    try {
-      const r = await fetch(u, { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded", "user-agent": UA }, body: "data=" + encodeURIComponent(q), signal: AbortSignal.timeout(25000) });
-      if (r.ok) return await r.json();
-      last = u + " " + r.status;
-    } catch (e) { last = u + " " + (e.message || e); }
+    for (const method of ["POST", "GET"]) {
+      try {
+        const r = method === "POST"
+          ? await fetch(u, { method, headers: { "content-type": "application/x-www-form-urlencoded", "user-agent": UA, accept: "application/json" }, body: "data=" + encodeURIComponent(q), signal: AbortSignal.timeout(20000) })
+          : await fetch(u + "?data=" + encodeURIComponent(q), { headers: { "user-agent": UA, accept: "application/json" }, signal: AbortSignal.timeout(20000) });
+        if (r.ok) { const j = await r.json().catch(() => null); if (j && j.elements) return j; errs.push(u + " " + method + " badjson"); continue; }
+        errs.push(u.split("/")[2] + " " + method + " " + r.status + " " + (await r.text().catch(() => "")).slice(0, 60).replace(/\s+/g, " "));
+        if (r.status === 400) break;
+      } catch (e) { errs.push(u.split("/")[2] + " " + method + " " + (e.message || e)); }
+    }
   }
-  throw new Error("overpass " + last);
+  throw new Error("overpass " + errs.join(" | "));
 }
 
 const KINDS = "hotel|hostel|guest_house|motel|apartment";
@@ -144,7 +149,7 @@ async function lvApi(req, env, url, ctx) {
     let [s, w, n, e] = b;
     s = Math.max(-85, s); n = Math.min(85, n); w = Math.max(-180, w); e = Math.min(180, e);
     let info = {};
-    try { info = await fillTiles(env, s, w, n, e); } catch (err) { info = { error: "osm" }; await logFail(env, "osm", `${s},${w},${n},${e}`, String(err.message || err).slice(0, 200), null).catch(() => {}); }
+    try { info = await fillTiles(env, s, w, n, e); } catch (err) { info = { error: "osm" }; await logFail(env, "osm", `${s},${w},${n},${e}`, String(err.message || err).slice(0, 900), null).catch(() => {}); }
     if (info.tooBig) return out({ hotels: [], zoom: true });
     const rows = (await env.DB.prepare(`SELECT h.id, h.name, h.lat, h.lng, h.kind, h.stars, h.city, (SELECT COUNT(*) FROM lv_videos v WHERE v.hotel_id = h.id AND v.status = 'live') nv
       FROM lv_hotels h WHERE h.lat BETWEEN ? AND ? AND h.lng BETWEEN ? AND ? LIMIT 4000`).bind(s, n, w, e).all()).results || [];
@@ -234,6 +239,11 @@ async function lvApi(req, env, url, ctx) {
     const leads = (await env.DB.prepare("SELECT * FROM lv_leads ORDER BY id DESC LIMIT 50").all()).results || [];
     const bk = (await env.DB.prepare("SELECT * FROM lv_bookings ORDER BY id DESC LIMIT 50").all()).results || [];
     return out({ videos: rows.map((r) => ({ ...pubVideo(r), status: r.status, acc: r.acc, bytes: r.bytes })), leads, bookings: bk });
+  }
+  if (p === "/api/lv/admin/osm") {
+    const t0 = Date.now();
+    try { const j = await overpass(`[out:json][timeout:20];node["tourism"="hotel"](36.715,-4.43,36.73,-4.41);out tags 5;`); return out({ ok: true, n: (j.elements || []).length, ms: Date.now() - t0 }); }
+    catch (e) { return out({ ok: false, err: String(e.message || e), ms: Date.now() - t0 }); }
   }
   if (p === "/api/lv/admin/video" && req.method === "POST") {
     const b = await req.json().catch(() => ({}));
