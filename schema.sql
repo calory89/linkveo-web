@@ -74,3 +74,4 @@ CREATE INDEX IF NOT EXISTS idx_lvv_created ON lv_videos(status, created_at);
 CREATE TABLE IF NOT EXISTS lv_creators (user_id TEXT PRIMARY KEY, adult INTEGER DEFAULT 0, payout TEXT, agreed_at TEXT, created_at TEXT);
 CREATE TABLE IF NOT EXISTS lv_bookings (id INTEGER PRIMARY KEY AUTOINCREMENT, video_id TEXT NOT NULL, amount REAL, currency TEXT, created_at TEXT, note TEXT);
 CREATE TABLE IF NOT EXISTS lv_leads (id INTEGER PRIMARY KEY AUTOINCREMENT, created_at TEXT, name TEXT, email TEXT, hotel TEXT, city TEXT, msg TEXT);
+ALTER TABLE lv_hotels ADD COLUMN src TEXT DEFAULT 's';

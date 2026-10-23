@@ -47,21 +47,20 @@ function haversine(a, b, c, d) {
 
 const tileOf = (lat, lng) => Math.floor(lat * 10) + "_" + Math.floor(lng * 10);
 
-async function overpass(q) {
-  const errs = [];
-  for (const u of OVERPASS) {
-    for (const method of ["POST", "GET"]) {
-      try {
-        const r = method === "POST"
-          ? await fetch(u, { method, headers: { "content-type": "application/x-www-form-urlencoded", "user-agent": UA, accept: "application/json" }, body: "data=" + encodeURIComponent(q), signal: AbortSignal.timeout(20000) })
-          : await fetch(u + "?data=" + encodeURIComponent(q), { headers: { "user-agent": UA, accept: "application/json" }, signal: AbortSignal.timeout(20000) });
-        if (r.ok) { const j = await r.json().catch(() => null); if (j && j.elements) return j; errs.push(u + " " + method + " badjson"); continue; }
-        errs.push(u.split("/")[2] + " " + method + " " + r.status + " " + (await r.text().catch(() => "")).slice(0, 60).replace(/\s+/g, " "));
-        if (r.status === 400) break;
-      } catch (e) { errs.push(u.split("/")[2] + " " + method + " " + (e.message || e)); }
-    }
-  }
-  throw new Error("overpass " + errs.join(" | "));
+// Pregunta a todos los espejos de Overpass a la vez y se queda con la primera respuesta buena
+async function overpass(q, diag) {
+  const one = async (u) => {
+    const t0 = Date.now();
+    const r = await fetch(u, { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded", "user-agent": UA, accept: "application/json" }, body: "data=" + encodeURIComponent(q), signal: AbortSignal.timeout(28000) });
+    if (!r.ok) throw new Error(u.split("/")[2] + " " + r.status + " " + (Date.now() - t0) + "ms");
+    const j = await r.json();
+    if (!j || !j.elements) throw new Error(u.split("/")[2] + " badjson");
+    if (diag) diag.push(u.split("/")[2] + " ok " + (Date.now() - t0) + "ms");
+    return j;
+  };
+  const ps = OVERPASS.map((u) => one(u).catch((e) => { if (diag) diag.push(String(e.message || e)); throw e; }));
+  try { return await Promise.any(ps); }
+  catch (e) { throw new Error("overpass " + (e.errors || [e]).map((x) => String(x.message || x)).join(" | ")); }
 }
 
 const KINDS = "hotel|hostel|guest_house|motel|apartment";
@@ -74,30 +73,36 @@ function hotelRow(e) {
     city: (t["addr:city"] || t["addr:town"] || t["addr:village"] || "").slice(0, 80), country: (t["addr:country"] || "").slice(0, 3), web: (t.website || t["contact:website"] || "").slice(0, 200) };
 }
 function insHotel(env, h, tile, now) {
-  return env.DB.prepare("INSERT INTO lv_hotels (id, name, lat, lng, kind, stars, city, country, web, tile, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET name=excluded.name, lat=excluded.lat, lng=excluded.lng, kind=excluded.kind, stars=excluded.stars, city=CASE WHEN excluded.city != '' THEN excluded.city ELSE lv_hotels.city END, web=excluded.web, tile=excluded.tile, updated_at=excluded.updated_at")
+  return env.DB.prepare("INSERT INTO lv_hotels (id, name, lat, lng, kind, stars, city, country, web, tile, updated_at, src) VALUES (?,?,?,?,?,?,?,?,?,?,?,'s') ON CONFLICT(id) DO UPDATE SET src='s', name=excluded.name, lat=excluded.lat, lng=excluded.lng, kind=excluded.kind, stars=excluded.stars, city=CASE WHEN excluded.city != '' THEN excluded.city ELSE lv_hotels.city END, web=excluded.web, tile=excluded.tile, updated_at=excluded.updated_at")
     .bind(h.id, h.name, h.lat, h.lng, h.kind, h.stars, h.city, h.country, h.web, tile, now);
 }
 
-// Rellena las cuadrículas que faltan con una sola consulta a Overpass
-async function fillTiles(env, s, w, n, e) {
+// Cuadrículas de 0,1° que faltan en la caché para esta zona
+async function missingTiles(env, s, w, n, e) {
   const tiles = [];
   for (let la = Math.floor(s * 10); la <= Math.floor(n * 10); la++) for (let lo = Math.floor(w * 10); lo <= Math.floor(e * 10); lo++) tiles.push([la, lo]);
   if (tiles.length > 16) return { tooBig: true };
   const keys = tiles.map(([a, b]) => a + "_" + b);
   const have = new Set(((await env.DB.prepare(`SELECT tile FROM lv_tiles WHERE tile IN (${keys.map(() => "?").join(",")}) AND fetched_at > ?`).bind(...keys, new Date(Date.now() - 30 * 86400e3).toISOString()).all()).results || []).map((r) => r.tile));
   const miss = tiles.filter(([a, b]) => !have.has(a + "_" + b));
-  if (!miss.length) return { filled: 0 };
+  if (!miss.length) return { miss: [] };
   const ms = Math.min(...miss.map((t) => t[0])) / 10, mn = (Math.max(...miss.map((t) => t[0])) + 1) / 10;
   const mw = Math.min(...miss.map((t) => t[1])) / 10, me = (Math.max(...miss.map((t) => t[1])) + 1) / 10;
-  const bb = `${ms},${mw},${mn},${me}`;
-  const j = await overpass(`[out:json][timeout:25];(node["tourism"~"^(${KINDS})$"](${bb});way["tourism"~"^(${KINDS})$"](${bb}););out center tags 3000;`);
+  return { miss, bb: [ms, mw, mn, me].map((x) => +x.toFixed(1)) };
+}
+const osmQuery = (bb) => `[out:json][timeout:25];(node["tourism"~"^(${KINDS})$"](${bb.join(",")});way["tourism"~"^(${KINDS})$"](${bb.join(",")}););out center tags 3000;`;
+
+// Guarda hoteles y marca las cuadrículas de bb como hechas. src: "s" (servidor) o "c" (traído por el navegador, se confirma al subir un vídeo)
+async function storeHotels(env, elements, bb, src) {
   const now = new Date().toISOString();
-  const rows = (j.elements || []).map(hotelRow).filter(Boolean);
-  const stm = rows.map((h) => insHotel(env, h, tileOf(h.lat, h.lng), now));
+  const rows = (elements || []).map(hotelRow).filter((h) => h && h.lat >= bb[0] - 0.01 && h.lat <= bb[2] + 0.01 && h.lng >= bb[1] - 0.01 && h.lng <= bb[3] + 0.01);
+  const stm = rows.map((h) => src === "s" ? insHotel(env, h, tileOf(h.lat, h.lng), now)
+    : env.DB.prepare("INSERT OR IGNORE INTO lv_hotels (id, name, lat, lng, kind, stars, city, country, web, tile, updated_at, src) VALUES (?,?,?,?,?,?,?,?,?,?,?,'c')").bind(h.id, h.name, h.lat, h.lng, h.kind, h.stars, h.city, h.country, h.web, tileOf(h.lat, h.lng), now));
   for (let i = 0; i < stm.length; i += 80) await env.DB.batch(stm.slice(i, i + 80));
-  const missKeys = new Set(miss.map(([a, b]) => a + "_" + b));
-  await env.DB.batch([...missKeys].map((k) => env.DB.prepare("INSERT OR REPLACE INTO lv_tiles (tile, fetched_at, n) VALUES (?, ?, ?)").bind(k, now, rows.filter((h) => tileOf(h.lat, h.lng) === k).length)));
-  return { filled: rows.length };
+  const keys = [];
+  for (let la = Math.round(bb[0] * 10); la < Math.round(bb[2] * 10); la++) for (let lo = Math.round(bb[1] * 10); lo < Math.round(bb[3] * 10); lo++) keys.push(la + "_" + lo);
+  if (keys.length && keys.length <= 16) await env.DB.batch(keys.map((k) => env.DB.prepare("INSERT OR REPLACE INTO lv_tiles (tile, fetched_at, n) VALUES (?, ?, ?)").bind(k, now, rows.filter((h) => tileOf(h.lat, h.lng) === k).length)));
+  return rows.length;
 }
 
 async function hotelById(env, hid) {
@@ -148,12 +153,26 @@ async function lvApi(req, env, url, ctx) {
     if (b.length !== 4 || b.some((x) => !isFinite(x))) return out({ error: "bbox" }, 400);
     let [s, w, n, e] = b;
     s = Math.max(-85, s); n = Math.min(85, n); w = Math.max(-180, w); e = Math.min(180, e);
-    let info = {};
-    try { info = await fillTiles(env, s, w, n, e); } catch (err) { info = { error: "osm" }; await logFail(env, "osm", `${s},${w},${n},${e}`, String(err.message || err).slice(0, 900), null).catch(() => {}); }
+    const info = await missingTiles(env, s, w, n, e);
     if (info.tooBig) return out({ hotels: [], zoom: true });
+    // Lo que falta lo trae el navegador (más rápido) y, por si acaso, también el servidor en segundo plano
+    if (info.bb && ctx) ctx.waitUntil(overpass(osmQuery(info.bb)).then((j) => storeHotels(env, j.elements, info.bb, "s"))
+      .catch((err) => logFail(env, "osm", info.bb.join(","), String(err.message || err).slice(0, 300), null)));
     const rows = (await env.DB.prepare(`SELECT h.id, h.name, h.lat, h.lng, h.kind, h.stars, h.city, (SELECT COUNT(*) FROM lv_videos v WHERE v.hotel_id = h.id AND v.status = 'live') nv
       FROM lv_hotels h WHERE h.lat BETWEEN ? AND ? AND h.lng BETWEEN ? AND ? LIMIT 4000`).bind(s, n, w, e).all()).results || [];
-    return out({ hotels: rows, ...(info.error ? { warn: info.error } : {}) });
+    return out({ hotels: rows, ...(info.bb ? { missing: info.bb, q: osmQuery(info.bb) } : {}) });
+  }
+
+  if (p === "/api/lv/ingest" && req.method === "POST") {
+    const b = await req.json().catch(() => ({}));
+    const bb = Array.isArray(b.bb) ? b.bb.map(Number) : [];
+    if (bb.length !== 4 || bb.some((x) => !isFinite(x)) || bb[2] - bb[0] > 0.41 || bb[3] - bb[1] > 0.41 || bb[2] <= bb[0] || bb[3] <= bb[1]) return out({ error: "bb" }, 400);
+    if (!Array.isArray(b.elements) || b.elements.length > 4000) return out({ error: "elements" }, 400);
+    if ((await usedKey(env, today(), "ing:" + id.ip)) >= 60) return out({ error: "too_many" }, 429);
+    await bumpKey(env, today(), "ing:" + id.ip, 1);
+    const els = b.elements.filter((x) => x && (x.type === "node" || x.type === "way") && Number.isFinite(+x.id) && x.tags && new RegExp("^(" + KINDS + ")$").test(x.tags.tourism || ""));
+    const n2 = await storeHotels(env, els, bb, "c");
+    return out({ ok: true, n: n2 });
   }
 
   const hm = p.match(/^\/api\/lv\/hotel\/([nwr]\d{1,14})$/);
@@ -233,17 +252,17 @@ async function lvApi(req, env, url, ctx) {
   if (p.startsWith("/api/lv/admin/")) {
   if (!admin) return out({ error: "forbidden" }, 403);
   if (p === "/api/lv/admin/videos") {
-    const st = url.searchParams.get("status") || "live";
     const rows = (await env.DB.prepare(`SELECT ${VCOLS}, v.status, v.acc, v.bytes, h.name hname, h.city hcity, h.lat hlat, h.lng hlng FROM lv_videos v JOIN users u ON u.id = v.user_id JOIN lv_hotels h ON h.id = v.hotel_id
-      WHERE v.status = ? ORDER BY v.created_at DESC LIMIT 200`).bind(st).all()).results || [];
+      WHERE v.status IN ('live', 'review', 'hidden') ORDER BY (v.status = 'review') DESC, v.created_at DESC LIMIT 300`).all()).results || [];
     const leads = (await env.DB.prepare("SELECT * FROM lv_leads ORDER BY id DESC LIMIT 50").all()).results || [];
     const bk = (await env.DB.prepare("SELECT * FROM lv_bookings ORDER BY id DESC LIMIT 50").all()).results || [];
     return out({ videos: rows.map((r) => ({ ...pubVideo(r), status: r.status, acc: r.acc, bytes: r.bytes })), leads, bookings: bk });
   }
   if (p === "/api/lv/admin/osm") {
     const t0 = Date.now();
-    try { const j = await overpass(`[out:json][timeout:20];node["tourism"="hotel"](36.715,-4.43,36.73,-4.41);out tags 5;`); return out({ ok: true, n: (j.elements || []).length, ms: Date.now() - t0 }); }
-    catch (e) { return out({ ok: false, err: String(e.message || e), ms: Date.now() - t0 }); }
+    const diag = [];
+    try { const j = await overpass(`[out:json][timeout:20];node["tourism"="hotel"](36.715,-4.43,36.73,-4.41);out tags 5;`, diag); await new Promise((r) => setTimeout(r, 6000)); return out({ ok: true, n: (j.elements || []).length, ms: Date.now() - t0, diag }); }
+    catch (e) { return out({ ok: false, err: String(e.message || e), ms: Date.now() - t0, diag }); }
   }
   if (p === "/api/lv/admin/video" && req.method === "POST") {
     const b = await req.json().catch(() => ({}));
@@ -307,6 +326,14 @@ async function lvApi(req, env, url, ctx) {
     await env.DB.prepare("INSERT INTO lv_videos (id, user_id, hotel_id, r2_key, mime, bytes, dur, lat, lng, acc, dist, rec_at, created_at, zones, status, verified, first, views, clicks, bookings) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,0,0,0)")
       .bind(vid, me.id, hid, key, ct, len, Number(q.get("dur")) || null, lat || null, lng || null, acc, Math.round(dist), rec ? new Date(rec).toISOString() : null, new Date().toISOString(), zones, "live", verified ? 1 : 0, first).run();
     await bumpKey(env, today(), "up:" + me.id, 1);
+    if (h.src === "c") ctx.waitUntil((async () => { // hotel traído por el navegador: se confirma con OpenStreetMap
+      const type = { n: "node", w: "way", r: "relation" }[hid[0]];
+      const j = await overpass(`[out:json][timeout:20];${type}(${hid.slice(1)});out center tags;`).catch(() => null);
+      if (!j) return;
+      const row = j.elements && j.elements[0] && hotelRow(j.elements[0]);
+      if (row && haversine(row.lat, row.lng, h.lat, h.lng) < 100) await insHotel(env, row, tileOf(row.lat, row.lng), new Date().toISOString()).run();
+      else await env.DB.prepare("UPDATE lv_videos SET status = 'review' WHERE id = ?").bind(vid).run();
+    })().catch(() => {}));
     return out({ ok: true, id: vid, first: !!first, verified, dist: Math.round(dist), url: "https://linkveo.com/v/" + vid });
   }
 

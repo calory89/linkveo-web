@@ -790,9 +790,21 @@ async function loadBox(){
   if (j.zoom) { hint(t('zoomIn')); return; }
   if (j.error) { hint(t('osmErr')); setTimeout(() => hint(''), 3000); return; }
   (j.hotels || []).forEach((h) => hotels.set(h.id, h));
-  if (!j.warn) lastBox = box;
   refreshSource();
-  hint(j.warn ? t('osmErr') : ''); if (j.warn) setTimeout(() => hint(''), 3000);
+  if (!j.missing) { lastBox = box; hint(''); return; }
+  // La zona no está en caché: la traemos de OpenStreetMap desde el navegador y la guardamos para todos
+  const osm = await osmFetch(j.q);
+  if (id !== boxSeq) return;
+  if (!osm) { hint(t('osmErr')); setTimeout(() => hint(''), 3000); return; }
+  osm.forEach((e) => { const t2 = e.tags || {}; const la = e.lat != null ? e.lat : e.center && e.center.lat, lo = e.lon != null ? e.lon : e.center && e.center.lon; const hid = e.type[0] + e.id;
+    if (t2.name && la != null && !hotels.has(hid)) hotels.set(hid, {id: hid, name: t2.name, lat: la, lng: lo, kind: t2.tourism, stars: parseFloat(t2.stars) || null, city: t2['addr:city'] || t2['addr:town'] || '', nv: 0}); });
+  refreshSource(); lastBox = box; hint('');
+  post('/api/lv/ingest', {bb: j.missing, elements: osm.map((e) => ({type: e.type, id: e.id, lat: e.lat, lon: e.lon, center: e.center, tags: e.tags && {name: e.tags.name, tourism: e.tags.tourism, stars: e.tags.stars, 'addr:city': e.tags['addr:city'], 'addr:town': e.tags['addr:town'], 'addr:village': e.tags['addr:village'], 'addr:country': e.tags['addr:country'], website: e.tags.website}}))});
+}
+async function osmFetch(q){
+  const one = (u) => fetch(u, {method: 'POST', body: 'data=' + encodeURIComponent(q), headers: {'content-type': 'application/x-www-form-urlencoded'}, signal: AbortSignal.timeout ? AbortSignal.timeout(25000) : undefined})
+    .then((r) => r.ok ? r.json() : Promise.reject(r.status)).then((x) => x && x.elements ? x.elements : Promise.reject('bad'));
+  try { return await Promise.any(['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter'].map(one)); } catch { return null; }
 }
 function kindTxt(h){ return (t('kinds')[h.kind] || t('kinds').hotel) + (h.stars ? ' · ' + '★'.repeat(Math.min(5, Math.round(h.stars))) : ''); }
 function showHotel(h){
@@ -1127,10 +1139,11 @@ async function renderMod(){
   const vs = j.videos || [];
   $('#mod').innerHTML = `
   <form class="card" id="mb" style="padding:16px;margin:16px 0;display:flex;gap:8px;flex-wrap:wrap;align-items:end"><b style="width:100%">${t('modBk')}</b><label class="field" style="margin:0;flex:1"><span>${t('modVid')}</span><input id="mbv" required></label><label class="field" style="margin:0;width:140px"><span>${t('modAmt')}</span><input id="mba" type="number" step="0.01" required></label><button class="btn sm" type="submit">${t('modAdd')}</button></form>
-  <div class="card" style="padding:4px 12px;overflow:auto"><table class="tbl"><tbody>${vs.map((v) => `<tr><td>${v.thumb ? `<img class="mini" src="${esc(v.thumb)}" alt="">` : ''}</td><td><a href="/v/${esc(v.id)}" data-v="${esc(v.id)}"><b>${esc(v.hotel_name)}</b></a> · ${esc(v.city || '')}<br><span class="muted" style="font-size:13px">${esc(v.id)} · @${esc(v.by.handle)} · ${new Date(v.at).toLocaleString(lang)} · ${v.verified ? '✓' : '⚠ no verificado'} · ${Math.round((v.bytes || 0) / 1e5) / 10} MB · 👁 ${v.views} · 🖱 ${v.clicks}</span></td><td><button class="ibtn" type="button" data-hide="${esc(v.id)}">${t('modHide')}</button></td></tr>`).join('') || '<tr><td>—</td></tr>'}</tbody></table></div>
+  <div class="card" style="padding:4px 12px;overflow:auto"><table class="tbl"><tbody>${vs.map((v) => `<tr><td>${v.thumb ? `<img class="mini" src="${esc(v.thumb)}" alt="">` : ''}</td><td><a href="/v/${esc(v.id)}" data-v="${esc(v.id)}"><b>${esc(v.hotel_name)}</b></a> · ${esc(v.city || '')}<br><span class="muted" style="font-size:13px">${esc(v.id)} · @${esc(v.by.handle)} · ${new Date(v.at).toLocaleString(lang)} · ${v.verified ? '✓' : '⚠ no verificado'} · ${Math.round((v.bytes || 0) / 1e5) / 10} MB · 👁 ${v.views} · 🖱 ${v.clicks}</span></td><td>${v.status === 'live' ? `<button class="ibtn" type="button" data-hide="${esc(v.id)}">${t('modHide')}</button>` : `<span class="chip">${esc(v.status)}</span> <button class="ibtn" type="button" data-show="${esc(v.id)}">${t('modShow')}</button>`}</td></tr>`).join('') || '<tr><td>—</td></tr>'}</tbody></table></div>
   <h2 style="font-size:22px;margin:22px 0 8px">${t('modLeads')}</h2><div class="card" style="padding:4px 12px;overflow:auto"><table class="tbl"><tbody>${(j.leads || []).map((l) => `<tr><td>${esc(l.created_at.slice(0, 10))}</td><td><b>${esc(l.hotel)}</b> · ${esc(l.city)}</td><td>${esc(l.name)} · <a href="mailto:${esc(l.email)}">${esc(l.email)}</a></td><td class="muted">${esc(l.msg)}</td></tr>`).join('') || '<tr><td>—</td></tr>'}</tbody></table></div>`;
   $('#mb').onsubmit = async (e) => { e.preventDefault(); const r = await post('/api/lv/admin/booking', {video_id: $('#mbv').value.trim(), amount: $('#mba').value}); toast(r.ok ? '✓' : t('err')); if (r.ok) renderMod(); };
   $$('[data-hide]').forEach((b) => b.onclick = async () => { const r = await post('/api/lv/admin/video', {id: b.dataset.hide, status: 'hidden'}); if (r.ok) renderMod(); });
+  $$('[data-show]').forEach((b) => b.onclick = async () => { const r = await post('/api/lv/admin/video', {id: b.dataset.show, status: 'live'}); if (r.ok) renderMod(); });
   $$('[data-v]').forEach((a) => a.onclick = (e) => { e.preventDefault(); openPlayer({id: a.dataset.v}); });
 }
 
