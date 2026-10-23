@@ -485,7 +485,8 @@ async function lvApi(req, env, url, ctx) {
     const k = "lvv:" + vm[1] + ":" + id.device;
     if (!(await usedKey(env, today(), k))) {
       await bumpKey(env, today(), k, 1);
-      await env.DB.prepare("UPDATE lv_videos SET views = views + 1 WHERE id = ?").bind(vm[1]).run();
+      const ow = await env.DB.prepare("UPDATE lv_videos SET views = views + 1 WHERE id = ? RETURNING user_id").bind(vm[1]).first();
+      if (ow && ow.user_id) await bumpKey(env, today(), "cv:" + ow.user_id, 1); // vistas por día del creador (panel)
     }
     return out({ ok: true });
   }
@@ -686,7 +687,13 @@ async function lvApi(req, env, url, ctx) {
     let streak = 0, off = daySet.has(dayStr(0)) ? 0 : 1;
     while (daySet.has(dayStr(off + streak))) streak++;
     tot.streak = streak; tot.cities = new Set(vids.map((v) => v.city).filter(Boolean)).size; tot.firsts = vids.filter((v) => v.first).length; tot.refs = refs.n || 0; tot.refsActive = refs.active || 0;
-    return out({ user: { ...pubUser(me), email: me.email || "", verified: !!me.email_verified }, creator: cr ? { adult: !!cr.adult, payout: cr.payout || "", agreed: !!cr.agreed_at } : null, totals: tot, rank: tot.videos ? rank.n : null, videos: vids, share: LV_SHARE });
+    // últimos 30 días (vistas y clics) y media de la plataforma por vídeo
+    const since = new Date(Date.now() - 29 * 86400e3).toISOString().slice(0, 10);
+    const dRows = (await env.DB.prepare("SELECT day, k, n FROM usage WHERE day >= ? AND k IN (?, ?)").bind(since, "cv:" + me.id, "cc:" + me.id).all()).results || [];
+    const daily = Array.from({ length: 30 }, (_, i) => { const d = new Date(Date.now() - (29 - i) * 86400e3).toISOString().slice(0, 10); return { d, v: 0, c: 0 }; });
+    for (const r of dRows) { const x = daily.find((z) => z.d === r.day); if (x) x[r.k[1] === "v" ? "v" : "c"] = r.n; }
+    const avg = await env.DB.prepare("SELECT AVG(views) v, AVG(clicks) c FROM lv_videos WHERE status = 'live'").first();
+    return out({ daily, avg: { views: Math.round(avg && avg.v || 0), clicks: Math.round((avg && avg.c || 0) * 10) / 10 }, payMin: 20, user: { ...pubUser(me), email: me.email || "", verified: !!me.email_verified }, creator: cr ? { adult: !!cr.adult, payout: cr.payout || "", agreed: !!cr.agreed_at } : null, totals: tot, rank: tot.videos ? rank.n : null, videos: vids, share: LV_SHARE });
   }
 
   if (p === "/api/lv/delete" && req.method === "POST") {
@@ -737,7 +744,7 @@ async function lvGoHotel(req, env, hid) {
 }
 
 async function lvGo(req, env, vid, ctx) {
-  const v = await env.DB.prepare("SELECT v.id AS vid, h.* FROM lv_videos v JOIN lv_hotels h ON h.id = v.hotel_id WHERE v.id = ?").bind(vid).first();
+  const v = await env.DB.prepare("SELECT v.id AS vid, v.user_id AS vuid, h.* FROM lv_videos v JOIN lv_hotels h ON h.id = v.hotel_id WHERE v.id = ?").bind(vid).first();
   if (!v) return Response.redirect("https://linkveo.com/", 302);
   const id = await identity(req, env);
   ctx.waitUntil((async () => {
@@ -745,6 +752,7 @@ async function lvGo(req, env, vid, ctx) {
     if (await usedKey(env, today(), k)) return;
     await bumpKey(env, today(), k, 1);
     await env.DB.prepare("UPDATE lv_videos SET clicks = clicks + 1 WHERE id = ?").bind(vid).run();
+    if (v.vuid) await bumpKey(env, today(), "cc:" + v.vuid, 1); // clics por día del creador (panel)
   })().catch(() => {}));
   return new Response(null, { status: 302, headers: { location: await placeOut(env, v, "lv_" + vid, tripOf(new URL(req.url).searchParams)), "cache-control": "no-store", "referrer-policy": "no-referrer-when-downgrade" } });
 }

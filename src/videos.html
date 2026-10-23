@@ -397,6 +397,8 @@ footer a:hover{color:var(--ink)}
 .wsl{text-align:center;padding:8px 4px 0;min-height:210px;touch-action:pan-y}.wem{font-size:64px;line-height:1;margin:6px 0 12px;animation:wpop .5s ease}.wsl h3{font-size:24px;margin:0 0 8px}.wsl p{font-size:15.5px;margin:0 auto;max-width:340px}
 @keyframes wpop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
 .wdots{display:flex;gap:6px;justify-content:center;margin-top:14px}.wdots i{width:7px;height:7px;border-radius:50%;background:var(--line)}.wdots i.on{background:var(--acc);width:20px;border-radius:4px}
+.steps2{padding:16px 18px;margin:0 0 12px}.stp2{display:flex;gap:10px;align-items:center;padding:9px 2px;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink);font-weight:600;font-size:15px}.stp2:last-child{border-bottom:0}.stp2 span{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--line);font-size:13px;flex:none}.stp2.ok{color:var(--muted);text-decoration:line-through}.stp2.ok span{background:var(--good);border-color:var(--good);color:#fff}
+.vtip{font-size:12.5px;color:var(--muted);margin-top:4px;line-height:1.35}
 </style>
 </head>
 <body>
@@ -658,6 +660,10 @@ Object.assign(T.es, {
   wSlides:[['🗺️', 'Un mapa con miles de sitios', 'Hoteles, restaurantes, museos y planes. Los rosas aún no tienen vídeo: son misiones.'], ['🎥', 'Grábalo por dentro', 'Ve al sitio y graba hasta 60 s en vertical. El GPS confirma que estás allí (menos de 150 m).'], ['💸', 'Gana con cada reserva', 'Cuando alguien reserva desde tu vídeo te llevas el 2 %. Sin seguidores, sin contratos.']],
   wSkip:'Saltar', wNext:'Siguiente', wLater:'Ahora no', wLocB:'📍 Ver misiones cerca', wLocP:'Usamos tu ubicación solo en este móvil para enseñarte misiones a menos de 5 minutos andando. Puedes cambiarlo cuando quieras.',
   fmH:(m) => `Tu primera misión está a ${m} min`, fmSee:'Ver ficha', fmRec:'Grabar ya', fmGo:'Cómo llegar', refBy:(h) => `Te invita @${h}: empezáis los dos con ventaja`,
+  stH:'Primeros pasos', stName:'Pon tu nombre', stVid:'Graba tu primer sitio', stPay:'Añade dónde cobrar', stInv:'Invita a un amigo (+25 puntos)', stShare:'Comparte tu perfil (10 vistas)',
+  eConf:'Ganado (confirmado)', eEst:'Estimado por tus clics', eMin:(m, f) => `Pago mínimo ${m}: te faltan ${f}`, eReady:'✓ Llegas al mínimo: cobras este mes', eEstP:'El estimado supone que 3 de cada 100 clics reservan ~150 €. Solo cuenta lo confirmado por Booking.',
+  c30:'Últimos 30 días', cAvg:(m, a) => `Tus vídeos: ${m} vistas de media. Media de Linkveo: ${a}.`,
+  tipReview:'En revisión: lo verás publicado en cuanto lo aprobemos.', tipShort:'Muy corto: los vídeos de 30-60 s consiguen más reservas.', tipThumb:'Sin miniatura: vuelve a grabarlo con buena luz al empezar.', tipNoClick:'Muchas vistas y ningún clic: enseña la habitación y di el precio.', tipShare:'Pocas vistas: compártelo en tus redes o grupos de viaje.', tipZones:'Etiqueta qué sale (habitación, vistas…) para aparecer en más búsquedas.',
   pSeek:'Posición del vídeo', pMute:'Sonido', pSpeed:'Velocidad', pReport:'Reportar vídeo', pBooked:(n) => `🛎️ ${n} ${n === 1 ? 'reserva' : 'reservas'}`, rpP:'¿Qué pasa con este vídeo? Lo revisamos en 24 h.', rpInap:'🚫 Contenido inapropiado', rpFake:'🎭 No es real o es engañoso', rpPriv:'🙈 Salen personas sin permiso', rpWrong:'📍 No es este sitio', rpOther:'💬 Otro motivo', rpOk:'Gracias, lo revisamos',
   cmpB:'Comparar', cmpN:(n) => `Comparar (${n})`, cmpT:'Comparar hoteles', cmpP:'Mira sus vídeos lado a lado y elige sin sorpresas.', cmpEmpty:'Añade hasta 3 hoteles con el botón ⚖️ para compararlos aquí.', cmpMax:'Puedes comparar hasta 3 hoteles', cmpAdded:'Añadido a comparar', cmpOff:'Quitado de comparar', cmpMore:'Añade otro hotel con ⚖️ desde su ficha o el mapa.',
   listShT:'Mi lista de sitios', listShE:'Lista compartida', listShP:(n) => `${n} sitios elegidos para mirar por dentro antes de ir.`, listSaveAll:'Guardar todos', listSaved:(n) => `${n} sitios guardados`, listShB:'Compartir mi lista', myCityList:(c) => `Mi ${c}`, top10:(c, city) => `Top 10 · ${c} de ${city} en vídeo`,
@@ -680,6 +686,10 @@ Object.assign(T.en, {
   wSlides:[['🗺️', 'A map with thousands of places', 'Hotels, restaurants, museums and things to do. Pink ones have no video yet: they are missions.'], ['🎥', 'Film it inside', 'Go there and film up to 60 s vertically. GPS confirms you are on site (under 150 m).'], ['💸', 'Earn on every booking', 'When someone books from your video you get 2%. No followers, no contracts.']],
   wSkip:'Skip', wNext:'Next', wLater:'Not now', wLocB:'📍 Show missions near me', wLocP:'We use your location only on this phone to show missions under 5 minutes away on foot. You can change it any time.',
   fmH:(m) => `Your first mission is ${m} min away`, fmSee:'See place', fmRec:'Film now', fmGo:'Directions', refBy:(h) => `@${h} invited you: you both get a head start`,
+  stH:'First steps', stName:'Add your name', stVid:'Film your first place', stPay:'Add where to get paid', stInv:'Invite a friend (+25 points)', stShare:'Share your profile (10 views)',
+  eConf:'Earned (confirmed)', eEst:'Estimated from your clicks', eMin:(m, f) => `Minimum payout ${m}: ${f} to go`, eReady:'✓ You reached the minimum: paid this month', eEstP:'The estimate assumes 3 in 100 clicks book ~€150. Only what Booking confirms counts.',
+  c30:'Last 30 days', cAvg:(m, a) => `Your videos: ${m} views on average. Linkveo average: ${a}.`,
+  tipReview:'Under review: it goes live once approved.', tipShort:'Very short: 30-60 s videos get more bookings.', tipThumb:'No thumbnail: film again with good light at the start.', tipNoClick:'Lots of views, no clicks: show the room and say the price.', tipShare:'Few views: share it on your socials or travel groups.', tipZones:'Tag what it shows (room, views…) to appear in more searches.',
   pSeek:'Video position', pMute:'Sound', pSpeed:'Speed', pReport:'Report video', pBooked:(n) => `🛎️ ${n} ${n === 1 ? 'booking' : 'bookings'}`, rpP:'What’s wrong with this video? We review within 24 h.', rpInap:'🚫 Inappropriate content', rpFake:'🎭 Fake or misleading', rpPriv:'🙈 People shown without consent', rpWrong:'📍 Not this place', rpOther:'💬 Something else', rpOk:'Thanks, we’ll review it',
   cmpB:'Compare', cmpN:(n) => `Compare (${n})`, cmpT:'Compare hotels', cmpP:'Watch their videos side by side and book with no surprises.', cmpEmpty:'Add up to 3 hotels with the ⚖️ button to compare them here.', cmpMax:'You can compare up to 3 hotels', cmpAdded:'Added to compare', cmpOff:'Removed from compare', cmpMore:'Add another hotel with ⚖️ from its page or the map.',
   listShT:'My list of places', listShE:'Shared list', listShP:(n) => `${n} places picked to see inside before you go.`, listSaveAll:'Save all', listSaved:(n) => `${n} places saved`, listShB:'Share my list', myCityList:(c) => `My ${c}`, top10:(c, city) => `Top 10 · ${city} ${c.toLowerCase()} on video`,
@@ -1758,6 +1768,43 @@ async function achievementCard(u, tt){
 }
 
 // ---------- panel ----------
+// Primeros pasos (se oculta al completarlos o al cerrarlo)
+function stepsCard(u, tt, j){
+  if (store.get('lv_steps_off', false)) return '';
+  const st = [['name', t('stName'), !!u.name], ['vid', t('stVid'), tt.videos > 0, '/mapa?near=1'], ['pay', t('stPay'), !!(j.creator && j.creator.payout)], ['inv', t('stInv'), tt.refs > 0], ['share', t('stShare'), tt.views >= 10, '/c/' + u.handle]];
+  const done = st.filter((x) => x[2]).length; if (done === st.length) return '';
+  return `<div class="card steps2" id="steps"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3 style="font-size:18px;margin:0">${t('stH')} · ${done}/${st.length}</h3><button class="ib" type="button" id="stX" aria-label="✕" style="background:var(--chip);color:var(--ink);width:32px;height:32px;font-size:14px">✕</button></div><div class="bar" style="margin:10px 0 6px"><i style="width:${done / st.length * 100}%"></i></div>
+    ${st.map(([k, l, ok, href]) => `<a class="stp2 ${ok ? 'ok' : ''}" href="${href || '#'}" ${href ? 'data-nav' : ''} data-step="${k}"><span>${ok ? '✓' : '○'}</span>${esc(l)}</a>`).join('')}</div>`;
+}
+// Ganado (confirmado) frente a estimado, con el mínimo de pago
+const EST_CONV = 0.03, EST_TICKET = 150; // 3 % de los clics acaban en reserva de ~150 € (estimación prudente)
+function earnCard(tt, j){
+  const est = Math.round(tt.clicks * EST_CONV * EST_TICKET * (j.share || SHARE) * 100) / 100, min = j.payMin || 20, pct = Math.min(100, Math.round(tt.earned / min * 100));
+  return `<div class="card" style="padding:16px 18px;margin:0 0 12px"><div class="two" style="gap:10px;margin:0"><div><span class="muted" style="font-size:13px">${t('eConf')}</span><b style="display:block;font-size:24px">${eur(tt.earned)}</b></div><div><span class="muted" style="font-size:13px">${t('eEst')}</span><b style="display:block;font-size:24px;color:var(--muted)">≈ ${eur(est)}</b></div></div>
+    <div class="bar" style="margin:12px 0 6px"><i style="width:${pct}%"></i></div><span class="muted" style="font-size:13px">${tt.earned >= min ? t('eReady') : t('eMin')(eur(min), eur(Math.max(0, min - tt.earned)))}</span><p class="fine" style="margin:6px 0 0">${t('eEstP')}</p></div>`;
+}
+// Gráfico de 30 días (SVG propio, sin librerías) + comparación con la media
+function chartCard(j){
+  const d = j.daily || []; if (!d.length) return '';
+  const tv = d.reduce((a, x) => a + x.v, 0), tc = d.reduce((a, x) => a + x.c, 0), mx = Math.max(1, ...d.map((x) => x.v));
+  const W = 300, H = 90, bw = W / d.length;
+  const bars = d.map((x, i) => `<rect x="${(i * bw + 1).toFixed(1)}" y="${(H - x.v / mx * H).toFixed(1)}" width="${(bw - 2).toFixed(1)}" height="${(x.v / mx * H).toFixed(1)}" rx="2" fill="var(--acc)" opacity="${x.c ? 1 : .55}"><title>${x.d}: ${x.v} ${t('pViews').toLowerCase()} · ${x.c} ${t('pClicks').toLowerCase()}</title></rect>`).join('');
+  const vids = (j.videos || []).filter((v) => v.status === 'live'), myAvg = vids.length ? Math.round(vids.reduce((a, v) => a + v.views, 0) / vids.length) : 0;
+  return `<div class="card" style="padding:16px 18px;margin:0 0 12px"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><h3 style="font-size:18px;margin:0">${t('c30')}</h3><span class="muted" style="font-size:13px">${nf(tv)} ${t('pViews').toLowerCase()} · ${nf(tc)} ${t('pClicks').toLowerCase()}</span></div>
+    <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="width:100%;height:110px;margin-top:10px;display:block" role="img" aria-label="${t('c30')}">${bars}</svg>
+    <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted)"><span>${fmtD(d[0].d)}</span><span>${fmtD(d[d.length - 1].d)}</span></div>
+    ${vids.length && j.avg ? `<p class="muted" style="margin:10px 0 0;font-size:14px">${t('cAvg')(nf(myAvg), nf(j.avg.views))} ${myAvg >= j.avg.views ? '🔥' : ''}</p>` : ''}</div>`;
+}
+// Consejo para mejorar cada vídeo según sus números
+function vidTip(v, avg){
+  if (v.status && v.status !== 'live') return t('tipReview');
+  if ((v.dur || 0) < 20) return t('tipShort');
+  if (!v.thumb) return t('tipThumb');
+  if (v.views >= 30 && !v.clicks) return t('tipNoClick');
+  if (avg && v.views < avg.views / 2 && Date.now() - new Date(v.at) > 3 * 864e5) return t('tipShare');
+  if ((v.zones || []).length < 2) return t('tipZones');
+  return '';
+}
 const LVL = [0, 100, 500, 2000];
 function lvlCard(pts){
   let i = 0; while (i < LVL.length - 1 && pts >= LVL[i + 1]) i++;
@@ -1782,6 +1829,9 @@ async function renderPanel(){
       <div class="card stat"><b>${nf(tt.clicks)} · ${nf(tt.bookings)}</b><span>${t('pClicks')} · ${t('pBk')}</span></div>
     </div>
     ${lvlCard(tt.points)}
+    ${stepsCard(u, tt, j)}
+    ${earnCard(tt, j)}
+    ${chartCard(j)}
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px">${tt.streak ? `<span class="chip l">${t('bStreak')(tt.streak)}</span>` : ''}${tt.videos ? `<span class="chip">${t('bVid')(tt.videos)}</span>` : ''}${tt.firsts ? `<span class="chip">${t('bFirst')(tt.firsts)}</span>` : ''}${tt.cities ? `<span class="chip">${t('bCity')(tt.cities)}</span>` : ''}<a class="chip" href="/guardados" data-nav style="text-decoration:none">♥ ${t('saved')} (${favs().length})</a><a class="chip" href="/siguiendo" data-nav style="text-decoration:none">👥 ${t('followingB')}</a></div>
     <button class="btn ghost block" type="button" id="cardB" style="margin-bottom:12px">${t('shareCard')}</button>
     <div class="card install"><span style="font-size:30px">🎁</span><div style="flex:1"><b>${t('invite')}</b><span class="muted" style="font-size:14px">${t('inviteP')}${tt.refs ? ' · ' + t('invited')(tt.refs, tt.refsActive) : ''}</span></div><button class="btn sm" type="button" id="invB">${t('inviteB')}</button></div>
@@ -1795,6 +1845,10 @@ async function renderPanel(){
     </div>
   </div>${footer()}`;
   bindInstall();
+  // consejo para mejorar cada vídeo
+  const pvm = $$('.pvm', V); j.videos.forEach((v, i) => { const tip = vidTip(v, j.avg); if (tip && pvm[i]) pvm[i].insertAdjacentHTML('beforeend', `<div class="vtip">💡 ${tip}</div>`); });
+  if ($('#stX')) $('#stX').onclick = () => { store.set('lv_steps_off', true); $('#steps').remove(); };
+  $$('[data-step]').forEach((a) => a.addEventListener('click', (e) => { const k = a.dataset.step; if (k === 'name') { e.preventDefault(); $('#pfN').focus(); $('#pfN').scrollIntoView({block: 'center'}); } else if (k === 'pay') { e.preventDefault(); $('#pay').focus(); $('#pay').scrollIntoView({block: 'center'}); } else if (k === 'inv') { e.preventDefault(); $('#invB').click(); } }));
   $('#invB').onclick = () => shareUrl('https://linkveo.com/?ref=' + u.handle, t('heroH').replace(/<[^>]+>/g, ' '));
   $('#cardB').onclick = () => achievementCard(u, tt);
   $('#paySave').onclick = async () => { const r = await post('/api/lv/creator', {payout: $('#pay').value}); toast(r.ok ? t('pSaved') : t('err')); };
