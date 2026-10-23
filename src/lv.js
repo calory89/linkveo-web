@@ -41,17 +41,18 @@ const CATS = {
   car: { q: [["amenity", "car_rental"]] },
 };
 // Programas de afiliado activos (CJ, PID de Happy Low Cost). null = aún sin afiliado: botón "Cómo llegar"/"Web" en su lugar
+const gyg = (q) => "https://www.getyourguide.com/s/?q=" + encodeURIComponent(q) + "&locale=es-es";
 const AFF = {
   hotel: { name: "Booking.com", aid: "17288959", url: (n, c) => "https://www.booking.com/searchresults.html?ss=" + encodeURIComponent([n, c].filter(Boolean).join(", ")) },
-  museum: { name: "Booking.com Atracciones", aid: "17288984", url: (n, c) => "https://www.booking.com/attractions/index.html?ss=" + encodeURIComponent([n, c].filter(Boolean).join(", ")) },
-  sight: { name: "Booking.com Atracciones", aid: "17288984", url: (n, c) => "https://www.booking.com/attractions/index.html?ss=" + encodeURIComponent([n, c].filter(Boolean).join(", ")) },
+  // GetYourGuide INT (CJ 5566445, activo, 18 %): enlace profundo a la búsqueda del sitio exacto
+  museum: { name: "GetYourGuide", aid: "15002975", url: (n, c) => gyg([n, c].filter(Boolean).join(" ")) },
+  sight: { name: "GetYourGuide", aid: "15002975", url: (n, c) => gyg([n, c].filter(Boolean).join(" ")) },
+  food: { name: "GetYourGuide", aid: "15002975", url: (n, c) => gyg("food tour " + (c || n)) },
+  night: { name: "GetYourGuide", aid: "15002975", url: (n, c) => gyg("nightlife " + (c || n)) },
+  beach: { name: "GetYourGuide", aid: "15002975", url: (n, c) => gyg("beach " + (c || n)) },
+  spa: { name: "GetYourGuide", aid: "15002975", url: (n, c) => gyg("spa " + (c || n)) },
+  boat: { name: "GetYourGuide", aid: "15002975", url: (n, c) => gyg("boat tour " + (c || n)) },
   car: { name: "Holiday Autos", aid: "12506471", url: () => "https://www.holidayautos.com/es/" },
-  // Sin programa propio todavía (TheFork, Click&Boat, Fever…): planes y tours de la ciudad en Booking Atracciones
-  food: { name: "Booking.com Atracciones", aid: "17288984", url: () => "https://www.booking.com/attractions/index.html" },
-  night: { name: "Booking.com Atracciones", aid: "17288984", url: () => "https://www.booking.com/attractions/index.html" },
-  beach: { name: "Booking.com Atracciones", aid: "17288984", url: () => "https://www.booking.com/attractions/index.html" },
-  spa: { name: "Booking.com Atracciones", aid: "17288984", url: () => "https://www.booking.com/attractions/index.html" },
-  boat: { name: "Booking.com Atracciones", aid: "17288984", url: () => "https://www.booking.com/attractions/index.html" },
 };
 // Extras de Booking ya aprobados en CJ: traslado (taxi) y vuelos
 const EXTRA = { taxi: { aid: "17322565", url: "https://www.booking.com/taxi/index.html" }, flights: { aid: "17288982", url: "https://www.booking.com/flights/index.html" } };
@@ -241,7 +242,7 @@ async function placeOut(env, h, sid) {
   const cat = h.cat || "hotel", a = AFF[cat];
   if (!a) return h.web || mapsUrl(h);
   const city = await ensureCity(env, h);
-  const dest = cat === "hotel" ? bookingHotel(h) : cat === "car" ? a.url(h.name, city) : bookingAttr(h);
+  const dest = cat === "hotel" ? bookingHotel(h) : a.url(h.name, city);
   return `https://www.kqzyfj.com/click-${LV_CJ.pid}-${a.aid}?sid=${encodeURIComponent(sid)}&url=${encodeURIComponent(dest)}`;
 }
 
@@ -610,6 +611,7 @@ async function lvGoHotel(req, env, hid) {
   const u = new URL(req.url);
   const x = EXTRA[u.searchParams.get("to") || ""];
   const to = x ? `https://www.kqzyfj.com/click-${LV_CJ.pid}-${x.aid}?sid=${encodeURIComponent("lv_" + u.searchParams.get("to") + "_" + hid)}&url=${encodeURIComponent(x.url)}`
+    : u.searchParams.get("to") === "tours" ? `https://www.kqzyfj.com/click-${LV_CJ.pid}-${AFF.museum.aid}?sid=${encodeURIComponent("lv_tours_" + hid)}&url=${encodeURIComponent(gyg("things to do " + (await ensureCity(env, h) || h.name)))}`
     : u.searchParams.get("to") === "car" ? `https://www.kqzyfj.com/click-${LV_CJ.pid}-${AFF.car.aid}?sid=${encodeURIComponent("lv_car_" + hid)}&url=${encodeURIComponent(AFF.car.url())}`
     : await placeOut(env, h, "lv_h_" + hid);
   return new Response(null, { status: 302, headers: { location: to, "cache-control": "no-store", "referrer-policy": "no-referrer-when-downgrade" } });
