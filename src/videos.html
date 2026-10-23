@@ -828,7 +828,7 @@ async function showNear(){
   const list = [...hotels.values()].map((h) => ({...h, d: hav(p.lat, p.lng, h.lat, h.lng)})).sort((a, b) => (a.nv ? 1 : 0) - (b.nv ? 1 : 0) || a.d - b.d).slice(0, 12).sort((a, b) => a.d - b.d);
   const el = $('#nlist'); $('#hcard').classList.add('hidden');
   el.innerHTML = `<h3 style="font-size:19px;padding:8px 10px 4px">${t('nearT')}</h3>` + (list.length ? list.map((h) => `<div class="it" data-id="${esc(h.id)}"><span class="dot" style="background:${h.nv ? '#6D28FF' : '#C6FF3D'};width:14px;height:14px"></span><div style="flex:1;min-width:0"><b>${esc(h.name)}</b><span class="muted" style="font-size:13px">${dist(h.d)} · ${h.nv ? t('hasV')(h.nv) : t('open')}</span></div><span style="font-size:20px">›</span></div>`).join('') : `<p class="muted" style="padding:0 10px">${t('nearNone')}</p>`);
-  el.classList.remove('hidden');
+  el.classList.remove('hidden'); el.scrollTop = 0;
   $$('.it', el).forEach((it) => it.onclick = () => { const h = hotels.get(it.dataset.id); map.easeTo({center: [h.lng, h.lat], zoom: Math.max(16, map.getZoom())}); showHotel({...h}); });
 }
 function setUserMarker(p){

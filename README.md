@@ -60,3 +60,14 @@ Pega un enlace de YouTube o un texto y Linkveo devuelve las mejores ideas, accio
 - App: fuera esas secciones, el tiempo estimado, los recordatorios del plan y la pestaña Hoy (ahora 🏆 Ranking en el menú; /hoy redirige a /). Plan combinado = ideas + hábitos.
 - Artículos SEO: fuera las cajas de acciones y plan. Resúmenes antiguos que aún tengan esos campos no los muestran.
 - /ranking redirige a /es/ranking o /en/ranking según el idioma del navegador.
+
+## v8 · Linkveo Vídeos en "/" (23 oct 2026)
+- **linkveo.com** es ahora la app "Graba hoteles. Gana con cada reserva." (`src/videos.html` + `src/lv.js`). El resumidor de YouTube vive en **/youtube**; /s/:id, /@usuario, /i/usuario, /amigos, /explorar, artículos y ranking no cambian.
+- Páginas: `/` landing creadores · `/mapa` misiones · `/hotel/:id` ficha · `/grabar/:id` grabadora · `/v/:id` vídeo · `/panel` · `/creadores` ranking · `/c/:usuario` · `/viajeros` · `/negocios` (formulario → tabla lv_leads) · `/condiciones` · `/moderar` (admin).
+- **Mapa**: MapLibre GL 4.7 (unpkg) + OpenFreeMap (estilo liberty), sin claves. **Hoteles**: OpenStreetMap (tourism=hotel|hostel|guest_house|motel|apartment) en caché D1 por cuadrícula de 0,1° (`lv_tiles`, 30 días). Si una zona no está en caché, el navegador la pide a Overpass y la manda a `/api/lv/ingest` (src='c'); el servidor también la pide en segundo plano (src='s'). overpass-api.de da 521 a los Workers; maps.mail.ru sí responde (~20 s). Al subir un vídeo a un hotel src='c', el servidor lo confirma con OSM y si no cuadra pasa el vídeo a 'review'.
+- **Vídeos**: R2 bucket `linkveo-videos` (binding `VIDEOS`, activado 23-oct, plan gratis 10 GB). Se graban en la app (MediaRecorder, máx. 60 s, 2,5 Mbps) con GPS: solo se aceptan a < 150 m del hotel (admin puede saltarlo, queda "no verificado"). Miniatura JPEG aparte. Se sirven por `/media/<key>` con Range.
+- **Reservas**: `/go/:videoId` cuenta el clic y redirige a CJ + Booking (PID 101900924 de Happy Low Cost, AID 17288959, `sid=lv_<videoId>`; hotel sin vídeo: `sid=lv_h_<hotelId>`). Las reservas se apuntan a mano en /moderar (`lv_bookings`); el creador ve el 2 % en su panel.
+- **Cuentas**: las mismas del resumidor (users, cookie lv_d, /api/signup, /api/email-login). El enlace del email vuelve a la página de la app de vídeos (`lv_next` en localStorage). Creador = `lv_creators` (18+, condiciones, PayPal/IBAN).
+- **Puntos**: 10 por vídeo, +10 primero del hotel, +1 cada 20 vistas, +3 por clic, +50 por reserva.
+- Despliegue: igual que siempre, pero `deployCode` lleva ahora el binding `{type:'r2_bucket', name:'VIDEOS', bucket_name:'linkveo-videos'}` y DAILY_LIMIT 3 / GLOBAL_DAILY_CAP 300.
+- Imágenes: `python3 scripts/make_og_videos.py assets` (og-videos.png e iconos violeta).
