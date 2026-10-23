@@ -81,3 +81,9 @@ Pega un enlace de YouTube o un texto y Linkveo devuelve las mejores ideas, accio
 - **Legal**: `/privacidad`, `/cookies`, `/como-ganamos`, `/negocios/condiciones`.
 - Sin cambios de esquema D1: todo lo nuevo va en `extras` o en el JSON `ex` de `lv_hotels`. Los servicios nuevos aparecen cuando la zona se vuelve a cargar de OSM (caché de 30 días).
 - Pruebas en local: `wrangler dev --local` con D1/R2 locales + Playwright (ver sesión).
+
+## v11 · Creadores enganchados (23 oct 2026)
+- Bienvenida en 3 pantallas + elección de categorías + "Tu primera misión está a X min" (`welcome`, `firstMission`). `lv_recorded` evita repetirla; `lv_visits` controla el banner de instalar.
+- Panel: `stepsCard`, `earnCard` (estimado = clics × 3 % × 150 € × 2 %; mínimo 20 €), `chartCard` (30 días de `usage` `cv:<user>` vistas y `cc:<user>` clics), `badgesCard`, `passportCard`, consejos `vidTip`. La API `/api/lv/panel` devuelve `daily`, `avg`, `payMin`.
+- Moderación: reportes por vídeo, enlace OSM con el GPS de grabación, cargar ciudad (4 cuadros de 0,1°), CSV, atajos J/K/A/H/Enter.
+- Tema manual (`lv_theme`: auto/oscuro/claro) desde el pie.

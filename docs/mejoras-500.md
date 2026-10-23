@@ -1,4 +1,4 @@
-# Linkveo: 500 mejoras de UX y funcionalidad (23 oct, actualizado v10.4)
+# Linkveo: 500 mejoras de UX y funcionalidad (23 oct, actualizado v11.4)
 
 Ordenadas por bloque y, dentro de cada bloque, por impacto. Las marcadas con ✅ ya están en producción (v8.4). (C) = necesita una cuenta o un acuerdo externo de Carlos.
 
@@ -24,6 +24,12 @@ Ordenadas por bloque y, dentro de cada bloque, por impacto. Las marcadas con ✅
 - ✅ La foto de la ficha sirve de imagen al compartir si no hay vídeo.
 - ✅ Ciudad y país se rellenan solos cuando OpenStreetMap no los trae.
 
+## Hecho hoy (v11.0 – v11.4)
+- ✅ Primer minuto: bienvenida deslizable, ubicación explicada, "tu primera misión está a X min", instalar desde la 2.ª visita, "Te invita @x".
+- ✅ Panel del creador: primeros pasos, ganado frente a estimado, pago mínimo, gráfico de 30 días, media de Linkveo, consejos por vídeo, logros y pasaporte.
+- ✅ Moderación: reportes, GPS de cada vídeo, cargar ciudad, CSV, teclado.
+- ✅ Tema claro/oscuro a mano, botones de 44 px, textos alternativos y foco visible.
+
 ## Hecho hoy (v10.0 – v10.4)
 - ✅ Ficha que convierte: fechas y huéspedes antes de Booking, botón Reservar fijo, servicios, vídeo destacado, mapa, migas, reclamar y QR.
 - ✅ Mapa: estrellas, ordenar lista, recientes y ciudades, leyenda, compartir vista, escala, % grabado, caché de zona, sin duplicados.
@@ -32,30 +38,30 @@ Ordenadas por bloque y, dentro de cada bloque, por impacto. Las marcadas con ✅
 - ✅ Legal: privacidad, cookies, cómo ganamos dinero, condiciones para negocios.
 
 ## 1. Primer minuto (onboarding)
-1. Bienvenida en 3 pantallas deslizables con mini-animación en lugar de lista.
-2. Pedir ubicación con una explicación previa ("para enseñarte misiones a menos de 5 min").
+1. ✅ Bienvenida en 3 pantallas deslizables con mini-animación en lugar de lista.
+2. ✅ Pedir ubicación con una explicación previa ("para enseñarte misiones a menos de 5 min").
 3. Detectar el idioma por país y no solo por navegador.
 4. Demo interactiva: "toca este pin" sobre un mapa falso antes del real.
 5. ✅ Elegir intereses al entrar (comida, museos, noche…) y prefiltrar el mapa.
-6. Mensaje "Tu primera misión está a 3 min" con la más cercana.
+6. ✅ Mensaje "Tu primera misión está a 3 min" con la más cercana.
 7. Cuenta solo con email o con Google/Apple (C).
-8. Saltar la bienvenida para siempre si ya grabó.
+8. ✅ Saltar la bienvenida para siempre si ya grabó.
 9. Tour guiado de 4 pasos sobre la interfaz real (coach marks).
 10. Explicar los puntos con un ejemplo visual antes de grabar.
 11. Vídeo de 15 s "así se graba una misión" en la bienvenida.
-12. Banner "Instala la app" solo tras la 2.ª visita.
+12. ✅ Banner "Instala la app" solo tras la 2.ª visita.
 13. Página de entrada distinta para viajero y para creador según el anuncio de origen.
 14. Recordar la última ciudad vista y abrir ahí.
 15. Modo invitado completo hasta el momento de subir.
-16. Checklist "Primeros pasos" en el panel (perfil, primer vídeo, invitar).
+16. ✅ Checklist "Primeros pasos" en el panel (perfil, primer vídeo, invitar).
 17. Recompensa de bienvenida: 50 puntos al completar el perfil.
 18. Formulario de registro de 1 paso (el usuario se sugiere solo).
 19. Validar el email en línea mientras se escribe.
 20. Enlace mágico que abre directamente la app instalada.
 21. Aviso de cookies mínimo y bonito (si se añade analítica).
 22. "¿Cómo nos conociste?" opcional para medir canales.
-23. Código de invitación visible al registrarse si viene de ?ref.
-24. Pantalla de "todo listo" con confeti y la primera misión.
+23. ✅ Código de invitación visible al registrarse si viene de ?ref.
+24. ✅ Pantalla de "todo listo" con confeti y la primera misión. (confeti en la primera misión)
 25. Pantalla de carga con skeleton en todas las vistas.
 
 ## 2. Mapa
@@ -220,9 +226,9 @@ Ordenadas por bloque y, dentro de cada bloque, por impacto. Las marcadas con ✅
 176. Niveles con nombre y avatar que evoluciona.
 177. XP por acciones pequeñas (guardar, compartir).
 178. Rachas diarias con protección de 1 día.
-179. Logros: 10 museos, 5 ciudades, 3 países…
+179. ✅ Logros: 10 museos, 5 ciudades, 3 países… (15 logros)
 180. Colecciones: "Todos los museos de Málaga".
-181. Pasaporte digital con sellos por ciudad.
+181. ✅ Pasaporte digital con sellos por ciudad.
 182. Ranking por ciudad, barrio y categoría.
 183. Ranking de amigos.
 184. Ligas semanales con ascenso y descenso (tipo Duolingo).
@@ -244,11 +250,11 @@ Ordenadas por bloque y, dentro de cada bloque, por impacto. Las marcadas con ✅
 200. Tabla de premios en dinero por posición (C).
 
 ## 7. Creadores y dinero
-201. Panel con gráfico de vistas y clics por día.
-202. Ganancias estimadas frente a confirmadas.
+201. ✅ Panel con gráfico de vistas y clics por día. (30 días)
+202. ✅ Ganancias estimadas frente a confirmadas.
 203. Historial de pagos.
 204. Pago con PayPal o Stripe Connect (C).
-205. Umbral mínimo de pago visible.
+205. ✅ Umbral mínimo de pago visible. (20 €)
 206. Factura automática para el creador.
 207. Datos fiscales (formulario W-8/W-9 o nacional) (C).
 208. Enlace de referido para cada vídeo.
@@ -256,8 +262,8 @@ Ordenadas por bloque y, dentro de cada bloque, por impacto. Las marcadas con ✅
 210. Webhook o importación diaria de comisiones de CJ (C).
 211. Notificación "Has ganado 4,20 € con tu vídeo de X".
 212. Email semanal con ganancias y ranking (✅ existe, mejorar diseño).
-213. Comparativa con la media de creadores.
-214. Consejos automáticos para mejorar cada vídeo.
+213. ✅ Comparativa con la media de creadores.
+214. ✅ Consejos automáticos para mejorar cada vídeo.
 215. Análisis de qué categorías pagan más.
 216. Misiones mejor pagadas destacadas.
 217. Bonus por primer vídeo de un sitio sin vídeos.
@@ -357,17 +363,17 @@ Ordenadas por bloque y, dentro de cada bloque, por impacto. Las marcadas con ✅
 301. Tipografía propia para titulares (Cal Sans o similar).
 302. Iconos SVG propios en lugar de emojis (consistentes en todos los móviles).
 303. Ilustraciones de categorías para los vacíos.
-304. Microanimaciones al guardar, dar like o completar.
+304. ✅ Microanimaciones al guardar, dar like o completar. (corazón, confeti, sellos)
 305. Transiciones entre páginas (View Transitions API).
 306. Haptics en botones clave.
 307. Sonidos sutiles opcionales.
-308. Modo oscuro manual (además del automático).
-309. Botón de tema en el panel.
+308. ✅ Modo oscuro manual (además del automático).
+309. ✅ Botón de tema en el panel. (en el pie)
 310. Fotos reales de ciudades en la home.
 311. Logo animado al cargar.
 312. Guía de estilo publicada (Design System).
 313. Sombra y radio consistentes en todo.
-314. Estados hover y foco revisados.
+314. ✅ Estados hover y foco revisados. (foco visible)
 315. Botones con estado de carga (spinner).
 316. Empty states con llamada a la acción en todas las listas.
 317. Errores amables con reintento.
@@ -477,15 +483,15 @@ Ordenadas por bloque y, dentro de cada bloque, por impacto. Las marcadas con ✅
 
 ## 18. Administración
 411. Panel de moderación con cola de revisión.
-412. Aprobar o rechazar con un atajo de teclado.
+412. ✅ Aprobar o rechazar con un atajo de teclado.
 413. Métricas del embudo por día (✅ 7 días).
 414. Panel de ingresos y comisiones por día.
 415. Alertas en Slack o email por fraude.
-416. Ver un vídeo con su GPS en el mapa.
+416. ✅ Ver un vídeo con su GPS en el mapa.
 417. Editar fichas a mano.
-418. Lanzar el seed de una ciudad desde el panel.
+418. ✅ Lanzar el seed de una ciudad desde el panel.
 419. Ver los errores del servidor (logs) en el panel.
-420. Exportar datos a CSV.
+420. ✅ Exportar datos a CSV.
 421. Gestión de usuarios (banear, verificar).
 422. Gestión de pagos a creadores.
 423. Ajustar puntos y multiplicadores sin desplegar.
@@ -494,11 +500,11 @@ Ordenadas por bloque y, dentro de cada bloque, por impacto. Las marcadas con ✅
 
 ## 19. Accesibilidad e internacional
 426. Contraste AA revisado con los colores nuevos.
-427. Tamaños táctiles de 44 px mínimo en todo.
+427. ✅ Tamaños táctiles de 44 px mínimo en todo.
 428. Navegación completa por teclado.
 429. Etiquetas aria en todos los iconos.
 430. Respetar "reducir movimiento" (✅ parcial).
-431. Texto alternativo en miniaturas.
+431. ✅ Texto alternativo en miniaturas.
 432. Subtítulos en todos los vídeos.
 433. Modo texto grande.
 434. Formatos de fecha y número por país (✅ es/en).

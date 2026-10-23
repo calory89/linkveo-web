@@ -223,7 +223,7 @@ footer a:hover{color:var(--ink)}
 .nlist .it>div{flex:1;min-width:0}
 .ce{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:18px;flex:none;background:#fff;border:2.5px solid var(--acc);box-shadow:0 2px 6px rgba(0,0,0,.08)}.ce.v{background:#222;border-color:#222}
 .irow2{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
-.ib{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);color:#fff;text-decoration:none;font-size:17px;cursor:pointer;padding:0}
+.ib{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);color:#fff;text-decoration:none;font-size:17px;cursor:pointer;padding:0}
 .ib:hover{background:rgba(255,255,255,.24)}
 .irow{display:flex;gap:12px;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line);font-size:14.5px}.irow:last-child{border-bottom:0}.irow b{font-weight:600;text-align:right;overflow-wrap:anywhere}
 .cities{display:flex;flex-wrap:wrap;gap:6px;padding:4px 10px 10px}
@@ -402,6 +402,8 @@ footer a:hover{color:var(--ink)}
 .bdg{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:8px}.bdg div{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;padding:10px 4px;border-radius:14px;background:var(--soft);opacity:.55}.bdg div.on{opacity:1;background:var(--acc-soft)}.bdg span{font-size:26px}.bdg small{font-size:11.5px;font-weight:600;line-height:1.2}
 .pass{display:flex;flex-wrap:wrap;gap:12px}.stamp{border:3px double var(--acc);color:var(--acc);border-radius:14px;padding:8px 12px;transform:rotate(var(--r));display:flex;flex-direction:column;align-items:center;min-width:92px;text-transform:uppercase}.stamp b{font-size:14px;letter-spacing:.04em}.stamp span{font-size:11px;font-weight:700}.stamp small{font-size:10.5px;text-transform:none;opacity:.85}
 .tbl tr[data-row]:focus{outline:2px solid var(--acc);outline-offset:-2px}
+.thb{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 </style>
 </head>
 <body>
@@ -663,6 +665,7 @@ Object.assign(T.es, {
   wSlides:[['🗺️', 'Un mapa con miles de sitios', 'Hoteles, restaurantes, museos y planes. Los rosas aún no tienen vídeo: son misiones.'], ['🎥', 'Grábalo por dentro', 'Ve al sitio y graba hasta 60 s en vertical. El GPS confirma que estás allí (menos de 150 m).'], ['💸', 'Gana con cada reserva', 'Cuando alguien reserva desde tu vídeo te llevas el 2 %. Sin seguidores, sin contratos.']],
   wSkip:'Saltar', wNext:'Siguiente', wLater:'Ahora no', wLocB:'📍 Ver misiones cerca', wLocP:'Usamos tu ubicación solo en este móvil para enseñarte misiones a menos de 5 minutos andando. Puedes cambiarlo cuando quieras.',
   fmH:(m) => `Tu primera misión está a ${m} min`, fmSee:'Ver ficha', fmRec:'Grabar ya', fmGo:'Cómo llegar', refBy:(h) => `Te invita @${h}: empezáis los dos con ventaja`,
+  vidOf:(n, h) => `Vídeo de ${n} por @${h}`, thAuto:'Tema automático', thLight:'Tema claro', thDark:'Tema oscuro',
   bgH:'Logros', bg1:'Primer vídeo', bg5:'5 vídeos', bg10:'10 vídeos', bgFirst:'Pionero de un sitio', bgFirst5:'5 sitios estrenados', bgHotels:'5 hoteles', bgMuseum:'3 museos', bgFood:'3 restaurantes', bgCity3:'3 ciudades', bgCity10:'10 ciudades', bg100:'100 vistas', bg1k:'1.000 vistas', bgBook:'Primera reserva', bgStreak:'Racha de 7 días', bgInv:'Amigo creador', ppH:'Tu pasaporte', ppN:(n) => `${n} ${n === 1 ? 'vídeo' : 'vídeos'}`,
   stH:'Primeros pasos', stName:'Pon tu nombre', stVid:'Graba tu primer sitio', stPay:'Añade dónde cobrar', stInv:'Invita a un amigo (+25 puntos)', stShare:'Comparte tu perfil (10 vistas)',
   eConf:'Ganado (confirmado)', eEst:'Estimado por tus clics', eMin:(m, f) => `Pago mínimo ${m}: te faltan ${f}`, eReady:'✓ Llegas al mínimo: cobras este mes', eEstP:'El estimado supone que 3 de cada 100 clics reservan ~150 €. Solo cuenta lo confirmado por Booking.',
@@ -690,6 +693,7 @@ Object.assign(T.en, {
   wSlides:[['🗺️', 'A map with thousands of places', 'Hotels, restaurants, museums and things to do. Pink ones have no video yet: they are missions.'], ['🎥', 'Film it inside', 'Go there and film up to 60 s vertically. GPS confirms you are on site (under 150 m).'], ['💸', 'Earn on every booking', 'When someone books from your video you get 2%. No followers, no contracts.']],
   wSkip:'Skip', wNext:'Next', wLater:'Not now', wLocB:'📍 Show missions near me', wLocP:'We use your location only on this phone to show missions under 5 minutes away on foot. You can change it any time.',
   fmH:(m) => `Your first mission is ${m} min away`, fmSee:'See place', fmRec:'Film now', fmGo:'Directions', refBy:(h) => `@${h} invited you: you both get a head start`,
+  vidOf:(n, h) => `Video of ${n} by @${h}`, thAuto:'Auto theme', thLight:'Light theme', thDark:'Dark theme',
   bgH:'Achievements', bg1:'First video', bg5:'5 videos', bg10:'10 videos', bgFirst:'Pioneer of a place', bgFirst5:'5 places opened', bgHotels:'5 hotels', bgMuseum:'3 museums', bgFood:'3 restaurants', bgCity3:'3 cities', bgCity10:'10 cities', bg100:'100 views', bg1k:'1,000 views', bgBook:'First booking', bgStreak:'7-day streak', bgInv:'Creator friend', ppH:'Your passport', ppN:(n) => `${n} ${n === 1 ? 'video' : 'videos'}`,
   stH:'First steps', stName:'Add your name', stVid:'Film your first place', stPay:'Add where to get paid', stInv:'Invite a friend (+25 points)', stShare:'Share your profile (10 views)',
   eConf:'Earned (confirmed)', eEst:'Estimated from your clicks', eMin:(m, f) => `Minimum payout ${m}: ${f} to go`, eReady:'✓ You reached the minimum: paid this month', eEstP:'The estimate assumes 3 in 100 clicks book ~€150. Only what Booking confirms counts.',
@@ -774,6 +778,9 @@ const ev = (e) => { try { navigator.sendBeacon ? navigator.sendBeacon('/api/lv/e
 const favs = () => store.get('lv_favs', []);
 const isFav = (id) => favs().some((f) => f.id === id);
 function toggleFav(h){ let f = favs(); if (isFav(h.id)) f = f.filter((x) => x.id !== h.id); else f.unshift({id: h.id, name: h.name, city: h.city || '', lat: h.lat, lng: h.lng, cat: h.cat || 'hotel'}); store.set('lv_favs', f.slice(0, 200)); return isFav(h.id); }
+// tema elegido a mano (auto / claro / oscuro)
+const applyTheme = (th) => { if (th === 'light' || th === 'dark') document.documentElement.dataset.theme = th; else delete document.documentElement.dataset.theme; };
+applyTheme(store.get('lv_theme', 'auto'));
 try { if (!sessionStorage.getItem('lv_s')) { sessionStorage.setItem('lv_s', '1'); store.set('lv_visits', (store.get('lv_visits', 0) || 0) + 1); } } catch {}
 { const r = new URLSearchParams(location.search).get('ref'); if (r && /^[a-z0-9_.]{3,20}$/i.test(r)) store.set('lv_ref', {h: r.toLowerCase()}); }
 async function loadMe(){ me = await api('/api/lv/me'); renderAcct(); return me; }
@@ -903,8 +910,8 @@ function locHelp(after){
 
 // ---------- video cards & player ----------
 function vcard(v, showHotel = true){
-  return `<a class="vc" href="/v/${esc(v.id)}" data-vid="${esc(v.id)}">
-    ${v.thumb ? `<img loading="lazy" src="${esc(v.thumb)}" alt="">` : ''}
+  return `<a class="vc" href="/v/${esc(v.id)}" data-vid="${esc(v.id)}" aria-label="${esc(t('vidOf')(v.hotel_name || t('thisPlace'), v.by.handle))}">
+    ${v.thumb ? `<img loading="lazy" decoding="async" src="${esc(v.thumb)}" alt="${esc(t('vidOf')(v.hotel_name || t('thisPlace'), v.by.handle))}">` : ''}
     <video muted playsinline loop preload="none" data-src="${esc(v.src)}" ${v.thumb ? `poster="${esc(v.thumb)}"` : ''} style="position:absolute;inset:0"></video>
     <span class="badge">${v.first ? t('firstB') : v.verified ? t('verified') : '▶'}</span>
     <div class="ov">${showHotel && v.hotel_name ? `<b>${esc(v.hotel_name)}</b>` : `<b>@${esc(v.by.handle)}</b>`}<span>${showHotel && v.city ? esc(v.city) + ' · ' : ''}${showHotel ? '@' + esc(v.by.handle) + ' · ' : ''}👁 ${nf(v.views)}</span></div>
@@ -1010,7 +1017,10 @@ function setView(html, tab){
   V.innerHTML = html; window.scrollTo(0, 0);
   $$('[data-tab]').forEach((a) => a.classList.toggle('on', a.dataset.tab === tab));
 }
-const footer = () => `<footer><div class="wrap" style="display:block;margin-bottom:14px"><b style="color:var(--ink)">${t('explore')}</b><div style="display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px">${SEO_TOP.map((x) => `<a href="/sitios/${x[0]}/hoteles" data-nav>${t('cats').hotel[1]} · ${esc(x[1])}</a><a href="/sitios/${x[0]}/restaurantes" data-nav>${t('cats').food[1]} · ${esc(x[1])}</a>`).join('')}</div></div><div class="wrap"><span>© ${new Date().getFullYear()} Linkveo · ${t('fAff')}</span><span style="display:flex;flex-wrap:wrap;gap:14px"><a href="/viajeros" data-nav>${t('fTravel')}</a><a href="/negocios" data-nav>${t('fBiz')}</a><a href="/youtube">${t('fYt')}</a><a href="/condiciones" data-nav>${t('fTerms')}</a><a href="/privacidad" data-nav>${lang === 'es' ? 'Privacidad' : 'Privacy'}</a><a href="/cookies" data-nav>Cookies</a><a href="/como-ganamos" data-nav>${lang === 'es' ? 'Cómo ganamos dinero' : 'How we make money'}</a><a href="mailto:hola@linkveo.com">hola@linkveo.com</a></span></div></footer>`;
+const footer = () => `<footer><div class="wrap" style="display:block;margin-bottom:14px"><b style="color:var(--ink)">${t('explore')}</b><div style="display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px">${SEO_TOP.map((x) => `<a href="/sitios/${x[0]}/hoteles" data-nav>${t('cats').hotel[1]} · ${esc(x[1])}</a><a href="/sitios/${x[0]}/restaurantes" data-nav>${t('cats').food[1]} · ${esc(x[1])}</a>`).join('')}</div></div><div class="wrap"><span>© ${new Date().getFullYear()} Linkveo · ${t('fAff')}</span><span style="display:flex;flex-wrap:wrap;gap:14px"><a href="/viajeros" data-nav>${t('fTravel')}</a><a href="/negocios" data-nav>${t('fBiz')}</a><a href="/youtube">${t('fYt')}</a><a href="/condiciones" data-nav>${t('fTerms')}</a><a href="/privacidad" data-nav>${lang === 'es' ? 'Privacidad' : 'Privacy'}</a><a href="/cookies" data-nav>Cookies</a><a href="/como-ganamos" data-nav>${lang === 'es' ? 'Cómo ganamos dinero' : 'How we make money'}</a><a href="mailto:hola@linkveo.com">hola@linkveo.com</a><button type="button" class="thb" onclick="cycleTheme(this)">${themeLbl()}</button></span></div></footer>`;
+const themeLbl = () => ({auto: '🌓 ' + t('thAuto'), light: '☀️ ' + t('thLight'), dark: '🌙 ' + t('thDark')})[store.get('lv_theme', 'auto')] || '🌓';
+function cycleTheme(b){ const cur = store.get('lv_theme', 'auto'), nx = cur === 'auto' ? 'dark' : cur === 'dark' ? 'light' : 'auto'; store.set('lv_theme', nx); applyTheme(nx); if (b) b.textContent = themeLbl(); ev('theme_' + nx); }
+window.cycleTheme = cycleTheme;
 
 async function renderHome(){
   setView(`
