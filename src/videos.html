@@ -369,6 +369,9 @@ footer a:hover{color:var(--ink)}
 .owner{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:16px 18px;margin:26px 0 0}.owner h3{font-size:17px;margin:0 0 2px}.owner p{margin:0;font-size:14px}
 .facts{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13.5px;color:var(--muted);margin:-4px 0 16px}
 .affn{font-size:12px;color:rgba(255,255,255,.7);margin:8px 0 0;position:relative}
+.sres .sh{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);padding:10px 14px 4px}
+.maplibregl-ctrl-scale{border-color:var(--ink);color:var(--ink);background:color-mix(in srgb,var(--card) 80%,transparent);font-size:10.5px}
+#map .maplibregl-ctrl-bottom-left{left:4px}@media (max-width:760px){#map .maplibregl-ctrl-bottom-left{bottom:calc(var(--nav) + 8px)}}
 </style>
 </head>
 <body>
@@ -398,7 +401,7 @@ footer a:hover{color:var(--ink)}
   <div id="map"></div>
   <div class="mbar">
     <div class="search"><input id="q" type="search" autocomplete="off" enterkeyhint="search"><div class="sres hidden" id="sres"></div></div>
-    <button class="mbtn" type="button" id="locBtn" aria-label="Mi ubicación">◎</button>
+    <button class="mbtn" type="button" id="locBtn" aria-label="Mi ubicación">◎</button><button class="mbtn" type="button" id="mInfo" aria-label="Leyenda y compartir">ⓘ</button>
   </div>
   <div class="filters" id="cats"></div>
   <div class="mstat hidden" id="mstat"></div>
@@ -465,7 +468,7 @@ es: {
   q6:'¿Cómo cobro?', a6:'Pones tu PayPal o IBAN en el panel. Las comisiones se confirman cuando el viajero disfruta la reserva, y se pagan una vez al mes.',
   finH:'Tu ciudad está llena de sitios sin vídeo.', finP:'Empieza por el más cercano. El primero que lo graba se lleva el doble de puntos.', finCta:'Abrir el mapa',
   fTravel:'¿Vas de viaje? Mira los sitios por dentro', fBiz:'¿Tienes un negocio?', fYt:'Resumir vídeos de YouTube', fTerms:'Condiciones', fAff:'Linkveo gana una comisión de afiliado cuando reservas desde un vídeo, sin coste extra para ti.',
-  lgOpen:'Misión abierta', lgVid:'Con vídeo', qPh:'Busca una ciudad o zona…', zoomIn:'Acércate para ver todos los sitios', loading:'Cargando sitios…', nHotels:(n) => `${n} sitios en esta zona`,
+  lgOpen:'Misión abierta', lgVid:'Con vídeo', qPh:'Ciudad, zona o sitio…', zoomIn:'Acércate para ver todos los sitios', loading:'Cargando sitios…', nHotels:(n) => `${n} sitios en esta zona`,
   osmErr:'El mapa va lento ahora mismo. Prueba en unos segundos.',
   near:'🎯 Misiones cerca', nearT:'Misiones cerca de ti', nearNone:'No hay sitios cargados cerca. Acércate en el mapa o busca tu ciudad.',
   locDenied:'Activa la ubicación para ver tus misiones más cercanas.',
@@ -555,7 +558,7 @@ en: {
   q6:'How do I get paid?', a6:'Add your PayPal or IBAN in your dashboard. Commissions are confirmed once the traveler uses the booking, and paid monthly.',
   finH:'Your city is full of places with no video.', finP:'Start with the closest one. The first to film it gets double points.', finCta:'Open the map',
   fTravel:'Traveling? See places inside', fBiz:'Own a business?', fYt:'Summarize YouTube videos', fTerms:'Terms', fAff:'Linkveo earns an affiliate commission when you book from a video, at no extra cost to you.',
-  lgOpen:'Open mission', lgVid:'Has video', qPh:'Search a city or area…', zoomIn:'Zoom in to see every place', loading:'Loading places…', nHotels:(n) => `${n} places in this area`,
+  lgOpen:'Open mission', lgVid:'Has video', qPh:'City, area or place…', zoomIn:'Zoom in to see every place', loading:'Loading places…', nHotels:(n) => `${n} places in this area`,
   osmErr:'The map is slow right now. Try again in a few seconds.',
   near:'🎯 Missions nearby', nearT:'Missions near you', nearNone:'No places loaded nearby. Zoom in on the map or search your city.',
   locDenied:'Turn on location to see your closest missions.',
@@ -624,6 +627,8 @@ Object.assign(T.es, {
   svcRooms:(n) => `${n} habitaciones`, svcPool:'Piscina', svcAc:'Aire acondicionado', svcBreak:'Desayuno', svcCi:(x) => `Entrada ${x}`, svcCo:(x) => `Salida ${x}`,
   viewsT:(n) => `👁 ${nf(n)} ${n === 1 ? 'visita' : 'visitas'} a esta ficha`, firstByT:(h, d) => `🥇 Primer vídeo por @${h} el ${d}`, bookedT:(n) => `🛎️ ${n} ${n === 1 ? 'reserva' : 'reservas'} desde sus vídeos`,
   ownerH:'¿Es tu negocio?', ownerP:'Reclama la ficha gratis: corrige datos, destaca tu mejor vídeo y consigue más reservas.', claimB:'Reclamar ficha', qrB:'QR para tu local', qrP:'Imprímelo y ponlo en recepción o en la mesa: tus clientes graban, tú ganas visibilidad.',
+  starsAll:'Estrellas', starsT:(n) => `Hoteles de ${n}★ o más`, starsOff:'Todas las estrellas', pctRec:(p) => `${p} % grabado`, sortL:'Ordenar', sortD:'Más cerca', sortV:'Más vídeos', sortP:'Más buscados', sortS:'Estrellas',
+  recentS:'Búsquedas recientes', popS:'Ciudades populares', legendH:'Qué significa cada pin', lgOpenP:'nadie lo ha grabado aún: es tuya', legendP:'Toca un pin para ver la ficha. Los números son grupos de sitios: acércate para verlos.', shareView:'Compartir esta vista del mapa', shareViewT:'Mira estos sitios en Linkveo',
   waB:'WhatsApp', mailB:'Email', menuB:'🍽️ Ver carta', mapH:'Ubicación', homeBc:'Inicio', featT:'Vídeo destacado', tapPlay:'Toca para verlo con sonido', claimed:'✓ Negocio verificado', printB:'Imprimir',
 });
 Object.assign(T.en, {
@@ -635,6 +640,8 @@ Object.assign(T.en, {
   svcRooms:(n) => `${n} rooms`, svcPool:'Pool', svcAc:'Air conditioning', svcBreak:'Breakfast', svcCi:(x) => `Check-in ${x}`, svcCo:(x) => `Check-out ${x}`,
   viewsT:(n) => `👁 ${nf(n)} ${n === 1 ? 'view' : 'views'} of this page`, firstByT:(h, d) => `🥇 First video by @${h} on ${d}`, bookedT:(n) => `🛎️ ${n} ${n === 1 ? 'booking' : 'bookings'} from its videos`,
   ownerH:'Is this your business?', ownerP:'Claim this page for free: fix details, feature your best video and get more bookings.', claimB:'Claim page', qrB:'QR for your venue', qrP:'Print it and put it at reception or on tables: guests film, you get seen.',
+  starsAll:'Stars', starsT:(n) => `${n}★+ hotels`, starsOff:'All star ratings', pctRec:(p) => `${p}% filmed`, sortL:'Sort', sortD:'Nearest', sortV:'Most videos', sortP:'Most wanted', sortS:'Stars',
+  recentS:'Recent searches', popS:'Popular cities', legendH:'What each pin means', lgOpenP:'nobody has filmed it yet: it’s yours', legendP:'Tap a pin to see the place. Numbers are groups of places: zoom in to see them.', shareView:'Share this map view', shareViewT:'Check out these places on Linkveo',
   waB:'WhatsApp', mailB:'Email', menuB:'🍽️ See menu', mapH:'Location', homeBc:'Home', featT:'Featured video', tapPlay:'Tap to watch with sound', claimed:'✓ Verified business', printB:'Print',
 });
 // Fechas del viaje (se recuerdan en este navegador). Se pasan a Booking por /goh y /go
@@ -1020,13 +1027,15 @@ const AFF_CATS = new Set(['hotel', 'museum', 'sight', 'car']);
 const CAT_KEYS = ['hotel', 'museum', 'sight', 'food', 'night', 'beach', 'spa', 'boat', 'car'];
 let catSel = new Set((store.get('lv_cats', null) || ['hotel']).filter((k) => CAT_KEYS.includes(k))); if (!catSel.size) catSel = new Set(['hotel']);
 let openNowF = false;
-const passes = (h) => catSel.has(h.cat || 'hotel') && (filter === 'all' || (filter === 'open' ? !h.nv : h.nv > 0)) && (!openNowF || isOpen(h.oh) === true);
+let starsF = +store.get('lv_stars', 0) || 0; // 0 = todas, 3 = 3★ o más…
+const passes = (h) => catSel.has(h.cat || 'hotel') && (filter === 'all' || (filter === 'open' ? !h.nv : h.nv > 0)) && (!openNowF || isOpen(h.oh) === true) && (!starsF || (h.cat || 'hotel') !== 'hotel' || (+h.stars || 0) >= starsF);
 function renderCats(){
   const el = $('#cats'); if (!el) return; const all = catSel.size === CAT_KEYS.length;
   const cnt = catCounts();
-  el.innerHTML = `<button type="button" data-m="1" class="${filter === 'open' ? 'on' : ''}">🎯 ${t('fOpen')}</button><button type="button" data-o="1" class="${openNowF ? 'on' : ''}">🟢 ${t('openNow')}</button><button type="button" data-r="1">${t('route')}</button><i class="fsep"></i><button type="button" data-c="*" class="${all ? 'on' : ''}">✨ ${t('catAll')}</button>` + [...CAT_KEYS].sort((x, y) => (all ? 0 : (catSel.has(y) ? 1 : 0) - (catSel.has(x) ? 1 : 0))).filter((k) => !cnt || cnt[k] || catSel.has(k) && !all).map((k) => `<button type="button" data-c="${k}" class="${!all && catSel.has(k) ? 'on' : ''}">${t('cats')[k][0]} ${t('cats')[k][1]}${cnt && cnt[k] ? ` <small>${nf(cnt[k])}</small>` : ''}</button>`).join('');
+  el.innerHTML = `<button type="button" data-m="1" class="${filter === 'open' ? 'on' : ''}">🎯 ${t('fOpen')}</button><button type="button" data-o="1" class="${openNowF ? 'on' : ''}">🟢 ${t('openNow')}</button><button type="button" data-r="1">${t('route')}</button>${catSel.has('hotel') ? `<button type="button" data-s="1" class="${starsF ? 'on' : ''}">⭐ ${starsF ? starsF + '+' : t('starsAll')}</button>` : ''}<i class="fsep"></i><button type="button" data-c="*" class="${all ? 'on' : ''}">✨ ${t('catAll')}</button>` + [...CAT_KEYS].sort((x, y) => (all ? 0 : (catSel.has(y) ? 1 : 0) - (catSel.has(x) ? 1 : 0))).filter((k) => !cnt || cnt[k] || catSel.has(k) && !all).map((k) => `<button type="button" data-c="${k}" class="${!all && catSel.has(k) ? 'on' : ''}">${t('cats')[k][0]} ${t('cats')[k][1]}${cnt && cnt[k] ? ` <small>${nf(cnt[k])}</small>` : ''}</button>`).join('');
   $('[data-m]', el).onclick = () => { filter = filter === 'open' ? 'all' : 'open'; store.set('lv_filter', filter); renderCats(); refreshSource(); if (!$('#nlist').classList.contains('hidden')) showList(); };
   $('[data-r]', el).onclick = showRoute;
+  if ($('[data-s]', el)) $('[data-s]', el).onclick = () => { starsF = starsF === 0 ? 3 : starsF === 3 ? 4 : starsF === 4 ? 5 : 0; store.set('lv_stars', starsF); renderCats(); refreshSource(); if (!$('#nlist').classList.contains('hidden')) showList(); toast(starsF ? t('starsT')(starsF) : t('starsOff')); ev('f_stars'); };
   $('[data-o]', el).onclick = () => { openNowF = !openNowF; renderCats(); refreshSource(); if (!$('#nlist').classList.contains('hidden')) showList(); if (openNowF) toast(t('openNowT')); };
   $$('button[data-c]', el).forEach((b) => b.onclick = () => {
     const c = b.dataset.c;
@@ -1048,7 +1057,9 @@ const renderCatsSoon = () => { clearTimeout(catsT); catsT = setTimeout(renderCat
 function geo(){
   return {type: 'FeatureCollection', features: [...hotels.values()].filter(passes).map((h) => ({type: 'Feature', geometry: {type: 'Point', coordinates: [h.lng, h.lat]}, properties: {id: h.id, name: h.name, nv: h.nv || 0, hot: !h.nv && (h.hv || 0) >= 3 ? 1 : 0, icon: (h.cat || 'hotel') + (h.nv ? '-v' : !h.nv && (h.hv || 0) >= 3 ? '-h' : '-o')}}))};
 }
-function refreshSource(){ const s = map && map.getSource('hotels'); if (s) s.setData(geo()); updStat(); renderCatsSoon(); }
+let zoneT = 0;
+function refreshSource(){ const s = map && map.getSource('hotels'); if (s) s.setData(geo()); updStat(); renderCatsSoon();
+  clearTimeout(zoneT); zoneT = setTimeout(() => { if (!map || map.getZoom() < 12) return; const b = map.getBounds(); store.set('lv_zone', [...hotels.values()].filter((h) => b.contains([h.lng, h.lat])).slice(0, 400).map(({id, name, lat, lng, cat, kind, stars, city, nv, hv, oh}) => ({id, name, lat, lng, cat, kind, stars, city, nv, hv, oh}))); }, 1500); }
 function inView(){ if (!map) return []; const b = map.getBounds(); return [...hotels.values()].filter((h) => passes(h) && b.contains([h.lng, h.lat])); }
 function updStat(txt, busy){
   const el = $('#mstat'); if (!el) return;
@@ -1057,7 +1068,8 @@ function updStat(txt, busy){
   const v = inView();
   if (!v.length) { const b = map.getBounds(), o = [...hotels.values()].filter((h) => b.contains([h.lng, h.lat])).length; if (o) { el.innerHTML = esc(t('otherCats')(nf(o))); el.classList.remove('hidden'); el.onclick = () => { catSel = new Set(CAT_KEYS); openNowF = false; filter = 'all'; store.set('lv_cats', [...catSel]); renderCats(); refreshSource(); }; } else el.classList.add('hidden'); return; }
   el.onclick = null;
-  el.innerHTML = esc(t('hereN')(nf(v.length), nf(v.filter((h) => !h.nv).length))); el.classList.remove('hidden');
+  const wv = v.filter((h) => h.nv).length, pct = v.length ? Math.round(wv * 100 / v.length) : 0;
+  el.innerHTML = esc(t('hereN')(nf(v.length), nf(v.length - wv))) + (v.length >= 5 ? ` · <b>${t('pctRec')(pct)}</b>` : ''); el.classList.remove('hidden');
 }
 function setSel(h){ const s = map && map.getSource('sel'); if (s) s.setData({type: 'FeatureCollection', features: h ? [{type: 'Feature', geometry: {type: 'Point', coordinates: [h.lng, h.lat]}, properties: {nv: h.nv || 0}}] : []}); }
 async function initMap(){
@@ -1068,6 +1080,9 @@ async function initMap(){
   const start = last ? [last.lng, last.lat] : g ? [g.lng, g.lat] : [-4.42, 36.72];
   map = new maplibregl.Map({container: 'map', style: 'https://tiles.openfreemap.org/styles/positron', center: start, zoom: last ? last.z : 13, attributionControl: {compact: true}, pitchWithRotate: false, dragRotate: false, maxZoom: 19});
   map.touchZoomRotate.disableRotation();
+  map.addControl(new maplibregl.ScaleControl({maxWidth: 90, unit: /^en-(us|gb|lr|mm)/i.test(navigator.language || '') ? 'imperial' : 'metric'}), 'bottom-left');
+  // sitios de la última zona guardados en este navegador: el mapa no sale vacío mientras llega la red
+  try { (store.get('lv_zone', []) || []).forEach((h) => { if (h && h.id && !hotels.has(h.id)) hotels.set(h.id, h); }); } catch {}
   await new Promise((r) => map.on('load', r));
   map.addSource('hotels', {type: 'geojson', data: geo(), cluster: true, clusterMaxZoom: 14, clusterRadius: 46, clusterProperties: {nv: ['+', ['get', 'nv']]}});
   map.addSource('sel', {type: 'geojson', data: {type: 'FeatureCollection', features: []}});
@@ -1177,11 +1192,15 @@ function bindList(el){
   $$('.it', el).forEach((it) => it.onclick = () => { const h = hotels.get(it.dataset.id); map.easeTo({center: [h.lng, h.lat], zoom: Math.max(16, map.getZoom())}); showHotel(h); });
   $$('[data-c]', el).forEach((b) => b.onclick = () => { const c = CITIES[+b.dataset.c]; el.classList.add('hidden'); map.jumpTo({center: [c[2], c[1]], zoom: 14.5}); });
 }
+let listSort = store.get('lv_sort', 'd');
+const SORTS = {d: (a, b) => a.d - b.d, v: (a, b) => (b.nv || 0) - (a.nv || 0) || a.d - b.d, p: (a, b) => (b.hv || 0) - (a.hv || 0) || (b.nv || 0) - (a.nv || 0) || a.d - b.d, s: (a, b) => (+b.stars || 0) - (+a.stars || 0) || a.d - b.d};
 function showList(){
   const c = map.getCenter(), ref = myPos || {lat: c.lat, lng: c.lng};
-  const list = inView().map((h) => ({...h, d: hav(ref.lat, ref.lng, h.lat, h.lng)})).sort((a, b) => a.d - b.d).slice(0, 40);
+  const list = inView().map((h) => ({...h, d: hav(ref.lat, ref.lng, h.lat, h.lng)})).sort(SORTS[listSort] || SORTS.d).slice(0, 40);
   const el = $('#nlist'); $('#hcard').classList.add('hidden');
   el.innerHTML = listHtml(list, t('listT')); el.classList.remove('hidden'); el.scrollTop = 0; bindList(el);
+  if (list.length > 1) { el.querySelector('h3').insertAdjacentHTML('afterend', `<div class="qd" role="group" aria-label="${t('sortL')}" style="margin:0 10px 8px">${[['d', 'sortD'], ['v', 'sortV'], ['p', 'sortP'], ...(catSel.has('hotel') ? [['s', 'sortS']] : [])].map(([k, l]) => `<button type="button" data-so="${k}" class="${listSort === k ? 'on' : ''}" aria-pressed="${listSort === k}">${t(l)}</button>`).join('')}</div>`);
+    $$('[data-so]', el).forEach((b) => b.onclick = () => { listSort = b.dataset.so; store.set('lv_sort', listSort); showList(); }); }
 }
 async function showNear(pos, useCenter){
   let p = pos && pos.lat ? pos : null;
@@ -1259,14 +1278,30 @@ async function renderMap(){
   else if (q.get('q')) { $('#q').value = q.get('q'); doSearch(true); }
   if (q.get('cat') && CAT_KEYS.includes(q.get('cat'))) { catSel = new Set([q.get('cat')]); store.set('lv_cats', [...catSel]); renderCats(); refreshSource(); history.replaceState(null, '', '/mapa'); if (q.get('near') == null && !q.get('lat')) showNear(); }
 }
+$('#mInfo').onclick = () => {
+  const pin = (bg, ring, lbl) => `<div class="irow" style="align-items:center;justify-content:flex-start"><span style="width:26px;height:26px;border-radius:50%;background:${bg};border:3px solid ${ring};flex:none"></span><b style="text-align:left">${lbl}</b></div>`;
+  sheet(`<h3 style="margin:0 0 10px">${t('legendH')}</h3>${pin('#fff', '#ff385c', t('lgOpen') + ' · ' + t('lgOpenP'))}${pin('#222', '#222', t('lgVid'))}${pin('#fff', '#ff8a00', t('hot'))}
+    <p class="muted" style="font-size:14px;margin:12px 0">${t('legendP')}</p><button class="btn block" type="button" id="shView">🔗 ${t('shareView')}</button>`);
+  $('#shView').onclick = () => { const c = map.getCenter(), q = new URLSearchParams({lat: c.lat.toFixed(5), lng: c.lng.toFixed(5), z: map.getZoom().toFixed(1)}); if (catSel.size === 1) q.set('cat', [...catSel][0]); shareUrl('https://linkveo.com/mapa?' + q, t('shareViewT')); ev('share_view'); };
+};
 $('#locBtn').onclick = async () => { $('#locBtn').classList.add('busy'); const p = await locate(true); $('#locBtn').classList.remove('busy'); if (!p) { locHelp((pp) => { if (pp) { setUserMarker(pp); map.flyTo({center: [pp.lng, pp.lat], zoom: 15.5}); } }); return; } setUserMarker(p); map.flyTo({center: [p.lng, p.lat], zoom: 15.5}); };
 $('#nearBtn').onclick = showNear;
 $('#listBtn').onclick = showList;
 
 let sT = 0;
+const recents = () => store.get('lv_recent', []);
+const addRecent = (r) => { const l = recents().filter((x) => x.name !== r.name); l.unshift({name: r.name, lat: +r.lat, lng: +r.lng, bbox: r.bbox || null}); store.set('lv_recent', l.slice(0, 6)); };
+function searchHints(){
+  const box = $('#sres'), rc = recents();
+  box.innerHTML = (rc.length ? `<div class="sh">${t('recentS')}</div>` + rc.map((r, i) => `<button type="button" data-rc="${i}">🕘 ${esc(r.name.split(',')[0])}<small>${esc(r.name.split(',').slice(1, 3).join(','))}</small></button>`).join('') : '')
+    + `<div class="sh">${t('popS')}</div><div class="cities" style="padding:4px 8px 10px">${CITIES.map((c, i) => `<button type="button" data-pc="${i}">${esc(c[0])}</button>`).join('')}</div>`;
+  box.classList.remove('hidden');
+  $$('[data-rc]', box).forEach((b) => b.onclick = () => pick(rc[+b.dataset.rc]));
+  $$('[data-pc]', box).forEach((b) => b.onclick = () => { const c = CITIES[+b.dataset.pc]; box.classList.add('hidden'); $('#q').blur(); addRecent({name: c[0], lat: c[1], lng: c[2]}); map.jumpTo({center: [c[2], c[1]], zoom: 14}); ev('s_city'); });
+}
 async function doSearch(go){
   const v = $('#q').value.trim(); const box = $('#sres');
-  if (v.length < 2) { box.classList.add('hidden'); return; }
+  if (v.length < 2) { if (document.activeElement === $('#q')) searchHints(); else box.classList.add('hidden'); return; }
   const nv = v.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
   // "restaurantes", "museos", "spa"… en el buscador = filtrar por esa categoría
   const ck = CAT_KEYS.find((k) => [T.es.cats[k][1], T.es.cats[k][2], T.en.cats[k][1], T.en.cats[k][2]].some((w) => w.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '') === nv));
@@ -1281,10 +1316,12 @@ async function doSearch(go){
   $$('[data-h]', box).forEach((b) => b.onclick = () => { const h = hotels.get(b.dataset.h); box.classList.add('hidden'); $('#q').blur(); map.easeTo({center: [h.lng, h.lat], zoom: 16.5}); showHotel(h); });
 }
 function pick(r){
-  $('#sres').classList.add('hidden'); $('#q').blur();
+  $('#sres').classList.add('hidden'); $('#q').blur(); if (r.name) addRecent(r);
   if (r.bbox && r.bbox.length === 4 && (r.bbox[1] - r.bbox[0]) < .3) map.fitBounds([[r.bbox[2], r.bbox[0]], [r.bbox[3], r.bbox[1]]], {padding: 30, maxZoom: 16.5});
   else map.flyTo({center: [r.lng, r.lat], zoom: 14});
 }
+$('#q').addEventListener('focus', () => { if ($('#q').value.trim().length < 2) searchHints(); });
+document.addEventListener('click', (e) => { if (!e.target.closest('.search')) $('#sres').classList.add('hidden'); });
 $('#q').addEventListener('input', () => { clearTimeout(sT); sT = setTimeout(() => doSearch(false), 300); });
 $('#q').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); doSearch(true); } });
 document.addEventListener('click', (e) => { if (!e.target.closest('.search')) $('#sres').classList.add('hidden'); });
