@@ -292,21 +292,20 @@ async function lvApi(req, env, url, ctx) {
     if (info.tooBig) return out({ hotels: [], zoom: true });
     let partial = false;
     if (info.bb) {
-      // 1) Completa (con restaurantes y bares) en segundo plano; 2) ligera (hoteles, museos…) con 7 s de margen;
-      // 3) si tampoco llega, Photon al instante. El navegador vuelve a pedir y va apareciendo todo.
+      // La consulta completa (con restaurantes y bares) sigue en segundo plano y marca la zona como hecha.
+      // El navegador vuelve a pedir y va apareciendo todo.
       const full = overpass(osmQuery(info.bb), null, 45000).then((j) => storeHotels(env, j.elements, info.bb, "s").then(() => true));
       if (ctx) ctx.waitUntil(full.catch((err) => logFail(env, "osm", info.bb.join(","), String(err.message || err).slice(0, 300), null)));
-      const okFull = await Promise.race([full.catch(() => false), new Promise((r) => setTimeout(() => r(false), 2500))]);
+      // A la vez: la zona visible con la consulta ligera (rápida) y Photon. Se responde con lo primero que llegue (máx. 6,5 s)
+      const vis = [s, w, n, e].map((x) => +x.toFixed(4));
+      const light = overpass(osmQueryQ(LIGHTQ, vis, 10), null, 9000).then((j) => storeHotelsOnly(env, j.elements)).catch(() => 0);
+      const ph = photon(vis).then((els) => els.length ? storeHotelsOnly(env, els) : 0).catch(() => 0);
+      const okFull = await Promise.race([full.catch(() => false), new Promise((r) => setTimeout(() => r(false), 1500))]);
       if (!okFull) {
         partial = true;
-        const li = await missingTiles(env, s, w, n, e, "lv_tiles3");
-        let okLight = !li.bb;
-        if (li.bb) {
-          const light = overpass(osmQueryQ(LIGHTQ, li.bb), null, 20000).then((j) => storeHotels(env, j.elements, li.bb, "s", "lv_tiles3").then(() => true));
-          okLight = await Promise.race([light.catch(() => false), new Promise((r) => setTimeout(() => r(false), 7000))]);
-          if (!okLight && ctx) ctx.waitUntil(light.catch(() => {}));
-        }
-        if (!okLight) { const ph = await photon(info.bb).catch(() => []); if (ph.length) await storeHotelsOnly(env, ph); }
+        const first = await Promise.race([light.then((x) => x > 0 ? x : ph), new Promise((r) => setTimeout(() => r(0), 6500))]);
+        if (!first) await Promise.race([Promise.all([light, ph]), new Promise((r) => setTimeout(r, 1500))]);
+        if (ctx) ctx.waitUntil(Promise.all([light, ph]));
       }
     }
     const rows = (await env.DB.prepare(`SELECT h.id, h.name, h.lat, h.lng, h.kind, h.cat, h.stars, h.city, COALESCE(h.views, 0) hv, (COALESCE(h.web, '') != '') w, json_extract(h.ex, '$.h') oh, (SELECT COUNT(*) FROM lv_videos v WHERE v.hotel_id = h.id AND v.status = 'live') nv
