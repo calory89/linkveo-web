@@ -348,6 +348,27 @@ footer a:hover{color:var(--ink)}
 }
 @media (min-width:761px){#mapView{bottom:0}.hcard,.nlist,.mside{bottom:16px}.hcard,.nlist{left:16px;width:420px;right:auto}.toast{bottom:28px}footer{padding-bottom:28px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* v10 ficha que convierte */
+.bc{display:flex;flex-wrap:wrap;gap:4px 6px;font-size:13px;color:var(--muted);margin:0 0 12px}.bc a{color:var(--muted);text-decoration:none}.bc a:hover{color:var(--ink);text-decoration:underline}.bc span[aria-hidden]{opacity:.5}
+.trip{padding:16px 18px;margin:0 0 18px}.trip h3{font-size:18px;margin:0 0 10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.trip .tg{display:grid;grid-template-columns:1fr 1fr;gap:10px}.trip label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:600;color:var(--muted)}
+.trip input[type=date]{font:inherit;font-size:15px;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:10px 10px;min-height:44px;width:100%}
+.stp{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:4px 6px;min-height:44px}.stp b{font-size:15px;color:var(--ink)}
+.stp button{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:18px;cursor:pointer}.stp button:disabled{opacity:.35;cursor:default}
+.qd{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 0}.qd button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 12px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;min-height:36px}.qd button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.trip .btn{margin-top:12px}.nights{font-size:13px;font-weight:600;color:var(--acc)}
+.stick{position:fixed;left:0;right:0;bottom:0;z-index:45;display:flex;align-items:center;gap:12px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--card) 96%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);transform:translateY(110%);transition:transform .25s ease}
+.stick.show{transform:none}.stick div{flex:1;min-width:0}.stick b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}.stick span{font-size:12.5px;color:var(--muted)}
+@media (max-width:760px){.stick{bottom:calc(var(--nav) + env(safe-area-inset-bottom));padding-bottom:10px}}
+.svc{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}.svc span{display:inline-flex;align-items:center;gap:6px;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:14px;font-weight:600}.svc span.no{opacity:.55;text-decoration:line-through}
+.feat{position:relative;border-radius:22px;overflow:hidden;background:#000;margin:0 0 18px;aspect-ratio:16/10;max-height:520px;cursor:pointer}.feat video,.feat img{width:100%;height:100%;object-fit:cover;display:block}
+.feat .fo{position:absolute;inset:auto 0 0 0;padding:16px 18px;background:linear-gradient(transparent,rgba(0,0,0,.75));color:#fff;display:flex;justify-content:space-between;align-items:flex-end;gap:10px}.feat .fo b{font-size:16px}.feat .fo span{font-size:13px;opacity:.85}
+.feat .pl{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.92);color:#222;display:grid;place-items:center;font-size:24px;box-shadow:0 6px 24px rgba(0,0,0,.3)}
+@media (max-width:760px){.feat{aspect-ratio:4/5}}
+.fmap{width:100%;height:220px;border:0;border-radius:var(--r);display:block;background:var(--soft)}
+.owner{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:16px 18px;margin:26px 0 0}.owner h3{font-size:17px;margin:0 0 2px}.owner p{margin:0;font-size:14px}
+.facts{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13.5px;color:var(--muted);margin:-4px 0 16px}
+.affn{font-size:12px;color:rgba(255,255,255,.7);margin:8px 0 0;position:relative}
 </style>
 </head>
 <body>
@@ -593,6 +614,42 @@ en: {
   expH:(c, city) => `${city} ${c.toLowerCase()} on video`, expP:(city) => `Filmed by travelers, inside and unfiltered. Places without a video are missions: film them and earn on every booking.`, expMap:'See on the map', expNone:'No places of this type loaded here yet. Open the map and they will appear.', expMore:'Other cities', explore:'Explore cities', notFound:'We could not find this page.', back:'Back home'
 }};
 const t = (k) => T[lang][k];
+// ---------- textos v10 ----------
+Object.assign(T.es, {
+  tripH:'¿Cuándo vas?', ciL:'Entrada', coL:'Salida', guestsL:'Adultos', roomsL:'Habitaciones', kidsL:'Niños',
+  nightsT:(n) => `${n} ${n === 1 ? 'noche' : 'noches'}`, bookDates:'Ver precios para estas fechas', pickDates:'Elige fechas para ver el precio exacto',
+  qTonight:'Esta noche', qWeekend:'Este finde', qNextWeekend:'Próximo finde', qWeek:'1 semana',
+  affNote:'Enlace de afiliado: pagas lo mismo y apoyas a quien lo grabó.', svcH:'Servicios',
+  svcWifi:'Wifi', svcWifiPaid:'Wifi de pago', svcParking:'Parking', svcPets:'Admite mascotas', svcNoPets:'Sin mascotas', svcWheel:'Accesible en silla', svcWheelL:'Accesibilidad parcial', svcNoWheel:'No accesible',
+  svcRooms:(n) => `${n} habitaciones`, svcPool:'Piscina', svcAc:'Aire acondicionado', svcBreak:'Desayuno', svcCi:(x) => `Entrada ${x}`, svcCo:(x) => `Salida ${x}`,
+  viewsT:(n) => `👁 ${nf(n)} ${n === 1 ? 'visita' : 'visitas'} a esta ficha`, firstByT:(h, d) => `🥇 Primer vídeo por @${h} el ${d}`, bookedT:(n) => `🛎️ ${n} ${n === 1 ? 'reserva' : 'reservas'} desde sus vídeos`,
+  ownerH:'¿Es tu negocio?', ownerP:'Reclama la ficha gratis: corrige datos, destaca tu mejor vídeo y consigue más reservas.', claimB:'Reclamar ficha', qrB:'QR para tu local', qrP:'Imprímelo y ponlo en recepción o en la mesa: tus clientes graban, tú ganas visibilidad.',
+  waB:'WhatsApp', mailB:'Email', menuB:'🍽️ Ver carta', mapH:'Ubicación', homeBc:'Inicio', featT:'Vídeo destacado', tapPlay:'Toca para verlo con sonido', claimed:'✓ Negocio verificado', printB:'Imprimir',
+});
+Object.assign(T.en, {
+  tripH:'When are you going?', ciL:'Check-in', coL:'Check-out', guestsL:'Adults', roomsL:'Rooms', kidsL:'Children',
+  nightsT:(n) => `${n} ${n === 1 ? 'night' : 'nights'}`, bookDates:'See prices for these dates', pickDates:'Pick dates to see the exact price',
+  qTonight:'Tonight', qWeekend:'This weekend', qNextWeekend:'Next weekend', qWeek:'1 week',
+  affNote:'Affiliate link: you pay the same and support whoever filmed it.', svcH:'Amenities',
+  svcWifi:'Wi-Fi', svcWifiPaid:'Paid Wi-Fi', svcParking:'Parking', svcPets:'Pets allowed', svcNoPets:'No pets', svcWheel:'Wheelchair accessible', svcWheelL:'Partly accessible', svcNoWheel:'Not accessible',
+  svcRooms:(n) => `${n} rooms`, svcPool:'Pool', svcAc:'Air conditioning', svcBreak:'Breakfast', svcCi:(x) => `Check-in ${x}`, svcCo:(x) => `Check-out ${x}`,
+  viewsT:(n) => `👁 ${nf(n)} ${n === 1 ? 'view' : 'views'} of this page`, firstByT:(h, d) => `🥇 First video by @${h} on ${d}`, bookedT:(n) => `🛎️ ${n} ${n === 1 ? 'booking' : 'bookings'} from its videos`,
+  ownerH:'Is this your business?', ownerP:'Claim this page for free: fix details, feature your best video and get more bookings.', claimB:'Claim page', qrB:'QR for your venue', qrP:'Print it and put it at reception or on tables: guests film, you get seen.',
+  waB:'WhatsApp', mailB:'Email', menuB:'🍽️ See menu', mapH:'Location', homeBc:'Home', featT:'Featured video', tapPlay:'Tap to watch with sound', claimed:'✓ Verified business', printB:'Print',
+});
+// Fechas del viaje (se recuerdan en este navegador). Se pasan a Booking por /goh y /go
+const ymd = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const addD = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+function trip(){ const tr = store.get('lv_trip', {}) || {}; const today = ymd(new Date()); if (tr.ci && tr.ci < today) { delete tr.ci; delete tr.co; } return {ad: 2, ch: 0, ro: 1, ...tr}; }
+function setTrip(p){ store.set('lv_trip', {...trip(), ...p}); }
+const nightsOf = (tr) => tr.ci && tr.co ? Math.round((new Date(tr.co) - new Date(tr.ci)) / 864e5) : 0;
+const tripQS = () => { const tr = trip(); const q = new URLSearchParams(); if (tr.ci && tr.co && tr.co > tr.ci) { q.set('ci', tr.ci); q.set('co', tr.co); } if (tr.ad !== 2) q.set('ad', tr.ad); if (tr.ch) q.set('ch', tr.ch); if (tr.ro !== 1) q.set('ro', tr.ro); const s = q.toString(); return s ? '?' + s : ''; };
+const fmtD = (s) => new Date(s + 'T12:00').toLocaleDateString(lang === 'es' ? 'es-ES' : 'en-GB', {day: 'numeric', month: 'short'});
+function quickDates(k){ const n = new Date(), dw = n.getDay();
+  if (k === 'tonight') return [n, addD(n, 1)]; if (k === 'week') return [addD(n, 7), addD(n, 14)];
+  if (dw === 6) return k === 'next' ? [addD(n, 6), addD(n, 8)] : [n, addD(n, 1)];
+  let f = dw === 5 ? n : addD(n, (5 - dw + 7) % 7); if (k === 'next') f = addD(f, 7); return [f, addD(f, 2)]; }
+
 const nf = (n) => Number(n || 0).toLocaleString(lang === 'es' ? 'es-ES' : 'en-GB');
 const eur = (n) => Number(n || 0).toLocaleString(lang === 'es' ? 'es-ES' : 'en-GB', {style:'currency', currency:'EUR', maximumFractionDigits: n >= 100 ? 0 : 2});
 const dist = (m) => m < 1000 ? Math.round(m) + ' m' : (m / 1000).toFixed(m < 10000 ? 1 : 0).replace('.', lang === 'es' ? ',' : '.') + ' km';
@@ -810,7 +867,7 @@ async function openPlayer(v, replace){
   el.innerHTML = `<video src="${esc(v.src)}" ${v.thumb ? `poster="${esc(v.thumb)}"` : ''} playsinline autoplay controls loop></video>
     <div class="ptop"><a href="/hotel/${esc(v.hotel)}" data-nav><b>${esc(v.hotel_name || '')}</b><span>${v.city ? esc(v.city) + ' · ' : ''}${t('by')} <span data-c="${esc(v.by.handle)}">@${esc(v.by.handle)}</span> · ${v.verified ? t('verified') + ' · ' : ''}👁 ${nf(v.views)}</span></a><button class="px" type="button" aria-label="✕">✕</button></div>
     ${plist.length > 1 ? `<div class="pnav"><button class="pn" type="button" id="pPrev" aria-label="${t('prev')}">↑</button><button class="pn" type="button" id="pNext" aria-label="${t('next')}">↓</button></div>` : ''}
-    <div class="pbot"><a class="btn acc" href="/go/${esc(v.id)}" target="_blank" rel="sponsored noopener" id="pBook">${bookLbl(v.cat)}</a><button class="btn ghost" type="button" id="pLike" aria-pressed="false">♡ <span>${nf(v.likes || 0)}</span></button><button class="btn ghost" type="button" id="pShare" aria-label="${t('share')}">↗</button></div>`;
+    <div class="pbot"><a class="btn acc" href="/go/${esc(v.id)}${(v.cat || 'hotel') === 'hotel' ? tripQS() : ''}" target="_blank" rel="sponsored noopener" id="pBook">${bookLbl(v.cat)}</a><button class="btn ghost" type="button" id="pLike" aria-pressed="false">♡ <span>${nf(v.likes || 0)}</span></button><button class="btn ghost" type="button" id="pShare" aria-label="${t('share')}">↗</button></div>`;
   document.body.appendChild(el); playerEl = el;
   el.querySelector('.px').onclick = () => { if (history.state && history.state.player) history.back(); else { closePlayer(); nav(playerPrev || '/hotel/' + v.hotel); } };
   el.querySelector('#pShare').onclick = () => shareUrl('https://linkveo.com/v/' + v.id, t('shareTxt')(v.hotel_name || t('thisPlace')));
@@ -1233,34 +1290,89 @@ $('#q').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventD
 document.addEventListener('click', (e) => { if (!e.target.closest('.search')) $('#sres').classList.add('hidden'); });
 
 // ---------- hotel ----------
+const slugC = (x) => String(x || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+// Selector de fechas y huéspedes (hoteles): Booking abre ya con el precio de esas fechas
+function tripBox(){
+  const tr = trip(), n = nightsOf(tr), today = ymd(new Date());
+  const stp = (k, lbl, min, max) => `<label><span>${lbl}</span><div class="stp"><button type="button" data-st="${k}" data-d="-1" aria-label="−" ${tr[k] <= min ? 'disabled' : ''}>−</button><b>${tr[k]}</b><button type="button" data-st="${k}" data-d="1" aria-label="+" ${tr[k] >= max ? 'disabled' : ''}>+</button></div></label>`;
+  return `<div class="card trip" id="trip"><h3>${t('tripH')}${n ? `<span class="nights">${t('nightsT')(n)}</span>` : ''}</h3>
+    <div class="tg"><label><span>${t('ciL')}</span><input type="date" id="tci" min="${today}" value="${tr.ci || ''}"></label><label><span>${t('coL')}</span><input type="date" id="tco" min="${tr.ci ? ymd(addD(new Date(tr.ci + 'T12:00'), 1)) : today}" value="${tr.co || ''}"></label>
+    ${stp('ad', t('guestsL'), 1, 30)}${stp('ro', t('roomsL'), 1, 30)}</div>
+    <div class="qd">${[['tonight', 'qTonight'], ['weekend', 'qWeekend'], ['next', 'qNextWeekend'], ['week', 'qWeek']].map(([k, l]) => `<button type="button" data-q="${k}">${t(l)}</button>`).join('')}</div>
+  </div>`;
+}
+function svcHtml(h){
+  const v = h.svc || {}, out = [];
+  if (v.wifi) out.push(['📶', v.wifi === 2 ? t('svcWifiPaid') : t('svcWifi')]);
+  if (v.parking) out.push(['🅿️', t('svcParking')]);
+  if (v.pool) out.push(['🏊', t('svcPool')]);
+  if (v.breakfast) out.push(['🥐', t('svcBreak')]);
+  if (v.ac) out.push(['❄️', t('svcAc')]);
+  if (v.pets === 1) out.push(['🐾', t('svcPets')]); else if (v.pets === 0) out.push(['🐾', t('svcNoPets'), 1]);
+  if (v.wheel === 1) out.push(['♿', t('svcWheel')]); else if (v.wheel === 2) out.push(['♿', t('svcWheelL')]); else if (v.wheel === 0) out.push(['♿', t('svcNoWheel'), 1]);
+  if (v.rooms) out.push(['🛏️', t('svcRooms')(v.rooms)]);
+  if (v.ci) out.push(['🕒', t('svcCi')(v.ci)]); if (v.co) out.push(['🕚', t('svcCo')(v.co)]);
+  return out.length ? `<h3 style="font-size:18px;margin:0 0 10px">${t('svcH')}</h3><div class="svc">${out.map(([e, l, no]) => `<span${no ? ' class="no"' : ''}><i aria-hidden="true" style="font-style:normal">${e}</i>${esc(l)}</span>`).join('')}</div>` : '';
+}
 async function renderHotel(id, openVid){
   setView(`<div class="wrap page"><div class="sk" style="height:240px;border-radius:24px"></div><div class="sk" style="height:22px;width:40%;margin:22px 0 12px"></div><div class="vgrid">${'<div class="sk" style="aspect-ratio:9/16"></div>'.repeat(4)}</div></div>`, '');
   const hh = hotels.get(id); const j = await api('/api/lv/hotel/' + encodeURIComponent(id) + (hh && hh.src === 'v' ? `?n=${encodeURIComponent(hh.name)}&lat=${hh.lat}&lng=${hh.lng}&c=${hh.cat}` : ''));
   if (!j.hotel) { renderNotFound(); return; }
-  const h = j.hotel, vs = j.videos || [], c = h.cat || 'hotel';
+  const h = j.hotel, vs = j.videos || [], c = h.cat || 'hotel', isH = c === 'hotel';
   document.title = h.name + (lang === 'es' ? ' por dentro · Linkveo' : ' inside · Linkveo');
   const img = h.img || (vs[0] && vs[0].thumb) || '';
-  const info = [[h.addr ? t('addrL') : t('cityL'), h.addr ? esc(h.addr) + (h.city ? ', ' + esc(h.city) : '') : (h.city ? esc(h.city) : '')], [t('hoursL'), h.hours ? esc(niceHours(h.hours)) + (isOpen(h.hours) === true ? ` <span class="op">· ${t('openNow')}</span>` : isOpen(h.hours) === false ? ` <span class="cl">· ${t('closedNow')}</span>` : '') : ''], [t('phoneL'), h.phone ? `<a href="tel:${esc(h.phone.replace(/[^+\d]/g, ''))}">${esc(h.phone)}</a>` : ''], [t('cuisineL'), h.cuisine ? esc(niceCuisine(h.cuisine)) : ''], ['', h.free ? '🆓 ' + t('freeL') : '']].filter((r) => r[1]);
-  V.innerHTML = `<div class="wrap page">
-    <div class="hhero${img ? ' ph' : ''}" ${img ? `style="background-image:url('${esc(img)}')"` : ''}><div style="display:flex;gap:6px;flex-wrap:wrap"><span class="chip">${esc(kindTxt(h))}${h.city ? ' · ' + esc(h.city) : ''}</span>${vs.length ? `<span class="chip">${t('hasV')(vs.length)}</span>` : `<span class="chip" style="background:#ff385c;color:#fff">${t('open')}</span>`}${!vs.length && h.hot ? `<span class="chip" style="background:#ff8a00;color:#fff">${t('hot')}</span>` : ''}</div><h1>${esc(h.name)}</h1>
-      <div class="row">${h.book ? `<a class="btn acc" href="${esc(h.book)}" target="_blank" rel="sponsored noopener" id="hBook">${c === 'hotel' ? catE(c) + ' ' + t('bookHotel') : bookLbl(c)}</a>` : ''}</div>
+  const info = [[h.addr ? t('addrL') : t('cityL'), h.addr ? esc(h.addr) + (h.city ? ', ' + esc(h.city) : '') : (h.city ? esc(h.city) : '')], [t('hoursL'), h.hours ? esc(niceHours(h.hours)) + (isOpen(h.hours) === true ? ` <span class="op">· ${t('openNow')}</span>` : isOpen(h.hours) === false ? ` <span class="cl">· ${t('closedNow')}</span>` : '') : ''], [t('phoneL'), h.phone ? `<a href="tel:${esc(h.phone.replace(/[^+\d]/g, ''))}">${esc(h.phone)}</a>` : ''], [t('waB'), h.wa ? `<a href="https://wa.me/${esc(h.wa.replace(/^\+/, ''))}" target="_blank" rel="noopener">${esc(h.wa)}</a>` : ''], [t('mailB'), h.email ? `<a href="mailto:${esc(h.email)}">${esc(h.email)}</a>` : ''], [t('cuisineL'), h.cuisine ? esc(niceCuisine(h.cuisine)) : ''], ['', h.menu ? `<a href="${esc(h.menu)}" target="_blank" rel="noopener">${t('menuB')}</a>` : ''], ['', h.free ? '🆓 ' + t('freeL') : '']].filter((r) => r[1]);
+  const cs = slugC(h.city), seoCity = SEO_TOP.find((x) => x[0] === cs);
+  const bc = `<nav class="bc" aria-label="breadcrumb"><a href="/" data-nav>${t('homeBc')}</a>${h.city ? `<span aria-hidden="true">›</span>${seoCity ? `<a href="/sitios/${cs}/${SEO_SLUG.hotel}" data-nav>${esc(h.city)}</a>` : `<a href="/mapa?lat=${h.lat}&lng=${h.lng}&z=14" data-nav>${esc(h.city)}</a>`}` : ''}<span aria-hidden="true">›</span>${seoCity ? `<a href="/sitios/${cs}/${SEO_SLUG[c]}" data-nav>${esc(t('cats')[c][1])}</a>` : `<span>${esc(t('cats')[c][1])}</span>`}<span aria-hidden="true">›</span><span aria-current="page">${esc(h.name)}</span></nav>`;
+  const bookTxt = isH ? catE(c) + ' ' + t('bookHotel') : bookLbl(c);
+  const facts = [h.firstBy ? t('firstByT')(esc(h.firstBy.handle), fmtD(String(h.firstBy.at).slice(0, 10))) : '', h.bookings ? t('bookedT')(h.bookings) : '', h.views > 1 ? t('viewsT')(h.views) : ''].filter(Boolean);
+  const best = vs[0];
+  V.innerHTML = `<div class="wrap page">${bc}
+    <div class="hhero${img ? ' ph' : ''}" ${img ? `style="background-image:url('${esc(img)}')"` : ''}><div style="display:flex;gap:6px;flex-wrap:wrap"><span class="chip">${esc(kindTxt(h))}${h.city ? ' · ' + esc(h.city) : ''}</span>${h.claimed ? `<span class="chip" style="background:#008a05;color:#fff">${t('claimed')}</span>` : ''}${vs.length ? `<span class="chip">${t('hasV')(vs.length)}</span>` : `<span class="chip" style="background:#ff385c;color:#fff">${t('open')}</span>`}${!vs.length && h.hot ? `<span class="chip" style="background:#ff8a00;color:#fff">${t('hot')}</span>` : ''}</div><h1>${esc(h.name)}</h1>
+      <div class="row">${h.book ? `<a class="btn acc" href="${esc(h.book + (isH ? tripQS() : ''))}" target="_blank" rel="sponsored noopener" id="hBook">${bookTxt}</a>` : ''}</div>
+      ${h.book ? `<p class="affn">${t('affNote')}</p>` : ''}
       <div class="irow2"><a class="btn ghost sm" href="/grabar/${esc(h.id)}" data-nav>${t('recMis')}</a><a class="ib" href="${esc(dirUrl(h))}" target="_blank" rel="noopener" title="${t('dirs')}" aria-label="${t('dirs')}">🧭</a><a class="ib" href="/mapa?lat=${h.lat}&lng=${h.lng}&z=17&h=${esc(h.id)}" data-nav title="${t('nMap')}" aria-label="${t('nMap')}">🗺️</a><button class="ib" type="button" id="hFav" title="${t('saveH')}" aria-label="${t('saveH')}">${isFav(h.id) ? '♥' : '♡'}</button><button class="ib" type="button" id="hShare" title="${t('share')}" aria-label="${t('share')}">↗</button></div></div>
+    ${facts.length ? `<div class="facts">${facts.map((f) => `<span>${f}</span>`).join('')}</div>` : ''}
     ${h.exact ? `<p class="fine" style="margin:-6px 0 14px">${t('exactBk')}</p>` : ''}
-    ${h.desc || info.length ? `<div class="two" style="margin-bottom:22px">${h.desc ? `<div class="card" style="padding:18px 20px"><h3 style="font-size:18px;margin-bottom:6px">${t('aboutH')}</h3><p class="muted" style="margin:0;font-size:15px">${esc(h.desc)}</p>${h.web && /wikipedia\.org/.test(h.web) ? '' : ''}</div>` : ''}${info.length ? `<div class="card" style="padding:12px 20px"><h3 style="font-size:18px;margin:6px 0 4px">${t('infoH')}</h3>${info.map(([k, v]) => `<div class="irow">${k ? `<span class="muted">${k}</span>` : ''}<b>${v}</b></div>`).join('')}</div>` : ''}</div>` : ''}
+    ${isH && h.book ? tripBox() : ''}
+    ${best ? `<div class="feat" id="feat" role="button" tabindex="0" aria-label="${esc(t('featT'))}"><video muted playsinline loop preload="metadata" ${best.thumb ? `poster="${esc(best.thumb)}"` : ''} src="${esc(best.src)}#t=0.5"></video><span class="pl" aria-hidden="true">▶</span><div class="fo"><div><b>${t('featT')}</b><br><span>@${esc(best.by.handle)} · ${t('tapPlay')}</span></div>${best.verified ? '<span class="chip">✓</span>' : ''}</div></div>` : ''}
+    ${h.desc || info.length ? `<div class="two" style="margin-bottom:22px">${h.desc ? `<div class="card" style="padding:18px 20px"><h3 style="font-size:18px;margin-bottom:6px">${t('aboutH')}</h3><p class="muted" style="margin:0;font-size:15px">${esc(h.desc)}</p></div>` : ''}${info.length ? `<div class="card" style="padding:12px 20px"><h3 style="font-size:18px;margin:6px 0 4px">${t('infoH')}</h3>${info.map(([k, v]) => `<div class="irow">${k ? `<span class="muted">${k}</span>` : ''}<b>${v}</b></div>`).join('')}</div>` : ''}</div>` : ''}
+    ${svcHtml(h)}
     ${!vs.length ? `<div class="earn" style="margin:0 0 18px">${earnOf(c)}</div>` : ''}
     ${h.city ? `<h3 style="font-size:18px;margin:0 0 10px">${t('moreB')}</h3><div class="xrow"><a class="btn soft sm" href="/goh/${esc(h.id)}?to=taxi" target="_blank" rel="sponsored noopener" data-x="taxi">${t('taxiB')}</a><a class="btn soft sm" href="/goh/${esc(h.id)}?to=tours" target="_blank" rel="sponsored noopener" data-x="tours">${esc(t('toursB')(h.city))}</a><a class="btn soft sm" href="/goh/${esc(h.id)}?to=flights" target="_blank" rel="sponsored noopener" data-x="flights">${esc(t('flightB')(h.city))}</a>${c !== 'car' ? `<a class="btn soft sm" href="/goh/${esc(h.id)}?to=car" target="_blank" rel="sponsored noopener" data-x="car">${esc(t('carB')(h.city))}</a>` : ''}</div>` : ''}
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin:8px 0 14px;flex-wrap:wrap"><h2 style="font-size:24px">${t('vidsOf')}</h2>${vs.length > 1 ? `<button class="btn ghost sm" type="button" id="hFeed">${t('feedMode')}</button>` : ''}</div>
     ${vs.length ? `<div class="vgrid" id="hv">${vs.map((v) => vcard({...v, hotel_name: h.name, city: h.city}, false)).join('')}</div>`
       : `<div class="card empty"><div class="e">${catE(c)}</div><h3 style="margin:8px 0">${t('noVids')}</h3><p class="muted">${t('noVidsP')}</p><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><a class="btn acc" href="/grabar/${esc(h.id)}" data-nav>${t('recMis')}</a><button class="btn ghost" type="button" id="hWant">🙋 ${t('want')}</button></div></div>`}
+    <h2 style="font-size:22px;margin:28px 0 10px">${t('mapH')}</h2>
+    <iframe class="fmap" loading="lazy" title="${esc(t('mapH'))}" referrerpolicy="no-referrer" src="https://www.openstreetmap.org/export/embed.html?bbox=${(+h.lng - .006).toFixed(5)},${(+h.lat - .0035).toFixed(5)},${(+h.lng + .006).toFixed(5)},${(+h.lat + .0035).toFixed(5)}&layer=mapnik&marker=${(+h.lat).toFixed(5)},${(+h.lng).toFixed(5)}"></iframe>
     ${(j.near || []).length ? `<h2 style="font-size:22px;margin:28px 0 10px">${t('nearH')}</h2><div class="card" style="padding:4px 10px">${j.near.map((n) => `<a class="it nr" href="/hotel/${esc(n.id)}" data-nav><span class="ce ${n.nv ? 'v' : 'o'}">${catE(n.cat)}</span><div><b>${esc(n.name)}</b><span class="muted" style="font-size:13px">${esc(catOne(n.cat))} · ${dist(n.d)} · ${n.nv ? t('hasV')(n.nv) : t('openS')}</span></div><span aria-hidden="true">›</span></a>`).join('')}</div>` : ''}
+    <div class="card owner"><div><h3>${t('ownerH')}</h3><p class="muted">${t('ownerP')}</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn sm" href="/negocios?h=${esc(h.id)}&n=${encodeURIComponent(h.name)}&c=${encodeURIComponent(h.city || '')}" data-nav>${t('claimB')}</a><button class="btn ghost sm" type="button" id="hQr">▦ ${t('qrB')}</button></div></div>
     <p class="fine">${t('fAff')} · © OpenStreetMap${h.desc ? ' · Wikipedia (CC BY-SA)' : ''}</p>
-  </div>${footer()}`;
+  </div>${h.book ? `<div class="stick" id="stick" aria-hidden="true"><div><b>${esc(h.name)}</b><span id="stickS">${isH ? (nightsOf(trip()) ? `${fmtD(trip().ci)} – ${fmtD(trip().co)} · ${t('nightsT')(nightsOf(trip()))}` : t('pickDates')) : esc(kindTxt(h))}</span></div><a class="btn acc sm" href="${esc(h.book + (isH ? tripQS() : ''))}" target="_blank" rel="sponsored noopener" id="stickB" tabindex="-1">${isH ? t('bookS') : bookLbl(c)}</a></div>` : ''}${footer()}`;
   $('#hShare').onclick = () => shareUrl('https://linkveo.com/hotel/' + h.id, t('shareTxt')(h.name));
   $('#hFav').onclick = () => { const on = toggleFav(h); $('#hFav').textContent = on ? '♥' : '♡'; toast(on ? t('savedH') + ' ♥' : t('favOff')); };
   if ($('#hBook')) $('#hBook').addEventListener('click', () => ev('book_click'));
+  if ($('#stickB')) $('#stickB').addEventListener('click', () => ev('book_click_sticky'));
   $$('[data-x]').forEach((a) => a.addEventListener('click', () => ev('extra_' + a.dataset.x)));
   if ($('#hWant')) $('#hWant').onclick = async () => { await post('/api/lv/want/' + h.id); $('#hWant').disabled = true; $('#hWant').textContent = '✓ ' + t('wantOk'); ev('want'); };
+  $('#hQr').onclick = () => { const u = 'https://linkveo.com/hotel/' + h.id + '?utm_source=qr'; const q = 'https://api.qrserver.com/v1/create-qr-code/?size=600x600&margin=16&data=' + encodeURIComponent(u); sheet(`<h3 style="margin:0 0 6px">${t('qrB')}</h3><p class="muted" style="margin:0 0 14px">${t('qrP')}</p><div style="text-align:center"><img src="${q}" alt="QR" width="260" height="260" style="border-radius:12px;background:#fff;max-width:100%"><p style="font-weight:800;font-size:18px;margin:10px 0 2px">${esc(h.name)}</p><p class="muted" style="margin:0 0 14px">linkveo.com</p><a class="btn block" href="${q}" download="linkveo-qr.png" target="_blank" rel="noopener">⬇ PNG</a></div>`); ev('qr'); };
+  // fechas: guardar, refrescar enlaces y noches
+  const refreshTrip = () => { const qs = tripQS(), tr = trip(), n = nightsOf(tr); ['#hBook', '#stickB'].forEach((s) => { const el = $(s); if (el) el.href = h.book + qs; }); if ($('#stickS')) $('#stickS').textContent = n ? `${fmtD(tr.ci)} – ${fmtD(tr.co)} · ${t('nightsT')(n)}` : t('pickDates'); const box = $('#trip'); if (box) { box.outerHTML = tripBox(); bindTrip(); } };
+  const bindTrip = () => { const box = $('#trip'); if (!box) return;
+    $('#tci').onchange = (e) => { const ci = e.target.value; let co = trip().co; if (!co || co <= ci) co = ci ? ymd(addD(new Date(ci + 'T12:00'), 1)) : ''; setTrip({ci, co}); refreshTrip(); ev('trip_dates'); };
+    $('#tco').onchange = (e) => { const co = e.target.value, ci = trip().ci; if (ci && co > ci) setTrip({co}); refreshTrip(); };
+    $$('[data-st]', box).forEach((b) => b.onclick = () => { const k = b.dataset.st, tr = trip(); setTrip({[k]: Math.max(1, Math.min(30, tr[k] + +b.dataset.d))}); refreshTrip(); });
+    $$('[data-q]', box).forEach((b) => b.onclick = () => { const [a, z] = quickDates(b.dataset.q); setTrip({ci: ymd(a), co: ymd(z)}); refreshTrip(); ev('trip_quick'); });
+  };
+  bindTrip();
+  // botón de reservar fijo cuando el principal sale de pantalla
+  const st = $('#stick'), hb = $('#hBook');
+  if (st && hb && 'IntersectionObserver' in window) { const io = new IntersectionObserver(([e]) => { const on = !e.isIntersecting && e.boundingClientRect.top < 0; st.classList.toggle('show', on); st.setAttribute('aria-hidden', on ? 'false' : 'true'); $('#stickB').tabIndex = on ? 0 : -1; }); io.observe(hb); }
   const list = vs.map((v) => ({...v, hotel_name: h.name, city: h.city, cat: c}));
+  // vídeo destacado: se reproduce en silencio cuando se ve (si el usuario no pidió menos movimiento)
+  const fv = $('#feat video');
+  if (fv) { $('#feat').onclick = () => openPlayer(list[0]); $('#feat').onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openPlayer(list[0]); } };
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) new IntersectionObserver(([e]) => { if (e.isIntersecting) fv.play().catch(() => {}); else fv.pause(); }, {threshold: .5}).observe(fv); }
   bindCards(V, list);
   if ($('#hFeed')) $('#hFeed').onclick = () => openPlayer(list[0]);
   if (openVid) { const v = list.find((x) => x.id === openVid); if (v) openPlayer(v, true); }
@@ -1581,7 +1693,8 @@ function renderBiz(){
       <button class="btn block" type="submit" id="bgo">${t('bSend')}</button></form>
   </div></section>${footer()}`, 'biz');
   document.title = t('bH') + ' · Linkveo';
-  $('#bf').onsubmit = async (e) => { e.preventDefault(); $('#bgo').disabled = true; const j = await post('/api/lv/lead', {hotel: $('#bh').value, city: $('#bc').value, name: $('#bn').value, email: $('#be').value, msg: $('#bm').value}); if (j.ok) { $('#bf').innerHTML = `<div class="empty"><div class="e">✅</div><h3>${t('bOk')}</h3></div>`; } else { $('#bgo').disabled = false; toast(j.error === 'email' ? t('eEmail') : t('err')); } };
+  { const q = new URLSearchParams(location.search); if (q.get('n')) $('#bh').value = q.get('n').slice(0, 120); if (q.get('c')) $('#bc').value = q.get('c').slice(0, 80); if (q.get('h')) $('#bf').dataset.hid = q.get('h'); }
+  $('#bf').onsubmit = async (e) => { e.preventDefault(); $('#bgo').disabled = true; const j = await post('/api/lv/lead', {hotel: $('#bh').value, hid: $('#bf').dataset.hid || '', city: $('#bc').value, name: $('#bn').value, email: $('#be').value, msg: $('#bm').value}); if (j.ok) { $('#bf').innerHTML = `<div class="empty"><div class="e">✅</div><h3>${t('bOk')}</h3></div>`; } else { $('#bgo').disabled = false; toast(j.error === 'email' ? t('eEmail') : t('err')); } };
 }
 
 // ---------- creator ----------

@@ -128,6 +128,23 @@ function osmEx(t) {
   const st = [t["addr:street"], t["addr:housenumber"]].filter(Boolean).join(" "); if (st) e.a = st.slice(0, 90);
   if (t.image && /^https:\/\//.test(t.image)) e.i = String(t.image).slice(0, 220);
   if (t.fee === "no") e.f = 1;
+  // Servicios (v10): wifi, parking, mascotas, accesibilidad, habitaciones, WhatsApp, carta, email
+  const yes = (v) => v && !/^(no|none)$/i.test(v);
+  if (yes(t.internet_access) && /wlan|wifi|yes|terminal/i.test(t.internet_access)) e.wf = t["internet_access:fee"] === "yes" ? 2 : 1;
+  if (yes(t.parking) || /yes|customers/.test(t["parking:fee"] || "") || t.amenity === "parking") e.pk = 1;
+  if (t.dog || t.pets) e.dg = /^(yes|leashed|outside)$/.test(t.dog || t.pets) ? 1 : /^no$/.test(t.dog || t.pets) ? 0 : undefined;
+  if (t.wheelchair) e.wc = t.wheelchair === "yes" ? 1 : t.wheelchair === "limited" ? 2 : t.wheelchair === "no" ? 0 : undefined;
+  if (+t.rooms > 0) e.rm = Math.min(5000, +t.rooms);
+  if (+t.beds > 0) e.bd = Math.min(20000, +t.beds);
+  if (t.swimming_pool === "yes" || t["leisure:swimming_pool"] === "yes") e.sp = 1;
+  if (t.air_conditioning === "yes") e.ac = 1;
+  if (t.breakfast === "yes" || /breakfast/.test(t["diet:breakfast"] || "")) e.bf = 1;
+  const wa = t["contact:whatsapp"] || t.whatsapp; if (wa) e.wa = String(wa).replace(/[^+\d]/g, "").slice(0, 20);
+  const em = t.email || t["contact:email"]; if (em && /^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(em)) e.em = String(em).slice(0, 80);
+  const mn = t["website:menu"] || t.menu || t["contact:menu"]; if (mn && /^https:\/\//.test(mn)) e.mn = String(mn).slice(0, 200);
+  if (t.check_in) e.ci = String(t.check_in).slice(0, 20);
+  if (t.check_out) e.co = String(t.check_out).slice(0, 20);
+  for (const k of Object.keys(e)) if (e[k] === undefined) delete e[k];
   return Object.keys(e).length ? JSON.stringify(e) : null;
 }
 function insHotel(env, h, tile, now) {
@@ -242,25 +259,32 @@ async function ensureWiki(env, h) {
 }
 // Booking: el hotel exacto sale el primero buscando por sus coordenadas y ordenando por distancia
 // (el autocompletado de Booking bloquea a Cloudflare, así que no se usa)
-const bookingHotel = (h) => `https://www.booking.com/searchresults.html?latitude=${(+h.lat).toFixed(6)}&longitude=${(+h.lng).toFixed(6)}&dest_type=latlong&order=distance_from_search&group_adults=2&no_rooms=1`;
+// Fechas y huéspedes que el viajero eligió en la ficha (v10): ?ci=2026-11-02&co=2026-11-04&ad=2&ch=0&ro=1
+function tripOf(sp) {
+  if (!sp) return {};
+  const d = (x) => /^\d{4}-\d{2}-\d{2}$/.test(x || "") ? x : null, n = (x, a, b, def) => { const v = parseInt(x, 10); return v >= a && v <= b ? v : def; };
+  const ci = d(sp.get("ci")), co = d(sp.get("co"));
+  return { ci: ci && co && co > ci ? ci : null, co: ci && co && co > ci ? co : null, ad: n(sp.get("ad"), 1, 30, 2), ch: n(sp.get("ch"), 0, 10, 0), ro: n(sp.get("ro"), 1, 30, 1) };
+}
+const bookingHotel = (h, tr = {}) => `https://www.booking.com/searchresults.html?latitude=${(+h.lat).toFixed(6)}&longitude=${(+h.lng).toFixed(6)}&dest_type=latlong&order=distance_from_search&group_adults=${tr.ad || 2}&no_rooms=${tr.ro || 1}&group_children=${tr.ch || 0}${tr.ci ? `&checkin=${tr.ci}&checkout=${tr.co}` : ""}`;
 const slug = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 // Booking Atracciones: página de la ciudad (su buscador no filtra por nombre por URL)
 const bookingAttr = (h) => h.country && h.city ? `https://www.booking.com/attractions/searchresults/${h.country.toLowerCase()}/${slug(h.city)}.html` : "https://www.booking.com/attractions/index.html";
 // Enlace al sitio de verdad: web oficial > Google Maps del sitio exacto
 const mapsUrl = (h) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(h.name + (h.city ? ", " + h.city : " " + (+h.lat).toFixed(5) + "," + (+h.lng).toFixed(5)))}`;
 // Destino final del botón de reservar/entradas de un sitio (con afiliado si lo hay)
-async function placeOut(env, h, sid) {
+async function placeOut(env, h, sid, tr) {
   const cat = h.cat || "hotel", a = AFF[cat];
   if (!a) return h.web || mapsUrl(h);
   const city = await ensureCity(env, h);
-  const dest = cat === "hotel" ? bookingHotel(h) : a.url(h.name, city);
+  const dest = cat === "hotel" ? bookingHotel(h, tr) : a.url(h.name, city);
   return `https://www.kqzyfj.com/click-${LV_CJ.pid}-${a.aid}?sid=${encodeURIComponent(sid)}&url=${encodeURIComponent(dest)}`;
 }
 
 const VCOLS = "v.id, v.hotel_id, v.r2_key, v.thumb_key, v.dur, v.zones, v.created_at, v.views, v.clicks, v.bookings, v.verified, v.first, v.dist, v.likes, u.handle, u.name";
 function pubVideo(v) {
   return { id: v.id, hotel: v.hotel_id, src: "/media/" + v.r2_key, thumb: v.thumb_key ? "/media/" + v.thumb_key : null, dur: v.dur, zones: (v.zones || "").split(",").filter(Boolean),
-    at: v.created_at, views: v.views || 0, clicks: v.clicks || 0, verified: !!v.verified, first: !!v.first, likes: v.likes || 0, by: { handle: v.handle, name: v.name || v.handle },
+    at: v.created_at, views: v.views || 0, clicks: v.clicks || 0, books: v.bookings || 0, verified: !!v.verified, first: !!v.first, likes: v.likes || 0, by: { handle: v.handle, name: v.name || v.handle },
     hotel_name: v.hname, city: v.hcity, lat: v.hlat, lng: v.hlng, cat: v.hcat || "hotel" };
 }
 const POINTS = "(10 + 10 * v.first + 10 * COALESCE(v.hot, 0) + v.views / 20 + 3 * v.clicks + 50 * v.bookings + 2 * COALESCE(v.likes, 0))";
@@ -360,7 +384,11 @@ async function lvApi(req, env, url, ctx) {
     const near = ((await env.DB.prepare(`SELECT h.id, h.name, h.cat, h.lat, h.lng, (SELECT COUNT(*) FROM lv_videos v WHERE v.hotel_id = h.id AND v.status = 'live') nv FROM lv_hotels h WHERE h.id != ? AND h.lat BETWEEN ? AND ? AND h.lng BETWEEN ? AND ? LIMIT 300`).bind(h.id, h.lat - dd, h.lat + dd, h.lng - dd, h.lng + dd).all()).results || [])
       .map((r) => ({ ...r, d: Math.round(haversine(h.lat, h.lng, r.lat, r.lng)) })).sort((a, b) => a.d - b.d).slice(0, 8);
     return out({ hotel: { id: h.id, name: h.name, lat: h.lat, lng: h.lng, kind: h.kind, stars: h.stars, city: h.city, country: h.country, web: h.web, maps: mapsUrl(h), cat: h.cat || "hotel", hot: (h.views || 0) >= HOT, book: AFF[h.cat || "hotel"] ? "/goh/" + h.id : null, aff: AFF[h.cat || "hotel"] ? AFF[h.cat || "hotel"].name : null, exact: (h.cat || "hotel") === "hotel",
-      hours: ex.h || null, phone: ex.p || null, cuisine: ex.c || null, addr: ex.a || null, desc: ex.d || null, img: ex.img || ex.i || null, free: !!ex.f }, videos: vids.map(pubVideo), near });
+      hours: ex.h || null, phone: ex.p || null, cuisine: ex.c || null, addr: ex.a || null, desc: ex.d || null, img: ex.img || ex.i || null, free: !!ex.f,
+      svc: { wifi: ex.wf, parking: ex.pk, pets: ex.dg, wheel: ex.wc, rooms: ex.rm, beds: ex.bd, pool: ex.sp, ac: ex.ac, breakfast: ex.bf, ci: ex.ci, co: ex.co },
+      wa: ex.wa || null, email: ex.em || null, menu: ex.mn || null, views: (h.views || 0) + 1, claimed: !!ex.cl,
+      firstBy: vids.length ? (() => { const f = vids.reduce((a, b) => (a.created_at < b.created_at ? a : b)); return { handle: f.handle, at: f.created_at }; })() : null,
+      bookings: vids.reduce((a, v) => a + (v.bookings || 0), 0) }, videos: vids.map(pubVideo), near });
   }
 
   const sv = p.match(/^\/api\/lv\/video\/([A-Za-z0-9]{8,14})$/);
@@ -464,7 +492,7 @@ async function lvApi(req, env, url, ctx) {
     if ((await usedKey(env, today(), "lead:" + id.ip)) >= 5) return out({ error: "too_many" }, 429);
     await bumpKey(env, today(), "lead:" + id.ip, 1);
     await env.DB.prepare("INSERT INTO lv_leads (created_at, name, email, hotel, city, msg) VALUES (?,?,?,?,?,?)")
-      .bind(new Date().toISOString(), String(b.name || "").slice(0, 80), email, String(b.hotel || "").slice(0, 120), String(b.city || "").slice(0, 80), String(b.msg || "").slice(0, 1000)).run();
+      .bind(new Date().toISOString(), String(b.name || "").slice(0, 80), email, String(b.hotel || "").slice(0, 120), String(b.city || "").slice(0, 80), ((/^[nwr]\d{1,14}$/.test(b.hid || "") ? `[reclama ficha https://linkveo.com/hotel/${b.hid}] ` : "") + String(b.msg || "")).slice(0, 1100)).run();
     return out({ ok: true });
   }
 
@@ -652,7 +680,7 @@ async function lvGoHotel(req, env, hid) {
   const to = x ? `https://www.kqzyfj.com/click-${LV_CJ.pid}-${x.aid}?sid=${encodeURIComponent("lv_" + u.searchParams.get("to") + "_" + hid)}&url=${encodeURIComponent(x.url)}`
     : u.searchParams.get("to") === "tours" ? `https://www.kqzyfj.com/click-${LV_CJ.pid}-${AFF.museum.aid}?sid=${encodeURIComponent("lv_tours_" + hid)}&url=${encodeURIComponent(gyg("things to do " + (await ensureCity(env, h) || h.name)))}`
     : u.searchParams.get("to") === "car" ? `https://www.kqzyfj.com/click-${LV_CJ.pid}-${AFF.car.aid}?sid=${encodeURIComponent("lv_car_" + hid)}&url=${encodeURIComponent(AFF.car.url())}`
-    : await placeOut(env, h, "lv_h_" + hid);
+    : await placeOut(env, h, "lv_h_" + hid, tripOf(sp));
   return new Response(null, { status: 302, headers: { location: to, "cache-control": "no-store", "referrer-policy": "no-referrer-when-downgrade" } });
 }
 
@@ -666,7 +694,7 @@ async function lvGo(req, env, vid, ctx) {
     await bumpKey(env, today(), k, 1);
     await env.DB.prepare("UPDATE lv_videos SET clicks = clicks + 1 WHERE id = ?").bind(vid).run();
   })().catch(() => {}));
-  return new Response(null, { status: 302, headers: { location: await placeOut(env, v, "lv_" + vid), "cache-control": "no-store", "referrer-policy": "no-referrer-when-downgrade" } });
+  return new Response(null, { status: 302, headers: { location: await placeOut(env, v, "lv_" + vid, tripOf(new URL(req.url).searchParams)), "cache-control": "no-store", "referrer-policy": "no-referrer-when-downgrade" } });
 }
 
 // Páginas de la app con título y vista previa reales (WhatsApp, Google)
@@ -705,7 +733,12 @@ async function lvPage(req, env, url) {
       const h = await env.DB.prepare("SELECT name, city, lat, lng, cat, ex, (SELECT thumb_key FROM lv_videos v WHERE v.hotel_id = lv_hotels.id AND v.status = 'live' AND thumb_key IS NOT NULL ORDER BY views DESC LIMIT 1) t FROM lv_hotels WHERE id = ?").bind(hm[1]).first();
       const SCH = { hotel: "Hotel", museum: "Museum", sight: "TouristAttraction", food: "Restaurant", night: "BarOrPub", beach: "LocalBusiness", spa: "DaySpa", boat: "LocalBusiness", car: "AutoRental" };
       const hx = h ? exOf(h) : {};
-      if (h) ld = { "@context": "https://schema.org", "@type": SCH[h.cat || "hotel"] || "Place", name: h.name, ...(hx.img ? { image: hx.img } : {}), ...(h.city ? { address: { "@type": "PostalAddress", addressLocality: h.city } } : {}), geo: { "@type": "GeoCoordinates", latitude: h.lat, longitude: h.lng }, url: "https://linkveo.com/hotel/" + hm[1] };
+      if (h) ld = { "@context": "https://schema.org", "@type": SCH[h.cat || "hotel"] || "Place", name: h.name, ...(hx.img ? { image: hx.img } : {}), ...(h.city ? { address: { "@type": "PostalAddress", addressLocality: h.city } } : {}), geo: { "@type": "GeoCoordinates", latitude: h.lat, longitude: h.lng }, url: "https://linkveo.com/hotel/" + hm[1], ...(hx.p ? { telephone: hx.p } : {}), ...(h.cat === "hotel" && hx.rm ? { numberOfRooms: hx.rm } : {}),
+        ...(h.cat === "hotel" ? { amenityFeature: [["wf", "Free WiFi"], ["pk", "Parking"], ["sp", "Swimming pool"], ["ac", "Air conditioning"], ["bf", "Breakfast"]].filter(([k]) => hx[k] === 1).map(([, n]) => ({ "@type": "LocationFeatureSpecification", name: n, value: true })) } : {}) };
+      // Migas para Google: Linkveo > Ciudad > Categoría > Sitio
+      if (h) { const cs = slug(h.city), sc = SEO_CITIES.find((x) => x[0] === cs), ck = Object.keys(SEO_CATS).find((k) => SEO_CATS[k] === (h.cat || "hotel"));
+        const items = [["Linkveo", "https://linkveo.com/"], ...(sc ? [[sc[1], `https://linkveo.com/sitios/${cs}/hoteles`], [ck, `https://linkveo.com/sitios/${cs}/${ck}`]] : []), [h.name, "https://linkveo.com/hotel/" + hm[1]]];
+        ld = [ld, { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: items.map(([n, u], i) => ({ "@type": "ListItem", position: i + 1, name: n, item: u })) }]; }
       if (h) set(es ? `${h.name}${h.city ? ", " + h.city : ""}: vídeos reales por dentro · Linkveo` : `${h.name}${h.city ? ", " + h.city : ""}: real videos inside · Linkveo`,
         es ? `Vídeos de ${h.name} grabados allí mismo por viajeros. Míralo por dentro antes de ir o reservar.` : `Videos of ${h.name} filmed right there by travelers. See it inside before you go or book.`,
         h.t ? "https://linkveo.com/media/" + h.t : (hx.img || null), "https://linkveo.com/hotel/" + hm[1]);
