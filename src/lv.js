@@ -65,7 +65,7 @@ function lvAff(cat, name, city, sid) {
 const LV_MAX_DIST = 150;      // metros al hotel para que cuente
 const LV_MAX_BYTES = 95e6;    // ~60 s a 2,5 Mbps cabe de sobra
 const LV_SHARE = 0.02;        // comisión del creador: 2 % del importe de la reserva
-const OVERPASS = ["https://overpass.openstreetmap.fr/api/interpreter", "https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter", "https://maps.mail.ru/osm/tools/overpass/api/interpreter"];
+const OVERPASS = ["https://overpass.openstreetmap.fr/api/interpreter", "https://overpass.kumi.systems/api/interpreter", "https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter", "https://maps.mail.ru/osm/tools/overpass/api/interpreter"];
 const UA = "linkveo.com (hola@linkveo.com)";
 
 function lvIsPath(p) { return LV_PATHS.test(p); }
@@ -136,12 +136,12 @@ function insHotel(env, h, tile, now) {
 }
 
 // Cuadrículas de 0,1° que faltan en la caché para esta zona
-async function missingTiles(env, s, w, n, e) {
+async function missingTiles(env, s, w, n, e, table = "lv_tiles2") {
   const tiles = [];
   for (let la = Math.floor(s * 10); la <= Math.floor(n * 10); la++) for (let lo = Math.floor(w * 10); lo <= Math.floor(e * 10); lo++) tiles.push([la, lo]);
   if (tiles.length > 16) return { tooBig: true };
   const keys = tiles.map(([a, b]) => a + "_" + b);
-  const have = new Set(((await env.DB.prepare(`SELECT tile FROM lv_tiles2 WHERE tile IN (${keys.map(() => "?").join(",")}) AND fetched_at > ?`).bind(...keys, new Date(Date.now() - 30 * 86400e3).toISOString()).all()).results || []).map((r) => r.tile));
+  const have = new Set(((await env.DB.prepare(`SELECT tile FROM ${table} WHERE tile IN (${keys.map(() => "?").join(",")}) AND fetched_at > ?`).bind(...keys, new Date(Date.now() - 30 * 86400e3).toISOString()).all()).results || []).map((r) => r.tile));
   const miss = tiles.filter(([a, b]) => !have.has(a + "_" + b));
   if (!miss.length) return { miss: [] };
   const ms = Math.min(...miss.map((t) => t[0])) / 10, mn = (Math.max(...miss.map((t) => t[0])) + 1) / 10;
@@ -163,10 +163,13 @@ async function photon(bb) {
   }));
   return els;
 }
+// Consulta ligera (hoteles, museos, qué ver, playa, spa, barcos, coches): rápida. La completa añade restaurantes y bares (miles)
+const LIGHTQ = ["hotel", "museum", "sight", "beach", "spa", "boat", "car"].flatMap((k) => CATS[k].q);
+const osmQueryQ = (Q, bb, t = 25) => `[out:json][timeout:${t}];(${Q.map(([k, re]) => `node["${k}"~"^(${re})$"](${bb.join(",")});way["${k}"~"^(${re})$"](${bb.join(",")});`).join("")});out center tags 6000;`;
 const osmQuery = (bb) => `[out:json][timeout:40];(${ALLQ.map(([k, re]) => `node["${k}"~"^(${re})$"](${bb.join(",")});way["${k}"~"^(${re})$"](${bb.join(",")});`).join("")});out center tags 9000;`;
 
 // Guarda hoteles y marca las cuadrículas de bb como hechas. src: "s" (servidor) o "c" (traído por el navegador, se confirma al subir un vídeo)
-async function storeHotels(env, elements, bb, src) {
+async function storeHotels(env, elements, bb, src, table = "lv_tiles2") {
   const now = new Date().toISOString();
   const rows = (elements || []).map(hotelRow).filter((h) => h && h.lat >= bb[0] - 0.01 && h.lat <= bb[2] + 0.01 && h.lng >= bb[1] - 0.01 && h.lng <= bb[3] + 0.01);
   const stm = rows.map((h) => src === "s" ? insHotel(env, h, tileOf(h.lat, h.lng), now)
@@ -174,7 +177,7 @@ async function storeHotels(env, elements, bb, src) {
   for (let i = 0; i < stm.length; i += 80) await env.DB.batch(stm.slice(i, i + 80));
   const keys = [];
   for (let la = Math.round(bb[0] * 10); la < Math.round(bb[2] * 10); la++) for (let lo = Math.round(bb[1] * 10); lo < Math.round(bb[3] * 10); lo++) keys.push(la + "_" + lo);
-  if (keys.length && keys.length <= 16) await env.DB.batch(keys.map((k) => env.DB.prepare("INSERT OR REPLACE INTO lv_tiles2 (tile, fetched_at, n) VALUES (?, ?, ?)").bind(k, now, rows.filter((h) => tileOf(h.lat, h.lng) === k).length)));
+  if (keys.length && keys.length <= 16) await env.DB.batch(keys.map((k) => env.DB.prepare(`INSERT OR REPLACE INTO ${table} (tile, fetched_at, n) VALUES (?, ?, ?)`).bind(k, now, rows.filter((h) => tileOf(h.lat, h.lng) === k).length)));
   return rows.length;
 }
 
@@ -289,14 +292,21 @@ async function lvApi(req, env, url, ctx) {
     if (info.tooBig) return out({ hotels: [], zoom: true });
     let partial = false;
     if (info.bb) {
-      // 1) Overpass (todos los espejos a la vez) con 9 s de margen; 2) si no llega, Photon al instante y Overpass sigue en segundo plano
-      const full = overpass(osmQuery(info.bb)).then((j) => storeHotels(env, j.elements, info.bb, "s").then(() => true));
-      const ok = await Promise.race([full.catch(() => false), new Promise((r) => setTimeout(() => r(false), 9000))]);
-      if (!ok) {
+      // 1) Completa (con restaurantes y bares) en segundo plano; 2) ligera (hoteles, museos…) con 7 s de margen;
+      // 3) si tampoco llega, Photon al instante. El navegador vuelve a pedir y va apareciendo todo.
+      const full = overpass(osmQuery(info.bb), null, 45000).then((j) => storeHotels(env, j.elements, info.bb, "s").then(() => true));
+      if (ctx) ctx.waitUntil(full.catch((err) => logFail(env, "osm", info.bb.join(","), String(err.message || err).slice(0, 300), null)));
+      const okFull = await Promise.race([full.catch(() => false), new Promise((r) => setTimeout(() => r(false), 2500))]);
+      if (!okFull) {
         partial = true;
-        const ph = await photon(info.bb).catch(() => []);
-        if (ph.length) await storeHotelsOnly(env, ph);
-        if (ctx) ctx.waitUntil(full.catch((err) => logFail(env, "osm", info.bb.join(","), String(err.message || err).slice(0, 300), null)));
+        const li = await missingTiles(env, s, w, n, e, "lv_tiles3");
+        let okLight = !li.bb;
+        if (li.bb) {
+          const light = overpass(osmQueryQ(LIGHTQ, li.bb), null, 20000).then((j) => storeHotels(env, j.elements, li.bb, "s", "lv_tiles3").then(() => true));
+          okLight = await Promise.race([light.catch(() => false), new Promise((r) => setTimeout(() => r(false), 7000))]);
+          if (!okLight && ctx) ctx.waitUntil(light.catch(() => {}));
+        }
+        if (!okLight) { const ph = await photon(info.bb).catch(() => []); if (ph.length) await storeHotelsOnly(env, ph); }
       }
     }
     const rows = (await env.DB.prepare(`SELECT h.id, h.name, h.lat, h.lng, h.kind, h.cat, h.stars, h.city, COALESCE(h.views, 0) hv, (COALESCE(h.web, '') != '') w, json_extract(h.ex, '$.h') oh, (SELECT COUNT(*) FROM lv_videos v WHERE v.hotel_id = h.id AND v.status = 'live') nv
