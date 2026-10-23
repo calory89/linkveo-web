@@ -553,14 +553,16 @@ async function lvApi(req, env, url, ctx) {
   if (p.startsWith("/api/lv/admin/")) {
   if (!admin) return out({ error: "forbidden" }, 403);
   if (p === "/api/lv/admin/videos") {
-    const rows = (await env.DB.prepare(`SELECT ${VCOLS}, v.status, v.acc, v.bytes, h.name hname, h.city hcity, h.lat hlat, h.lng hlng, h.cat hcat FROM lv_videos v JOIN users u ON u.id = v.user_id JOIN lv_hotels h ON h.id = v.hotel_id
+    const rows = (await env.DB.prepare(`SELECT ${VCOLS}, v.status, v.acc, v.bytes, v.lat vlat, v.lng vlng, h.name hname, h.city hcity, h.lat hlat, h.lng hlng, h.cat hcat FROM lv_videos v JOIN users u ON u.id = v.user_id JOIN lv_hotels h ON h.id = v.hotel_id
       WHERE v.status IN ('live', 'review', 'hidden') ORDER BY (v.status = 'review') DESC, v.created_at DESC LIMIT 300`).all()).results || [];
     const leads = (await env.DB.prepare("SELECT * FROM lv_leads ORDER BY id DESC LIMIT 50").all()).results || [];
     const bk = (await env.DB.prepare("SELECT * FROM lv_bookings ORDER BY id DESC LIMIT 50").all()).results || [];
     const funnel = (await env.DB.prepare("SELECT ev, COUNT(*) n FROM events WHERE ev LIKE 'lv_%' AND day >= ? GROUP BY ev ORDER BY n DESC").bind(new Date(Date.now() - 7 * 86400e3).toISOString().slice(0, 10)).all()).results || [];
     const cj = (await env.DB.prepare("SELECT advertiser, COUNT(*) n, ROUND(SUM(sale_usd), 2) sale, ROUND(SUM(comm_usd), 2) comm, SUM(video_id IS NOT NULL) vids FROM lv_cj GROUP BY advertiser ORDER BY comm DESC").all().catch(() => ({ results: [] }))).results || [];
     const cjLast = (await env.DB.prepare("SELECT * FROM lv_cj ORDER BY posted_at DESC LIMIT 30").all().catch(() => ({ results: [] }))).results || [];
-    return out({ videos: rows.map((r) => ({ ...pubVideo(r), status: r.status, acc: r.acc, bytes: r.bytes })), leads, bookings: bk, funnel, cj, cjLast });
+    // reportes por vídeo (extras rp:<vídeo>:<dispositivo>)
+    const reps = new Map(); for (const r of ((await env.DB.prepare("SELECT k, json FROM extras WHERE k LIKE 'rp:%' ORDER BY created_at DESC LIMIT 2000").all()).results || [])) { const vid = r.k.split(":")[1]; let reason = "other"; try { reason = JSON.parse(r.json).reason; } catch {} const x = reps.get(vid) || { n: 0, reasons: {} }; x.n++; x.reasons[reason] = (x.reasons[reason] || 0) + 1; reps.set(vid, x); }
+    return out({ videos: rows.map((r) => ({ ...pubVideo(r), status: r.status, acc: r.acc, bytes: r.bytes, vlat: r.vlat, vlng: r.vlng, dist: r.dist, reports: reps.get(r.id) || null })), leads, bookings: bk, funnel, cj, cjLast, cities: SEO_CITIES.map((c) => ({ slug: c[0], name: c[1], lat: c[2], lng: c[3] })) });
   }
   if (p === "/api/lv/admin/seed") { // precarga una zona completa: ?bbox=s,w,n,e (máx. 0,4° x 0,4°)
     const b = (url.searchParams.get("bbox") || "").split(",").map(Number);
