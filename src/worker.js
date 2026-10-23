@@ -1129,7 +1129,14 @@ async function social(req, env, url, ctx, admin) {
     const changed = (email || null) !== (me.email || null);
     if (changed && email && await env.DB.prepare("SELECT 1 FROM users WHERE email = ? AND id != ?").bind(email, me.id).first()) return out({ error: "email_taken" }, 409);
     const autoshare = body.autoshare != null ? (body.autoshare ? 1 : 0) : me.autoshare;
-    await env.DB.prepare("UPDATE users SET name = ?, bio = ?, email = ?, autoshare = ?, email_verified = CASE WHEN ? THEN 0 ELSE email_verified END WHERE id = ?").bind(name || me.handle, bio, email, autoshare, changed ? 1 : 0, me.id).run();
+    // cambiar el usuario (@handle): libre, formato válido y no reservado
+    let handle = me.handle;
+    if (body.handle != null && cleanHandle(body.handle) !== me.handle) {
+      handle = cleanHandle(body.handle);
+      if (!okHandle(handle)) return out({ error: "format" }, 400);
+      if (RESERVED.has(handle) || await env.DB.prepare("SELECT 1 FROM users WHERE handle = ?").bind(handle).first()) return out({ error: "taken" }, 409);
+    }
+    await env.DB.prepare("UPDATE users SET name = ?, bio = ?, email = ?, autoshare = ?, handle = ?, email_verified = CASE WHEN ? THEN 0 ELSE email_verified END WHERE id = ?").bind(name || handle, bio, email, autoshare, handle, changed ? 1 : 0, me.id).run();
     let sent = false;
     if (changed && email) sent = await sendAuthEmail(env, ctx, { ...(await env.DB.prepare("SELECT * FROM users WHERE id = ?").bind(me.id).first()) }, "verify", req);
     return out({ ok: true, sent });
