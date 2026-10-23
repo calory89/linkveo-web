@@ -2,14 +2,16 @@ name = "linkveo"
 main = "dist/worker.js"
 compatibility_date = "2026-10-01"
 workers_dev = true
+# No borrar variables puestas en el panel al desplegar
+keep_vars = true
 routes = [
   { pattern = "linkveo.com", custom_domain = true },
   { pattern = "www.linkveo.com", custom_domain = true }
 ]
 
 [vars]
-DAILY_LIMIT = "1"
-GLOBAL_DAILY_CAP = "200"
+DAILY_LIMIT = "3"
+GLOBAL_DAILY_CAP = "300"
 PROXY_URL = "https://gmdalfsvtfhzepyrdmjj.supabase.co/functions/v1/linkveo-claude"
 
 [[d1_databases]]
@@ -19,3 +21,9 @@ database_id = "0cf4008e-fa45-4ef8-88ce-ef390af7045f"
 
 # Secretos (no van en el repo): PROXY_SECRET, ADMIN_KEY, IP_SALT
 # Opcional: ANTHROPIC_API_KEY -> si existe, el Worker llama a Anthropic directo
+
+[[r2_buckets]]
+binding = "VIDEOS"
+bucket_name = "linkveo-videos"
+
+# Crons (lunes 7:17 email semanal; cada hora CJ): se gestionan en el panel. Sin [triggers] aquí, wrangler no los toca.
