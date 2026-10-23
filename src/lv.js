@@ -23,7 +23,10 @@
 // ===================================================================
 
 const LV_HTML = __LV_HTML__;
-const LV_PATHS = /^\/(?:$|guardados\/?$|siguiendo\/?$|mapa\/?$|explorar-hoteles\/?$|viajeros\/?$|negocios\/?$|creadores\/?$|panel\/?$|moderar\/?$|condiciones\/?$|hotel\/[nwr]\d{1,14}\/?$|grabar\/[nwr]\d{1,14}\/?$|c\/[A-Za-z0-9_.]{3,20}\/?$|v\/[A-Za-z0-9]{8,14}\/?$)/;
+const LV_PATHS = /^\/(?:$|guardados\/?$|siguiendo\/?$|mapa\/?$|explorar-hoteles\/?$|viajeros\/?$|negocios\/?$|creadores\/?$|panel\/?$|moderar\/?$|condiciones\/?$|hotel\/[nwr]\d{1,14}\/?$|grabar\/[nwr]\d{1,14}\/?$|c\/[A-Za-z0-9_.]{3,20}\/?$|v\/[A-Za-z0-9]{8,14}\/?$|sitios\/[a-z0-9-]{2,40}\/[a-z-]{3,20}\/?$)/;
+// Páginas SEO por ciudad y tipo: /sitios/malaga/restaurantes
+const SEO_CITIES = [["malaga", "Málaga", 36.7213, -4.4214], ["madrid", "Madrid", 40.4168, -3.7038], ["barcelona", "Barcelona", 41.3874, 2.1686], ["sevilla", "Sevilla", 37.3891, -5.9845], ["valencia", "Valencia", 39.4699, -0.3763], ["granada", "Granada", 37.1773, -3.5986], ["marbella", "Marbella", 36.5101, -4.8825], ["cordoba", "Córdoba", 37.8882, -4.7794], ["bilbao", "Bilbao", 43.263, -2.935], ["san-sebastian", "San Sebastián", 43.3183, -1.9812], ["palma", "Palma", 39.5696, 2.6502], ["ibiza", "Ibiza", 38.9067, 1.4206], ["las-palmas", "Las Palmas", 28.1235, -15.4363], ["santa-cruz-de-tenerife", "Santa Cruz de Tenerife", 28.4636, -16.2518], ["alicante", "Alicante", 38.3452, -0.481], ["cadiz", "Cádiz", 36.5271, -6.2886], ["lisboa", "Lisboa", 38.7223, -9.1393], ["oporto", "Oporto", 41.1579, -8.6291], ["paris", "París", 48.8566, 2.3522], ["londres", "Londres", 51.5074, -0.1278], ["roma", "Roma", 41.9028, 12.4964], ["milan", "Milán", 45.4642, 9.19], ["florencia", "Florencia", 43.7696, 11.2558], ["venecia", "Venecia", 45.4408, 12.3155], ["amsterdam", "Ámsterdam", 52.3676, 4.9041], ["berlin", "Berlín", 52.52, 13.405], ["copenhague", "Copenhague", 55.6761, 12.5683], ["praga", "Praga", 50.0755, 14.4378], ["viena", "Viena", 48.2082, 16.3738], ["budapest", "Budapest", 47.4979, 19.0402], ["atenas", "Atenas", 37.9838, 23.7275], ["estambul", "Estambul", 41.0082, 28.9784], ["dubai", "Dubái", 25.2048, 55.2708], ["nueva-york", "Nueva York", 40.7128, -74.006], ["miami", "Miami", 25.7617, -80.1918], ["cancun", "Cancún", 21.1619, -86.8515], ["ciudad-de-mexico", "Ciudad de México", 19.4326, -99.1332], ["buenos-aires", "Buenos Aires", -34.6037, -58.3816], ["bogota", "Bogotá", 4.711, -74.0721], ["lima", "Lima", -12.0464, -77.0428], ["bali", "Bali", -8.65, 115.1385], ["bangkok", "Bangkok", 13.7563, 100.5018], ["tokio", "Tokio", 35.6762, 139.6503], ["marrakech", "Marrakech", 31.6295, -7.9811]];
+const SEO_CATS = { hoteles: "hotel", museos: "museum", "que-ver": "sight", restaurantes: "food", noche: "night", "beach-clubs": "beach", spa: "spa", barcos: "boat", coches: "car" };
 const LV_CJ = { pid: "101900924", aid: "17288959" }; // CJ · Booking.com hoteles
 // Categorías de sitios (OpenStreetMap) y con quién se monetiza cada una. Cambiar aquí al aprobar nuevos afiliados.
 const CATS = {
@@ -43,8 +46,15 @@ const AFF = {
   museum: { name: "Booking.com Atracciones", aid: "17288984", url: (n, c) => "https://www.booking.com/attractions/index.html?ss=" + encodeURIComponent([n, c].filter(Boolean).join(", ")) },
   sight: { name: "Booking.com Atracciones", aid: "17288984", url: (n, c) => "https://www.booking.com/attractions/index.html?ss=" + encodeURIComponent([n, c].filter(Boolean).join(", ")) },
   car: { name: "Holiday Autos", aid: "12506471", url: () => "https://www.holidayautos.com/es/" },
-  boat: null, food: null, night: null, beach: null, spa: null,
+  // Sin programa propio todavía (TheFork, Click&Boat, Fever…): planes y tours de la ciudad en Booking Atracciones
+  food: { name: "Booking.com Atracciones", aid: "17288984", url: () => "https://www.booking.com/attractions/index.html" },
+  night: { name: "Booking.com Atracciones", aid: "17288984", url: () => "https://www.booking.com/attractions/index.html" },
+  beach: { name: "Booking.com Atracciones", aid: "17288984", url: () => "https://www.booking.com/attractions/index.html" },
+  spa: { name: "Booking.com Atracciones", aid: "17288984", url: () => "https://www.booking.com/attractions/index.html" },
+  boat: { name: "Booking.com Atracciones", aid: "17288984", url: () => "https://www.booking.com/attractions/index.html" },
 };
+// Extras de Booking ya aprobados en CJ: traslado (taxi) y vuelos
+const EXTRA = { taxi: { aid: "17322565", url: "https://www.booking.com/taxi/index.html" }, flights: { aid: "17288982", url: "https://www.booking.com/flights/index.html" } };
 const catOf = (t) => { for (const [k, c] of Object.entries(CATS)) for (const [key, re] of c.q) if (t[key] && new RegExp("^(" + re + ")$").test(t[key])) return k; return null; };
 function lvAff(cat, name, city, sid) {
   const a = AFF[cat || "hotel"];
@@ -231,7 +241,7 @@ async function placeOut(env, h, sid) {
   const cat = h.cat || "hotel", a = AFF[cat];
   if (!a) return h.web || mapsUrl(h);
   const city = await ensureCity(env, h);
-  const dest = cat === "hotel" ? bookingHotel(h) : (cat === "museum" || cat === "sight") ? bookingAttr(h) : a.url(h.name, city);
+  const dest = cat === "hotel" ? bookingHotel(h) : cat === "car" ? a.url(h.name, city) : bookingAttr(h);
   return `https://www.kqzyfj.com/click-${LV_CJ.pid}-${a.aid}?sid=${encodeURIComponent(sid)}&url=${encodeURIComponent(dest)}`;
 }
 
@@ -291,6 +301,16 @@ async function lvApi(req, env, url, ctx) {
     const rows = (await env.DB.prepare(`SELECT h.id, h.name, h.lat, h.lng, h.kind, h.cat, h.stars, h.city, COALESCE(h.views, 0) hv, (COALESCE(h.web, '') != '') w, (SELECT COUNT(*) FROM lv_videos v WHERE v.hotel_id = h.id AND v.status = 'live') nv
       FROM lv_hotels h WHERE h.lat BETWEEN ? AND ? AND h.lng BETWEEN ? AND ? LIMIT 4000`).bind(s, n, w, e).all()).results || [];
     return out({ hotels: rows, ...(partial ? { partial: true } : {}) });
+  }
+
+  if (p === "/api/lv/explore") {
+    const c = SEO_CITIES.find((x) => x[0] === url.searchParams.get("city")), cat = SEO_CATS[url.searchParams.get("cat") || ""];
+    if (!c || !cat) return out({ error: "not_found" }, 404);
+    const d = 0.06;
+    const rows = (await env.DB.prepare(`SELECT h.id, h.name, h.lat, h.lng, h.kind, h.cat, h.stars, h.city, COALESCE(h.views, 0) hv, (SELECT COUNT(*) FROM lv_videos v WHERE v.hotel_id = h.id AND v.status = 'live') nv,
+      (SELECT thumb_key FROM lv_videos v WHERE v.hotel_id = h.id AND v.status = 'live' AND thumb_key IS NOT NULL ORDER BY views DESC LIMIT 1) t
+      FROM lv_hotels h WHERE h.cat = ? AND h.lat BETWEEN ? AND ? AND h.lng BETWEEN ? AND ? ORDER BY nv DESC, hv DESC, (h.stars IS NULL), h.stars DESC LIMIT 60`).bind(cat, c[2] - d, c[2] + d, c[3] - d, c[3] + d).all()).results || [];
+    return out({ city: { slug: c[0], name: c[1], lat: c[2], lng: c[3] }, cat, places: rows.map((r) => ({ ...r, thumb: r.t ? "/media/" + r.t : null, t: undefined })) }, 200, { "cache-control": "public, max-age=600" });
   }
 
   if (p === "/api/lv/ingest" && req.method === "POST") {
@@ -489,7 +509,7 @@ async function lvApi(req, env, url, ctx) {
     const verified = dist - Math.min(acc, 75) <= LV_MAX_DIST;
     if (!verified && !admin) return out({ error: "far", dist: Math.round(dist) }, 403);
     const rec = Number(q.get("rec")) || 0;
-    if (!admin && Math.abs(Date.now() - rec) > 30 * 60e3) return out({ error: "old" }, 400);
+    if (!admin && Math.abs(Date.now() - rec) > 3 * 3600e3) return out({ error: "old" }, 400); // 3 h: da tiempo a crear la cuenta o entrar por email
     const len = Number(req.headers.get("content-length") || 0);
     if (!len || len > LV_MAX_BYTES) return out({ error: "size" }, 413);
     if ((await usedKey(env, today(), "up:" + me.id)) >= 25 && !admin) return out({ error: "too_many" }, 429);
@@ -588,7 +608,10 @@ async function lvGoHotel(req, env, hid) {
   const h = await env.DB.prepare("SELECT * FROM lv_hotels WHERE id = ?").bind(hid).first();
   if (!h) return Response.redirect("https://linkveo.com/mapa", 302);
   const u = new URL(req.url);
-  const to = u.searchParams.get("to") === "web" ? (h.web || mapsUrl(h)) : u.searchParams.get("to") === "maps" ? mapsUrl(h) : await placeOut(env, h, "lv_h_" + hid);
+  const x = EXTRA[u.searchParams.get("to") || ""];
+  const to = x ? `https://www.kqzyfj.com/click-${LV_CJ.pid}-${x.aid}?sid=${encodeURIComponent("lv_" + u.searchParams.get("to") + "_" + hid)}&url=${encodeURIComponent(x.url)}`
+    : u.searchParams.get("to") === "car" ? `https://www.kqzyfj.com/click-${LV_CJ.pid}-${AFF.car.aid}?sid=${encodeURIComponent("lv_car_" + hid)}&url=${encodeURIComponent(AFF.car.url())}`
+    : await placeOut(env, h, "lv_h_" + hid);
   return new Response(null, { status: 302, headers: { location: to, "cache-control": "no-store", "referrer-policy": "no-referrer-when-downgrade" } });
 }
 
@@ -624,6 +647,13 @@ async function lvPage(req, env, url) {
     const vm = url.pathname.match(/^\/v\/([A-Za-z0-9]{8,14})/);
     const hm = url.pathname.match(/^\/hotel\/([nwr]\d{1,14})/);
     const cm = url.pathname.match(/^\/c\/([A-Za-z0-9_.]{3,20})/);
+    const sm = url.pathname.match(/^\/sitios\/([a-z0-9-]{2,40})\/([a-z-]{3,20})/);
+    if (sm) {
+      const c = SEO_CITIES.find((x) => x[0] === sm[1]), k = SEO_CATS[sm[2]];
+      const NAMES = { hotel: ["Hoteles", "hotels"], museum: ["Museos", "museums"], sight: ["Qué ver", "sights"], food: ["Restaurantes", "restaurants"], night: ["Bares y noche", "nightlife"], beach: ["Beach clubs", "beach clubs"], spa: ["Spas", "spas"], boat: ["Barcos", "boats"], car: ["Alquiler de coches", "car rentals"] };
+      if (c && k) set(es ? `${NAMES[k][0]} en ${c[1]} en vídeo: míralos por dentro · Linkveo` : `${c[1]} ${NAMES[k][1]} on video: see them inside · Linkveo`,
+        es ? `${NAMES[k][0]} de ${c[1]} grabados por viajeros, por dentro y sin filtros. Mira el vídeo antes de ir o reservar.` : `${c[1]} ${NAMES[k][1]} filmed by travelers, inside and unfiltered. Watch before you go or book.`, null, `https://linkveo.com/sitios/${sm[1]}/${sm[2]}`);
+    }
     if (vm) {
       const v = await env.DB.prepare("SELECT v.thumb_key, v.r2_key, v.created_at, v.dur, h.name, h.city, u.handle FROM lv_videos v JOIN lv_hotels h ON h.id = v.hotel_id JOIN users u ON u.id = v.user_id WHERE v.id = ? AND v.status = 'live'").bind(vm[1]).first();
       if (v) ld = { "@context": "https://schema.org", "@type": "VideoObject", name: `${v.name} por dentro`, description: `Vídeo real grabado en ${v.name}${v.city ? ", " + v.city : ""} por @${v.handle}.`, thumbnailUrl: v.thumb_key ? "https://linkveo.com/media/" + v.thumb_key : "https://linkveo.com/og-videos.png", uploadDate: v.created_at, contentUrl: "https://linkveo.com/media/" + v.r2_key, embedUrl: "https://linkveo.com/e/" + vm[1], ...(v.dur ? { duration: "PT" + Math.round(v.dur) + "S" } : {}) };
@@ -651,6 +681,7 @@ async function lvPage(req, env, url) {
 }
 
 // Sitemap de vídeos (Google Vídeos)
+const lvSeoUrls = () => SEO_CITIES.flatMap((c) => Object.keys(SEO_CATS).map((k) => `<url><loc>https://linkveo.com/sitios/${c[0]}/${k}</loc><changefreq>weekly</changefreq></url>`));
 async function lvVideoSitemap(env) {
   const rows = (await env.DB.prepare("SELECT v.id, v.r2_key, v.thumb_key, v.created_at, v.dur, h.name, h.city, u.handle FROM lv_videos v JOIN lv_hotels h ON h.id = v.hotel_id JOIN users u ON u.id = v.user_id WHERE v.status = 'live' AND v.thumb_key IS NOT NULL ORDER BY v.created_at DESC LIMIT 20000").all()).results || [];
   const x = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
