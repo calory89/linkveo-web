@@ -350,7 +350,10 @@ async function lvApi(req, env, url, ctx) {
     if (!h) return out({ error: "not_found" }, 404);
     if (ctx) ctx.waitUntil((async () => { const k = "lvh:" + h.id + ":" + id.device; if (await usedKey(env, today(), k)) return; await bumpKey(env, today(), k, 1); await env.DB.prepare("UPDATE lv_hotels SET views = COALESCE(views, 0) + 1 WHERE id = ?").bind(h.id).run(); })().catch(() => {}));
     const vids = (await env.DB.prepare(`SELECT ${VCOLS} FROM lv_videos v JOIN users u ON u.id = v.user_id WHERE v.hotel_id = ? AND v.status = 'live' ORDER BY (v.bookings * 50 + v.clicks * 3 + v.views / 20) DESC, v.created_at DESC LIMIT 60`).bind(h.id).all()).results || [];
-    await Promise.all([ensureCity(env, h), ensureWiki(env, h)]);
+    // ciudad y Wikipedia: como mucho 1,5 s; si tardan, siguen en segundo plano para la próxima visita
+    const enrich = Promise.all([ensureCity(env, h), ensureWiki(env, h)]).catch(() => {});
+    await Promise.race([enrich, new Promise((r) => setTimeout(r, 1500))]);
+    if (ctx) ctx.waitUntil(enrich);
     const ex = exOf(h);
     // Cerca de aquí: los 8 sitios más próximos (cualquier tipo), con nº de vídeos
     const dd = 0.012;

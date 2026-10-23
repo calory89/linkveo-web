@@ -1126,6 +1126,7 @@ function showList(){
 async function showNear(pos, useCenter){
   let p = pos && pos.lat ? pos : null;
   if (!p && !useCenter) { updStat(t('rGps'), true); p = await locate(true); if (!p) { updStat(); locHelp((pp, c) => showNear(pp, c)); return; } }
+  { const el0 = $('#nlist'); $('#hcard').classList.add('hidden'); el0.innerHTML = `<button class="x" type="button" aria-label="✕">✕</button><h3>${esc(t('nearT'))}</h3><p class="muted" style="padding:0 10px;display:flex;gap:8px;align-items:center"><span class="spin"></span>${esc(t('loadingS'))}</p>`; el0.classList.remove('hidden'); el0.querySelector('.x').onclick = () => el0.classList.add('hidden'); }
   if (p) {
     setUserMarker(p);
     if (map.getZoom() < 14 || hav(p.lat, p.lng, map.getCenter().lat, map.getCenter().lng) > 2500) { map.jumpTo({center: [p.lng, p.lat], zoom: 15}); await loadBox(true); }
