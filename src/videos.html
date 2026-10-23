@@ -380,6 +380,20 @@ footer a:hover{color:var(--ink)}
 .pci .rk{position:absolute;top:auto;bottom:10px;left:10px;background:var(--ink);color:var(--bg);font-style:normal;font-weight:800;font-size:14px;border-radius:10px;padding:4px 9px}
 .pcb .row{flex-wrap:wrap}.pcb .row .ic{width:40px;padding:0;flex:none;justify-content:center}.pcb .row .btn.acc{flex:1 1 100%;order:-1;min-width:0;justify-content:center}
 [data-cmp][aria-pressed=true]{background:var(--ink)!important;color:var(--bg)!important}
+.player .pprog{position:absolute;top:0;left:0;right:0;height:4px;background:rgba(255,255,255,.2);z-index:3;cursor:pointer}.player .pprog i{display:block;height:100%;width:0;background:#ff385c;transition:width .2s linear}
+.player .pprog::after{content:"";position:absolute;inset:-10px 0}
+.player .pheart{position:absolute;top:42%;left:50%;transform:translate(-50%,-50%) scale(0);font-size:110px;color:#ff385c;pointer-events:none;text-shadow:0 6px 30px rgba(0,0,0,.4);opacity:0}
+.player .pheart.on{animation:heart .8s ease}
+@keyframes heart{0%{transform:translate(-50%,-50%) scale(0);opacity:0}25%{transform:translate(-50%,-50%) scale(1.15);opacity:1}55%{transform:translate(-50%,-50%) scale(.95);opacity:1}100%{transform:translate(-50%,-60%) scale(1);opacity:0}}
+.player .ppause{position:absolute;top:42%;left:50%;transform:translate(-50%,-50%);width:76px;height:76px;border-radius:50%;background:rgba(0,0,0,.45);color:#fff;display:grid;place-items:center;font-size:30px;pointer-events:none}
+.player .pctl .pn{background:rgba(0,0,0,.5);backdrop-filter:blur(6px)}
+.player .pctl{position:absolute;right:12px;bottom:calc(110px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;z-index:2}
+.player .pnote{position:absolute;left:16px;right:70px;bottom:calc(110px + env(safe-area-inset-bottom));color:#fff;font-size:14.5px;text-shadow:0 1px 6px rgba(0,0,0,.7)}.player .pnote b{color:#ffd166}
+.btn.pulse{animation:pulse 1.6s ease-in-out 3}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,56,92,.6)}50%{box-shadow:0 0 0 12px rgba(255,56,92,0)}}
+.rpz{position:absolute;right:calc(50% - 110px);bottom:calc(40px + env(safe-area-inset-bottom));width:52px;height:52px;border-radius:50%;border:0;background:rgba(255,255,255,.2);color:#fff;font-size:18px;font-weight:800;cursor:pointer;z-index:3}
+.rrate{background:rgba(255,255,255,.08);border-radius:16px;padding:12px 14px;margin:0 0 14px;text-align:left}.rrate input{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:10px;padding:9px 11px;font:inherit;font-size:14px;box-sizing:border-box}
+.stars{display:flex;gap:4px}.stars button{background:none;border:0;font-size:30px;color:rgba(255,255,255,.3);cursor:pointer;padding:0 2px;line-height:1}.stars button.on{color:#ffd166}
 </style>
 </head>
 <body>
@@ -635,6 +649,10 @@ Object.assign(T.es, {
   svcRooms:(n) => `${n} habitaciones`, svcPool:'Piscina', svcAc:'Aire acondicionado', svcBreak:'Desayuno', svcCi:(x) => `Entrada ${x}`, svcCo:(x) => `Salida ${x}`,
   viewsT:(n) => `👁 ${nf(n)} ${n === 1 ? 'visita' : 'visitas'} a esta ficha`, firstByT:(h, d) => `🥇 Primer vídeo por @${h} el ${d}`, bookedT:(n) => `🛎️ ${n} ${n === 1 ? 'reserva' : 'reservas'} desde sus vídeos`,
   ownerH:'¿Es tu negocio?', ownerP:'Reclama la ficha gratis: corrige datos, destaca tu mejor vídeo y consigue más reservas.', claimB:'Reclamar ficha', qrB:'QR para tu local', qrP:'Imprímelo y ponlo en recepción o en la mesa: tus clientes graban, tú ganas visibilidad.',
+  rWhy:'Para que el vídeo cuente tienes que estar a menos de 150 m del sitio (lo comprobamos con el GPS).', rPause:'Pausar', rResume:'Seguir grabando', rPaused:'En pausa', rDark:'💡 Hay poca luz: enciende una luz o acércate a una ventana',
+  rScript:{hotel:['1 · La entrada y la recepción', '2 · La habitación entera, despacio', '3 · El baño', '4 · Las vistas desde la ventana', '5 · Piscina, terraza o desayuno', '6 · Di qué te ha parecido'], food:['1 · La entrada y el local', '2 · La mesa y el ambiente', '3 · La carta y los precios', '4 · El plato, de cerca', '5 · Di qué tal estaba'], museum:['1 · La entrada', '2 · La sala principal', '3 · La obra que más te guste', '4 · Detalles de cerca', '5 · ¿Merece la pena?'], sight:['1 · Llegando al sitio', '2 · La vista general', '3 · Los detalles', '4 · Gira despacio 360°', '5 · Consejo para ir'], night:['1 · La entrada', '2 · La barra', '3 · El ambiente', '4 · Una bebida de cerca', '5 · ¿Qué tal la música?'], beach:['1 · La entrada', '2 · Las hamacas', '3 · El mar', '4 · La barra o la comida', '5 · Precio de la hamaca'], spa:['1 · La recepción', '2 · Las piscinas o circuito', '3 · Las cabinas', '4 · Los detalles', '5 · ¿Lo recomiendas?'], boat:['1 · El barco por fuera', '2 · La cubierta', '3 · El interior', '4 · El mar desde el barco', '5 · Precio y duración'], car:['1 · El mostrador', '2 · El coche por fuera', '3 · El interior', '4 · Kilómetros y combustible', '5 · ¿Algún extra?']},
+  rRateQ:(n) => `¿Qué nota le das a ${n}?`, rNotePh:'Una frase para los viajeros (opcional)', rPricePh:'Precio que pagaste (opcional)', rRateSave:'Guardar', rRateOk:'Gracias: sale en tu vídeo', ratedBy:(n) => `${n} ${n === 1 ? 'valoración' : 'valoraciones'} de creadores`,
+  pSeek:'Posición del vídeo', pMute:'Sonido', pSpeed:'Velocidad', pReport:'Reportar vídeo', pBooked:(n) => `🛎️ ${n} ${n === 1 ? 'reserva' : 'reservas'}`, rpP:'¿Qué pasa con este vídeo? Lo revisamos en 24 h.', rpInap:'🚫 Contenido inapropiado', rpFake:'🎭 No es real o es engañoso', rpPriv:'🙈 Salen personas sin permiso', rpWrong:'📍 No es este sitio', rpOther:'💬 Otro motivo', rpOk:'Gracias, lo revisamos',
   cmpB:'Comparar', cmpN:(n) => `Comparar (${n})`, cmpT:'Comparar hoteles', cmpP:'Mira sus vídeos lado a lado y elige sin sorpresas.', cmpEmpty:'Añade hasta 3 hoteles con el botón ⚖️ para compararlos aquí.', cmpMax:'Puedes comparar hasta 3 hoteles', cmpAdded:'Añadido a comparar', cmpOff:'Quitado de comparar', cmpMore:'Añade otro hotel con ⚖️ desde su ficha o el mapa.',
   listShT:'Mi lista de sitios', listShE:'Lista compartida', listShP:(n) => `${n} sitios elegidos para mirar por dentro antes de ir.`, listSaveAll:'Guardar todos', listSaved:(n) => `${n} sitios guardados`, listShB:'Compartir mi lista', myCityList:(c) => `Mi ${c}`, top10:(c, city) => `Top 10 · ${c} de ${city} en vídeo`,
   starsAll:'Estrellas', starsT:(n) => `Hoteles de ${n}★ o más`, starsOff:'Todas las estrellas', pctRec:(p) => `${p} % grabado`, sortL:'Ordenar', sortD:'Más cerca', sortV:'Más vídeos', sortP:'Más buscados', sortS:'Estrellas',
@@ -650,6 +668,10 @@ Object.assign(T.en, {
   svcRooms:(n) => `${n} rooms`, svcPool:'Pool', svcAc:'Air conditioning', svcBreak:'Breakfast', svcCi:(x) => `Check-in ${x}`, svcCo:(x) => `Check-out ${x}`,
   viewsT:(n) => `👁 ${nf(n)} ${n === 1 ? 'view' : 'views'} of this page`, firstByT:(h, d) => `🥇 First video by @${h} on ${d}`, bookedT:(n) => `🛎️ ${n} ${n === 1 ? 'booking' : 'bookings'} from its videos`,
   ownerH:'Is this your business?', ownerP:'Claim this page for free: fix details, feature your best video and get more bookings.', claimB:'Claim page', qrB:'QR for your venue', qrP:'Print it and put it at reception or on tables: guests film, you get seen.',
+  rWhy:'For the video to count you must be within 150 m of the place (we check your GPS).', rPause:'Pause', rResume:'Keep filming', rPaused:'Paused', rDark:'💡 It’s quite dark: turn on a light or move near a window',
+  rScript:{hotel:['1 · Entrance and reception', '2 · The whole room, slowly', '3 · The bathroom', '4 · The view from the window', '5 · Pool, terrace or breakfast', '6 · Say what you thought'], food:['1 · Entrance and venue', '2 · Table and vibe', '3 · Menu and prices', '4 · The dish, up close', '5 · Say how it was'], museum:['1 · The entrance', '2 · The main hall', '3 · Your favourite piece', '4 · Details up close', '5 · Is it worth it?'], sight:['1 · Arriving', '2 · The big picture', '3 · The details', '4 · Turn slowly 360°', '5 · A tip for going'], night:['1 · The entrance', '2 · The bar', '3 · The vibe', '4 · A drink up close', '5 · How’s the music?'], beach:['1 · The entrance', '2 · The sunbeds', '3 · The sea', '4 · Bar or food', '5 · Sunbed price'], spa:['1 · Reception', '2 · Pools or circuit', '3 · Treatment rooms', '4 · The details', '5 · Would you recommend it?'], boat:['1 · The boat outside', '2 · The deck', '3 · Inside', '4 · The sea from the boat', '5 · Price and duration'], car:['1 · The desk', '2 · The car outside', '3 · Inside', '4 · Mileage and fuel', '5 · Any extras?']},
+  rRateQ:(n) => `How would you rate ${n}?`, rNotePh:'One line for travelers (optional)', rPricePh:'Price you paid (optional)', rRateSave:'Save', rRateOk:'Thanks: it shows on your video', ratedBy:(n) => `${n} creator ${n === 1 ? 'rating' : 'ratings'}`,
+  pSeek:'Video position', pMute:'Sound', pSpeed:'Speed', pReport:'Report video', pBooked:(n) => `🛎️ ${n} ${n === 1 ? 'booking' : 'bookings'}`, rpP:'What’s wrong with this video? We review within 24 h.', rpInap:'🚫 Inappropriate content', rpFake:'🎭 Fake or misleading', rpPriv:'🙈 People shown without consent', rpWrong:'📍 Not this place', rpOther:'💬 Something else', rpOk:'Thanks, we’ll review it',
   cmpB:'Compare', cmpN:(n) => `Compare (${n})`, cmpT:'Compare hotels', cmpP:'Watch their videos side by side and book with no surprises.', cmpEmpty:'Add up to 3 hotels with the ⚖️ button to compare them here.', cmpMax:'You can compare up to 3 hotels', cmpAdded:'Added to compare', cmpOff:'Removed from compare', cmpMore:'Add another hotel with ⚖️ from its page or the map.',
   listShT:'My list of places', listShE:'Shared list', listShP:(n) => `${n} places picked to see inside before you go.`, listSaveAll:'Save all', listSaved:(n) => `${n} places saved`, listShB:'Share my list', myCityList:(c) => `My ${c}`, top10:(c, city) => `Top 10 · ${city} ${c.toLowerCase()} on video`,
   starsAll:'Stars', starsT:(n) => `${n}★+ hotels`, starsOff:'All star ratings', pctRec:(p) => `${p}% filmed`, sortL:'Sort', sortD:'Nearest', sortV:'Most videos', sortP:'Most wanted', sortS:'Stars',
@@ -883,8 +905,11 @@ async function openPlayer(v, replace){
   closePlayer(true);
   if (location.pathname !== '/v/' + v.id) { playerPrev = location.pathname + location.search; history[replace ? 'replaceState' : 'pushState']({player: 1}, '', '/v/' + v.id); }
   const el = document.createElement('div'); el.className = 'player';
-  el.innerHTML = `<video src="${esc(v.src)}" ${v.thumb ? `poster="${esc(v.thumb)}"` : ''} playsinline autoplay controls loop></video>
-    <div class="ptop"><a href="/hotel/${esc(v.hotel)}" data-nav><b>${esc(v.hotel_name || '')}</b><span>${v.city ? esc(v.city) + ' · ' : ''}${t('by')} <span data-c="${esc(v.by.handle)}">@${esc(v.by.handle)}</span> · ${v.verified ? t('verified') + ' · ' : ''}👁 ${nf(v.views)}</span></a><button class="px" type="button" aria-label="✕">✕</button></div>
+  const muted0 = store.get('lv_muted', false);
+  el.innerHTML = `<video src="${esc(v.src)}" ${v.thumb ? `poster="${esc(v.thumb)}"` : ''} playsinline autoplay loop ${muted0 ? 'muted' : ''}></video><div class="pprog" role="slider" aria-label="${t('pSeek')}" tabindex="0"><i></i></div><div class="pheart" aria-hidden="true">♥</div><div class="ppause hidden" aria-hidden="true">▶</div>
+    <div class="pctl"><button class="pn" type="button" id="pMute" aria-label="${t('pMute')}">${muted0 ? '🔇' : '🔊'}</button><button class="pn" type="button" id="pSpd" aria-label="${t('pSpeed')}" style="font-size:13px;font-weight:800">1×</button><button class="pn" type="button" id="pRep" aria-label="${t('pReport')}" title="${t('pReport')}">⚑</button></div>
+    ${v.note || v.rate ? `<div class="pnote">${v.rate ? `<b>${'★'.repeat(v.rate)}</b> ` : ''}${v.note ? esc(v.note) : ''}${v.price ? ` · ${esc(v.price)}` : ''}</div>` : ''}
+    <div class="ptop"><a href="/hotel/${esc(v.hotel)}" data-nav><b>${esc(v.hotel_name || '')}</b><span>${v.city ? esc(v.city) + ' · ' : ''}${t('by')} <span data-c="${esc(v.by.handle)}">@${esc(v.by.handle)}</span> · ${v.verified ? t('verified') + ' · ' : ''}👁 ${nf(v.views)}${v.books ? ' · ' + t('pBooked')(v.books) : ''}</span></a><button class="px" type="button" aria-label="✕">✕</button></div>
     ${plist.length > 1 ? `<div class="pnav"><button class="pn" type="button" id="pPrev" aria-label="${t('prev')}">↑</button><button class="pn" type="button" id="pNext" aria-label="${t('next')}">↓</button></div>` : ''}
     <div class="pbot"><a class="btn acc" href="/go/${esc(v.id)}${(v.cat || 'hotel') === 'hotel' ? tripQS() : ''}" target="_blank" rel="sponsored noopener" id="pBook">${bookLbl(v.cat)}</a><button class="btn ghost" type="button" id="pLike" aria-pressed="false">♡ <span>${nf(v.likes || 0)}</span></button><button class="btn ghost" type="button" id="pShare" aria-label="${t('share')}">↗</button></div>`;
   document.body.appendChild(el); playerEl = el;
@@ -896,13 +921,42 @@ async function openPlayer(v, replace){
   paintL(likes.includes(v.id), v.likes || 0);
   lb.onclick = async () => { const on = !store.get('lv_likes', []).includes(v.id); const l2 = store.get('lv_likes', []).filter((x) => x !== v.id); if (on) l2.push(v.id); store.set('lv_likes', l2.slice(-500)); const r = await post('/api/lv/like/' + v.id, {on}); v.likes = r.likes != null ? r.likes : v.likes; paintL(on, v.likes || 0); };
   el.querySelector('[data-c]').onclick = (e) => { e.preventDefault(); e.stopPropagation(); closePlayer(); nav('/c/' + v.by.handle); };
-  const vd = el.querySelector('video'); vd.play().catch(() => {});
+  const vd = el.querySelector('video'); vd.play().catch(() => { vd.muted = true; vd.play().catch(() => {}); el.querySelector('#pMute').textContent = '🔇'; });
   post('/api/lv/view/' + v.id);
   const i = plist.findIndex((x) => x.id === v.id);
   const go = (d) => { const n = plist[(i + d + plist.length) % plist.length]; if (n && n.id !== v.id) openPlayer(n, true); };
+  // barra de progreso (se puede tocar para saltar), pausa con un toque, like con doble toque
+  const bar = el.querySelector('.pprog'), bi = bar.querySelector('i');
+  vd.addEventListener('timeupdate', () => { if (vd.duration) bi.style.width = (vd.currentTime / vd.duration * 100) + '%'; });
+  const seek = (x) => { const r = bar.getBoundingClientRect(); if (vd.duration) vd.currentTime = Math.max(0, Math.min(1, (x - r.left) / r.width)) * vd.duration; };
+  bar.onclick = (e) => seek(e.clientX);
+  bar.onkeydown = (e) => { if (e.key === 'ArrowRight') vd.currentTime += 3; if (e.key === 'ArrowLeft') vd.currentTime -= 3; };
+  const pp = el.querySelector('.ppause');
+  const togglePlay = () => { if (vd.paused) { vd.play().catch(() => {}); pp.classList.add('hidden'); } else { vd.pause(); pp.classList.remove('hidden'); } };
+  let lastTap = 0, tapT = 0;
+  vd.addEventListener('click', (e) => {
+    const now = Date.now();
+    if (now - lastTap < 300) { clearTimeout(tapT); lastTap = 0; const hrt = el.querySelector('.pheart'); hrt.classList.remove('on'); void hrt.offsetWidth; hrt.classList.add('on'); try { navigator.vibrate && navigator.vibrate(15); } catch {} if (!store.get('lv_likes', []).includes(v.id)) lb.click(); ev('like_dbl'); return; }
+    lastTap = now; tapT = setTimeout(togglePlay, 280);
+  });
+  const mb = el.querySelector('#pMute'); mb.onclick = () => { vd.muted = !vd.muted; store.set('lv_muted', vd.muted); mb.textContent = vd.muted ? '🔇' : '🔊'; };
+  const sb = el.querySelector('#pSpd'); sb.onclick = () => { const r = vd.playbackRate >= 2 ? 1 : vd.playbackRate >= 1.5 ? 2 : 1.5; vd.playbackRate = r; sb.textContent = r + '×'; };
+  el.querySelector('#pRep').onclick = () => { vd.pause(); reportSheet(v.id); };
+  // el botón de reservar llama la atención a los 3 s
+  setTimeout(() => { const b = el.querySelector('#pBook'); if (b && playerEl === el) b.classList.add('pulse'); }, 3000);
+  // precargar el siguiente vídeo de la lista
+  if (plist.length > 1) { const n = plist[(i + 1) % plist.length]; if (n && n.src && n.id !== v.id) { const pv = document.createElement('video'); pv.preload = 'auto'; pv.muted = true; pv.src = n.src; el._pre = pv; } }
+  // teclado: espacio pausa, m silencia, flechas arriba/abajo cambian de vídeo, Escape cierra
+  el.tabIndex = -1; el.focus({preventScroll: true});
+  el.addEventListener('keydown', (e) => { if (e.target.closest('input,textarea')) return; if (e.key === ' ' || e.key === 'k') { e.preventDefault(); togglePlay(); } else if (e.key === 'm') mb.click(); else if (e.key === 'ArrowDown' || e.key === 'j') go(1); else if (e.key === 'ArrowUp') go(-1); else if (e.key === 'l') lb.click(); });
   if (el.querySelector('#pPrev')) { el.querySelector('#pPrev').onclick = () => go(-1); el.querySelector('#pNext').onclick = () => go(1); }
   let y0 = null; el.addEventListener('touchstart', (e) => { y0 = e.touches[0].clientY; }, {passive: true});
   el.addEventListener('touchend', (e) => { if (y0 == null || plist.length < 2) return; const dy = e.changedTouches[0].clientY - y0; if (Math.abs(dy) > 70) go(dy < 0 ? 1 : -1); y0 = null; });
+}
+function reportSheet(vid){
+  const R = [['inappropriate', 'rpInap'], ['fake', 'rpFake'], ['privacy', 'rpPriv'], ['wrong_place', 'rpWrong'], ['other', 'rpOther']];
+  sheet(`<h3 style="margin:0 0 6px">${t('pReport')}</h3><p class="muted" style="margin:0 0 12px">${t('rpP')}</p><div style="display:flex;flex-direction:column;gap:8px">${R.map(([k, l]) => `<button class="btn ghost block" type="button" data-rp="${k}" style="justify-content:flex-start">${t(l)}</button>`).join('')}</div>`);
+  $$('[data-rp]').forEach((b) => b.onclick = async () => { $$('[data-rp]').forEach((x) => x.disabled = true); await post('/api/lv/report/' + vid, {reason: b.dataset.rp}); closeSheet(); toast(t('rpOk')); ev('report'); });
 }
 function closePlayer(silent){ if (playerEl) { const vd = playerEl.querySelector('video'); if (vd) { vd.pause(); vd.removeAttribute('src'); vd.load(); } playerEl.remove(); playerEl = null; } }
 async function shareUrl(u, txt){
@@ -1383,7 +1437,7 @@ async function renderHotel(id, openVid){
   const cs = slugC(h.city), seoCity = SEO_TOP.find((x) => x[0] === cs);
   const bc = `<nav class="bc" aria-label="breadcrumb"><a href="/" data-nav>${t('homeBc')}</a>${h.city ? `<span aria-hidden="true">›</span>${seoCity ? `<a href="/sitios/${cs}/${SEO_SLUG.hotel}" data-nav>${esc(h.city)}</a>` : `<a href="/mapa?lat=${h.lat}&lng=${h.lng}&z=14" data-nav>${esc(h.city)}</a>`}` : ''}<span aria-hidden="true">›</span>${seoCity ? `<a href="/sitios/${cs}/${SEO_SLUG[c]}" data-nav>${esc(t('cats')[c][1])}</a>` : `<span>${esc(t('cats')[c][1])}</span>`}<span aria-hidden="true">›</span><span aria-current="page">${esc(h.name)}</span></nav>`;
   const bookTxt = isH ? catE(c) + ' ' + t('bookHotel') : bookLbl(c);
-  const facts = [h.firstBy ? t('firstByT')(esc(h.firstBy.handle), fmtD(String(h.firstBy.at).slice(0, 10))) : '', h.bookings ? t('bookedT')(h.bookings) : '', h.views > 1 ? t('viewsT')(h.views) : ''].filter(Boolean);
+  const facts = [h.rating ? `⭐ ${String(h.rating.avg).replace('.', lang === 'es' ? ',' : '.')} · ${t('ratedBy')(h.rating.n)}` : '', h.firstBy ? t('firstByT')(esc(h.firstBy.handle), fmtD(String(h.firstBy.at).slice(0, 10))) : '', h.bookings ? t('bookedT')(h.bookings) : '', h.views > 1 ? t('viewsT')(h.views) : ''].filter(Boolean);
   const best = vs[0];
   V.innerHTML = `<div class="wrap page">${bc}
     <div class="hhero${img ? ' ph' : ''}" ${img ? `style="background-image:url('${esc(img)}')"` : ''}><div style="display:flex;gap:6px;flex-wrap:wrap"><span class="chip">${esc(kindTxt(h))}${h.city ? ' · ' + esc(h.city) : ''}</span>${h.claimed ? `<span class="chip" style="background:#008a05;color:#fff">${t('claimed')}</span>` : ''}${vs.length ? `<span class="chip">${t('hasV')(vs.length)}</span>` : `<span class="chip" style="background:#ff385c;color:#fff">${t('open')}</span>`}${!vs.length && h.hot ? `<span class="chip" style="background:#ff8a00;color:#fff">${t('hot')}</span>` : ''}</div><h1>${esc(h.name)}</h1>
@@ -1481,7 +1535,7 @@ async function renderRecord(hid){
     if (!recState.best || c.accuracy < recState.best.acc || Date.now() - recState.best.t > 30000) recState.best = {lat: c.latitude, lng: c.longitude, acc: c.accuracy, t: Date.now(), d};
     const ok = d - Math.min(c.accuracy, 75) <= 150;
     recState.ok = ok;
-    const g = $('#gps', el); g.className = 'gps ' + (ok ? 'ok' : 'bad'); g.textContent = ok ? t('rIn')(dist(d)) : t('rOut')(dist(d));
+    const g = $('#gps', el); g.className = 'gps ' + (ok ? 'ok' : 'bad'); g.textContent = (ok ? t('rIn')(dist(d)) : t('rOut')(dist(d))) + ' · ±' + Math.round(c.accuracy) + ' m'; g.title = ok ? '' : t('rWhy');
     $('#shut', el).disabled = !(ok || (me && me.admin)) || !recState.stream;
     if (!recState.mr) $('#rHint', el).textContent = $('#shut', el).disabled ? (recState.stream ? t('rWaitGps') : t('rWaitCam')) : t('rStart');
     if (!ok && !recState.farShown && !(me && me.admin) && !recState.mr) { recState.farShown = true; farMsg(d); }
@@ -1510,6 +1564,7 @@ async function renderRecord(hid){
         cx.fillStyle = '#ff385c'; cx.beginPath(); cx.arc(58, 1216, 14, 0, Math.PI * 2); cx.fill();
         cx.fillStyle = '#fff'; cx.font = '800 26px Inter, Arial, sans-serif'; cx.fillText('linkveo.com', 84, 1210);
         cx.font = '500 19px Inter, Arial, sans-serif'; cx.fillText(tag.length > 34 ? tag.slice(0, 33) + '…' : tag, 84, 1238);
+        if (!recState.lumT || Date.now() - recState.lumT > 2000) { recState.lumT = Date.now(); try { const sm = recState.lumC || (recState.lumC = Object.assign(document.createElement('canvas'), {width: 16, height: 16})), sx = sm.getContext('2d', {willReadFrequently: true}); sx.drawImage(v, 0, 0, 16, 16); const d = sx.getImageData(0, 0, 16, 16).data; let L = 0; for (let i = 0; i < d.length; i += 4) L += .2126 * d[i] + .7152 * d[i + 1] + .0722 * d[i + 2]; L /= 256; const tp = $('#rTip', el); if (L < 38 && v.videoWidth) { tp.textContent = t('rDark'); tp.dataset.dark = '1'; } else if (tp.dataset.dark) { tp.textContent = ''; delete tp.dataset.dark; } } catch {} }
         recState.raf = requestAnimationFrame(draw);
       };
       if (cv.captureStream) { draw(); const cs = cv.captureStream(30); recState.stream.getAudioTracks().forEach((a) => cs.addTrack(a)); recState.recStream = cs; recState.canvas = cv; }
@@ -1543,8 +1598,11 @@ function startRec(){
   try { navigator.vibrate && navigator.vibrate(40); } catch {}
   const sh = $('#shut', s.el); sh.classList.add('on'); $('#rHint', s.el).textContent = '■';
   const rt = $('#rt', s.el); rt.classList.remove('hidden');
-  const ring = $('#ring', s.el), tip = $('#rTip', s.el), tips = t('rTips');
-  s.tick = setInterval(() => { const ms = Date.now() - s.start, sec = Math.floor(ms / 1000); rt.textContent = '0:' + String(sec).padStart(2, '0'); ring.style.strokeDashoffset = String(251.3 * (1 - Math.min(1, ms / 60000))); tip.textContent = tips[Math.min(tips.length - 1, Math.floor(sec / 9))]; if (sec === 1 && !s.thumb) grabThumb(); if (sec >= 60) finishRec(); }, 200);
+  const ring = $('#ring', s.el), tip = $('#rTip', s.el), tips = (t('rScript')[s.h.cat || 'hotel']) || t('rTips');
+  s.pausedMs = 0; s.pauseAt = 0;
+  if (s.mr.pause && !$('#rPause', s.el)) { const pb = document.createElement('button'); pb.type = 'button'; pb.id = 'rPause'; pb.className = 'rpz'; pb.setAttribute('aria-label', t('rPause')); pb.textContent = '❚❚'; sh.parentElement.parentElement.appendChild(pb);
+    pb.onclick = () => { if (!s.mr) return; if (s.mr.state === 'recording') { s.mr.pause(); s.pauseAt = Date.now(); pb.textContent = '●'; pb.setAttribute('aria-label', t('rResume')); $('#rHint', s.el).textContent = t('rPaused'); } else if (s.mr.state === 'paused') { s.mr.resume(); s.pausedMs += Date.now() - s.pauseAt; s.pauseAt = 0; pb.textContent = '❚❚'; pb.setAttribute('aria-label', t('rPause')); $('#rHint', s.el).textContent = '■'; } }; }
+  s.tick = setInterval(() => { if (s.pauseAt) return; const ms = Date.now() - s.start - s.pausedMs, sec = Math.floor(ms / 1000); rt.textContent = '0:' + String(sec).padStart(2, '0'); ring.style.strokeDashoffset = String(251.3 * (1 - Math.min(1, ms / 60000))); tip.textContent = tips[Math.min(tips.length - 1, Math.floor(sec / 9))]; if (sec === 1 && !s.thumb) grabThumb(); if (sec >= 60) finishRec(); }, 200);
 }
 function grabThumb(){
   const s = recState; if (!s) return; const v = $('#rv', s.el); if (!v.videoWidth) return;
@@ -1554,8 +1612,10 @@ function grabThumb(){
 }
 function finishRec(){
   const s = recState; if (!s || !s.mr) return;
-  const dur = (Date.now() - s.start) / 1000;
+  const dur = (Date.now() - s.start - (s.pausedMs || 0) - (s.pauseAt ? Date.now() - s.pauseAt : 0)) / 1000;
   if (dur < 5) { toast(t('rMin')); return; }
+  if (s.mr.state === 'paused') { s.pausedMs += Date.now() - s.pauseAt; s.pauseAt = 0; }
+  const pz = $('#rPause', s.el); if (pz) pz.remove();
   s.dur = dur; clearInterval(s.tick); $('#rTip', s.el).textContent = '';
   try { navigator.vibrate && navigator.vibrate([30, 40, 30]); } catch {}
   try { s.mr.stop(); } catch {}
@@ -1619,6 +1679,9 @@ async function upload(m){
     const rvid = m.querySelector('video'); if (rvid) { rvid.pause(); rvid.remove(); } const rh = m.querySelector('h3'); if (rh) rh.remove();
     box.innerHTML = `<div style="font-size:46px">🎉</div><h3>${t('rUpOk')}</h3><p>${t('rUpOkP')}</p>${j.first ? `<p style="font-weight:700;color:var(--acc)">${t('rUpFirst')}</p>` : ''}
       <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">${navigator.canShare && navigator.canShare({files: [new File([s.blob], 'v.mp4', {type: s.blob.type})]}) ? `<button class="btn acc block" type="button" id="rShF">${t('shareVid')}</button>` : ''}<button class="btn acc" type="button" id="rSh">↗ ${t('share')}</button><a class="btn" href="/v/${esc(j.id)}" id="rSee">${t('rSee')}</a><a class="btn ghost" href="/mapa?near=1" id="rMo">${t('rMore')}</a></div>`;
+    box.insertAdjacentHTML('afterbegin', `<div class="rrate" id="rRate"><p style="margin:0 0 6px;font-weight:700">${t('rRateQ')(esc(s.h.name))}</p><div class="stars" role="radiogroup">${[1, 2, 3, 4, 5].map((n) => `<button type="button" data-rt="${n}" role="radio" aria-checked="false" aria-label="${n}">★</button>`).join('')}</div><input id="rNote" maxlength="140" placeholder="${t('rNotePh')}" style="width:100%;margin-top:8px"><input id="rPrice" maxlength="12" placeholder="${t('rPricePh')}" style="width:100%;margin-top:6px" inputmode="decimal"><button class="btn sm" type="button" id="rRateGo" style="margin-top:8px">${t('rRateSave')}</button></div>`);
+    let rate = 0; $$('[data-rt]', box).forEach((b) => b.onclick = () => { rate = +b.dataset.rt; $$('[data-rt]', box).forEach((x) => { const on = +x.dataset.rt <= rate; x.classList.toggle('on', on); x.setAttribute('aria-checked', String(+x.dataset.rt === rate)); }); });
+    box.querySelector('#rRateGo').onclick = async () => { const r = await post('/api/lv/vmeta/' + j.id, {rate, note: box.querySelector('#rNote').value, price: box.querySelector('#rPrice').value}); if (r.ok) { box.querySelector('#rRate').innerHTML = `<p style="margin:0;font-weight:700">✓ ${t('rRateOk')}</p>`; ev('vmeta'); } };
     box.querySelector('#rSh').onclick = () => shareUrl(j.url, t('shareTxt')(s.h.name));
     const sf = box.querySelector('#rShF'); if (sf) sf.onclick = async () => { try { await navigator.share({files: [new File([s.blob], 'linkveo-' + j.id + (s.blob.type.includes('webm') ? '.webm' : '.mp4'), {type: s.blob.type})], text: t('shareTxt')(s.h.name) + ' ' + j.url}); ev('share_file'); } catch {} };
     box.querySelector('#rSee').onclick = (e) => { e.preventDefault(); stopRecorder(); nav('/v/' + j.id); };

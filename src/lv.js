@@ -395,6 +395,9 @@ async function lvApi(req, env, url, ctx) {
     await Promise.race([enrich, new Promise((r) => setTimeout(r, 1500))]);
     if (ctx) ctx.waitUntil(enrich);
     const ex = exOf(h);
+    // valoraciones y notas de los creadores (extras vm:<vídeo>)
+    const meta = vids.length ? new Map(((await env.DB.prepare(`SELECT k, json FROM extras WHERE k IN (${vids.map(() => "?").join(",")})`).bind(...vids.map((v) => "vm:" + v.id)).all()).results || []).map((r) => { try { return [r.k.slice(3), JSON.parse(r.json)]; } catch { return [r.k.slice(3), {}]; } })) : new Map();
+    const rates = [...meta.values()].map((m) => m.rate).filter(Boolean);
     // Cerca de aquí: los 8 sitios más próximos (cualquier tipo), con nº de vídeos
     const dd = 0.012;
     const near = ((await env.DB.prepare(`SELECT h.id, h.name, h.cat, h.lat, h.lng, (SELECT COUNT(*) FROM lv_videos v WHERE v.hotel_id = h.id AND v.status = 'live') nv FROM lv_hotels h WHERE h.id != ? AND h.lat BETWEEN ? AND ? AND h.lng BETWEEN ? AND ? LIMIT 300`).bind(h.id, h.lat - dd, h.lat + dd, h.lng - dd, h.lng + dd).all()).results || [])
@@ -404,7 +407,7 @@ async function lvApi(req, env, url, ctx) {
       svc: { wifi: ex.wf, parking: ex.pk, pets: ex.dg, wheel: ex.wc, rooms: ex.rm, beds: ex.bd, pool: ex.sp, ac: ex.ac, breakfast: ex.bf, ci: ex.ci, co: ex.co },
       wa: ex.wa || null, email: ex.em || null, menu: ex.mn || null, views: (h.views || 0) + 1, claimed: !!ex.cl,
       firstBy: vids.length ? (() => { const f = vids.reduce((a, b) => (a.created_at < b.created_at ? a : b)); return { handle: f.handle, at: f.created_at }; })() : null,
-      bookings: vids.reduce((a, v) => a + (v.bookings || 0), 0) }, videos: vids.map(pubVideo), near });
+      bookings: vids.reduce((a, v) => a + (v.bookings || 0), 0), rating: rates.length ? { avg: Math.round(rates.reduce((a, b) => a + b, 0) / rates.length * 10) / 10, n: rates.length } : null }, videos: vids.map((v) => ({ ...pubVideo(v), ...(meta.get(v.id) || {}) })), near });
   }
 
   const sv = p.match(/^\/api\/lv\/video\/([A-Za-z0-9]{8,14})$/);
@@ -485,6 +488,30 @@ async function lvApi(req, env, url, ctx) {
     else { const r = await env.DB.prepare("INSERT OR IGNORE INTO lv_likes (video_id, device, created_at) VALUES (?, ?, ?)").bind(lk[1], id.device, new Date().toISOString()).run(); if (r.meta.changes) await env.DB.prepare("UPDATE lv_videos SET likes = COALESCE(likes, 0) + 1 WHERE id = ?").bind(lk[1]).run(); }
     const v = await env.DB.prepare("SELECT likes FROM lv_videos WHERE id = ?").bind(lk[1]).first();
     return out({ ok: true, likes: v ? v.likes || 0 : 0 });
+  }
+
+  // Reportar un vídeo (v10.3): 1 por dispositivo; con 3 reportes distintos pasa a revisión automática
+  const rpm = p.match(/^\/api\/lv\/report\/([A-Za-z0-9]{8,14})$/);
+  if (rpm && req.method === "POST") {
+    const b = await req.json().catch(() => ({}));
+    const reason = ["inappropriate", "fake", "privacy", "wrong_place", "other"].includes(b.reason) ? b.reason : "other";
+    if ((await usedKey(env, today(), "rep:" + id.ip)) >= 20) return out({ error: "too_many" }, 429);
+    await bumpKey(env, today(), "rep:" + id.ip, 1);
+    await env.DB.prepare("INSERT OR IGNORE INTO extras (k, created_at, json) VALUES (?, ?, ?)").bind("rp:" + rpm[1] + ":" + id.device, new Date().toISOString(), JSON.stringify({ reason, note: String(b.note || "").slice(0, 300), ip: id.ip })).run();
+    const n = (await env.DB.prepare("SELECT COUNT(*) n FROM extras WHERE k LIKE ?").bind("rp:" + rpm[1] + ":%").first()).n;
+    if (n >= 3) await env.DB.prepare("UPDATE lv_videos SET status = 'review' WHERE id = ? AND status = 'live'").bind(rpm[1]).run();
+    return out({ ok: true });
+  }
+  // Valoración, nota y precio del creador para su vídeo (v10.3)
+  const vmm = p.match(/^\/api\/lv\/vmeta\/([A-Za-z0-9]{8,14})$/);
+  if (vmm && req.method === "POST") {
+    if (!me) return out({ error: "auth" }, 401);
+    const v = await env.DB.prepare("SELECT user_id FROM lv_videos WHERE id = ?").bind(vmm[1]).first();
+    if (!v || (v.user_id !== me.id && !admin)) return out({ error: "forbidden" }, 403);
+    const b = await req.json().catch(() => ({}));
+    const m = { rate: Math.max(0, Math.min(5, parseInt(b.rate, 10) || 0)) || null, note: String(b.note || "").replace(/\s+/g, " ").trim().slice(0, 140) || null, price: String(b.price || "").replace(/[^\d.,€$£ ]/g, "").slice(0, 12) || null };
+    await env.DB.prepare("INSERT OR REPLACE INTO extras (k, created_at, json) VALUES (?, ?, ?)").bind("vm:" + vmm[1], new Date().toISOString(), JSON.stringify(m)).run();
+    return out({ ok: true });
   }
 
   if (p === "/api/lv/ev" && req.method === "POST") {
