@@ -28,7 +28,7 @@ const LV_CJ = { pid: "101900924", aid: "17288959" }; // CJ · Booking.com hotele
 const LV_MAX_DIST = 150;      // metros al hotel para que cuente
 const LV_MAX_BYTES = 95e6;    // ~60 s a 2,5 Mbps cabe de sobra
 const LV_SHARE = 0.02;        // comisión del creador: 2 % del importe de la reserva
-const OVERPASS = ["https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter", "https://lz4.overpass-api.de/api/interpreter", "https://z.overpass-api.de/api/interpreter", "https://maps.mail.ru/osm/tools/overpass/api/interpreter"];
+const OVERPASS = ["https://overpass.openstreetmap.fr/api/interpreter", "https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter", "https://maps.mail.ru/osm/tools/overpass/api/interpreter"];
 const UA = "linkveo.com (hola@linkveo.com)";
 
 function lvIsPath(p) { return LV_PATHS.test(p); }
@@ -90,6 +90,21 @@ async function missingTiles(env, s, w, n, e) {
   const mw = Math.min(...miss.map((t) => t[1])) / 10, me = (Math.max(...miss.map((t) => t[1])) + 1) / 10;
   return { miss, bb: [ms, mw, mn, me].map((x) => +x.toFixed(1)) };
 }
+// Photon (komoot): búsqueda OSM muy rápida, hasta 50 por tipo. Sirve para enseñar hoteles al instante mientras llega Overpass
+async function photon(bb) {
+  const tags = [["hotel", "tourism:hotel"], ["hostel", "tourism:hostel"], ["guest house", "tourism:guest_house"], ["apartment", "tourism:apartment"]];
+  const box = [bb[1], bb[0], bb[3], bb[2]].join(",");
+  const res = await Promise.all(tags.map(([q, tag]) => fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&osm_tag=${tag}&bbox=${box}&limit=50`, { headers: { "user-agent": UA }, signal: AbortSignal.timeout(6000) })
+    .then((r) => r.ok ? r.json() : null).catch(() => null)));
+  const els = [];
+  res.forEach((j) => (j && j.features || []).forEach((f) => {
+    const pr = f.properties || {}, c = f.geometry && f.geometry.coordinates;
+    if (!c || !pr.osm_id || !pr.name) return;
+    const type = { N: "node", W: "way", R: "relation" }[pr.osm_type]; if (!type || type === "relation") return;
+    els.push({ type, id: pr.osm_id, lat: c[1], lon: c[0], tags: { name: pr.name, tourism: pr.osm_value, "addr:city": pr.city || "", "addr:country": pr.countrycode || "" } });
+  }));
+  return els;
+}
 const osmQuery = (bb) => `[out:json][timeout:25];(node["tourism"~"^(${KINDS})$"](${bb.join(",")});way["tourism"~"^(${KINDS})$"](${bb.join(",")}););out center tags 3000;`;
 
 // Guarda hoteles y marca las cuadrículas de bb como hechas. src: "s" (servidor) o "c" (traído por el navegador, se confirma al subir un vídeo)
@@ -102,6 +117,15 @@ async function storeHotels(env, elements, bb, src) {
   const keys = [];
   for (let la = Math.round(bb[0] * 10); la < Math.round(bb[2] * 10); la++) for (let lo = Math.round(bb[1] * 10); lo < Math.round(bb[3] * 10); lo++) keys.push(la + "_" + lo);
   if (keys.length && keys.length <= 16) await env.DB.batch(keys.map((k) => env.DB.prepare("INSERT OR REPLACE INTO lv_tiles (tile, fetched_at, n) VALUES (?, ?, ?)").bind(k, now, rows.filter((h) => tileOf(h.lat, h.lng) === k).length)));
+  return rows.length;
+}
+
+// Guarda hoteles sin marcar la cuadrícula como completa (Photon trae solo una parte)
+async function storeHotelsOnly(env, elements) {
+  const now = new Date().toISOString();
+  const rows = (elements || []).map(hotelRow).filter(Boolean);
+  const stm = rows.map((h) => insHotel(env, h, tileOf(h.lat, h.lng), now));
+  for (let i = 0; i < stm.length; i += 80) await env.DB.batch(stm.slice(i, i + 80));
   return rows.length;
 }
 
@@ -155,12 +179,21 @@ async function lvApi(req, env, url, ctx) {
     s = Math.max(-85, s); n = Math.min(85, n); w = Math.max(-180, w); e = Math.min(180, e);
     const info = await missingTiles(env, s, w, n, e);
     if (info.tooBig) return out({ hotels: [], zoom: true });
-    // Lo que falta lo trae el navegador (más rápido) y, por si acaso, también el servidor en segundo plano
-    if (info.bb && ctx) ctx.waitUntil(overpass(osmQuery(info.bb)).then((j) => storeHotels(env, j.elements, info.bb, "s"))
-      .catch((err) => logFail(env, "osm", info.bb.join(","), String(err.message || err).slice(0, 300), null)));
+    let partial = false;
+    if (info.bb) {
+      // 1) Overpass (todos los espejos a la vez) con 9 s de margen; 2) si no llega, Photon al instante y Overpass sigue en segundo plano
+      const full = overpass(osmQuery(info.bb)).then((j) => storeHotels(env, j.elements, info.bb, "s").then(() => true));
+      const ok = await Promise.race([full.catch(() => false), new Promise((r) => setTimeout(() => r(false), 9000))]);
+      if (!ok) {
+        partial = true;
+        const ph = await photon(info.bb).catch(() => []);
+        if (ph.length) await storeHotelsOnly(env, ph);
+        if (ctx) ctx.waitUntil(full.catch((err) => logFail(env, "osm", info.bb.join(","), String(err.message || err).slice(0, 300), null)));
+      }
+    }
     const rows = (await env.DB.prepare(`SELECT h.id, h.name, h.lat, h.lng, h.kind, h.stars, h.city, (SELECT COUNT(*) FROM lv_videos v WHERE v.hotel_id = h.id AND v.status = 'live') nv
       FROM lv_hotels h WHERE h.lat BETWEEN ? AND ? AND h.lng BETWEEN ? AND ? LIMIT 4000`).bind(s, n, w, e).all()).results || [];
-    return out({ hotels: rows, ...(info.bb ? { missing: info.bb, q: osmQuery(info.bb) } : {}) });
+    return out({ hotels: rows, ...(partial ? { partial: true } : {}) });
   }
 
   if (p === "/api/lv/ingest" && req.method === "POST") {
@@ -257,6 +290,15 @@ async function lvApi(req, env, url, ctx) {
     const leads = (await env.DB.prepare("SELECT * FROM lv_leads ORDER BY id DESC LIMIT 50").all()).results || [];
     const bk = (await env.DB.prepare("SELECT * FROM lv_bookings ORDER BY id DESC LIMIT 50").all()).results || [];
     return out({ videos: rows.map((r) => ({ ...pubVideo(r), status: r.status, acc: r.acc, bytes: r.bytes })), leads, bookings: bk });
+  }
+  if (p === "/api/lv/admin/seed") { // precarga una zona completa: ?bbox=s,w,n,e (máx. 0,4° x 0,4°)
+    const b = (url.searchParams.get("bbox") || "").split(",").map(Number);
+    if (b.length !== 4 || b.some((x) => !isFinite(x))) return out({ error: "bbox" }, 400);
+    const info = await missingTiles(env, ...b);
+    if (info.tooBig) return out({ error: "too_big" }, 400);
+    if (!info.bb) return out({ ok: true, cached: true });
+    try { const j = await overpass(osmQuery(info.bb)); return out({ ok: true, n: await storeHotels(env, j.elements, info.bb, "s") }); }
+    catch (e) { return out({ ok: false, err: String(e.message || e).slice(0, 300) }); }
   }
   if (p === "/api/lv/admin/osm") {
     const t0 = Date.now();
@@ -394,6 +436,12 @@ async function lvMedia(req, env, key) {
     status = 206;
   } else h.set("content-length", String(obj.size));
   return new Response(obj.body, { status, headers: h });
+}
+
+async function lvGoHotel(req, env, hid) {
+  const h = await env.DB.prepare("SELECT name, city FROM lv_hotels WHERE id = ?").bind(hid).first();
+  if (!h) return Response.redirect("https://linkveo.com/mapa", 302);
+  return new Response(null, { status: 302, headers: { location: lvBooking(h.name, h.city, "lv_h_" + hid), "cache-control": "no-store" } });
 }
 
 async function lvGo(req, env, vid, ctx) {

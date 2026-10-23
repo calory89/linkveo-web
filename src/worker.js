@@ -51,10 +51,12 @@ export default {
       if (url.pathname.startsWith("/media/")) return await lvMedia(req, env, url.pathname.slice(7));
       const go = url.pathname.match(/^\/go\/([A-Za-z0-9]{8,14})$/);
       if (go) return await lvGo(req, env, go[1], ctx);
+      const goh = url.pathname.match(/^\/goh\/([nwr]\d{1,14})$/);
+      if (goh) return await lvGoHotel(req, env, goh[1]);
       if (lvIsPath(url.pathname)) return await lvPage(req, env, url);
       if (url.pathname === "/youtube/") return Response.redirect("https://linkveo.com/youtube", 301);
       if (url.pathname === "/robots.txt") {
-        return text("User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /admin\nDisallow: /go/\nDisallow: /panel\nDisallow: /moderar\nSitemap: https://linkveo.com/sitemap.xml\n");
+        return text("User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /admin\nDisallow: /go/\nDisallow: /goh/\nDisallow: /panel\nDisallow: /moderar\nSitemap: https://linkveo.com/sitemap.xml\n");
       }
       if (url.pathname === "/sitemap.xml") return sitemap(env);
       if (url.pathname === "/manifest.webmanifest") {
@@ -62,7 +64,7 @@ export default {
           id: "/", name: "Linkveo", short_name: "Linkveo", start_url: "/mapa?src=app", display: "standalone", orientation: "portrait",
           shortcuts: [{ name: "Mapa de misiones", url: "/mapa" }, { name: "Mi panel", url: "/panel" }, { name: "Resumir YouTube", url: "/youtube" }],
           share_target: { action: "/share", method: "GET", params: { title: "title", text: "text", url: "url" } },
-          background_color: "#0b0a10", theme_color: "#6D28FF",
+          background_color: "#0b0b0c", theme_color: "#0b0b0c",
           description: "Graba hoteles y gana comisión por cada reserva. Mira cualquier hotel por dentro antes de reservar.",
           icons: [{ src: "/icon-192.png", sizes: "192x192", type: "image/png" }, { src: "/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any maskable" }],
         }), { headers: { "content-type": "application/manifest+json", "cache-control": "public, max-age=86400" } });
@@ -2036,7 +2038,7 @@ const FAVICON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><re
 // Imágenes PNG (se rellenan al construir el paquete)
 const OG_PNG = __OG_PNG__;
 const OGV_PNG = __OGV_PNG__;
-const FAVICON_V = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6D28FF"/><stop offset="1" stop-color="#c026d3"/></linearGradient></defs><rect width="64" height="64" rx="18" fill="url(#g)"/><path d="M32 11c-9.4 0-17 7.4-17 16.6C15 40 32 53 32 53s17-13 17-25.4C49 18.4 41.4 11 32 11z" fill="#fff"/><path d="M28 20.5v14.6c0 .9 1 1.4 1.7.9l11-7.3c.6-.4.6-1.4 0-1.8l-11-7.3c-.7-.5-1.7 0-1.7.9z" fill="#6D28FF"/><circle cx="50" cy="13" r="5" fill="#C6FF3D"/></svg>`;
+const FAVICON_V = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="18" fill="#0b0b0c"/><path d="M32 12c-9 0-16.5 7.1-16.5 16C15.5 40 32 52.5 32 52.5S48.5 40 48.5 28c0-8.9-7.5-16-16.5-16z" fill="#fff"/><path d="M28.5 21.5v13.2c0 .9.9 1.4 1.6.9l10-6.6c.6-.4.6-1.3 0-1.7l-10-6.6c-.7-.5-1.6 0-1.6.8z" fill="#0b0b0c"/><circle cx="50" cy="13.5" r="5.5" fill="#d4ff3a"/></svg>`;
 const ICON180_PNG = __ICON180_PNG__;
 const ICON192_PNG = __ICON192_PNG__;
 const EBC_JPG = __EBC_JPG__;
