@@ -190,11 +190,19 @@ async function storeHotelsOnly(env, elements) {
   return rows.length;
 }
 
-async function hotelById(env, hid) {
+async function hotelById(env, hid, hint, ctx) {
   let h = await env.DB.prepare("SELECT * FROM lv_hotels WHERE id = ?").bind(hid).first();
   if (h) return h;
   const type = { n: "node", w: "way", r: "relation" }[hid[0]];
-  const j = await overpass(`[out:json][timeout:20];${type}(${hid.slice(1)});out center tags;`).catch(() => null);
+  const q = overpass(`[out:json][timeout:20];${type}(${hid.slice(1)});out center tags;`).catch(() => null);
+  // Si el sitio viene del mapa (capa POI) y Overpass tarda, se crea ya con lo que sabemos y se completa luego
+  const j = hint ? await Promise.race([q, new Promise((r) => setTimeout(() => r("slow"), 4000))]) : await q;
+  if (j === "slow") {
+    const row = { id: hid, name: hint.name, lat: hint.lat, lng: hint.lng, kind: hint.cat, stars: null, city: "", country: "", web: "", cat: hint.cat, ex: null };
+    await insHotel(env, row, tileOf(row.lat, row.lng), new Date().toISOString()).run();
+    if (ctx) ctx.waitUntil(q.then((jj) => { const r2 = jj && jj.elements && jj.elements[0] && hotelRow(jj.elements[0]); return r2 ? insHotel(env, r2, tileOf(r2.lat, r2.lng), new Date().toISOString()).run() : null; }).catch(() => {}));
+    return env.DB.prepare("SELECT * FROM lv_hotels WHERE id = ?").bind(hid).first();
+  }
   const row = j && j.elements && j.elements[0] && hotelRow(j.elements[0]);
   if (!row) return null;
   await insHotel(env, row, tileOf(row.lat, row.lng), new Date().toISOString()).run();
@@ -337,7 +345,8 @@ async function lvApi(req, env, url, ctx) {
 
   const hm = p.match(/^\/api\/lv\/hotel\/([nwr]\d{1,14})$/);
   if (hm) {
-    const h = await hotelById(env, hm[1]);
+    const sp = url.searchParams, hint = sp.get("n") && CATS[sp.get("c")] && isFinite(+sp.get("lat")) && isFinite(+sp.get("lng")) ? { name: sp.get("n").slice(0, 120), lat: +sp.get("lat"), lng: +sp.get("lng"), cat: sp.get("c") } : null;
+    const h = await hotelById(env, hm[1], hint, ctx);
     if (!h) return out({ error: "not_found" }, 404);
     if (ctx) ctx.waitUntil((async () => { const k = "lvh:" + h.id + ":" + id.device; if (await usedKey(env, today(), k)) return; await bumpKey(env, today(), k, 1); await env.DB.prepare("UPDATE lv_hotels SET views = COALESCE(views, 0) + 1 WHERE id = ?").bind(h.id).run(); })().catch(() => {}));
     const vids = (await env.DB.prepare(`SELECT ${VCOLS} FROM lv_videos v JOIN users u ON u.id = v.user_id WHERE v.hotel_id = ? AND v.status = 'live' ORDER BY (v.bookings * 50 + v.clicks * 3 + v.views / 20) DESC, v.created_at DESC LIMIT 60`).bind(h.id).all()).results || [];
@@ -632,9 +641,10 @@ async function lvMedia(req, env, key) {
 }
 
 async function lvGoHotel(req, env, hid) {
-  const h = await env.DB.prepare("SELECT * FROM lv_hotels WHERE id = ?").bind(hid).first();
+  const u = new URL(req.url), sp = u.searchParams;
+  const hint = sp.get("n") && CATS[sp.get("c")] && isFinite(+sp.get("lat")) && isFinite(+sp.get("lng")) ? { name: sp.get("n").slice(0, 120), lat: +sp.get("lat"), lng: +sp.get("lng"), cat: sp.get("c") } : null;
+  const h = await hotelById(env, hid, hint, null).catch(() => null);
   if (!h) return Response.redirect("https://linkveo.com/mapa", 302);
-  const u = new URL(req.url);
   const x = EXTRA[u.searchParams.get("to") || ""];
   const to = x ? `https://www.kqzyfj.com/click-${LV_CJ.pid}-${x.aid}?sid=${encodeURIComponent("lv_" + u.searchParams.get("to") + "_" + hid)}&url=${encodeURIComponent(x.url)}`
     : u.searchParams.get("to") === "tours" ? `https://www.kqzyfj.com/click-${LV_CJ.pid}-${AFF.museum.aid}?sid=${encodeURIComponent("lv_tours_" + hid)}&url=${encodeURIComponent(gyg("things to do " + (await ensureCity(env, h) || h.name)))}`

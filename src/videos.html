@@ -1005,11 +1005,29 @@ async function initMap(){
   ['cl', 'pt'].forEach((l) => { map.on('mouseenter', l, () => { map.getCanvas().style.cursor = 'pointer'; }); map.on('mouseleave', l, () => { map.getCanvas().style.cursor = ''; }); });
   map.on('click', (e) => { if (!map.queryRenderedFeatures(e.point, {layers: ['pt', 'cl']}).length) { $('#hcard').classList.add('hidden'); $('#nlist').classList.add('hidden'); setSel(null); } });
   map.on('moveend', () => { const c = map.getCenter(); store.set('lv_map', {lat: +c.lat.toFixed(5), lng: +c.lng.toFixed(5), z: +map.getZoom().toFixed(2)}); loadBox(); renderCatsSoon(); });
+  map.on('idle', harvestSoon);
   const wv = await api('/api/lv/hotels?withvideo=1');
   (wv.hotels || []).forEach((h) => hotels.set(h.id, h));
   refreshSource(); loadBox();
   if (!last) locate().then((p) => { if (p) { setUserMarker(p); map.jumpTo({center: [p.lng, p.lat], zoom: 14.5}); } });
   startAlerts();
+}
+// Sitios al instante desde el propio mapa (capa POI de OpenFreeMap, datos de OpenStreetMap): no hay que esperar al servidor
+const POI_CAT = {hotel: 'hotel', hostel: 'hotel', guest_house: 'hotel', motel: 'hotel', apartment: 'hotel', museum: 'museum', gallery: 'museum', attraction: 'sight', viewpoint: 'sight', zoo: 'sight', aquarium: 'sight', theme_park: 'sight', water_park: 'sight', restaurant: 'food', bar: 'night', pub: 'night', nightclub: 'night', biergarten: 'night', beach_resort: 'beach', sauna: 'spa', massage: 'spa', public_bath: 'spa', boat_rental: 'boat', marina: 'boat', car_rental: 'car'};
+let harvT = 0;
+const harvestSoon = () => { clearTimeout(harvT); harvT = setTimeout(harvestPOI, 300); };
+function harvestPOI(){
+  if (!map || map.getZoom() < 13.5) return;
+  const src = Object.entries(map.getStyle().sources || {}).find(([, v]) => v.type === 'vector'); if (!src) return;
+  let add = 0;
+  for (const f of map.querySourceFeatures(src[0], {sourceLayer: 'poi'})) {
+    const pr = f.properties || {}, cat = POI_CAT[pr.subclass] || POI_CAT[pr.class]; if (!cat || !pr.name || f.id == null) continue;
+    const t2 = f.id % 10, oid = Math.floor(f.id / 10), id = (t2 === 1 ? 'n' : t2 === 2 ? 'w' : t2 === 3 ? 'r' : '') + oid; if (id.length < 3 || /^\d/.test(id)) continue;
+    if (hotels.has(id)) continue;
+    const g = f.geometry; const c = g.type === 'Point' ? g.coordinates : null; if (!c) continue;
+    hotels.set(id, {id, name: String(pr.name), lat: c[1], lng: c[0], cat, kind: pr.subclass || cat, nv: 0, hv: 0, src: 'v'}); add++;
+  }
+  if (add) refreshSource();
 }
 let boxTries = 0, boxKey = '';
 async function loadBox(force){
@@ -1060,7 +1078,7 @@ function showHotel(h){
   c.innerHTML = `<button class="x" type="button" aria-label="✕">✕</button>
     <a class="hcm" href="/hotel/${esc(h.id)}" data-nav><span class="ce ${h.nv ? 'v' : 'o'}">${catE(h.cat)}</span><div><b>${esc(h.name)}</b><span>${esc(catOne(h.cat))}${d != null ? ' · ' + dist(d) + (d < 3000 ? ' · ' + t('walk')(Math.max(1, Math.round(d / 80))) : '') : h.city ? ' · ' + esc(h.city) : ''}</span><span class="hcs">${h.nv ? t('hasV')(h.nv) : hot ? t('hotS') : t('openS') + ' · ' + t('x2')}${isOpen(h.oh) === true ? ` <em class="op">· ${t('openNow')}</em>` : isOpen(h.oh) === false ? ` <em class="cl">· ${t('closedNow')}</em>` : ''}</span></div></a>
     <div class="hnav"><button type="button" data-d="-1" aria-label="${t('prev')}">‹</button><button type="button" data-d="1" aria-label="${t('next')}">›</button></div>
-    <div class="row"><a class="btn sm" href="/grabar/${esc(h.id)}" data-nav>${t('recMis')}</a><a class="btn acc sm" href="/goh/${esc(h.id)}" target="_blank" rel="sponsored noopener" data-ev="book_click">${bookLbl(h.cat)}</a></div>
+    <div class="row"><a class="btn sm" href="/grabar/${esc(h.id)}" data-nav>${t('recMis')}</a><a class="btn acc sm" href="/goh/${esc(h.id)}${h.src === 'v' ? `?n=${encodeURIComponent(h.name)}&lat=${h.lat}&lng=${h.lng}&c=${h.cat}` : ''}" target="_blank" rel="sponsored noopener" data-ev="book_click">${bookLbl(h.cat)}</a></div>
     <a class="hcx" href="/hotel/${esc(h.id)}" data-nav>${h.nv ? t('seeVids') : '💸 ' + earnShort(h.cat)}<span>${t('seeHotel')} ›</span></a>`;
   $$('[data-ev]', c).forEach((a) => a.addEventListener('click', () => ev(a.dataset.ev)));
   // pasar al sitio de al lado (botones ‹ › o deslizando la tarjeta)
@@ -1195,7 +1213,7 @@ document.addEventListener('click', (e) => { if (!e.target.closest('.search')) $(
 // ---------- hotel ----------
 async function renderHotel(id, openVid){
   setView(`<div class="wrap page"><div class="sk" style="height:240px;border-radius:24px"></div><div class="sk" style="height:22px;width:40%;margin:22px 0 12px"></div><div class="vgrid">${'<div class="sk" style="aspect-ratio:9/16"></div>'.repeat(4)}</div></div>`, '');
-  const j = await api('/api/lv/hotel/' + encodeURIComponent(id));
+  const hh = hotels.get(id); const j = await api('/api/lv/hotel/' + encodeURIComponent(id) + (hh && hh.src === 'v' ? `?n=${encodeURIComponent(hh.name)}&lat=${hh.lat}&lng=${hh.lng}&c=${hh.cat}` : ''));
   if (!j.hotel) { renderNotFound(); return; }
   const h = j.hotel, vs = j.videos || [], c = h.cat || 'hotel';
   document.title = h.name + (lang === 'es' ? ' por dentro · Linkveo' : ' inside · Linkveo');
@@ -1249,7 +1267,7 @@ async function renderRecord(hid){
   ev('rec_open');
   setView(`<div class="wrap page"><p class="muted">…</p></div>`, '');
   if (!me) await loadMe();
-  const j = await api('/api/lv/hotel/' + encodeURIComponent(hid));
+  const hh = hotels.get(hid); const j = await api('/api/lv/hotel/' + encodeURIComponent(hid) + (hh && hh.src === 'v' ? `?n=${encodeURIComponent(hh.name)}&lat=${hh.lat}&lng=${hh.lng}&c=${hh.cat}` : ''));
   if (!j.hotel) { renderNotFound(); return; }
   const h = j.hotel;
   stopRecorder();
