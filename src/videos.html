@@ -199,6 +199,9 @@ footer a:hover{color:var(--ink)}
 .ctiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:22px}.ctile{display:flex;flex-direction:column;gap:6px;padding:16px;border-radius:18px;background:var(--soft);text-decoration:none;font-weight:700;transition:transform .12s}.ctile:hover{transform:translateY(-2px)}.ctile i{font-style:normal;font-size:30px}.ctile span{font-size:12.5px;color:var(--muted);font-weight:600}
 @media (max-width:760px){.ctiles{grid-template-columns:repeat(2,1fr)}}
 .mbtn.busy{animation:sp 1s linear infinite}
+.pkr{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.pkr>div{flex:1;min-width:0}.pkr b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pkr .muted{font-size:13px;display:block}.pkr .btn{flex:none}
+.shutter:not([disabled]):not(.on){animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
 .fsep{flex:none;width:1px;background:var(--line);margin:4px 2px}
 .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
 .pc{overflow:hidden;padding:0}.pci{position:relative;display:grid;place-items:center;aspect-ratio:4/3;background:var(--soft);font-size:44px;text-decoration:none}.pci img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}.pci i{position:absolute;top:10px;left:10px;font-style:normal;font-size:12px}
@@ -454,17 +457,17 @@ es: {
   by:'por', verified:'✓ Verificado', firstB:'⭐ Primero',
   zones:{room:'Habitación', bath:'Baño', view:'Vistas', pool:'Piscina', lobby:'Entrada', food:'Desayuno', terrace:'Terraza', gym:'Gimnasio'},
   rGps:'Buscando tu ubicación…', rIn:(d) => `✓ Estás en el sitio (${d})`, rOut:(d) => `Estás a ${d}. Tienes que estar allí.`, rNoGps:'Sin ubicación: toca para activarla',
-  rTip:'Marca lo que vas enseñando:', rStart:'Pulsa para grabar (máx. 60 s)', rMin:'Graba al menos 5 segundos.',
+  rTip:'Marca lo que vas enseñando:', rStart:'Toca el botón rojo para grabar (máx. 60 s)', rWaitGps:'Comprobando que estás allí…', rWaitCam:'Abriendo la cámara…', rMin:'Graba al menos 5 segundos.',
   rCam:'No podemos abrir la cámara.', rCamP:'Da permiso de cámara y micrófono a linkveo.com en tu navegador y vuelve a intentarlo.',
   rFarT:'Tienes que estar allí', rFarP:(d) => `Ahora estás a ${d}. Las misiones solo cuentan si grabas allí mismo (a menos de 150 m).`, rRoute:'Cómo llegar', rRetry:'Reintentar',
-  rReview:'¿Qué tal ha quedado?', rUp:'Subir vídeo', rAgain:'Repetir', rUping:'Subiendo tu vídeo…', rUpOk:'¡Misión completada!', rUpOkP:'Tu vídeo ya está en la ficha del sitio y puede generar reservas.',
+  rReview:'¿Qué tal ha quedado?', rUp:'Publicar y ganar', rAgain:'Repetir', rUping:'Subiendo tu vídeo…', rUpOk:'¡Misión completada!', rUpOkP:'Tu vídeo ya está en la ficha del sitio y puede generar reservas.',
   rUpFirst:'⭐ Eres el primero en grabar este sitio: puntos x2.', rSee:'Ver mi vídeo', rMore:'Más misiones', rUpErr:'No se ha podido subir', rStorage:'Las subidas de vídeo se están activando. Prueba en unos minutos.',
   rAdmin:'Modo admin: estás lejos, el vídeo se marcará como no verificado.',
   errs:{far:'Estás demasiado lejos del sitio.', old:'La grabación es antigua. Graba de nuevo.', size:'El vídeo es demasiado grande. Graba algo más corto.', too_many:'Has llegado al máximo de subidas de hoy.', creator:'Completa tu perfil de creador.', type:'Formato de vídeo no compatible.', login:'Tienes que entrar en tu cuenta.', storage:'Las subidas se están activando. Prueba en unos minutos.', dup:'Este vídeo ya está subido.', hotel_limit:'Ya tienes 3 vídeos en este sitio. Prueba otro.'},
   authT:'Guarda tu vídeo', authP:'Solo tu email. Con tu cuenta publicas vídeos, ves tus vistas y cobras tus comisiones.',
   fName:'Tu nombre', fEmail:'Tu email', fHandle:'Tu usuario', hFree:'✓ Libre', hTaken:'Ya está cogido', hFormat:'3-20 letras, números, punto o guion bajo',
   c18:'Tengo 18 años o más.', cTerms:'Acepto las <a href="/condiciones" target="_blank">condiciones</a>. El vídeo es mío; Linkveo puede mostrarlo.',
-  create:'Continuar', cTermsI:'Al continuar aceptas las <a href="/condiciones" target="_blank">condiciones</a>. Sin contraseñas: entras con un enlace a tu email.', hadAcc:(e) => `Ya tenías cuenta con <b>${e}</b>. Te hemos mandado un enlace: ábrelo en este móvil y tu vídeo se publica. No se pierde.`, draftT:'Tienes un vídeo sin publicar', locT:'Activa tu ubicación', locIos:'En iPhone: abre Ajustes → Privacidad y seguridad → Localización → Safari (o tu navegador) → «Al usar la app» y activa «Ubicación exacta». Luego vuelve aquí y pulsa Reintentar.', locAndroid:'En Android: toca el candado 🔒 junto a linkveo.com en la barra de direcciones → Permisos → Ubicación → Permitir. Comprueba también que el GPS del móvil esté encendido.', locDesk:'Pulsa el candado 🔒 junto a linkveo.com en la barra de direcciones → Ubicación → Permitir, y recarga.', locNoGeo:'Este navegador no deja usar la ubicación. Ábrelo en Safari o Chrome.', locUnavail:'No llega la señal de ubicación. Sal a la calle o acércate a una ventana y vuelve a intentarlo.', locRetry:'Reintentar', locApprox:(c) => c ? `Usar mi zona aproximada (${c})` : 'Usar mi zona aproximada', locCenter:'Ver misiones en el centro del mapa', loadingMore:'cargando más…', otherCats:(n) => `Nada con estos filtros. Hay ${n} sitios de otros tipos: toca para verlos todos`, want:'Quiero verlo por dentro', wantOk:'Pedido: los creadores cerca lo verán como muy buscado', nearH:'Cerca de aquí', catsEy:'Qué grabar', catsH:'Hoteles, comida, cultura, planes…', wH:'Bienvenido a Linkveo', wPick:'¿Qué quieres ver en el mapa?', profH:'Tu perfil', profName:'Nombre', profHandle:'Usuario', profSaved:'Perfil guardado ✓', profTaken:'Ese usuario ya está cogido', openNow:'Abierto ahora', hotS:'🔥 Muy buscado · x3', x2:'puntos x2', closedNow:'Cerrado ahora', openNowT:'Solo sitios abiertos ahora (según su horario público).', accT:'Crea tu cuenta', accP:'Solo tu email, sin contraseñas. Publicas vídeos, ves tus vistas y cobras tus comisiones.', accB:'Crear cuenta gratis', draftP:(n) => `Lo grabaste en ${n}. ¿Lo publicamos?`, draftGo:'Publicar ahora', draftNo:'Descartar', haveAcc:'¿Ya tienes cuenta? Entra con tu email', noAcc:'¿No tienes cuenta? Créala',
+  create:'Continuar', cTermsI:'Al continuar aceptas las <a href="/condiciones" target="_blank">condiciones</a>. Sin contraseñas: entras con un enlace a tu email.', hadAcc:(e) => `Ya tenías cuenta con <b>${e}</b>. Te hemos mandado un enlace: ábrelo en este móvil y tu vídeo se publica. No se pierde.`, draftT:'Tienes un vídeo sin publicar', pkT:'¿Dónde estás?', pkSearch:'Buscando sitios a tu alrededor…', pkHere:(n) => `Estás en ${n === 1 ? '1 sitio' : n + ' sitios'}: elige cuál grabar`, pkNone:'No estás en ningún sitio todavía. Ve a uno de estos (a menos de 150 m) y graba:', pkGo:'Grabar', pkWalk:(m) => `${m} min`, pkMap:'Ver más en el mapa', pkOther:'Estoy en otro sitio', locT:'Activa tu ubicación', locIos:'En iPhone: abre Ajustes → Privacidad y seguridad → Localización → Safari (o tu navegador) → «Al usar la app» y activa «Ubicación exacta». Luego vuelve aquí y pulsa Reintentar.', locAndroid:'En Android: toca el candado 🔒 junto a linkveo.com en la barra de direcciones → Permisos → Ubicación → Permitir. Comprueba también que el GPS del móvil esté encendido.', locDesk:'Pulsa el candado 🔒 junto a linkveo.com en la barra de direcciones → Ubicación → Permitir, y recarga.', locNoGeo:'Este navegador no deja usar la ubicación. Ábrelo en Safari o Chrome.', locUnavail:'No llega la señal de ubicación. Sal a la calle o acércate a una ventana y vuelve a intentarlo.', locRetry:'Reintentar', locApprox:(c) => c ? `Usar mi zona aproximada (${c})` : 'Usar mi zona aproximada', locCenter:'Ver misiones en el centro del mapa', loadingMore:'cargando más…', otherCats:(n) => `Nada con estos filtros. Hay ${n} sitios de otros tipos: toca para verlos todos`, want:'Quiero verlo por dentro', wantOk:'Pedido: los creadores cerca lo verán como muy buscado', nearH:'Cerca de aquí', catsEy:'Qué grabar', catsH:'Hoteles, comida, cultura, planes…', wH:'Bienvenido a Linkveo', wPick:'¿Qué quieres ver en el mapa?', profH:'Tu perfil', profName:'Nombre', profHandle:'Usuario', profSaved:'Perfil guardado ✓', profTaken:'Ese usuario ya está cogido', openNow:'Abierto ahora', hotS:'🔥 Muy buscado · x3', x2:'puntos x2', closedNow:'Cerrado ahora', openNowT:'Solo sitios abiertos ahora (según su horario público).', accT:'Crea tu cuenta', accP:'Solo tu email, sin contraseñas. Publicas vídeos, ves tus vistas y cobras tus comisiones.', accB:'Crear cuenta gratis', draftP:(n) => `Lo grabaste en ${n}. ¿Lo publicamos?`, draftGo:'Publicar ahora', draftNo:'Descartar', haveAcc:'¿Ya tienes cuenta? Entra con tu email', noAcc:'¿No tienes cuenta? Créala',
   loginT:'Entra en tu cuenta', loginP:'Te mandamos un enlace a tu email para entrar en este dispositivo.', send:'Mandar enlace',
   sentT:'Mira tu email 📩', sentP:(e) => `Te hemos mandado un enlace a <b>${e}</b>. Ábrelo en este dispositivo para entrar. Si no llega, mira en spam.`,
   welcome:(h) => `¡Bienvenido, @${h}! Ya puedes grabar.`, eEmailTaken:'Ese email ya tiene cuenta: entra con él.', eEmail:'Pon un email válido.', eNeed:'Acepta las condiciones para seguir.',
@@ -476,7 +479,7 @@ es: {
   trH:'Mira cualquier sitio <span class="mark">por dentro</span> antes de ir.', trP:'Hoteles, restaurantes, museos y planes grabados allí mismo por viajeros. Sin fotos retocadas ni sorpresas al llegar.', trQ:'¿A dónde vas?', trGo:'Buscar', trLatest:'Últimos vídeos', trEmpty:'Todavía no hay vídeos publicados. ¡Los primeros llegan estos días!',
   bH:'Tu negocio ya está en Linkveo.', bP:'Los viajeros graban vídeos reales de hoteles, restaurantes, museos y planes de todo el mundo, y reservan desde ellos. Reclama tu ficha para estar al tanto y destacar lo mejor de tu negocio.',
   b1h:'Contenido nuevo sin producirlo', b1p:'Vídeos verticales de tu local, grabados por clientes reales.', b2h:'Más confianza, más reservas', b2p:'Lo que ves es lo que hay: el cliente llega sabiendo qué se va a encontrar.', b3h:'Sin cuotas', b3p:'Linkveo es gratis para los negocios. Si quieres algo más, hablamos.',
-  bForm:'Reclamar mi ficha', bHotel:'Nombre del negocio', bCity:'Ciudad', bMsg:'Mensaje (opcional)', bSend:'Enviar', bOk:'¡Recibido! Te escribimos en breve.',
+  bForm:'Reclamar mi ficha', bHotel:'Nombre del negocio', bCityF:'Ciudad', bMsg:'Mensaje (opcional)', bSend:'Enviar', bOk:'¡Recibido! Te escribimos en breve.',
   cH:(n) => `Sitios grabados por ${n}`, cSince:'Creador desde',
   termsH:'Condiciones de Linkveo',
   modH:'Moderación', modLeads:'Hoteles que han escrito', modBk:'Apuntar una reserva', modVid:'ID del vídeo', modAmt:'Importe (€)', modAdd:'Añadir', modHide:'Ocultar', modShow:'Publicar',
@@ -495,7 +498,7 @@ es: {
   catAll:'Todas', bookBy:{hotel:'Reservar', museum:'Entradas y tours', sight:'Entradas y tours', car:'Alquilar coche', food:'Tours gastronómicos', night:'Planes de noche', beach:'Planes de playa', spa:'Spa y relax', boat:'Paseos en barco'}, earnS:{hotel:'≈ 200 €/mes si tu vídeo se hace viral', museum:'≈ 25 €/mes si tu vídeo se hace viral', sight:'≈ 30 €/mes si tu vídeo se hace viral', car:'≈ 250 €/mes si tu vídeo se hace viral', food:'≈ 40 €/mes si tu vídeo se hace viral', night:'≈ 40 €/mes si tu vídeo se hace viral', beach:'≈ 40 €/mes si tu vídeo se hace viral', spa:'≈ 40 €/mes si tu vídeo se hace viral', boat:'≈ 60 €/mes si tu vídeo se hace viral'}, taxiB:'🚕 Traslado desde el aeropuerto', toursB:(c) => `🎟️ Qué hacer en ${c}`, flightB:(c) => `✈️ Vuelos a ${c}`, carB:(c) => `🚗 Coche en ${c}`, moreB:'Para tu viaje', webBtn:'↗ Web oficial', noAff:'Aún sin comisión en este tipo de sitio: sumas puntos y subes en el ranking.',
   zonesGen:{entry:'Entrada', inside:'Interior', vibe:'Ambiente', menu:'Carta / precios', view:'Vistas', exp:'La experiencia'},
   route:'🧭 Ruta', routeT:(n, m, p) => `Ruta de ${n} misiones · ${m} min andando · hasta ${p} puntos`, routeNone:'No hay misiones abiertas cerca para hacer una ruta.', routeGo:'Empezar por la primera',
-  nearAlert:(n, d) => `🎯 ${n} está a ${d}. ¡Misión abierta!`, welcome:['📍 Elige un sitio en el mapa', '🎥 Grábalo por dentro, en vertical', '💸 Cobra cuando alguien reserve gracias a ti'], welcomeGo:'Empezar',
+  nearAlert:(n, d) => `🎯 ${n} está a ${d}. ¡Misión abierta!`, welcomeL:['📍 Elige un sitio en el mapa', '🎥 Grábalo por dentro, en vertical', '💸 Cobra cuando alguien reserve gracias a ti'], welcomeGo:'Empezar',
   shareCard:'🖼️ Mi tarjeta de logros', cardTitle:(n) => `He conquistado ${n} ${n === 1 ? 'sitio' : 'sitios'} en Linkveo`,
   expH:(c, city) => `${c} en ${city} en vídeo`, expP:(city) => `Grabados por viajeros, por dentro y sin filtros. Los que aún no tienen vídeo son misiones: grábalos y gana con cada reserva.`, expMap:'Ver en el mapa', expNone:'Aún no tenemos sitios cargados de este tipo aquí. Abre el mapa y aparecerán.', expMore:'Otras ciudades', explore:'Explorar ciudades', notFound:'No encontramos esta página.', back:'Volver al inicio'
 },
@@ -544,17 +547,17 @@ en: {
   by:'by', verified:'✓ Verified', firstB:'⭐ First',
   zones:{room:'Room', bath:'Bathroom', view:'Views', pool:'Pool', lobby:'Entrance', food:'Breakfast', terrace:'Terrace', gym:'Gym'},
   rGps:'Finding your location…', rIn:(d) => `✓ You are on site (${d})`, rOut:(d) => `You are ${d} away. You need to be there.`, rNoGps:'No location: tap to turn it on',
-  rTip:'Tick what you are showing:', rStart:'Tap to record (max 60 s)', rMin:'Record at least 5 seconds.',
+  rTip:'Tick what you are showing:', rStart:'Tap the red button to record (max 60 s)', rWaitGps:'Checking you are there…', rWaitCam:'Opening the camera…', rMin:'Record at least 5 seconds.',
   rCam:'We cannot open the camera.', rCamP:'Allow camera and microphone for linkveo.com in your browser and try again.',
   rFarT:'You need to be there', rFarP:(d) => `You are ${d} away. Missions only count if you film right there (within 150 m).`, rRoute:'Directions', rRetry:'Retry',
-  rReview:'How did it turn out?', rUp:'Upload video', rAgain:'Redo', rUping:'Uploading your video…', rUpOk:'Mission complete!', rUpOkP:'Your video is live on the place page and can bring in bookings.',
+  rReview:'How did it turn out?', rUp:'Publish & earn', rAgain:'Redo', rUping:'Uploading your video…', rUpOk:'Mission complete!', rUpOkP:'Your video is live on the place page and can bring in bookings.',
   rUpFirst:'⭐ You are the first to film this place: double points.', rSee:'See my video', rMore:'More missions', rUpErr:'Upload failed', rStorage:'Video uploads are being switched on. Try again in a few minutes.',
   rAdmin:'Admin mode: you are far away, the video will be marked unverified.',
   errs:{far:'You are too far from the place.', old:'This recording is old. Record again.', size:'The video is too big. Record something shorter.', too_many:'You reached today\'s upload limit.', creator:'Complete your creator profile.', type:'Video format not supported.', login:'You need to sign in.', storage:'Uploads are being switched on. Try again in a few minutes.', dup:'This video is already uploaded.', hotel_limit:'You already have 3 videos at this place. Try another.'},
   authT:'Save your video', authP:'Just your email. With your account you publish videos, see your views and get your commissions.',
   fName:'Your name', fEmail:'Your email', fHandle:'Your username', hFree:'✓ Available', hTaken:'Already taken', hFormat:'3-20 letters, numbers, dot or underscore',
   c18:'I am 18 or older.', cTerms:'I accept the <a href="/condiciones" target="_blank">terms</a>. The video is mine; Linkveo can show it.',
-  create:'Continue', cTermsI:'By continuing you accept the <a href="/condiciones" target="_blank">terms</a>. No passwords: you sign in with a link to your email.', hadAcc:(e) => `You already had an account with <b>${e}</b>. We sent you a link: open it on this phone and your video gets published. Nothing is lost.`, draftT:'You have an unpublished video', locT:'Turn on your location', locIos:'On iPhone: open Settings → Privacy & Security → Location Services → Safari (or your browser) → «While Using the App» and turn on «Precise Location». Then come back and tap Retry.', locAndroid:'On Android: tap the lock 🔒 next to linkveo.com in the address bar → Permissions → Location → Allow. Also check the phone GPS is on.', locDesk:'Click the lock 🔒 next to linkveo.com in the address bar → Location → Allow, then reload.', locNoGeo:'This browser does not allow location. Open it in Safari or Chrome.', locUnavail:'No location signal. Step outside or near a window and try again.', locRetry:'Retry', locApprox:(c) => c ? `Use my approximate area (${c})` : 'Use my approximate area', locCenter:'See missions at the map center', loadingMore:'loading more…', otherCats:(n) => `Nothing with these filters. ${n} places of other types: tap to see them all`, want:'I want to see it inside', wantOk:'Requested: nearby creators will see it as hot', nearH:'Nearby', catsEy:'What to film', catsH:'Hotels, food, culture, plans…', wH:'Welcome to Linkveo', wPick:'What do you want to see on the map?', profH:'Your profile', profName:'Name', profHandle:'Username', profSaved:'Profile saved ✓', profTaken:'That username is taken', openNow:'Open now', hotS:'🔥 Hot · x3', x2:'double points', closedNow:'Closed now', openNowT:'Only places open right now (from their public hours).', accT:'Create your account', accP:'Just your email, no passwords. Publish videos, see your views and get your commissions.', accB:'Create free account', draftP:(n) => `You filmed it at ${n}. Publish it now?`, draftGo:'Publish now', draftNo:'Discard', haveAcc:'Already have an account? Sign in with your email', noAcc:'No account? Create one',
+  create:'Continue', cTermsI:'By continuing you accept the <a href="/condiciones" target="_blank">terms</a>. No passwords: you sign in with a link to your email.', hadAcc:(e) => `You already had an account with <b>${e}</b>. We sent you a link: open it on this phone and your video gets published. Nothing is lost.`, draftT:'You have an unpublished video', pkT:'Where are you?', pkSearch:'Finding places around you…', pkHere:(n) => `You are at ${n === 1 ? '1 place' : n + ' places'}: pick one to film`, pkNone:'You are not at any place yet. Go to one of these (within 150 m) and film:', pkGo:'Film', pkWalk:(m) => `${m} min`, pkMap:'See more on the map', pkOther:'I am somewhere else', locT:'Turn on your location', locIos:'On iPhone: open Settings → Privacy & Security → Location Services → Safari (or your browser) → «While Using the App» and turn on «Precise Location». Then come back and tap Retry.', locAndroid:'On Android: tap the lock 🔒 next to linkveo.com in the address bar → Permissions → Location → Allow. Also check the phone GPS is on.', locDesk:'Click the lock 🔒 next to linkveo.com in the address bar → Location → Allow, then reload.', locNoGeo:'This browser does not allow location. Open it in Safari or Chrome.', locUnavail:'No location signal. Step outside or near a window and try again.', locRetry:'Retry', locApprox:(c) => c ? `Use my approximate area (${c})` : 'Use my approximate area', locCenter:'See missions at the map center', loadingMore:'loading more…', otherCats:(n) => `Nothing with these filters. ${n} places of other types: tap to see them all`, want:'I want to see it inside', wantOk:'Requested: nearby creators will see it as hot', nearH:'Nearby', catsEy:'What to film', catsH:'Hotels, food, culture, plans…', wH:'Welcome to Linkveo', wPick:'What do you want to see on the map?', profH:'Your profile', profName:'Name', profHandle:'Username', profSaved:'Profile saved ✓', profTaken:'That username is taken', openNow:'Open now', hotS:'🔥 Hot · x3', x2:'double points', closedNow:'Closed now', openNowT:'Only places open right now (from their public hours).', accT:'Create your account', accP:'Just your email, no passwords. Publish videos, see your views and get your commissions.', accB:'Create free account', draftP:(n) => `You filmed it at ${n}. Publish it now?`, draftGo:'Publish now', draftNo:'Discard', haveAcc:'Already have an account? Sign in with your email', noAcc:'No account? Create one',
   loginT:'Sign in', loginP:'We email you a link to sign in on this device.', send:'Send link',
   sentT:'Check your email 📩', sentP:(e) => `We sent a link to <b>${e}</b>. Open it on this device to sign in. If it does not arrive, check spam.`,
   welcome:(h) => `Welcome, @${h}! You can start filming.`, eEmailTaken:'That email already has an account: sign in with it.', eEmail:'Enter a valid email.', eNeed:'Accept the terms to continue.',
@@ -566,7 +569,7 @@ en: {
   trH:'See any place <span class="mark">inside</span> before you go.', trP:'Hotels, restaurants, museums and plans filmed right there by travelers. No retouched photos, no surprises on arrival.', trQ:'Where are you going?', trGo:'Search', trLatest:'Latest videos', trEmpty:'No videos published yet. The first ones are coming these days!',
   bH:'Your business is already on Linkveo.', bP:'Travelers film real videos of hotels, restaurants, museums and plans all over the world, and book from them. Claim your page to stay in the loop and show the best of your business.',
   b1h:'Fresh content you do not produce', b1p:'Vertical videos of your place, filmed by real customers.', b2h:'More trust, more bookings', b2p:'What you see is what you get: customers arrive knowing what to expect.', b3h:'No fees', b3p:'Linkveo is free for businesses. If you want more, let\'s talk.',
-  bForm:'Claim my page', bHotel:'Business name', bCity:'City', bMsg:'Message (optional)', bSend:'Send', bOk:'Received! We will write to you shortly.',
+  bForm:'Claim my page', bHotel:'Business name', bCityF:'City', bMsg:'Message (optional)', bSend:'Send', bOk:'Received! We will write to you shortly.',
   cH:(n) => `Places filmed by ${n}`, cSince:'Creator since',
   termsH:'Linkveo terms',
   modH:'Moderation', modLeads:'Hotels that wrote in', modBk:'Record a booking', modVid:'Video ID', modAmt:'Amount (€)', modAdd:'Add', modHide:'Hide', modShow:'Publish',
@@ -585,7 +588,7 @@ en: {
   catAll:'All types', bookBy:{hotel:'Book', museum:'Tickets & tours', sight:'Tickets & tours', car:'Rent a car', food:'Food tours', night:'Nightlife', beach:'Beach plans', spa:'Experiences', boat:'Boat trips'}, earnS:{hotel:'≈ €200/month if your video goes viral', museum:'≈ €25/month if your video goes viral', sight:'≈ €30/month if your video goes viral', car:'≈ €250/month if your video goes viral', food:'≈ €40/month if your video goes viral', night:'≈ €40/month if your video goes viral', beach:'≈ €40/month if your video goes viral', spa:'≈ €40/month if your video goes viral', boat:'≈ €60/month if your video goes viral'}, taxiB:'🚕 Airport transfer', toursB:(c) => `🎟️ Things to do in ${c}`, flightB:(c) => `✈️ Flights to ${c}`, carB:(c) => `🚗 Car in ${c}`, moreB:'For your trip', webBtn:'↗ Official website', noAff:'No commission for this type of place yet: you earn points and climb the ranking.',
   zonesGen:{entry:'Entrance', inside:'Inside', vibe:'Vibe', menu:'Menu / prices', view:'Views', exp:'The experience'},
   route:'🧭 Route', routeT:(n, m, p) => `${n}-mission route · ${m} min walk · up to ${p} points`, routeNone:'No open missions nearby to build a route.', routeGo:'Start with the first',
-  nearAlert:(n, d) => `🎯 ${n} is ${d} away. Open mission!`, welcome:['📍 Pick a place on the map', '🎥 Film it inside, vertically', '💸 Get paid when someone books thanks to you'], welcomeGo:'Start',
+  nearAlert:(n, d) => `🎯 ${n} is ${d} away. Open mission!`, welcomeL:['📍 Pick a place on the map', '🎥 Film it inside, vertically', '💸 Get paid when someone books thanks to you'], welcomeGo:'Start',
   shareCard:'🖼️ My achievements card', cardTitle:(n) => `I have conquered ${n} ${n === 1 ? 'place' : 'places'} on Linkveo`,
   expH:(c, city) => `${city} ${c.toLowerCase()} on video`, expP:(city) => `Filmed by travelers, inside and unfiltered. Places without a video are missions: film them and earn on every booking.`, expMap:'See on the map', expNone:'No places of this type loaded here yet. Open the map and they will appear.', expMore:'Other cities', explore:'Explore cities', notFound:'We could not find this page.', back:'Back home'
 }};
@@ -1178,7 +1181,7 @@ function welcome(){
   if (new URLSearchParams(location.search).get('cat')) { store.set('lv_welcomed', true); return; }
   store.set('lv_welcomed', true);
   const pick = new Set(catSel);
-  sheet(`<h3>${t('wH')}</h3><div style="display:grid;gap:6px;margin:10px 0 16px">${t('welcome').map((w) => `<div style="font-weight:600;font-size:15px">${w}</div>`).join('')}</div>
+  sheet(`<h3>${t('wH')}</h3><div style="display:grid;gap:6px;margin:10px 0 16px">${t('welcomeL').map((w) => `<div style="font-weight:600;font-size:15px">${w}</div>`).join('')}</div>
     <b style="display:block;margin-bottom:8px">${t('wPick')}</b><div class="wpick">${CAT_KEYS.map((k) => `<button type="button" data-k="${k}" class="${pick.has(k) ? 'on' : ''}">${t('cats')[k][0]} ${t('cats')[k][1]}</button>`).join('')}</div>
     <button class="btn acc block" type="button" id="wGo" style="margin-top:16px">${t('welcomeGo')}</button>`);
   $$('.wpick button').forEach((b) => b.onclick = () => { const k = b.dataset.k; pick.has(k) ? pick.delete(k) : pick.add(k); b.classList.toggle('on', pick.has(k)); });
@@ -1296,7 +1299,7 @@ async function renderRecord(hid){
     <div class="timer hidden" id="rt">0:00</div>
     <div class="zones" id="rz">${Object.entries((h.cat || 'hotel') === 'hotel' ? t('zones') : t('zonesGen')).map(([k, v]) => `<button type="button" data-z="${k}">${v}</button>`).join('')}</div>
     <div class="tipr" id="rTip"></div><div class="rot">${t('rot')}</div>
-    <div class="rbot"><div style="text-align:center"><button class="shutter" id="shut" type="button" disabled aria-label="${t('rStart')}"><svg viewBox="0 0 86 86"><circle cx="43" cy="43" r="40" fill="none" stroke="rgba(255,255,255,.9)" stroke-width="5"/><circle id="ring" cx="43" cy="43" r="40" fill="none" stroke="#ff385c" stroke-width="5" stroke-dasharray="251.3" stroke-dashoffset="251.3" stroke-linecap="round"/></svg><i></i></button><div style="font-size:12.5px;margin-top:8px;opacity:.85" id="rHint">${t('rStart')}</div></div></div>`;
+    <div class="rbot"><div style="text-align:center"><button class="shutter" id="shut" type="button" disabled aria-label="${t('rStart')}"><svg viewBox="0 0 86 86"><circle cx="43" cy="43" r="40" fill="none" stroke="rgba(255,255,255,.9)" stroke-width="5"/><circle id="ring" cx="43" cy="43" r="40" fill="none" stroke="#ff385c" stroke-width="5" stroke-dasharray="251.3" stroke-dashoffset="251.3" stroke-linecap="round"/></svg><i></i></button><div style="font-size:12.5px;margin-top:8px;opacity:.85" id="rHint">${t('rWaitCam')}</div></div></div>`;
   document.body.appendChild(el);
   recState = {el, chunks: [], zones: new Set(), best: null, h};
   el.querySelector('.rx').onclick = () => { stopRecorder(); nav('/hotel/' + h.id); };
@@ -1310,12 +1313,14 @@ async function renderRecord(hid){
     recState.ok = ok;
     const g = $('#gps', el); g.className = 'gps ' + (ok ? 'ok' : 'bad'); g.textContent = ok ? t('rIn')(dist(d)) : t('rOut')(dist(d));
     $('#shut', el).disabled = !(ok || (me && me.admin)) || !recState.stream;
+    if (!recState.mr) $('#rHint', el).textContent = $('#shut', el).disabled ? (recState.stream ? t('rWaitGps') : t('rWaitCam')) : t('rStart');
     if (!ok && !recState.farShown && !(me && me.admin) && !recState.mr) { recState.farShown = true; farMsg(d); }
   };
   const farMsg = (d) => {
     const m = document.createElement('div'); m.className = 'rmsg';
-    m.innerHTML = `<div class="box"><div style="font-size:46px">📍</div><h3>${t('rFarT')}</h3><p>${t('rFarP')(dist(d))}</p><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><a class="btn acc" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${h.lat},${h.lng}">${t('rRoute')}</a><button class="btn ghost" type="button" id="rRe">${t('rRetry')}</button><a class="btn ghost" href="/mapa?near=1" data-nav>${t('rMore')}</a></div></div>`;
+    m.innerHTML = `<div class="box"><div style="font-size:46px">📍</div><h3>${t('rFarT')}</h3><p>${t('rFarP')(dist(d))}</p><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><a class="btn acc" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${h.lat},${h.lng}">${t('rRoute')}</a><button class="btn ghost" type="button" id="rRe">${t('rRetry')}</button><button class="btn ghost" type="button" id="rPick">📍 ${t('pkOther')}</button></div></div>`;
     el.appendChild(m);
+    m.querySelector('#rPick').onclick = () => { stopRecorder(); recPicker(); };
     m.querySelector('#rRe').onclick = () => { m.remove(); recState.farShown = false; };
   };
   const gpsErr = (e) => { locErr = e && e.code === 1 ? 'denied' : 'unavail'; const g = $('#gps', el); g.className = 'gps bad'; g.textContent = t('rNoGps') + ' ›'; g.style.cursor = 'pointer'; g.onclick = () => locHelp(() => renderRecord(hid)); };
@@ -1341,6 +1346,7 @@ async function renderRecord(hid){
     } catch { recState.recStream = null; }
     try { if (navigator.wakeLock) recState.wake = await navigator.wakeLock.request('screen'); } catch {}
     if (recState.best) upd({coords: {latitude: recState.best.lat, longitude: recState.best.lng, accuracy: recState.best.acc}});
+    else $('#rHint', el).textContent = t('rWaitGps');
     if (me && me.admin && recState.ok === undefined) $('#shut', el).disabled = false;
   } catch {
     const m = document.createElement('div'); m.className = 'rmsg';
@@ -1445,7 +1451,8 @@ async function upload(m){
       <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">${navigator.canShare && navigator.canShare({files: [new File([s.blob], 'v.mp4', {type: s.blob.type})]}) ? `<button class="btn acc block" type="button" id="rShF">${t('shareVid')}</button>` : ''}<button class="btn acc" type="button" id="rSh">↗ ${t('share')}</button><a class="btn" href="/v/${esc(j.id)}" id="rSee">${t('rSee')}</a><a class="btn ghost" href="/mapa?near=1" id="rMo">${t('rMore')}</a></div>`;
     box.querySelector('#rSh').onclick = () => shareUrl(j.url, t('shareTxt')(s.h.name));
     const sf = box.querySelector('#rShF'); if (sf) sf.onclick = async () => { try { await navigator.share({files: [new File([s.blob], 'linkveo-' + j.id + (s.blob.type.includes('webm') ? '.webm' : '.mp4'), {type: s.blob.type})], text: t('shareTxt')(s.h.name) + ' ' + j.url}); ev('share_file'); } catch {} };
-    ['#rSee', '#rMo'].forEach((sel) => box.querySelector(sel).onclick = (e) => { e.preventDefault(); const href = e.currentTarget.getAttribute('href'); stopRecorder(); nav(href); });
+    box.querySelector('#rSee').onclick = (e) => { e.preventDefault(); stopRecorder(); nav('/v/' + j.id); };
+    box.querySelector('#rMo').onclick = (e) => { e.preventDefault(); stopRecorder(); nav('/mapa'); setTimeout(recPicker, 600); };
   };
   x.onerror = () => { box.innerHTML = `<p style="color:#ffb4b4;font-weight:700">${t('rUpErr')}</p><button class="btn acc" type="button" id="rUp2">${t('rRetry')}</button>`; box.querySelector('#rUp2').onclick = () => upload(m); };
   x.send(s.blob);
@@ -1567,7 +1574,7 @@ function renderBiz(){
       <div class="steps" style="grid-template-columns:1fr;gap:10px;margin-top:22px">${[['🎬', 'b1'], ['🤝', 'b2'], ['🆓', 'b3']].map(([e, k]) => `<div class="card ben"><span class="e">${e}</span><h3>${t(k + 'h')}</h3><p>${t(k + 'p')}</p></div>`).join('')}</div></div>
     <form class="card" id="bf" style="padding:24px"><h3 style="font-size:24px;margin-bottom:14px">${t('bForm')}</h3>
       <label class="field"><span>${t('bHotel')}</span><input id="bh" required maxlength="120"></label>
-      <label class="field"><span>${t('bCity')}</span><input id="bc" maxlength="80"></label>
+      <label class="field"><span>${t('bCityF')}</span><input id="bc" maxlength="80"></label>
       <label class="field"><span>${t('fName')}</span><input id="bn" maxlength="80" autocomplete="name"></label>
       <label class="field"><span>${t('fEmail')}</span><input id="be" type="email" required autocomplete="email"></label>
       <label class="field"><span>${t('bMsg')}</span><textarea id="bm" rows="3" maxlength="1000"></textarea></label>
@@ -1700,15 +1707,27 @@ document.addEventListener('click', (e) => {
   if (!a || a.target === '_blank' || e.metaKey || e.ctrlKey || e.shiftKey || a.origin !== location.origin) return;
   e.preventDefault(); closeSheet(); nav(a.pathname + a.search);
 });
-$('#bnRec').onclick = async (e) => {
-  e.preventDefault();
-  const p = await locate();
-  if (p && hotels.size) {
-    const n = [...hotels.values()].map((h) => ({h, d: hav(p.lat, p.lng, h.lat, h.lng)})).sort((a, b) => a.d - b.d)[0];
-    if (n && n.d < 150) { nav('/grabar/' + n.h.id); return; }
-  }
-  nav('/mapa?near=1');
-};
+$('#bnRec').onclick = (e) => { e.preventDefault(); recPicker(); };
+$('#recTop').onclick = (e) => { e.preventDefault(); recPicker(); };
+// "Grabar": ¿dónde estás? Lista los sitios a tu alrededor; los que están a menos de 150 m se graban ya
+async function recPicker(){
+  ev('rec_picker');
+  sheet(`<h3>🎥 ${t('pkT')}</h3><p class="muted" id="pkS" style="display:flex;gap:8px;align-items:center;margin:0 0 10px"><span class="spin"></span>${t('rGps')}</p><div id="pkL"></div>`);
+  const p = await locate(true);
+  if (!$('#pkL')) return;
+  if (!p) { locHelp((pp) => { if (pp) recPicker(); else nav('/mapa?near=1'); }); return; }
+  $('#pkS').innerHTML = `<span class="spin"></span>${t('pkSearch')}`;
+  const d = 0.004, bb = [p.lat - d, p.lng - d, p.lat + d, p.lng + d].map((x) => x.toFixed(5)).join(',');
+  const ctl = new AbortController(); setTimeout(() => ctl.abort(), 12000);
+  try { const r = await fetch('/api/lv/hotels?bbox=' + bb, {credentials: 'include', signal: ctl.signal}); const j = await r.json(); (j.hotels || []).forEach((h) => hotels.set(h.id, Object.assign(hotels.get(h.id) || {}, h))); } catch {}
+  if (!$('#pkL')) return;
+  const tol = Math.min(p.acc || 0, 75);
+  const L = [...hotels.values()].map((h) => ({...h, d: hav(p.lat, p.lng, h.lat, h.lng)})).filter((h) => h.d < 800).sort((a, b) => a.d - b.d).slice(0, 14);
+  const here = L.filter((h) => h.d - tol <= 150);
+  $('#pkS').innerHTML = here.length ? `✅ ${t('pkHere')(here.length)}` : `📍 ${t('pkNone')}`;
+  $('#pkL').innerHTML = (L.length ? L.map((h) => { const ok = h.d - tol <= 150; return `<div class="pkr"><span class="ce ${h.nv ? 'v' : 'o'}">${catE(h.cat)}</span><div><b>${esc(h.name)}</b><span class="muted">${esc(catOne(h.cat))} · ${dist(h.d)}${h.nv ? '' : ' · ' + t('openS')}</span></div>${ok ? `<a class="btn acc sm" href="/grabar/${esc(h.id)}" data-nav>● ${t('pkGo')}</a>` : `<a class="btn soft sm" href="${esc(dirUrl(h))}" target="_blank" rel="noopener">🧭 ${t('pkWalk')(Math.max(1, Math.round(h.d / 80)))}</a>`}</div>`; }).join('') : `<p class="muted">${t('nearNone')}</p>`)
+    + `<a class="btn ghost block" href="/mapa?near=1" data-nav style="margin-top:12px">🗺️ ${t('pkMap')}</a>`;
+}
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
 applyLang();
 loadMe().then(checkDraft);
