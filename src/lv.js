@@ -192,12 +192,13 @@ const exOf = (h) => { try { return h && h.ex ? JSON.parse(h.ex) : {}; } catch { 
 const BUA = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1";
 // Ciudad por coordenadas (Photon reverse) cuando OpenStreetMap no la trae
 async function ensureCity(env, h) {
-  if (h.city) return h.city;
+  if (h.city && (h.country || (h.cat || "hotel") === "hotel")) return h.city;
   try {
     const r = await fetch(`https://photon.komoot.io/reverse?lat=${h.lat}&lon=${h.lng}&limit=1`, { headers: { "user-agent": UA }, signal: AbortSignal.timeout(3500) });
     const pr = ((await r.json()).features || [])[0];
     const c = pr && (pr.properties.city || pr.properties.town || pr.properties.village || pr.properties.county || "");
-    if (c) { h.city = String(c).slice(0, 80); await env.DB.prepare("UPDATE lv_hotels SET city = ? WHERE id = ? AND (city IS NULL OR city = '')").bind(h.city, h.id).run(); }
+    const cc = pr && pr.properties.countrycode ? String(pr.properties.countrycode).slice(0, 3).toLowerCase() : "";
+    if (c) { h.city = String(c).slice(0, 80); if (cc && !h.country) h.country = cc; await env.DB.prepare("UPDATE lv_hotels SET city = ?, country = CASE WHEN COALESCE(country, '') = '' THEN ? ELSE country END WHERE id = ?").bind(h.city, cc, h.id).run(); }
   } catch {}
   return h.city || "";
 }
@@ -217,33 +218,12 @@ async function ensureWiki(env, h) {
   await env.DB.prepare("UPDATE lv_hotels SET ex = ? WHERE id = ?").bind(h.ex, h.id).run().catch(() => {});
   return ex;
 }
-// Busca el hotel exacto en Booking (autocompletado) y guarda su enlace. "-" = no está en Booking
-async function bookingAuto(q) {
-  const r = await fetch("https://accommodations.booking.com/autocomplete.json", { method: "POST", headers: { "content-type": "application/json", accept: "application/json", "user-agent": BUA, origin: "https://www.booking.com", referer: "https://www.booking.com/" }, body: JSON.stringify({ query: q, language: "es", size: 6 }), signal: AbortSignal.timeout(4500) });
-  if (!r.ok) throw new Error("bk " + r.status);
-  return r.json();
-}
-const normN = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\b(hotel|hostal|hostel|apartamentos?|apartments?|the|el|la|los|las|de|del|and|y)\b/g, " ").replace(/[^a-z0-9]+/g, " ").trim();
-async function ensureBooking(env, h) {
-  if (h.bk) return h.bk === "-" ? null : h.bk;
-  let url = null, sure = false;
-  try {
-    const city = await ensureCity(env, h);
-    const j = await bookingAuto(h.name + (city ? " " + city : ""));
-    sure = true;
-    const want = normN(h.name);
-    const cands = (j.results || []).filter((x) => x.dest_type === "hotel" && x.dest_id);
-    const score = (x) => {
-      const la = +x.latitude, lo = +x.longitude, d = Number.isFinite(la) && la ? haversine(h.lat, h.lng, la, lo) : null;
-      const n = normN(x.value || x.label || ""), sim = want && (n.includes(want) || want.includes(n.split(" ").slice(0, 3).join(" ")));
-      return { x, d, ok: (d != null && d < 400) || (sim && (d == null || d < 3000)) };
-    };
-    const best = cands.map(score).filter((c) => c.ok).sort((a, b) => (a.d ?? 9e9) - (b.d ?? 9e9))[0];
-    if (best) url = `https://www.booking.com/searchresults.html?dest_id=${encodeURIComponent(best.x.dest_id)}&dest_type=hotel`;
-  } catch {}
-  if (sure || url) { h.bk = url || "-"; await env.DB.prepare("UPDATE lv_hotels SET bk = ? WHERE id = ?").bind(h.bk, h.id).run().catch(() => {}); }
-  return url;
-}
+// Booking: el hotel exacto sale el primero buscando por sus coordenadas y ordenando por distancia
+// (el autocompletado de Booking bloquea a Cloudflare, así que no se usa)
+const bookingHotel = (h) => `https://www.booking.com/searchresults.html?latitude=${(+h.lat).toFixed(6)}&longitude=${(+h.lng).toFixed(6)}&dest_type=latlong&order=distance_from_search&group_adults=2&no_rooms=1`;
+const slug = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+// Booking Atracciones: página de la ciudad (su buscador no filtra por nombre por URL)
+const bookingAttr = (h) => h.country && h.city ? `https://www.booking.com/attractions/searchresults/${h.country.toLowerCase()}/${slug(h.city)}.html` : "https://www.booking.com/attractions/index.html";
 // Enlace al sitio de verdad: web oficial > Google Maps del sitio exacto
 const mapsUrl = (h) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(h.name + (h.city ? ", " + h.city : " " + (+h.lat).toFixed(5) + "," + (+h.lng).toFixed(5)))}`;
 // Destino final del botón de reservar/entradas de un sitio (con afiliado si lo hay)
@@ -251,9 +231,7 @@ async function placeOut(env, h, sid) {
   const cat = h.cat || "hotel", a = AFF[cat];
   if (!a) return h.web || mapsUrl(h);
   const city = await ensureCity(env, h);
-  let dest = cat === "hotel" ? await ensureBooking(env, h) : null;
-  if (cat === "hotel" && !dest) dest = "https://www.booking.com/searchresults.html?ss=" + encodeURIComponent([h.name, city].filter(Boolean).join(", "));
-  if (!dest) dest = a.url(h.name, city);
+  const dest = cat === "hotel" ? bookingHotel(h) : (cat === "museum" || cat === "sight") ? bookingAttr(h) : a.url(h.name, city);
   return `https://www.kqzyfj.com/click-${LV_CJ.pid}-${a.aid}?sid=${encodeURIComponent(sid)}&url=${encodeURIComponent(dest)}`;
 }
 
@@ -334,9 +312,8 @@ async function lvApi(req, env, url, ctx) {
     if (ctx) ctx.waitUntil((async () => { const k = "lvh:" + h.id + ":" + id.device; if (await usedKey(env, today(), k)) return; await bumpKey(env, today(), k, 1); await env.DB.prepare("UPDATE lv_hotels SET views = COALESCE(views, 0) + 1 WHERE id = ?").bind(h.id).run(); })().catch(() => {}));
     const vids = (await env.DB.prepare(`SELECT ${VCOLS} FROM lv_videos v JOIN users u ON u.id = v.user_id WHERE v.hotel_id = ? AND v.status = 'live' ORDER BY (v.bookings * 50 + v.clicks * 3 + v.views / 20) DESC, v.created_at DESC LIMIT 60`).bind(h.id).all()).results || [];
     await Promise.all([ensureCity(env, h), ensureWiki(env, h)]);
-    if ((h.cat || "hotel") === "hotel" && !h.bk && ctx) ctx.waitUntil(ensureBooking(env, h).catch(() => {}));
     const ex = exOf(h);
-    return out({ hotel: { id: h.id, name: h.name, lat: h.lat, lng: h.lng, kind: h.kind, stars: h.stars, city: h.city, country: h.country, web: h.web, maps: mapsUrl(h), cat: h.cat || "hotel", hot: (h.views || 0) >= HOT, book: AFF[h.cat || "hotel"] ? "/goh/" + h.id : null, aff: AFF[h.cat || "hotel"] ? AFF[h.cat || "hotel"].name : null, exact: !!(h.bk && h.bk !== "-"),
+    return out({ hotel: { id: h.id, name: h.name, lat: h.lat, lng: h.lng, kind: h.kind, stars: h.stars, city: h.city, country: h.country, web: h.web, maps: mapsUrl(h), cat: h.cat || "hotel", hot: (h.views || 0) >= HOT, book: AFF[h.cat || "hotel"] ? "/goh/" + h.id : null, aff: AFF[h.cat || "hotel"] ? AFF[h.cat || "hotel"].name : null, exact: (h.cat || "hotel") === "hotel",
       hours: ex.h || null, phone: ex.p || null, cuisine: ex.c || null, addr: ex.a || null, desc: ex.d || null, img: ex.img || ex.i || null, free: !!ex.f }, videos: vids.map(pubVideo) });
   }
 
@@ -457,12 +434,6 @@ async function lvApi(req, env, url, ctx) {
     if (!info.bb) return out({ ok: true, cached: true });
     try { const j = await overpass(osmQuery(info.bb)); return out({ ok: true, n: await storeHotels(env, j.elements, info.bb, "s") }); }
     catch (e) { return out({ ok: false, err: String(e.message || e).slice(0, 300) }); }
-  }
-  if (p === "/api/lv/admin/bk") { // prueba el autocompletado de Booking: ?q=  o  ?id= (resuelve y guarda)
-    try {
-      if (url.searchParams.get("id")) { const h = await env.DB.prepare("SELECT * FROM lv_hotels WHERE id = ?").bind(url.searchParams.get("id")).first(); if (h) h.bk = null; return out({ url: h ? await ensureBooking(env, h) : null, city: h && h.city }); }
-      return out(await bookingAuto(url.searchParams.get("q") || "Hotel Molina Lario Malaga"));
-    } catch (e) { return out({ err: String(e.message || e) }); }
   }
   if (p === "/api/lv/admin/osm") {
     const t0 = Date.now();
