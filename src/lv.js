@@ -1254,6 +1254,10 @@ async function lvPageBuild(req, env, url, enPx, ctx) {
       html = html.replace(/(<link rel="canonical" href=")[^"]*"/, `$1https://linkveo.com${P.replace(/\/$/, "")}"`);
     }
   } catch {}
+  // portada pintada ya en el HTML (v16.33): el titular sale sin esperar a la app, mejor LCP en móviles lentos
+  if (P === "/" && !ssr) ssr = es
+    ? `<section class="hero"><div class="wrap hgrid"><div><div class="eyebrow">Gratis · sin seguidores</div><h1>Graba <span class="rw">hoteles</span>.<br>Gana con cada reserva.</h1><p class="lead">Hoteles, museos, excursiones, barcos, restaurantes… Elige un sitio en el mapa, grábalo con tu móvil y cobra comisión cada vez que alguien reserve gracias a tu vídeo.</p><div class="hcta"><a class="btn" href="/mapa?near=1">📍 Ver misiones cerca de mí</a><a class="btn ghost" href="/gana">Cómo funciona</a></div></div></div></section>`
+    : `<section class="hero"><div class="wrap hgrid"><div><div class="eyebrow">Free · no followers needed</div><h1>Film <span class="rw">hotels</span>.<br>Earn on every booking.</h1><p class="lead">Hotels, museums, tours, boats, restaurants… Pick a place on the map, film it with your phone and earn commission every time someone books thanks to your video.</p><div class="hcta"><a class="btn" href="/mapa?near=1">📍 See missions near me</a><a class="btn ghost" href="/gana">How it works</a></div></div></div></section>`;
   if (ssr && !es) ssr = cityEn(ssr);
   if (ssr) html = html.replace('<main id="view"></main>', `<main id="view">${ssr}</main>`);
   if (ld) html = html.replace("</head>", `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script></head>`);
