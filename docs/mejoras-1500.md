@@ -1178,13 +1178,13 @@ Mismo formato: ✅ = hecho.
 1067. ✅ Doble envío posible del formulario de negocios con red lenta
 1068. ✅ Subida de vídeo sin reintento si se corta la conexión
 1069. El reproductor no libera memoria al pasar muchos vídeos
-1070. El SW guarda páginas con sesión iniciada (limpiar al salir)
+1070. ✅ El SW guarda páginas con sesión iniciada (limpiar al salir)
 1071. ✅ Los enlaces de Booking no llevan idioma (lang=es/en)
 1072. ✅ GetYourGuide siempre en locale es-es aunque la web esté en inglés
 1073. ✅ Taxi y vuelos de Booking sin idioma ni moneda
 1074. El filtro de estrellas se mantiene oculto al cambiar de categoría
 1075. ✅ La lista de cercanos incluye sitios marcados como no grabables
-1076. El texto alternativo de miniaturas sin nombre del sitio en el feed
+1076. ✅ El texto alternativo de miniaturas sin nombre del sitio en el feed
 1077. ✅ El título de /v/ no cambia al pasar de vídeo en el reproductor
 1078. ✅ El canonical de /v/ al pasar de vídeo no se actualiza
 1079. ✅ Los errores de la API se muestran como "Algo ha fallado" sin reintento

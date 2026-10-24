@@ -2052,7 +2052,7 @@ async function renderPanel(){
   $('#pfS').onclick = async () => { const r = await post('/api/account', {name: $('#pfN').value, handle: $('#pfH').value.trim().toLowerCase().replace(/^@/, '')}); if (r.ok) { toast(t('profSaved')); await loadMe(); renderPanel(); } else toast(r.error === 'taken' ? t('profTaken') : r.error === 'format' ? t('hFormat') : t('err')); };
   $('#pOut').insertAdjacentHTML('afterend', `<div style="margin-top:14px;font-size:13px"><a href="/api/lv/me/export" download>⬇ ${t('gdprExp')}</a> · <a href="#" id="pDelAcc">${t('gdprDel')}</a></div>`);
   $('#pDelAcc').onclick = async (e) => { e.preventDefault(); if (!confirm(t('gdprDelQ'))) return; const r = await post('/api/lv/me/delete', {}); toast(r.ok ? t('gdprDelOk') : t('err')); };
-  $('#pOut').onclick = async () => { await post('/api/logout', {}); await loadMe(); nav('/'); };
+  $('#pOut').onclick = async () => { await post('/api/logout', {}); try { if (window.caches) for (const k of await caches.keys()) await caches.delete(k); } catch {} try { ['lv_hist', 'lv_draft_meta'].forEach((k) => localStorage.removeItem(k)); } catch {} await loadMe(); nav('/'); };
   $$('[data-v]').forEach((a) => a.onclick = (e) => { e.preventDefault(); openPlayer({id: a.dataset.v}); });
   $$('[data-del]').forEach((b) => b.onclick = async () => { if (!confirm(t('pDelQ'))) return; const r = await post('/api/lv/delete', {id: b.dataset.del}); if (r.ok) renderPanel(); else toast(t('err')); });
 }
