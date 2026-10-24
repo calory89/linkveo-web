@@ -495,7 +495,8 @@ async function lvApi(req, env, url, ctx) {
     }
     const rows = (await env.DB.prepare(`SELECT h.id, h.name, h.lat, h.lng, h.kind, h.cat, h.stars, h.city, COALESCE(h.views, 0) hv, (COALESCE(h.web, '') != '') w, json_extract(h.ex, '$.h') oh, json_extract(h.ex, '$.nr') nr, json_extract(h.ex, '$.f') fr, json_extract(h.ex, '$.img') im, (SELECT COUNT(*) FROM lv_videos v WHERE v.hotel_id = h.id AND v.status = 'live') nv
       FROM lv_hotels h WHERE h.lat BETWEEN ? AND ? AND h.lng BETWEEN ? AND ? LIMIT 4000`).bind(s, n, w, e).all()).results || [];
-    for (const r of rows) if (r.im == null) delete r.im; else r.im = wthumb(r.im, 120);
+    // respuesta compacta (v16.23): sin campos vacíos ni ceros y coordenadas a 5 decimales (≈1 m); el mapa trata lo que falta como 0
+    for (const r of rows) { if (r.im != null) r.im = wthumb(r.im, 120); r.lat = Math.round(r.lat * 1e5) / 1e5; r.lng = Math.round(r.lng * 1e5) / 1e5; for (const k in r) if (k !== "id" && k !== "name" && (r[k] == null || r[k] === 0 || r[k] === "")) delete r[k]; }
     return out({ hotels: rows, ...(partial ? { partial: true } : {}) });
   }
 

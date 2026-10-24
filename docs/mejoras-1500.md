@@ -1115,7 +1115,7 @@ Mismo formato: ✅ = hecho.
 1008. Lazy hydration de secciones de la home fuera de pantalla
 1009. ✅ Prefetch de /mapa al pasar por "Ver misiones"
 1010. Prefetch de fichas al pasar el ratón por tarjetas
-1011. Reducir el tamaño de /api/lv/hotels (nombres de campo cortos)
+1011. ✅ Reducir el tamaño de /api/lv/hotels (nombres de campo cortos)
 1012. Respuesta de /api/lv/hotels con ETag y 304
 1013. Caché en el navegador de fichas 5 min
 1014. Quitar código del resumidor de YouTube del bundle de la app
@@ -1226,7 +1226,7 @@ Mismo formato: ✅ = hecho.
 1111. Sitemap índice partido por tipo
 1112. lastmod real por URL
 1113. ✅ Imágenes en el sitemap
-1114. Ping a IndexNow al crear páginas de ciudad
+1114. ✅ Ping a IndexNow al crear páginas de ciudad
 1115. Enlazado interno desde artículos del resumidor a ciudades
 1116. ✅ Bloque "Ciudades cercanas" en cada ciudad
 1117. Bloque "Cadenas en esta ciudad"
