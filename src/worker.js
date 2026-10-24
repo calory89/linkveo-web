@@ -125,18 +125,19 @@ export default {
 };
 
 // App instalable y biblioteca sin conexión: red primero, copia guardada si no hay red
-const SW_JS = `const C = "lv-v4";
+const SW_JS = `const C = "lv-v5";
 self.addEventListener("install", (e) => self.skipWaiting());
 self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
 self.addEventListener("fetch", (e) => {
   const u = new URL(e.request.url);
   if (e.request.method !== "GET" || u.origin !== location.origin) return;
-  const keep = e.request.mode === "navigate" || u.pathname.startsWith("/api/s/") || /\\.(png|svg|webmanifest)$/.test(u.pathname);
+  // sin conexión: páginas visitadas, fichas de sitios (API) y miniaturas quedan guardadas
+  const keep = e.request.mode === "navigate" || u.pathname.startsWith("/api/s/") || /^\\/api\\/lv\\/(hotel\\/|places)/.test(u.pathname) || u.pathname.startsWith("/media/t/") || /\\.(png|svg|webmanifest)$/.test(u.pathname);
   if (!keep) return;
   e.respondWith(fetch(e.request).then((r) => {
     if (r.ok) { const cp = r.clone(); caches.open(C).then((c) => c.put(e.request.mode === "navigate" ? u.pathname : e.request, cp)); }
     return r;
-  }).catch(() => caches.match(e.request.mode === "navigate" ? u.pathname : e.request).then((m) => m || caches.match(/^\\/(youtube|s\\/|@|i\\/|amigos|explorar$)/.test(u.pathname) ? "/youtube" : "/mapa"))));
+  }).catch(() => caches.match(e.request.mode === "navigate" ? u.pathname : e.request).then((m) => m || caches.match(/^\\/(youtube|s\\/|@|i\\/|amigos|explorar$)/.test(u.pathname) ? "/youtube" : /^\\/(hotel|v)\\//.test(u.pathname) ? "/guardados" : "/mapa").then((x) => x || caches.match("/")))));
 });`;
 
 // Página de un resumen compartido: título y descripción reales para WhatsApp, X, Google...
