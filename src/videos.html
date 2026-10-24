@@ -2437,6 +2437,8 @@ async function route(){ setTimeout(cmpPill, 0);
 { let n = 0; const send = (m, src, line) => { if (n++ >= 3 || !m) return; try { navigator.sendBeacon('/api/lv/err', new Blob([JSON.stringify({m: String(m).slice(0, 300), src: String(src || '').replace(location.origin, '').slice(0, 120), line, path: location.pathname, ua: navigator.userAgent})], {type: 'application/json'})); } catch {} };
   addEventListener('error', (e) => { if (e.message) send(e.message, e.filename, e.lineno); });
   addEventListener('unhandledrejection', (e) => send('promise: ' + ((e.reason && (e.reason.message || e.reason)) || ''), '', 0)); }
+// enlaces de reserva en el idioma del usuario (Booking, GetYourGuide…): se añade l=en al hacer clic
+document.addEventListener('click', (e) => { const a = e.target.closest && e.target.closest('a[href^="/go/"],a[href^="/goh/"]'); if (!a || lang !== 'en' || /[?&]l=en/.test(a.getAttribute('href'))) return; const h = a.getAttribute('href'); a.setAttribute('href', h + (h.includes('?') ? '&' : '?') + 'l=en'); }, true);
 // botón volver arriba en páginas largas
 { const b = document.createElement('button'); b.type = 'button'; b.className = 'totop'; b.textContent = '↑'; b.setAttribute('aria-label', '↑'); b.onclick = () => window.scrollTo({top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'}); document.body.appendChild(b);
   let tt = 0; addEventListener('scroll', () => { if (tt) return; tt = requestAnimationFrame(() => { tt = 0; b.classList.toggle('show', scrollY > 1400 && !$('#mapView:not(.hidden)')); }); }, {passive: true}); }

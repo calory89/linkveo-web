@@ -297,9 +297,9 @@ function tripOf(sp) {
   if (!sp) return {};
   const d = (x) => /^\d{4}-\d{2}-\d{2}$/.test(x || "") ? x : null, n = (x, a, b, def) => { const v = parseInt(x, 10); return v >= a && v <= b ? v : def; };
   const ci = d(sp.get("ci")), co = d(sp.get("co"));
-  return { ci: ci && co && co > ci ? ci : null, co: ci && co && co > ci ? co : null, ad: n(sp.get("ad"), 1, 30, 2), ch: n(sp.get("ch"), 0, 10, 0), ro: n(sp.get("ro"), 1, 30, 1) };
+  return { l: sp.get("l") === "en" ? "en" : "es", ci: ci && co && co > ci ? ci : null, co: ci && co && co > ci ? co : null, ad: n(sp.get("ad"), 1, 30, 2), ch: n(sp.get("ch"), 0, 10, 0), ro: n(sp.get("ro"), 1, 30, 1) };
 }
-const bookingHotel = (h, tr = {}) => `https://www.booking.com/searchresults.html?latitude=${(+h.lat).toFixed(6)}&longitude=${(+h.lng).toFixed(6)}&dest_type=latlong&order=distance_from_search&group_adults=${tr.ad || 2}&no_rooms=${tr.ro || 1}&group_children=${tr.ch || 0}${tr.ci ? `&checkin=${tr.ci}&checkout=${tr.co}` : ""}`;
+const bookingHotel = (h, tr = {}) => `https://www.booking.com/searchresults.html?latitude=${(+h.lat).toFixed(6)}&longitude=${(+h.lng).toFixed(6)}&dest_type=latlong&order=distance_from_search&group_adults=${tr.ad || 2}&no_rooms=${tr.ro || 1}&group_children=${tr.ch || 0}&lang=${tr.l === "en" ? "en-gb" : "es"}${tr.ci ? `&checkin=${tr.ci}&checkout=${tr.co}` : ""}`;
 const slug = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 // Booking Atracciones: página de la ciudad (su buscador no filtra por nombre por URL)
 const bookingAttr = (h) => h.country && h.city ? `https://www.booking.com/attractions/searchresults/${h.country.toLowerCase()}/${slug(h.city)}.html` : "https://www.booking.com/attractions/index.html";
@@ -310,7 +310,8 @@ async function placeOut(env, h, sid, tr) {
   const cat = h.cat || "hotel", a = AFF[cat];
   if (!a) return h.web || mapsUrl(h);
   const city = await ensureCity(env, h);
-  const dest = cat === "hotel" ? bookingHotel(h, tr) : a.url(h.name, city);
+  let dest = cat === "hotel" ? bookingHotel(h, tr) : a.url(h.name, city);
+  if (tr && tr.l === "en") dest = dest.replace("locale=es-es", "locale=en-us").replace("holidayautos.com/es/", "holidayautos.com/");
   return `https://www.kqzyfj.com/click-${LV_CJ.pid}-${a.aid}?sid=${encodeURIComponent(sid)}&url=${encodeURIComponent(dest)}`;
 }
 
@@ -962,9 +963,10 @@ async function lvGoHotel(req, env, hid) {
   const hint = sp.get("n") && CATS[sp.get("c")] && isFinite(+sp.get("lat")) && isFinite(+sp.get("lng")) ? { name: sp.get("n").slice(0, 120), lat: +sp.get("lat"), lng: +sp.get("lng"), cat: sp.get("c") } : null;
   const h = await hotelById(env, hid, hint, null).catch(() => null);
   if (!h) return Response.redirect("https://linkveo.com/mapa", 302);
-  const x = EXTRA[u.searchParams.get("to") || ""];
+  const x0 = EXTRA[u.searchParams.get("to") || ""], en = sp.get("l") === "en";
+  const x = x0 ? { ...x0, url: x0.url + (x0.url.includes("?") ? "&" : "?") + "lang=" + (en ? "en-gb" : "es") } : null;
   const to = x ? `https://www.kqzyfj.com/click-${LV_CJ.pid}-${x.aid}?sid=${encodeURIComponent("lv_" + u.searchParams.get("to") + "_" + hid)}&url=${encodeURIComponent(x.url)}`
-    : u.searchParams.get("to") === "tours" ? `https://www.kqzyfj.com/click-${LV_CJ.pid}-${AFF.museum.aid}?sid=${encodeURIComponent("lv_tours_" + hid)}&url=${encodeURIComponent(gyg("things to do " + (await ensureCity(env, h) || h.name)))}`
+    : u.searchParams.get("to") === "tours" ? `https://www.kqzyfj.com/click-${LV_CJ.pid}-${AFF.museum.aid}?sid=${encodeURIComponent("lv_tours_" + hid)}&url=${encodeURIComponent(gyg("things to do " + (await ensureCity(env, h) || h.name)).replace("locale=es-es", en ? "locale=en-us" : "locale=es-es"))}`
     : u.searchParams.get("to") === "car" ? `https://www.kqzyfj.com/click-${LV_CJ.pid}-${AFF.car.aid}?sid=${encodeURIComponent("lv_car_" + hid)}&url=${encodeURIComponent(AFF.car.url())}`
     : await placeOut(env, h, "lv_h_" + hid, tripOf(sp));
   return new Response(null, { status: 302, headers: { location: to, "cache-control": "no-store", "referrer-policy": "no-referrer-when-downgrade" } });
@@ -1236,7 +1238,16 @@ async function cityText(env, ctx, city, catSlug, es, n) {
 }
 
 // ---------- la máquina (v12.3): tareas automáticas del cron ----------
-const lvMail = (env, to, subject, html) => env.PROXY_SECRET ? fetch(EMAIL_URL, { method: "POST", headers: { "content-type": "application/json", "x-lv-secret": env.PROXY_SECRET }, body: JSON.stringify({ to, subject, html }) }).then((r) => r.ok).catch(() => false) : Promise.resolve(false);
+// Baja de emails (v15.6): enlace firmado por email; los avisos y resúmenes no se envían a quien se dio de baja
+async function unsubToken(env, email) { const k = await crypto.subtle.importKey("raw", new TextEncoder().encode(env.IP_SALT || "lv"), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]); const s = await crypto.subtle.sign("HMAC", k, new TextEncoder().encode("unsub:" + String(email).toLowerCase())); return [...new Uint8Array(s)].slice(0, 12).map((b) => b.toString(16).padStart(2, "0")).join(""); }
+async function isUnsub(env, email) { return !!(await env.DB.prepare("SELECT 1 FROM extras WHERE k = ?").bind("unsub:" + String(email).toLowerCase()).first().catch(() => null)); }
+async function unsubFooter(env, email) { const t = await unsubToken(env, email); return `<p style="font-family:Arial,sans-serif;font-size:11.5px;color:#999;margin-top:24px">Linkveo · Equinox Investment Group LLC · <a href="https://linkveo.com/baja?e=${encodeURIComponent(email)}&t=${t}" style="color:#999">Darme de baja de estos emails / Unsubscribe</a></p>`; }
+const lvMail = async (env, to, subject, html, transactional = false) => {
+  if (!env.PROXY_SECRET || !to) return false;
+  if (!transactional && to !== ADMIN_MAIL && await isUnsub(env, to)) return false;
+  const body = to === ADMIN_MAIL ? html : html + await unsubFooter(env, to);
+  return fetch(EMAIL_URL, { method: "POST", headers: { "content-type": "application/json", "x-lv-secret": env.PROXY_SECRET }, body: JSON.stringify({ to, subject, html: body }) }).then((r) => r.ok).catch(() => false);
+};
 const ADMIN_MAIL = "carlos@equinoxinvestmentgroup.com";
 // Informe diario al admin (7:07 UTC): lo de ayer + posibles fraudes
 async function lvDaily(env) {
@@ -1355,7 +1366,8 @@ async function lvWeekly(env) {
 <p style="margin:18px 0"><a href="https://linkveo.com/mapa?near=1" style="display:inline-block;background:#0b0b0c;color:#fff;text-decoration:none;font-weight:700;padding:14px 20px;border-radius:12px">${es ? "Grabar otra misión →" : "Film another mission →"}</a></p>
 <p style="font-size:13px;color:#6b6b66;margin:0">${es ? "Consejo: el primer vídeo de un hotel da el doble de puntos, y los hoteles 🔥 muy buscados, el triple." : "Tip: the first video of a hotel gets double points, and 🔥 hot hotels triple."}</p></div>
 <p style="font-size:12px;color:#8a8a84;margin:16px 4px">Linkveo · <a href="https://linkveo.com/panel" style="color:#8a8a84">${es ? "Tu panel" : "Your dashboard"}</a></p></div></body></html>`;
-    const r2 = await fetch(EMAIL_URL, { method: "POST", headers: { "content-type": "application/json", "x-lv-secret": env.PROXY_SECRET || "" }, body: JSON.stringify({ to: r.email, name: r.name, subject, html, text: subject + "\nhttps://linkveo.com/panel", tag: "lv_weekly" }) }).catch(() => null);
+    if (await isUnsub(env, r.email)) continue;
+    const r2 = await fetch(EMAIL_URL, { method: "POST", headers: { "content-type": "application/json", "x-lv-secret": env.PROXY_SECRET || "" }, body: JSON.stringify({ to: r.email, name: r.name, subject, html: html.replace("</body>", (await unsubFooter(env, r.email)) + "</body>"), text: subject + "\nhttps://linkveo.com/panel", tag: "lv_weekly" }) }).catch(() => null);
     if (r2 && r2.ok) { sent++; await bumpKey(env, today(), k, 1); }
   }
   await logFail(env, "lv_weekly", "cron", `sent ${sent} of ${rows.length}`, null).catch(() => {});
