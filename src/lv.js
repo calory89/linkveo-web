@@ -566,10 +566,11 @@ async function lvApi(req, env, url, ctx) {
   }
 
   if (p === "/api/lv/feed") {
-    const city = url.searchParams.get("city");
+    const city = url.searchParams.get("city"), before = url.searchParams.get("before") || "";
+    const okB = /^\d{4}-\d{2}-\d{2}T[\d:.]+Z$/.test(before);
     const rows = (await env.DB.prepare(`SELECT ${VCOLS}, h.name hname, h.city hcity, h.lat hlat, h.lng hlng, h.cat hcat FROM lv_videos v JOIN users u ON u.id = v.user_id JOIN lv_hotels h ON h.id = v.hotel_id
-      WHERE v.status = 'live' ${city ? "AND h.city = ?" : ""} ORDER BY v.created_at DESC LIMIT 40`).bind(...(city ? [city] : [])).all()).results || [];
-    return out({ videos: rows.map(pubVideo) }, 200, { "cache-control": "public, max-age=30" });
+      WHERE v.status = 'live' ${city ? "AND h.city = ?" : ""} ${okB ? "AND v.created_at < ?" : ""} ORDER BY v.created_at DESC LIMIT 40`).bind(...(city ? [city] : []), ...(okB ? [before] : [])).all()).results || [];
+    return out({ videos: rows.map(pubVideo), next: rows.length === 40 ? rows[rows.length - 1].created_at : null }, 200, { "cache-control": "public, max-age=30" });
   }
 
   if (p === "/api/lv/top") {

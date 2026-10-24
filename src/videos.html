@@ -963,7 +963,7 @@ function vcard(v, showHotel = true){
     <div class="ov">${showHotel && v.hotel_name ? `<b>${esc(v.hotel_name)}</b>` : `<b>@${esc(v.by.handle)}</b>`}<span>${showHotel && v.city ? esc(v.city) + ' · ' : ''}${showHotel ? '@' + esc(v.by.handle) + ' · ' : ''}👁 ${nf(v.views)}</span></div>
   </a>`;
 }
-let io = null, plist = [];
+let io = null, plist = [], feedNext = null;
 function bindCards(root, list){
   const map = {}; (list || []).forEach((v) => { map[v.id] = v; });
   plist = list || [];
@@ -1003,6 +1003,8 @@ async function openPlayer(v, replace){
   const vd = el.querySelector('video'); vd.play().catch(() => { vd.muted = true; vd.play().catch(() => {}); el.querySelector('#pMute').textContent = '🔇'; });
   post('/api/lv/view/' + v.id);
   const i = plist.findIndex((x) => x.id === v.id);
+  // feed infinito: cerca del final de la lista se piden más vídeos
+  if (plist.feedNext && i >= plist.length - 3 && !plist.loading) { plist.loading = true; api('/api/lv/feed?before=' + encodeURIComponent(plist.feedNext)).then((r) => { const add = (r.videos || []).filter((x) => !plist.some((y) => y.id === x.id)); plist.push(...add); plist.feedNext = r.next; plist.loading = false; }).catch(() => { plist.loading = false; }); }
   const go = (d) => { const n = plist[(i + d + plist.length) % plist.length]; if (n && n.id !== v.id) openPlayer(n, true); };
   // barra de progreso (se puede tocar para saltar), pausa con un toque, like con doble toque
   const bar = el.querySelector('.pprog'), bi = bar.querySelector('i');
@@ -1993,10 +1995,10 @@ async function renderTravel(){
   document.title = (lang === 'es' ? 'Mira cualquier sitio por dentro antes de ir' : 'See any place inside before you go') + ' · Linkveo';
   $('#tf').onsubmit = (e) => { e.preventDefault(); nav('/mapa?cat=hotel&q=' + encodeURIComponent($('#tq').value.trim())); };
   bindTripBox();
-  const j = await api('/api/lv/feed'); const vs = j.videos || [];
+  const j = await api('/api/lv/feed'); const vs = j.videos || []; feedNext = j.next || null;
   $('#tv').innerHTML = vs.length ? `<div class="vgrid">${vs.map((v) => vcard(v)).join('')}</div>` : `<div class="card empty"><div class="e">🎬</div><p class="muted">${t('trEmpty')}</p><a class="btn" href="/" data-nav>${t('heroH').replace(/<[^>]+>/g, ' ')}</a></div>`;
   bindCards($('#tv'), vs);
-  if (vs.length > 1) { $('#tFeed').classList.remove('hidden'); $('#tFeed').onclick = () => { ev('feed_mode'); openPlayer(vs[0]); }; }
+  if (vs.length > 1) { $('#tFeed').classList.remove('hidden'); $('#tFeed').onclick = () => { ev('feed_mode'); plist.feedNext = feedNext; openPlayer(vs[0]); }; }
 }
 async function renderFollowing(){
   document.title = t('followFeed') + ' · Linkveo';
