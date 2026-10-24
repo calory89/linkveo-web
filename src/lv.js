@@ -323,6 +323,8 @@ function pubVideo(v) {
 const POINTS = "(10 + 10 * v.first + 10 * COALESCE(v.hot, 0) + v.views / 20 + 3 * v.clicks + 50 * v.bookings + 2 * COALESCE(v.likes, 0))";
 const REF_PTS = "25 * (SELECT COUNT(*) FROM users r WHERE r.ref_by = u.id AND EXISTS (SELECT 1 FROM lv_videos x WHERE x.user_id = r.id AND x.status = 'live'))";
 const HOT = 3; // vistas de ficha para que un hotel sin vídeo sea "muy buscado"
+// Misión del día (v13.8): ~1 de cada 15 sitios sin vídeo, distinto cada día (UTC), igual en servidor y navegador (FNV-1a)
+const dayMission = (id, day = new Date().toISOString().slice(0, 10)) => { let x = 0x811c9dc5; const s = day + id; for (let i = 0; i < s.length; i++) { x ^= s.charCodeAt(i); x = Math.imul(x, 0x01000193) >>> 0; } return x % 15 === 0; };
 
 async function lvApi(req, env, url, ctx) {
   const p = url.pathname;
@@ -802,7 +804,7 @@ async function lvApi(req, env, url, ctx) {
     await env.VIDEOS.put(key, req.body, { httpMetadata: { contentType: ct, cacheControl: "public, max-age=31536000, immutable" } });
     const first = (await env.DB.prepare("SELECT 1 FROM lv_videos WHERE hotel_id = ? AND status = 'live' LIMIT 1").bind(hid).first()) ? 0 : 1;
     const zones = String(q.get("zones") || "").split(",").filter((z) => /^[a-z]{2,12}$/.test(z)).slice(0, 8).join(",");
-    const hot = first && (h.views || 0) >= HOT ? 1 : 0;
+    const hot = first && ((h.views || 0) >= HOT || dayMission(hid)) ? 1 : 0;
     await env.DB.prepare("INSERT INTO lv_videos (id, user_id, hotel_id, r2_key, mime, bytes, dur, lat, lng, acc, dist, rec_at, created_at, zones, status, verified, first, views, clicks, bookings, sha, hot, likes) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,0,0,0,?,?,0)")
       .bind(vid, me.id, hid, key, ct, len, Number(q.get("dur")) || null, lat || null, lng || null, acc, Math.round(dist), rec ? new Date(rec).toISOString() : null, new Date().toISOString(), zones, "live", verified ? 1 : 0, first, sha || null, hot).run();
     await bumpKey(env, today(), "up:" + me.id, 1);
