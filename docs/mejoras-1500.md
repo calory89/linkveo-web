@@ -1,4 +1,4 @@
-# Linkveo: 1000 mejoras de UX, funcionalidad, SEO y clientes (24 oct, actualizado v14.9)
+# Linkveo: 1500 mejoras de UX, funcionalidad, SEO y clientes (24 oct, actualizado v14.9)
 
 Ordenadas por bloque y, dentro de cada bloque, por impacto. Las marcadas con ✅ ya están en producción (v8.4). (C) = necesita una cuenta o un acuerdo externo de Carlos.
 
@@ -1101,3 +1101,530 @@ Mismo formato: ✅ = hecho.
 998. Objetivos semanales en el panel admin
 999. Revisión mensual de esta lista
 1000. Hoja de ruta pública
+
+# Mejoras 1001–1500 (24 oct 2026, tras auditoría en vivo)
+
+## 32. Rendimiento real (auditoría 24-oct)
+1001. Sacar el JS de la app del HTML a /app.js con versión y caché de 1 año (HTML pasa de 338 KB a ~40 KB)
+1002. Sacar el CSS a /app.css con caché larga
+1003. Preconnect a tiles.openfreemap.org y unpkg.com
+1004. Cargar MapLibre desde el propio dominio (sin unpkg)
+1005. Fuente Inter autoalojada en WOFF2 con subset latino
+1006. Imágenes de Wikipedia con srcset y ancho 640
+1007. Miniaturas de vídeo en WebP generadas al subir
+1008. Lazy hydration de secciones de la home fuera de pantalla
+1009. Prefetch de /mapa al pasar por "Ver misiones"
+1010. Prefetch de fichas al pasar el ratón por tarjetas
+1011. Reducir el tamaño de /api/lv/hotels (nombres de campo cortos)
+1012. Respuesta de /api/lv/hotels con ETag y 304
+1013. Caché en el navegador de fichas 5 min
+1014. Quitar código del resumidor de YouTube del bundle de la app
+1015. Dividir el diccionario de textos por idioma
+1016. Medir LCP/INP/CLS reales y guardarlos en D1
+1017. Alerta si el LCP mediano pasa de 2,5 s
+1018. Imagen de la home con dimensiones fijas (sin saltos)
+1019. Skeletons con la misma altura que el contenido
+1020. Evitar reflows al cargar el mapa en móvil
+
+## 33. Diseño y marca
+1021. Sistema de iconos SVG propio en lugar de emojis en botones clave
+1022. Pines del mapa en SVG nítidos en pantallas retina
+1023. Escala tipográfica revisada (títulos más compactos en móvil)
+1024. Espaciado vertical uniforme entre secciones
+1025. Estado vacío ilustrado en Guardados
+1026. Estado vacío ilustrado en Siguiendo
+1027. Estado vacío ilustrado en el panel sin vídeos
+1028. Tarjetas de sitio con foto de Wikipedia cuando no hay vídeo
+1029. Hero de ficha con degradado más suave y legible
+1030. Botón de reservar con precio "desde" cuando exista
+1031. Animación de entrada de las tarjetas (respeta reducir movimiento)
+1032. Microanimación al guardar (corazón)
+1033. Microanimación al subir el vídeo (barra con brillo)
+1034. Toasts con icono según tipo (éxito, error, info)
+1035. Modo oscuro revisado en todas las páginas nuevas
+1036. Contraste AA de chips grises en modo oscuro
+1037. Tamaño mínimo de texto 13 px en todo
+1038. Pie de página más compacto en móvil (acordeón)
+1039. Navegación superior con indicador de página activa
+1040. Favicon adaptado al modo oscuro
+1041. Imagen OG por ciudad con su nombre (pre-generadas)
+1042. Imagen OG por cadena hotelera
+1043. Plantilla de story para compartir una ficha
+1044. Página 404 con ilustración y búsqueda
+1045. Logo animado sutil en la carga
+1046. Guía de estilo en /estilo para el equipo
+1047. Cabecera que se oculta al bajar en móvil
+1048. Barra inferior con etiqueta activa en negrita
+1049. Chips de filtros con contador
+1050. Leyenda del mapa como chip plegable
+
+## 34. Errores encontrados
+1051. 404 de /hotel/:id inexistente muestra la app sin mensaje claro hasta cargar
+1052. Fichas creadas al vuelo desde el mapa no tienen URL indexable hasta guardarse
+1053. El mapa abre en la IP del servidor (EE. UU.) en bots y previsualizaciones
+1054. "0 % grabado" desanima: ocultar con menos de 5 vídeos en la zona
+1055. Contador de sitios en la home cuenta 1 ciudad como "1 ciudades" (revisar todos los plurales)
+1056. Los textos de IA de ciudad pueden salir en inglés en /en/ antes de generarse
+1057. La caché de borde comparte HTML entre builds del mismo minuto
+1058. Fechas en el panel en formato del sistema en vez del idioma elegido
+1059. El buscador global puede devolver sitios cerrados (cat closed)
+1060. El widget /w/ no tiene tema oscuro automático
+1061. El cartel A4 depende de un servicio externo de QR (generarlo propio)
+1062. El email diario no se envía si PROXY_SECRET falta (avisar en /estado)
+1063. Los emails no tienen enlace de baja (añadir)
+1064. Al cambiar de idioma no se traduce la ficha abierta hasta recargar
+1065. El scroll se queda bloqueado si se cierra la hoja con el botón atrás
+1066. El botón atrás del móvil no cierra las hojas modales
+1067. Doble envío posible del formulario de negocios con red lenta
+1068. Subida de vídeo sin reintento si se corta la conexión
+1069. El reproductor no libera memoria al pasar muchos vídeos
+1070. El SW guarda páginas con sesión iniciada (limpiar al salir)
+1071. Los enlaces de Booking no llevan idioma (lang=es/en)
+1072. GetYourGuide siempre en locale es-es aunque la web esté en inglés
+1073. Taxi y vuelos de Booking sin idioma ni moneda
+1074. El filtro de estrellas se mantiene oculto al cambiar de categoría
+1075. La lista de cercanos incluye sitios marcados como no grabables
+1076. El texto alternativo de miniaturas sin nombre del sitio en el feed
+1077. El título de /v/ no cambia al pasar de vídeo en el reproductor
+1078. El canonical de /v/ al pasar de vídeo no se actualiza
+1079. Los errores de la API se muestran como "Algo ha fallado" sin reintento
+1080. La hoja de ubicación no explica cómo activarla en Firefox
+
+## 35. Conversión y reservas
+1081. Idioma y moneda del usuario en todos los enlaces de Booking
+1082. Locale de GetYourGuide según idioma
+1083. Botón de reservar en cada tarjeta de vídeo del feed
+1084. Fechas recordadas en la tarjeta del mapa
+1085. "Precio para tus fechas" en la tarjeta (abre Booking con fechas)
+1086. Recordatorio "¿Sigues buscando hotel en X?" al volver
+1087. Comparar con un toque desde la tarjeta del mapa
+1088. Lista de "Hoteles con vídeo" primero en cada ciudad
+1089. Sello "Visto por dentro" en hoteles con 3+ vídeos
+1090. Banner de traslado al aeropuerto en fichas de hotel
+1091. Banner de tours en fichas de hotel
+1092. Coche de alquiler en fichas de aeropuerto
+1093. eSIM en páginas de aeropuerto (cuando haya socio)
+1094. Seguro de viaje en páginas de ciudad (cuando haya socio)
+1095. Bloque "Qué hacer cerca" con tours de GetYourGuide
+1096. Medir clics por socio y posición del botón
+1097. Atribución por página de origen (sid con tipo de página)
+1098. Mostrar reservas confirmadas como prueba social ("12 reservas desde Linkveo")
+1099. Botón flotante de reservar en el reproductor de escritorio
+1100. Abrir reservas en la misma pestaña en apps instaladas
+
+## 36. Crecimiento y SEO (fase 2)
+1101. Páginas por barrio en las 20 ciudades grandes
+1102. Páginas "qué ver gratis en X"
+1103. Páginas "rooftops en X" cuando haya datos
+1104. Páginas de playas con hoteles cerca
+1105. Páginas de estadios con hoteles cerca
+1106. Páginas de hospitales con hoteles cerca (familias de pacientes)
+1107. Páginas de universidades con alojamiento cerca
+1108. Páginas de centros de congresos con hoteles cerca
+1109. Páginas de puertos de cruceros con hoteles (enlace a MejorCrucero)
+1110. Páginas por país con sus ciudades
+1111. Sitemap índice partido por tipo
+1112. lastmod real por URL
+1113. Imágenes en el sitemap
+1114. Ping a IndexNow al crear páginas de ciudad
+1115. Enlazado interno desde artículos del resumidor a ciudades
+1116. Bloque "Ciudades cercanas" en cada ciudad
+1117. Bloque "Cadenas en esta ciudad"
+1118. FAQ por cadena hotelera
+1119. FAQ por aeropuerto
+1120. Breadcrumbs JSON-LD en cadenas y aeropuertos
+1121. Texto IA también para cadenas y aeropuertos
+1122. Títulos con número real de sitios
+1123. Meta robots max-image-preview:large
+1124. Paginación de listas largas con rel next
+1125. Hreflang x-default en todas
+1126. Páginas en portugués (/pt/) para las ciudades
+1127. Páginas en francés (/fr/)
+1128. Páginas en alemán (/de/)
+1129. Páginas en italiano (/it/)
+1130. Glosario de alojamiento (hostal, aparthotel, B&B…)
+1131. Guías "primera vez en X" con IA y vídeos
+1132. Comparativas "hotel A vs hotel B" indexables para pares populares
+1133. Ranking "los 10 hoteles más vistos por dentro del mes"
+1134. Página "nuevos vídeos de hoy" (contenido fresco)
+1135. Feed RSS de vídeos nuevos
+1136. Cuenta de Pinterest automática con portadas (C)
+1137. YouTube Shorts automáticos con marca de agua (C)
+1138. Newsletter semanal pública con lo nuevo
+1139. Programa de afiliados para bloggers con widget de ciudad
+1140. Widget de ciudad para webs de viajes (/w/ciudad)
+
+## 37. Creadores (fase 2)
+1141. Mapa de mis conquistas en el panel
+1142. Misiones sugeridas según mis ciudades
+1143. Objetivo semanal con barra (3 vídeos)
+1144. Recordatorio si mi racha está a punto de perderse
+1145. Ranking de amigos
+1146. Duelos 24 h con enlace
+1147. Liga semanal con ascenso (bronce, plata, oro)
+1148. Comisión 3 % para nivel oro (cuando haya volumen)
+1149. Cofre diario con puntos
+1150. Historial de puntos por acción
+1151. Historial de pagos y facturas descargables
+1152. Datos fiscales del creador (formulario)
+1153. Exportar mis vídeos en ZIP
+1154. Descargar mi vídeo sin marca
+1155. Estadísticas por vídeo (vistas por día)
+1156. Consejo de IA por vídeo con el fotograma
+1157. Retos temáticos mensuales
+1158. Insignia de verificador por correcciones aprobadas
+1159. Perfil con fondo de su mejor vídeo
+1160. Código QR de mi perfil
+
+## 38. Negocios (fase 2)
+1161. Panel de negocio en /negocio/:id con estadísticas
+1162. Inicio de sesión del propietario con enlace mágico al email verificado
+1163. Subir fotos oficiales
+1164. Editar horario y web desde el panel del negocio
+1165. Oferta "10 % con Linkveo" visible en la ficha
+1166. Pedir vídeos a creadores cercanos (aviso a creadores de la zona)
+1167. Comparativa con 3 negocios cercanos
+1168. Informe PDF mensual descargable
+1169. Widget de ciudad para oficinas de turismo
+1170. Página de casos de éxito (con datos reales)
+
+## 39. Automatización (fase 2)
+1171. Siembra de 2 ciudades por hora hasta completar las 126
+1172. Regenerar textos de ciudad cada 6 meses
+1173. Detectar fichas sin ciudad y rellenarla con Nominatim por lotes
+1174. Detectar enlaces web rotos de fichas y quitarlos
+1175. Purgar caché de borde al publicar vídeo de una ficha
+1176. Alerta si la tasa de error de la API supera 2 %
+1177. Alerta si Overpass falla 6 horas seguidas
+1178. Alerta si la sincronización de CJ falla 24 h
+1179. Resumen semanal de SEO (páginas nuevas, indexadas)
+1180. Conectar automáticamente nuevos programas de CJ por categoría
+
+## 40. Seguridad y legal (fase 2)
+1181. Política de privacidad también para el resumidor de YouTube
+1182. Enlace de baja en todos los emails
+1183. Registro de consentimiento de condiciones con fecha
+1184. Rate limit en /api/lv/find
+1185. Rate limit en /api/lv/itinerary por IP además de dispositivo
+1186. Content-Security-Policy en modo informe
+1187. Revisión de permisos del token de Cloudflare cada trimestre
+1188. Copia de seguridad de lv_hotels mensual a R2
+1189. Prueba de restauración de copia trimestral
+1190. Aviso de vídeo con personas detectadas por la IA (revisión)
+
+## 41. Mapa (fase 2)
+1191. ✅ Pedir la ubicación con botón propio que lanza el aviso nativo también en el mapa
+1192. Recordar si el usuario dijo "Ahora no" y no insistir en 24 h
+1193. Centrar en la ciudad aproximada (por IP) en la primera visita
+1194. Pines con miniatura del vídeo a zoom alto
+1195. Clúster con icono de la categoría dominante
+1196. Animación al aparecer pines
+1197. Mapa oscuro de noche
+1198. Botón "Buscar en esta zona" al mover mucho el mapa
+1199. Tiempo andando real en la tarjeta (OSRM a pie)
+1200. Ruta a pie dibujada al elegir una misión
+1201. Brújula hacia la misión
+1202. Vibración al llegar a 150 m de una misión
+1203. Modo paseo: seguir mi posición
+1204. Ocultar pines con vídeos ya vistos
+1205. Filtro de cocina en restaurantes
+1206. Filtro "a menos de 10 min andando"
+1207. Filtro "con vídeo" y "sin vídeo" separado
+1208. Capa de conquistas propias
+1209. Corona del rey de la ciudad en el mapa
+1210. Misiones caducables de 24 h con contador
+1211. Teclado: flechas y Enter en el mapa
+1212. Lista alternativa accesible del mapa
+1213. Mapa más ligero en móviles lentos
+1214. Aviso sin cobertura con reintento
+1215. Precargar teselas vecinas
+1216. Guardar zona para usar sin conexión
+1217. Atajo "Mis guardados en el mapa"
+1218. Atajo "Mi hotel" (sitio reservado)
+1219. Compartir un sitio con mi posición relativa
+1220. Etiquetas de nombres solo a zoom 16+ para despejar
+
+## 42. Ficha (fase 2)
+1221. Galería de fotos de Wikimedia Commons
+1222. Mejor vídeo de la semana destacado
+1223. "También grabado por" otros creadores
+1224. Resumen IA de lo que se ve en los vídeos
+1225. Preguntas y respuestas de la comunidad
+1226. Pedir un vídeo con una pregunta concreta
+1227. Horario con "cierra a las 19:00"
+1228. Precio medio pagado por los creadores
+1229. Idiomas que se hablan
+1230. Métodos de pago
+1231. Distancia a playa y centro
+1232. Transporte cercano (metro, bus)
+1233. Aparcamiento cercano
+1234. Ficha imprimible para el negocio
+1235. Compartir ficha como story
+1236. Traducir la descripción
+1237. Mapa de sitios cercanos en la ficha
+1238. Enlace a la web del negocio con UTM
+1239. Botón llamar destacado en restaurantes
+1240. Reservar mesa (cuando haya TheFork)
+1241. Entradas exactas (cuando haya Tiqets)
+1242. Valoración por aspectos (limpieza, ubicación) de creadores
+1243. Sello "Visto por dentro" con 3+ vídeos
+1244. Fecha del último vídeo ("grabado hace 3 días")
+1245. Aviso si los vídeos tienen más de 1 año
+1246. Botón seguir este sitio (aviso de vídeo nuevo)
+1247. Historial de cambios de la ficha
+1248. Vista previa del vídeo al pasar el ratón
+1249. Ficha en modo compacto para escritorio a dos columnas
+1250. Volver a la lista del mapa conservando la posición
+
+## 43. Grabación (fase 2)
+1251. Guía de planos con siluetas en pantalla
+1252. Aviso de movimiento brusco
+1253. Pausa y varios clips unidos
+1254. Recortar principio y final
+1255. Texto superpuesto con nombre y precio
+1256. Subtítulos automáticos de la voz
+1257. Voz en off guiada
+1258. Desenfocar caras automáticamente
+1259. Desenfocar matrículas
+1260. 1080p si hay buena red
+1261. Subida en segundo plano
+1262. Reintento automático de subida
+1263. Subida por trozos
+1264. Compresión en el móvil
+1265. Cola de subidas sin conexión
+1266. Etiquetas sugeridas por IA antes de publicar
+1267. Retos de 3 sitios en 1 hora
+1268. Misión doble hotel + restaurante
+1269. Modo interior con GPS menos preciso si estuvo cerca
+1270. Verificación extra por wifi del sitio
+1271. Contador de vídeos que faltan para subir de nivel
+1272. Consejos de luz en tiempo real
+1273. Previsualización a pantalla completa antes de subir
+1274. Guardar borrador automático cada 10 s
+1275. Elegir música libre de derechos
+
+## 44. Reproductor (fase 2)
+1276. Subtítulos en el reproductor
+1277. Comentarios
+1278. Guardar vídeo
+1279. Vídeos relacionados al terminar
+1280. Ocultar vídeos que no quiero ver
+1281. Pantalla completa horizontal en escritorio
+1282. Título y URL actualizados al pasar de vídeo
+1283. Contador de reservas desde el vídeo visible
+1284. Precarga inteligente según red
+1285. Calidad adaptativa (HLS)
+1286. Miniaturas WebP
+1287. Vídeos en caché del CDN
+1288. Gestos: deslizar a la izquierda abre la ficha
+1289. Mantener pulsado para pausar
+1290. Silenciar recordado entre sesiones
+1291. Botón de reservar fijo arriba en escritorio
+1292. Compartir minuto exacto del vídeo
+1293. Atajo de teclado para guardar
+1294. Indicador de vídeo verificado con explicación
+1295. Reportar con captura del momento
+
+## 45. Social y comunidad
+1296. Muro de actividad de seguidos
+1297. Seguir ciudades
+1298. Reacciones con emojis
+1299. Mencionar amigos
+1300. Grupos por ciudad
+1301. Chat entre creadores de la misma ciudad
+1302. Retos entre amigos con enlace
+1303. Invitar contactos (Contact Picker)
+1304. Vista previa bonita en WhatsApp de cada ficha
+1305. Bloquear y silenciar usuarios
+1306. Verificación de perfil
+1307. Página de creadores por ciudad
+1308. Embajadores por ciudad
+1309. Eventos presenciales de creadores
+1310. Foro de dudas de creadores
+
+## 46. Accesibilidad
+1311. Revisión completa con lector de pantalla
+1312. Etiquetas aria en todos los iconos
+1313. Navegación por teclado en el mapa
+1314. Contraste AA en modo oscuro
+1315. Texto grande opcional
+1316. Lectura en voz alta de la ficha
+1317. Subtítulos obligatorios en vídeos con voz
+1318. Reducir movimiento en todas las animaciones
+1319. Foco visible en el reproductor
+1320. Alternativa textual a los gráficos del panel
+
+## 47. App y PWA
+1321. Pantalla de inicio de la app con la misión más cercana
+1322. Accesos directos del icono (Grabar, Mapa, Guardados)
+1323. Compartir hacia Linkveo un enlace de Google Maps
+1324. Notificaciones push web (cuando haya claves VAPID)
+1325. App Android TWA en Google Play
+1326. App iOS con Capacitor
+1327. Widget de pantalla de inicio
+1328. Modo coche solo audio
+1329. Atajos de Siri
+1330. Instalación guiada en iPhone con capturas
+
+## 48. Datos y contenido (fase 2)
+1331. Cafeterías y heladerías
+1332. Rooftops
+1333. Discotecas aparte
+1334. Playas como misiones
+1335. Miradores aparte
+1336. Mercados
+1337. Bodegas
+1338. Parques temáticos aparte
+1339. Surf y buceo
+1340. Coworkings
+1341. Estrellas desde Wikidata
+1342. Web oficial desde Wikidata
+1343. Detectar cadenas en todos los nombres
+1344. Puntuación de calidad de ficha
+1345. Rellenar ciudad con Nominatim por lotes
+1346. Fotos de Commons
+1347. Accesibilidad real en vídeo
+1348. Datos abiertos de accesibilidad
+1349. Devolver correcciones a OSM
+1350. Bloquear hospitales y colegios
+
+## 49. Internacional (fase 2)
+1351. Portugués completo
+1352. Francés completo
+1353. Italiano completo
+1354. Alemán completo
+1355. Neerlandés
+1356. Danés (mercado de Carlos)
+1357. Árabe con RTL
+1358. Japonés
+1359. Coreano
+1360. Chino
+1361. Moneda local en estimaciones
+1362. Millas en EE. UU.
+1363. Fechas locales
+1364. Socios por país
+1365. Textos legales por país
+
+## 50. Administración (fase 2)
+1366. Panel de métricas para Carlos en /moderar (embudo, retención)
+1367. Gestión de usuarios (banear, verificar)
+1368. Gestión de pagos a creadores
+1369. Ajustar puntos sin desplegar
+1370. Feature flags por porcentaje
+1371. Tests A/B genéricos
+1372. Logs de errores del servidor en el panel
+1373. Ver vídeo con su GPS en el mapa
+1374. Exportar todo a CSV programado
+1375. Informe mensual para inversores
+
+## 51. Experiencia de primera visita
+1376. Home distinta para quien llega desde un anuncio de hotel
+1377. Home distinta para quien llega desde una ficha compartida
+1378. Demo del mapa en la home sin cargar MapLibre
+1379. Prueba social en la home con vídeos reales cercanos al visitante
+1380. Explicación de 15 s en vídeo
+1381. Tour guiado de 4 pasos en el mapa
+1382. Recompensa de bienvenida por completar el perfil
+1383. Registro en un paso con Google (C)
+1384. Enlace mágico que abre la app instalada
+1385. "¿Cómo nos conociste?" opcional
+1386. Recordar la última ciudad
+1387. Modo invitado hasta subir
+1388. Mensaje de bienvenida personalizado por ciudad del visitante
+1389. Página de "Cómo funciona" con ejemplos reales
+1390. Preguntas frecuentes con buscador
+
+## 52. Retención
+1391. Email semanal rediseñado con vídeos de su ciudad
+1392. Resumen mensual del creador con gráfico
+1393. Recordatorio de racha por email
+1394. Aviso "tu vídeo tiene 100 vistas"
+1395. Aviso "alguien guardó tu sitio"
+1396. Aviso "nuevo vídeo en un sitio que guardaste"
+1397. Aviso de bajada de precio (C)
+1398. Colecciones de sitios compartibles por ciudad
+1399. Tarjeta anual "Tu año en Linkveo"
+1400. Logros compartibles automáticamente
+1401. Insignias de temporada
+1402. Reto del mes con tablero
+1403. Recompensa por 7 días seguidos
+1404. Ruleta de bonus tras 5 vídeos
+1405. Cofre de bienvenida al volver tras 14 días
+
+## 53. Calidad del código y operación
+1406. Tests automáticos de la API con D1 local en CI
+1407. Tests de interfaz con Playwright en CI antes de desplegar
+1408. Lint de JS en CI
+1409. Comprobación de textos ES/EN sin claves duplicadas en CI
+1410. Comprobación de rayas largas en textos en CI
+1411. Tamaño máximo del bundle en CI
+1412. Separar lv.js en módulos por área
+1413. Separar videos.html en vistas
+1414. Tipos con JSDoc en funciones de la API
+1415. Documentación de la API en /api/docs (admin)
+1416. Entorno staging en workers.dev
+1417. Despliegue gradual por porcentaje de versiones
+1418. Registro de cambios público (/novedades)
+1419. Panel de salud en /estado con historial
+1420. Alertas a email si el workflow de despliegue falla
+
+## 54. Ideas grandes (fase 2)
+1421. Linkveo Live: emitir en directo desde el sitio
+1422. Reservas dentro de la app (C: Booking Demand)
+1423. Cashback para viajeros (C)
+1424. Puntos canjeables por noches en Eco Beach City
+1425. Pasaporte de viajero con niveles
+1426. Mapa mundial de conquistas
+1427. IA que monta el vídeo resumen de cada ciudad
+1428. Rutas guiadas en vídeo de 1 hora
+1429. Tours 360°
+1430. Realidad aumentada sobre el edificio
+1431. Linkveo para inmobiliaria con RealHunt
+1432. Linkveo para cruceros con MejorCrucero
+1433. Linkveo para eventos (C)
+1434. Vídeos de habitaciones por número
+1435. Índice de honestidad hotelera (fotos frente a vídeo)
+1436. Premios Linkveo anuales por ciudad
+1437. Guía impresa anual con QR
+1438. Widget para pantallas de hoteles
+1439. Programa para universidades
+1440. Misiones patrocinadas por marcas (C)
+1441. Modo familias
+1442. Modo mascotas
+1443. Modo lujo
+1444. Modo low cost con Happy Low Cost
+1445. Modo nómada con wifi medido
+1446. Garantía "como en el vídeo" (C)
+1447. Seguro "no es como en las fotos" (C)
+1448. Tarjeta co-branded (C)
+1449. Suscripción de viajes (C)
+1450. Informe de tendencias para destinos (C)
+
+## 55. Marketing propio
+1451. Campaña de Google Ads "hotel X por dentro" con landing por ciudad (C)
+1452. Campaña de Meta para captar creadores en 5 ciudades (C)
+1453. Kit para influencers con enlace propio
+1454. Concurso mensual con viaje (C)
+1455. Alianza con oficinas de turismo (C)
+1456. Notas de prensa automáticas con cifras
+1457. Página "Linkveo en los medios"
+1458. Programa de embajadores universitarios
+1459. Retos virales con hashtag
+1460. Bot del vídeo del día en redes (C)
+1461. Publicar en Shorts y Reels automáticamente (C)
+1462. Directorio de creadores para marcas
+1463. Blog con guías por ciudad
+1464. Podcast de viajes con creadores
+1465. Webinar mensual para negocios
+
+## 56. Medición (fase 2)
+1466. Embudo por fuente de tráfico
+1467. Coste por creador captado
+1468. Ingresos por visita
+1469. LTV del creador
+1470. Mapa de calor de clics (Clarity) revisado cada semana
+1471. Grabaciones de sesión en el flujo de grabar
+1472. Encuesta de una pregunta a viajeros
+1473. NPS de creadores
+1474. Cohortes de negocios verificados
+1475. Panel de objetivos semanales
