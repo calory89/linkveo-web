@@ -533,6 +533,9 @@ async function lvApi(req, env, url, ctx) {
       (SELECT thumb_key FROM lv_videos v WHERE v.hotel_id = h.id AND v.status = 'live' AND thumb_key IS NOT NULL ORDER BY views DESC LIMIT 1) t
       FROM lv_hotels h WHERE h.cat = ? AND h.lat BETWEEN ? AND ? AND h.lng BETWEEN ? AND ? ORDER BY nv DESC, hv DESC, (h.stars IS NULL), h.stars DESC LIMIT 60`).bind(cat, c[2] - d, c[2] + d, c[3] - d, c[3] + d).all()).results || [];
     if (!rows.length && ctx) ctx.waitUntil(lvAutoSeed(env, c[0]).catch(() => {}));
+    // fotos al vuelo (v16.28): los 4 primeros sitios sin foto ni búsqueda previa se enriquecen en segundo plano para la próxima visita
+    if (ctx && ["museum", "sight", "hotel"].includes(cat)) { const ids = rows.filter((r) => !r.img).slice(0, 4).map((r) => r.id);
+      if (ids.length) ctx.waitUntil((async () => { const hs = (await env.DB.prepare(`SELECT * FROM lv_hotels WHERE id IN (${ids.map(() => "?").join(",")}) AND (ex IS NULL OR json_extract(ex, '$.pt') IS NULL)`).bind(...ids).all()).results || []; for (const h of hs) await ensureWiki(env, h).catch(() => {}); })().catch(() => {})); }
     const it = await env.DB.prepare("SELECT json FROM extras WHERE k = ?").bind(`ct:${c[0]}:${fk}:${url.searchParams.get("lang") === "en" ? "en" : "es"}`).first();
     return out({ intro: it ? JSON.parse(it.json).t : null, city: { slug: c[0], name: c[1], lat: c[2], lng: c[3] }, cat, places: rows.map((r) => ({ ...r, thumb: r.t ? "/media/" + r.t : null, t: undefined })) }, 200, { "cache-control": "public, max-age=600" });
   }
