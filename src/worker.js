@@ -46,6 +46,7 @@ export default {
     ctx.waitUntil(lvAutoSeed(env).catch(() => {}));
     ctx.waitUntil(lvCjPrograms(env).catch(() => {}));
     ctx.waitUntil(lvPhotoSeed(env).catch(() => {}));
+    if (new Date().getUTCHours() % 6 === 2) ctx.waitUntil(lvCjAvailable(env).catch(() => {}));
     if (new Date().getUTCMinutes() < 30) ctx.waitUntil(new Promise((r) => setTimeout(r, 20000)).then(() => lvWatchdog(env)).catch(() => {}));
     const now = new Date();
     if (now.getUTCHours() === 7) { ctx.waitUntil(lvDaily(env).catch(() => {})); ctx.waitUntil(lvCleanup(env).catch(() => {})); }

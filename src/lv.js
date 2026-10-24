@@ -850,7 +850,7 @@ async function lvApi(req, env, url, ctx) {
   }
   if (p === "/api/lv/admin/run") { // lanzar una tarea de la máquina a mano: ?task=daily|mails|backup|cleanup|seed
     const tk = url.searchParams.get("task");
-    const r = tk === "weekly" ? await lvAdminWeekly(env) : tk === "watch" ? await lvWatchdog(env) : tk === "watch" ? await lvWatchdog(env) : tk === "photos" ? await lvPhotoSeed(env) : tk === "cjprog" ? await lvCjPrograms(env, true) : tk === "owners" ? await lvOwnerReport(env) : tk === "daily" ? await lvDaily(env) : tk === "mails" ? await lvCreatorMails(env) : tk === "backup" ? await lvBackup(env) : tk === "cleanup" ? await lvCleanup(env) : tk === "seed" ? await lvAutoSeed(env, url.searchParams.get("city") || undefined) : "unknown";
+    const r = tk === "cjavail" ? await lvCjAvailable(env, true) : tk === "weekly" ? await lvAdminWeekly(env) : tk === "watch" ? await lvWatchdog(env) : tk === "watch" ? await lvWatchdog(env) : tk === "photos" ? await lvPhotoSeed(env) : tk === "cjprog" ? await lvCjPrograms(env, true) : tk === "owners" ? await lvOwnerReport(env) : tk === "daily" ? await lvDaily(env) : tk === "mails" ? await lvCreatorMails(env) : tk === "backup" ? await lvBackup(env) : tk === "cleanup" ? await lvCleanup(env) : tk === "seed" ? await lvAutoSeed(env, url.searchParams.get("city") || undefined) : "unknown";
     return out({ ok: true, task: tk, r: r ?? null });
   }
   if (p === "/api/lv/admin/lead" && req.method === "POST") { // estado del lead y verificar la ficha
@@ -1304,6 +1304,7 @@ async function lvPhotoSeed(env) {
   // la hora en que se refrescan los programas de CJ (unas 33 peticiones) no se buscan fotos: así no se pasa del límite de subpeticiones por ejecución
   { const cp = await env.DB.prepare("SELECT created_at, instr(json, '\"v\":2') v2 FROM extras WHERE k = 'cj:programs'").first().catch(() => null);
     if (env.CJ_TOKEN && (!cp || !cp.v2 || Date.now() - Date.parse(cp.created_at) > 19.5 * 3600e3)) return { skipped: "cj" }; }
+  if (env.CJ_TOKEN && new Date().getUTCHours() % 6 === 2) { const ca = await env.DB.prepare("SELECT created_at FROM extras WHERE k = 'cj:available'").first().catch(() => null); if (!ca || Date.now() - Date.parse(ca.created_at) > 7 * 24 * 3600e3 - 3600e3) return { skipped: "cjavail" }; }
   // ciudad a ciudad (las de las páginas SEO primero): hoteles 4★+, museos y monumentos sin foto, 12 por hora
   const cur = await env.DB.prepare("SELECT json FROM extras WHERE k = 'photo:cursor'").first().catch(() => null);
   let ci = 0; try { ci = cur ? JSON.parse(cur.json).c || 0 : 0; } catch {}
@@ -1602,6 +1603,22 @@ async function lvCjPrograms(env, force = false) {
   const outj = { v: 2, at: new Date().toISOString(), status: j1.status, err: j1.err, total: j1.total, joined, links: links.slice(0, 700) };
   await env.DB.prepare("INSERT OR REPLACE INTO extras (k, created_at, json) VALUES ('cj:programs', ?, ?)").bind(outj.at, JSON.stringify(outj)).run();
   return { ok: true, joined: joined.length, links: links.length };
+}
+// Programas de viajes de CJ a los que aún no estamos unidos (v16.38), ordenados por EPC: lista para que Carlos solicite los buenos
+async function lvCjAvailable(env, force = false) {
+  if (!env.CJ_TOKEN) return { error: "no CJ_TOKEN" };
+  const prev = await env.DB.prepare("SELECT created_at FROM extras WHERE k = 'cj:available'").first().catch(() => null);
+  if (!force && prev && Date.now() - Date.parse(prev.created_at) < 7 * 24 * 3600e3) return { cached: true };
+  const H = { authorization: "Bearer " + env.CJ_TOKEN }, tag = (x, t) => ((x.match(new RegExp(`<${t}>([\\s\\S]*?)</${t}>`)) || [])[1] || "").replace(/<!\[CDATA\[|\]\]>/g, "").trim();
+  const seen = new Map();
+  for (const kw of ["travel", "hotel", "tours", "tickets", "restaurant", "car rental", "transfer", "vacation rental"]) {
+    try { const r = await fetch(`https://advertiser-lookup.api.cj.com/v2/advertiser-lookup?requestor-cid=8094558&advertiser-ids=notjoined&keywords=${encodeURIComponent(kw)}&records-per-page=50`, { headers: H, signal: AbortSignal.timeout(20000) }); const x = await r.text();
+      for (const m of x.matchAll(/<advertiser>([\s\S]*?)<\/advertiser>/g)) { const id = tag(m[1], "advertiser-id"); if (!id || seen.has(id)) continue; const epc = parseFloat(tag(m[1], "seven-day-epc")) || parseFloat(tag(m[1], "three-month-epc")) || 0;
+        seen.set(id, { id, name: tag(m[1], "advertiser-name"), status: tag(m[1], "account-status"), cat: tag(m[1], "primary-category").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim(), epc, url: tag(m[1], "program-url") }); } } catch {}
+  }
+  const list = [...seen.values()].filter((a) => /active/i.test(a.status || "active")).sort((a, b) => b.epc - a.epc).slice(0, 80);
+  await env.DB.prepare("INSERT OR REPLACE INTO extras (k, created_at, json) VALUES ('cj:available', ?, ?)").bind(new Date().toISOString(), JSON.stringify({ list })).run();
+  return { ok: true, n: list.length };
 }
 // Siembra automática (cron cada hora): la ciudad SEO con menos datos recientes se carga de OSM (centro ±0,05°)
 async function lvAutoSeed(env, slug) {
