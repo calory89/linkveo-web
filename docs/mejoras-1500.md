@@ -1297,7 +1297,7 @@ Mismo formato: ✅ = hecho.
 1176. ✅ Alerta si la tasa de error de la API supera 2 %
 1177. Alerta si Overpass falla 6 horas seguidas
 1178. ✅ Alerta si la sincronización de CJ falla 24 h
-1179. Resumen semanal de SEO (páginas nuevas, indexadas)
+1179. ✅ Resumen semanal de SEO (páginas nuevas, indexadas)
 1180. Conectar automáticamente nuevos programas de CJ por categoría
 
 ## 40. Seguridad y legal (fase 2)
@@ -1627,7 +1627,7 @@ Mismo formato: ✅ = hecho.
 1472. Encuesta de una pregunta a viajeros
 1473. NPS de creadores
 1474. Cohortes de negocios verificados
-1475. Panel de objetivos semanales
+1475. ✅ Panel de objetivos semanales
 
 ## 57. Remate de conversión y soporte
 1476. ✅ Botón de reservar en la tarjeta del mapa con fechas guardadas

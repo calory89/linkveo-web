@@ -52,6 +52,7 @@ export default {
     if (now.getUTCHours() === 10 || now.getUTCHours() === 17) ctx.waitUntil(lvCreatorMails(env).catch(() => {}));
     if (now.getUTCDay() === 0 && now.getUTCHours() === 3) ctx.waitUntil(lvBackup(env).catch(() => {}));
     if (now.getUTCDate() === 1 && now.getUTCHours() === 9) ctx.waitUntil(lvOwnerReport(env).catch(() => {}));
+    if (now.getUTCDay() === 1 && now.getUTCHours() === 8) ctx.waitUntil(lvAdminWeekly(env).catch(() => {}));
   },
   async fetch(req, env, ctx) {
     const url = new URL(req.url);

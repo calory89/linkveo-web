@@ -850,7 +850,7 @@ async function lvApi(req, env, url, ctx) {
   }
   if (p === "/api/lv/admin/run") { // lanzar una tarea de la máquina a mano: ?task=daily|mails|backup|cleanup|seed
     const tk = url.searchParams.get("task");
-    const r = tk === "watch" ? await lvWatchdog(env) : tk === "watch" ? await lvWatchdog(env) : tk === "photos" ? await lvPhotoSeed(env) : tk === "cjprog" ? await lvCjPrograms(env, true) : tk === "owners" ? await lvOwnerReport(env) : tk === "daily" ? await lvDaily(env) : tk === "mails" ? await lvCreatorMails(env) : tk === "backup" ? await lvBackup(env) : tk === "cleanup" ? await lvCleanup(env) : tk === "seed" ? await lvAutoSeed(env, url.searchParams.get("city") || undefined) : "unknown";
+    const r = tk === "weekly" ? await lvAdminWeekly(env) : tk === "watch" ? await lvWatchdog(env) : tk === "watch" ? await lvWatchdog(env) : tk === "photos" ? await lvPhotoSeed(env) : tk === "cjprog" ? await lvCjPrograms(env, true) : tk === "owners" ? await lvOwnerReport(env) : tk === "daily" ? await lvDaily(env) : tk === "mails" ? await lvCreatorMails(env) : tk === "backup" ? await lvBackup(env) : tk === "cleanup" ? await lvCleanup(env) : tk === "seed" ? await lvAutoSeed(env, url.searchParams.get("city") || undefined) : "unknown";
     return out({ ok: true, task: tk, r: r ?? null });
   }
   if (p === "/api/lv/admin/lead" && req.method === "POST") { // estado del lead y verificar la ficha
@@ -1314,6 +1314,21 @@ async function lvPhotoSeed(env) {
   const nx = pick.length < 12 ? ci + 1 : ci;
   await env.DB.prepare("INSERT OR REPLACE INTO extras (k, created_at, json) VALUES ('photo:cursor', ?, ?)").bind(new Date().toISOString(), JSON.stringify({ c: nx, city: c[0], n: pick.length })).run();
   return { city: c[0], done: pick.length, next: nx };
+}
+// Resumen semanal para Carlos (v16.36): lunes 8 UTC, visitas, altas, vídeos, clics de reserva, comisiones de CJ y contenido nuevo
+async function lvAdminWeekly(env) {
+  const q = (sql, ...b) => env.DB.prepare(sql).bind(...b).first().catch(() => ({}));
+  const ev = (await env.DB.prepare("SELECT ev, COUNT(DISTINCT device) d FROM events WHERE day >= date('now', '-7 day') GROUP BY ev").all().catch(() => ({ results: [] }))).results || [];
+  const E2 = (k) => (ev.find((x) => x.ev === k) || {}).d || 0, sumP = (re) => ev.filter((x) => re.test(x.ev)).reduce((a, x) => a + x.d, 0);
+  const vis = await q("SELECT COUNT(DISTINCT device) n FROM events WHERE day >= date('now', '-7 day')");
+  const users = await q("SELECT COUNT(*) n, SUM(created_at >= datetime('now', '-7 day')) w FROM users");
+  const vids = await q("SELECT COUNT(*) n, SUM(created_at >= strftime('%Y-%m-%dT%H:%M:%S', 'now', '-7 day')) w FROM lv_videos WHERE status = 'live'");
+  const cj = await q("SELECT COUNT(*) n, ROUND(COALESCE(SUM(comm_usd), 0), 2) c FROM lv_cj WHERE posted_at >= date('now', '-7 day')");
+  const pics = await q("SELECT COUNT(*) n FROM lv_hotels WHERE json_extract(ex, '$.img') IS NOT NULL AND id IN (SELECT id FROM lv_hotels WHERE ex LIKE '%img%')");
+  const rows = [["Visitantes únicos", vis.n || 0], ["Abren el mapa", E2("lv_map_open")], ["Abren grabar", E2("lv_rec_open") + E2("lv_rec_picker")], ["Altas nuevas", users.w || 0], ["Usuarios en total", users.n || 0], ["Vídeos nuevos publicados", vids.w || 0], ["Vídeos publicados en total", vids.n || 0], ["Clics a reservar y socios", sumP(/book|extra_|todo_click|go_/)], ["Comisiones CJ (7 días)", `${cj.n || 0} · ${cj.c || 0} USD`], ["Fichas con foto", pics.n || 0]];
+  if (!env.PROXY_SECRET) return { rows };
+  await lvMail(env, ADMIN_MAIL, `Linkveo · tu semana (${vis.n || 0} visitantes, ${users.w || 0} altas, ${vids.w || 0} vídeos)`, `<div style="font-family:Arial,sans-serif;font-size:15px;color:#222;max-width:520px"><h2 style="margin:0 0 12px">Tu semana en Linkveo</h2><table style="border-collapse:collapse;width:100%">${rows.map(([k, v]) => `<tr><td style="padding:6px 0;border-bottom:1px solid #eee">${k}</td><td style="padding:6px 0;border-bottom:1px solid #eee;text-align:right"><b>${v}</b></td></tr>`).join("")}</table><p style="margin-top:14px"><a href="https://linkveo.com/moderar">Abrir el panel de administración</a> · <a href="https://linkveo.com/estado">Estado</a></p></div>`, true).catch(() => {});
+  return { rows, mailed: true };
 }
 // Vigilante (v16.7): cada hora mira que CJ responde, que las fotos avanzan y que no falta ningún secreto; avisa por email como mucho una vez al día por problema
 async function lvWatchdog(env) {
