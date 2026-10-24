@@ -434,7 +434,7 @@ async function lvApi(req, env, url, ctx) {
         if (ctx) ctx.waitUntil(Promise.all([light, ph]));
       }
     }
-    const rows = (await env.DB.prepare(`SELECT h.id, h.name, h.lat, h.lng, h.kind, h.cat, h.stars, h.city, COALESCE(h.views, 0) hv, (COALESCE(h.web, '') != '') w, json_extract(h.ex, '$.h') oh, (SELECT COUNT(*) FROM lv_videos v WHERE v.hotel_id = h.id AND v.status = 'live') nv
+    const rows = (await env.DB.prepare(`SELECT h.id, h.name, h.lat, h.lng, h.kind, h.cat, h.stars, h.city, COALESCE(h.views, 0) hv, (COALESCE(h.web, '') != '') w, json_extract(h.ex, '$.h') oh, json_extract(h.ex, '$.nr') nr, (SELECT COUNT(*) FROM lv_videos v WHERE v.hotel_id = h.id AND v.status = 'live') nv
       FROM lv_hotels h WHERE h.lat BETWEEN ? AND ? AND h.lng BETWEEN ? AND ? LIMIT 4000`).bind(s, n, w, e).all()).results || [];
     return out({ hotels: rows, ...(partial ? { partial: true } : {}) });
   }
@@ -543,7 +543,7 @@ async function lvApi(req, env, url, ctx) {
     const near = ((await env.DB.prepare(`SELECT h.id, h.name, h.cat, h.lat, h.lng, (SELECT COUNT(*) FROM lv_videos v WHERE v.hotel_id = h.id AND v.status = 'live') nv FROM lv_hotels h WHERE h.id != ? AND h.lat BETWEEN ? AND ? AND h.lng BETWEEN ? AND ? LIMIT 300`).bind(h.id, h.lat - dd, h.lat + dd, h.lng - dd, h.lng + dd).all()).results || [])
       .map((r) => ({ ...r, d: Math.round(haversine(h.lat, h.lng, r.lat, r.lng)) })).sort((a, b) => a.d - b.d).slice(0, 8);
     return out({ hotel: { id: h.id, name: h.name, lat: h.lat, lng: h.lng, kind: h.kind, stars: h.stars, city: h.city, country: h.country, web: h.web, maps: mapsUrl(h), cat: h.cat || "hotel", hot: (h.views || 0) >= HOT, book: AFF[h.cat || "hotel"] ? "/goh/" + h.id : null, aff: AFF[h.cat || "hotel"] ? AFF[h.cat || "hotel"].name : null, exact: (h.cat || "hotel") === "hotel",
-      hours: ex.h || null, phone: ex.p || null, cuisine: ex.c || null, addr: ex.a || null, desc: ex.d || null, img: ex.img || ex.i || null, free: !!ex.f,
+      hours: ex.h || null, phone: ex.p || null, cuisine: ex.c || null, addr: ex.a || null, desc: ex.d || null, img: ex.img || ex.i || null, free: !!ex.f, norec: !!ex.nr,
       svc: { wifi: ex.wf, parking: ex.pk, pets: ex.dg, wheel: ex.wc, rooms: ex.rm, beds: ex.bd, pool: ex.sp, ac: ex.ac, breakfast: ex.bf, ci: ex.ci, co: ex.co },
       wa: ex.wa || null, email: ex.em || null, menu: ex.mn || null, views: (h.views || 0) + 1, claimed: !!ex.cl,
       firstBy: vids.length ? (() => { const f = vids.reduce((a, b) => (a.created_at < b.created_at ? a : b)); return { handle: f.handle, at: f.created_at }; })() : null,
@@ -740,6 +740,7 @@ async function lvApi(req, env, url, ctx) {
     if (b.web != null) await env.DB.prepare("UPDATE lv_hotels SET web = ? WHERE id = ?").bind(/^https:\/\//.test(b.web) ? cl(b.web, 200) : "", b.id).run();
     for (const [k, f] of [["h", "hours"], ["p", "phone"], ["a", "addr"]]) if (b[f] != null) await env.DB.prepare(`UPDATE lv_hotels SET ex = ${b[f] ? `json_set(COALESCE(ex, '{}'), '$.${k}', ?)` : `json_remove(COALESCE(ex, '{}'), '$.${k}')`} WHERE id = ?`).bind(...(b[f] ? [cl(b[f], 120), b.id] : [b.id])).run();
     if (b.closed) await env.DB.prepare("UPDATE lv_hotels SET cat = 'closed' WHERE id = ?").bind(b.id).run();
+    if (b.norec != null) await env.DB.prepare(`UPDATE lv_hotels SET ex = ${b.norec ? "json_set(COALESCE(ex, '{}'), '$.nr', 1)" : "json_remove(COALESCE(ex, '{}'), '$.nr')"} WHERE id = ?`).bind(b.id).run();
     await env.DB.prepare("DELETE FROM extras WHERE k LIKE ?").bind("fx:" + b.id + ":%").run();
     return out({ ok: true });
   }
@@ -815,6 +816,7 @@ async function lvApi(req, env, url, ctx) {
     const q = url.searchParams;
     const hid = q.get("hotel") || "";
     if (!/^[nwr]\d{1,14}$/.test(hid)) return out({ error: "hotel" }, 400);
+    { const nr = await env.DB.prepare("SELECT json_extract(ex, '$.nr') nr FROM lv_hotels WHERE id = ?").bind(hid).first(); if (nr && nr.nr) return out({ error: "no_filming" }, 403); }
     const h = await hotelById(env, hid);
     if (!h) return out({ error: "hotel" }, 404);
     const lat = Number(q.get("lat")), lng = Number(q.get("lng")), acc = Math.max(0, Number(q.get("acc")) || 0);
