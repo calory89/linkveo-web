@@ -26,4 +26,6 @@ database_id = "0cf4008e-fa45-4ef8-88ce-ef390af7045f"
 binding = "VIDEOS"
 bucket_name = "linkveo-videos"
 
-# Crons (lunes 7:17 email semanal; cada hora CJ): se gestionan en el panel. Sin [triggers] aquí, wrangler no los toca.
+# Crons: lunes 7:17 UTC email semanal; cada hora (min 7) comisiones de CJ y siembra automática de ciudades
+[triggers]
+crons = ["17 7 * * 1", "7 * * * *"]

@@ -43,6 +43,7 @@ export default {
     // lunes 7:17 UTC: email semanal; cada hora: comisiones de CJ
     if (event.cron === "17 7 * * 1") ctx.waitUntil(lvWeekly(env));
     ctx.waitUntil(lvCjSync(env, 3).catch(() => {}));
+    ctx.waitUntil(lvAutoSeed(env).catch(() => {}));
   },
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
@@ -1248,9 +1249,9 @@ async function sitemap(env) {
   const rows = (await env.DB.prepare("SELECT lang, slug, created_at, source_url FROM summaries WHERE slug IS NOT NULL ORDER BY created_at DESC LIMIT 20000").all()).results || [];
   const bySrc = {}; rows.forEach((r) => { (bySrc[r.source_url] = bySrc[r.source_url] || []).push(r); });
   const alt = (r) => (bySrc[r.source_url] || []).map((x) => `<xhtml:link rel="alternate" hreflang="${x.lang}" href="https://linkveo.com${artUrl(x.lang, x.slug)}"/>`).join("");
-  const lvh = (await env.DB.prepare("SELECT DISTINCT hotel_id FROM lv_videos WHERE status = 'live' LIMIT 20000").all().catch(() => ({ results: [] }))).results || [];
-  const urls = ['<url><loc>https://linkveo.com/</loc><changefreq>daily</changefreq></url>', '<url><loc>https://linkveo.com/mapa</loc><changefreq>daily</changefreq></url>', '<url><loc>https://linkveo.com/viajeros</loc><changefreq>daily</changefreq></url>', '<url><loc>https://linkveo.com/creadores</loc><changefreq>daily</changefreq></url>', '<url><loc>https://linkveo.com/negocios</loc></url>', '<url><loc>https://linkveo.com/youtube</loc><changefreq>daily</changefreq></url>', '<url><loc>https://linkveo.com/explorar</loc><changefreq>daily</changefreq></url>']
-    .concat(lvh.map((r) => `<url><loc>https://linkveo.com/hotel/${r.hotel_id}</loc><changefreq>weekly</changefreq></url>`)).concat(typeof lvSeoUrls === 'function' ? lvSeoUrls() : [])
+  const lvh = (await env.DB.prepare("SELECT DISTINCT hotel_id FROM lv_videos WHERE status = 'live' UNION SELECT id FROM lv_hotels WHERE COALESCE(views, 0) >= 3 OR (cat = 'hotel' AND ex LIKE '%\"w\"%') LIMIT 30000").all().catch(() => ({ results: [] }))).results || [];
+  const urls = ['<url><loc>https://linkveo.com/</loc><changefreq>daily</changefreq></url>', '<url><loc>https://linkveo.com/mapa</loc><changefreq>daily</changefreq></url>', '<url><loc>https://linkveo.com/viajeros</loc><changefreq>daily</changefreq></url>', '<url><loc>https://linkveo.com/creadores</loc><changefreq>daily</changefreq></url>', '<url><loc>https://linkveo.com/negocios</loc></url>', '<url><loc>https://linkveo.com/como-ganamos</loc></url>', '<url><loc>https://linkveo.com/youtube</loc><changefreq>daily</changefreq></url>', '<url><loc>https://linkveo.com/explorar</loc><changefreq>daily</changefreq></url>']
+    .concat(lvh.map((r) => `<url><loc>https://linkveo.com/hotel/${r.hotel_id || r.id}</loc><changefreq>weekly</changefreq></url>`)).concat(typeof lvSeoUrls === 'function' ? lvSeoUrls() : [])
     .concat(["es", "en"].map((l) => `<url><loc>https://linkveo.com${indexUrl(l)}</loc><changefreq>daily</changefreq></url>`))
     .concat(["es", "en"].flatMap((l) => [null, "biz", "grow"].map((c) => `<url><loc>https://linkveo.com${rankUrl(l, c)}</loc><changefreq>daily</changefreq><xhtml:link rel="alternate" hreflang="es" href="https://linkveo.com${rankUrl("es", c)}"/><xhtml:link rel="alternate" hreflang="en" href="https://linkveo.com${rankUrl("en", c)}"/></url>`)))
     .concat(["es", "en"].flatMap((l) => TOPIC_KEYS.map((k) => `<url><loc>https://linkveo.com${topicUrl(l, k)}</loc><changefreq>weekly</changefreq></url>`)))

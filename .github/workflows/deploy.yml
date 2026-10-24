@@ -1,0 +1,34 @@
+# Publica linkveo.com en Cloudflare en cada push a main.
+# Requiere el secreto del repo CLOUDFLARE_API_TOKEN (permiso "Workers Scripts: Edit" en la cuenta Equinox).
+# Sin el secreto, el job compila, comprueba y se salta el despliegue sin fallar.
+name: deploy
+on:
+  push:
+    branches: [main]
+    paths: ["src/**", "scripts/**", "assets/**", "wrangler.toml", ".github/workflows/deploy.yml"]
+  workflow_dispatch:
+concurrency: { group: deploy, cancel-in-progress: false }
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Compilar
+        run: node scripts/build.mjs && node --check dist/worker.js
+      - name: Desplegar en Cloudflare
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: d275d2609c10aa655477fd7a47e9b443
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then echo "::warning::Falta el secreto CLOUDFLARE_API_TOKEN: no se despliega"; exit 0; fi
+          npx --yes wrangler@4 deploy
+      - name: Comprobar en vivo
+        if: ${{ env.CF != '' }}
+        env: { CF: "${{ secrets.CLOUDFLARE_API_TOKEN }}" }
+        run: |
+          sleep 15
+          for u in / /mapa /hotel/n1 /sitemap.xml; do echo "$u $(curl -s -o /dev/null -w '%{http_code}' https://linkveo.com$u)"; done
+          curl -sf https://linkveo.com/ | grep -q linkveo
