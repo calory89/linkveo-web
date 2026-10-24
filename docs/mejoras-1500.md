@@ -1144,8 +1144,8 @@ Mismo formato: ✅ = hecho.
 1035. Modo oscuro revisado en todas las páginas nuevas
 1036. Contraste AA de chips grises en modo oscuro
 1037. Tamaño mínimo de texto 13 px en todo
-1038. Pie de página más compacto en móvil (acordeón)
-1039. Navegación superior con indicador de página activa
+1038. ✅ Pie de página más compacto en móvil (acordeón)
+1039. ✅ Navegación superior con indicador de página activa
 1040. Favicon adaptado al modo oscuro
 1041. Imagen OG por ciudad con su nombre (pre-generadas)
 1042. Imagen OG por cadena hotelera
