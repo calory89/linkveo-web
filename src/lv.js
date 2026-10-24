@@ -401,7 +401,8 @@ async function lvApi(req, env, url, ctx) {
   if (p === "/api/lv/stats") {
     const r = await env.DB.prepare("SELECT COUNT(*) videos, COUNT(DISTINCT user_id) creators, COUNT(DISTINCT hotel_id) hotels FROM lv_videos WHERE status = 'live'").first();
     const c = await env.DB.prepare("SELECT COUNT(DISTINCT h.city) n FROM lv_videos v JOIN lv_hotels h ON h.id = v.hotel_id WHERE v.status = 'live' AND h.city != ''").first();
-    return out({ ...r, cities: c.n }, 200, { "cache-control": "public, max-age=60" });
+    const vb = await env.DB.prepare("SELECT COUNT(*) n FROM lv_hotels WHERE json_extract(ex, '$.cl') = 1").first().catch(() => ({ n: 0 }));
+    return out({ ...r, cities: c.n, verified: vb ? vb.n : 0 }, 200, { "cache-control": "public, max-age=60" });
   }
 
   if (p === "/api/lv/hotels") {
