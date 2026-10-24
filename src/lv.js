@@ -284,8 +284,8 @@ async function ensureWiki(env, h) {
     const norm = (x) => String(x || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9 ]+/g, " ").replace(/\b(the|el|la|los|las|le|les|il|hotel|hostal|hostel|museo|museum|musee|restaurante|restaurant|de|del|of|y|and)\b/g, " ").replace(/\s+/g, " ").trim();
     const nn = norm(h.name), nt = nn.split(" ").filter((w) => w.length >= 2);
     const BAD = /\b(calle|street|st|avenue|avenida|av|road|carrer|rua|rue|via|plaza|square|station|estacion|railway|metro|subway|airport|aeropuerto|district|barrio|neighbourhood|neighborhood|line|linea|bridge|puente|park|parque|river|rio|church|iglesia|list|lista)\b/;
-    const ok = (title) => { const tt = norm(title); if (!nn || !tt) return false; const bm = tt.match(BAD); if (bm && !nn.split(" ").includes(bm[1])) return false; if (nn.length >= 5 && (tt.includes(nn) || nn.includes(tt))) return true; const ts = new Set(tt.split(" ")); const hit = nt.filter((w) => ts.has(w)).length; return nt.length > 0 && hit === nt.length && nt.some((w) => w.length >= 4); };
-    for (const l of (/^(es|mx|ar|co|cl|pe|uy|ec|ve|bo|py|cr|pa|do|gt|hn|sv|ni|cu|pr)$/.test(h.country || "") || /[áéíóúñ]/i.test(h.city || "") ? ["es", "en"] : ["en", "es"])) {
+    const ok = (title) => { const tt = norm(title); if (!nn || !tt) return false; const bm = tt.match(BAD); if (bm && !nn.split(" ").includes(bm[1])) return false; if (nn.length >= 5 && (tt.includes(nn) || (nn.includes(tt) && tt.length >= nn.length * 0.5))) return true; const ts = new Set(tt.split(" ")); const hit = nt.filter((w) => ts.has(w)).length; return nt.length > 0 && hit === nt.length && nt.some((w) => w.length >= 4); };
+    for (const l of (/^(es|mx|ar|co|cl|pe|uy|ec|ve|bo|py|cr|pa|do|gt|hn|sv|ni|cu|pr)$/.test(h.country || "") || /[áéíóúñ]/i.test(h.city || "") || (h.lat > 35.9 && h.lat < 43.9 && h.lng > -9.6 && h.lng < 4.4) || (h.lat > 27.5 && h.lat < 29.5 && h.lng > -18.3 && h.lng < -13.3) || (h.lat < 32.7 && h.lng < -34 && h.lng > -118 && !(h.lat > 10 && h.lng > -90 && h.lng < -59 && h.lat < 27) ) ? ["es", "en"] : ["en", "es"])) {
       try {
         const r = await fetch(`https://${l}.wikipedia.org/w/api.php?action=query&list=geosearch&gscoord=${h.lat}%7C${h.lng}&gsradius=250&gslimit=25&format=json`, { headers: { "user-agent": UA }, signal: AbortSignal.timeout(3000) });
         const g = r.ok ? ((await r.json()).query || {}).geosearch || [] : [];
@@ -301,7 +301,9 @@ async function ensureWiki(env, h) {
     const res = await fetch(`https://${l}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(r.join(":").replace(/ /g, "_"))}`, { headers: { "user-agent": UA }, signal: AbortSignal.timeout(3500) });
     const j = res.ok ? await res.json() : {};
     ex.d = String(j.extract || "").slice(0, 420);
-    const im = (j.thumbnail && j.thumbnail.source) || (j.originalimage && j.originalimage.source) || "";
+    let im = (j.thumbnail && j.thumbnail.source) || (j.originalimage && j.originalimage.source) || "";
+    if (j.thumbnail && j.originalimage && (j.originalimage.width || 0) >= 800) im = im.replace(/\/\d+px-/, "/800px-"); // 800 px: nítida en móviles retina
+    im = im.replace(/\?utm_[^#]*$/, "");
     if (im && !/logo|\.svg|coat_of_arms|escudo|flag|map[_.]|location/i.test(im)) ex.img = im;
   } catch { ex.d = ""; }
   h.ex = JSON.stringify(ex);
@@ -463,13 +465,13 @@ async function lvApi(req, env, url, ctx) {
     const c = SEO_CITIES.find((x) => x[0] === url.searchParams.get("city")), cat = flt ? "hotel" : SEO_CATS[fk];
     if (!c || !cat) return out({ error: "not_found" }, 404);
     if (flt) { const d = 0.08, es = url.searchParams.get("lang") !== "en";
-      const rows = (await env.DB.prepare(`SELECT h.id, h.name, h.lat, h.lng, h.kind, h.cat, h.stars, h.city, COALESCE(h.views, 0) hv, (SELECT COUNT(*) FROM lv_videos v WHERE v.hotel_id = h.id AND v.status = 'live') nv,
+      const rows = (await env.DB.prepare(`SELECT h.id, h.name, h.lat, h.lng, h.kind, h.cat, h.stars, h.city, COALESCE(h.views, 0) hv, json_extract(h.ex, '$.img') img, (SELECT COUNT(*) FROM lv_videos v WHERE v.hotel_id = h.id AND v.status = 'live') nv,
         (SELECT thumb_key FROM lv_videos v WHERE v.hotel_id = h.id AND v.status = 'live' AND thumb_key IS NOT NULL ORDER BY views DESC LIMIT 1) t
         FROM lv_hotels h WHERE h.cat = 'hotel' AND ${flt.w} AND h.lat BETWEEN ? AND ? AND h.lng BETWEEN ? AND ? ORDER BY nv DESC, hv DESC, (h.stars IS NULL), h.stars DESC LIMIT 60`).bind(c[2] - d, c[2] + d, c[3] - d, c[3] + d).all()).results || [];
       const it = await env.DB.prepare("SELECT json FROM extras WHERE k = ?").bind(`ct:${c[0]}:${fk}:${es ? "es" : "en"}`).first();
       return out({ intro: it ? JSON.parse(it.json).t : null, city: { slug: c[0], name: c[1], lat: c[2], lng: c[3] }, cat: "hotel", filter: fk, title: es ? `${flt.es[0]} en ${c[1]} en vídeo` : `${c[1]} ${flt.en[0].toLowerCase()} on video`, places: rows.map((r) => ({ ...r, thumb: r.t ? "/media/" + r.t : null, t: undefined })) }, 200, { "cache-control": "public, max-age=600" }); }
     const d = 0.06;
-    const rows = (await env.DB.prepare(`SELECT h.id, h.name, h.lat, h.lng, h.kind, h.cat, h.stars, h.city, COALESCE(h.views, 0) hv, (SELECT COUNT(*) FROM lv_videos v WHERE v.hotel_id = h.id AND v.status = 'live') nv,
+    const rows = (await env.DB.prepare(`SELECT h.id, h.name, h.lat, h.lng, h.kind, h.cat, h.stars, h.city, COALESCE(h.views, 0) hv, json_extract(h.ex, '$.img') img, (SELECT COUNT(*) FROM lv_videos v WHERE v.hotel_id = h.id AND v.status = 'live') nv,
       (SELECT thumb_key FROM lv_videos v WHERE v.hotel_id = h.id AND v.status = 'live' AND thumb_key IS NOT NULL ORDER BY views DESC LIMIT 1) t
       FROM lv_hotels h WHERE h.cat = ? AND h.lat BETWEEN ? AND ? AND h.lng BETWEEN ? AND ? ORDER BY nv DESC, hv DESC, (h.stars IS NULL), h.stars DESC LIMIT 60`).bind(cat, c[2] - d, c[2] + d, c[3] - d, c[3] + d).all()).results || [];
     if (!rows.length && ctx) ctx.waitUntil(lvAutoSeed(env, c[0]).catch(() => {}));
@@ -481,7 +483,7 @@ async function lvApi(req, env, url, ctx) {
   if (p === "/api/lv/places") {
     const ids = [...new Set(String(url.searchParams.get("ids") || "").split(",").filter((x) => /^[nwr]\d{1,14}$/.test(x)))].slice(0, 12);
     if (!ids.length) return out({ places: [] });
-    const rows = (await env.DB.prepare(`SELECT h.id, h.name, h.lat, h.lng, h.kind, h.cat, h.stars, h.city, h.country, h.ex, COALESCE(h.views, 0) hv, (SELECT COUNT(*) FROM lv_videos v WHERE v.hotel_id = h.id AND v.status = 'live') nv,
+    const rows = (await env.DB.prepare(`SELECT h.id, h.name, h.lat, h.lng, h.kind, h.cat, h.stars, h.city, h.country, h.ex, COALESCE(h.views, 0) hv, json_extract(h.ex, '$.img') img, (SELECT COUNT(*) FROM lv_videos v WHERE v.hotel_id = h.id AND v.status = 'live') nv,
       (SELECT v.id || '|' || v.r2_key || '|' || COALESCE(v.thumb_key, '') FROM lv_videos v WHERE v.hotel_id = h.id AND v.status = 'live' ORDER BY (v.bookings * 50 + v.clicks * 3 + v.views / 20) DESC LIMIT 1) bv,
       (SELECT COALESCE(SUM(v.bookings), 0) FROM lv_videos v WHERE v.hotel_id = h.id AND v.status = 'live') bk
       FROM lv_hotels h WHERE h.id IN (${ids.map(() => "?").join(",")})`).bind(...ids).all()).results || [];
@@ -1192,14 +1194,16 @@ const lvSeoUrls = () => lvSeoEs().concat(lvSeoEs().map((u) => u.replace("https:/
 const lvSeoEs = () => ["<url><loc>https://linkveo.com/sitios</loc><changefreq>weekly</changefreq></url>", "<url><loc>https://linkveo.com/cadenas</loc><changefreq>weekly</changefreq></url>"].concat(Object.keys(CHAINS).map((k) => `<url><loc>https://linkveo.com/cadena/${k}</loc><changefreq>weekly</changefreq></url>`), ["<url><loc>https://linkveo.com/cerca</loc></url>", "<url><loc>https://linkveo.com/prensa</loc></url>"], Object.keys(NEAR_POI).map((k) => `<url><loc>https://linkveo.com/cerca/${k}</loc><changefreq>weekly</changefreq></url>`)).concat(SEO_CITIES.map((c) => `<url><loc>https://linkveo.com/sitios/${c[0]}</loc><changefreq>weekly</changefreq></url>`), SEO_CITIES.flatMap((c) => Object.keys(SEO_FILT).map((k) => `<url><loc>https://linkveo.com/sitios/${c[0]}/${k}</loc><changefreq>weekly</changefreq></url>`))).concat(SEO_CITIES.flatMap((c) => Object.keys(SEO_CATS).map((k) => `<url><loc>https://linkveo.com/sitios/${c[0]}/${k}</loc><changefreq>weekly</changefreq></url>`)));
 // Fotos y resumen de Wikipedia para fichas sin vídeo (v16.2): cada hora recorre 500 sitios más (cursor en extras) y enriquece hasta 12 hoteles 4★+, museos y monumentos
 async function lvPhotoSeed(env) {
+  // ciudad a ciudad (las de las páginas SEO primero): hoteles 4★+, museos y monumentos sin foto, 12 por hora
   const cur = await env.DB.prepare("SELECT json FROM extras WHERE k = 'photo:cursor'").first().catch(() => null);
-  let last = 0; try { last = cur ? JSON.parse(cur.json).r || 0 : 0; } catch {}
-  const rows = (await env.DB.prepare("SELECT rowid r, * FROM lv_hotels WHERE rowid > ? ORDER BY rowid LIMIT 500").bind(last).all()).results || [];
-  const pick = rows.filter((h) => { if (h.cat === "closed") return false; const ex = exOf(h); if (ex.img || ex.i || ex.pt !== undefined || (ex.w && ex.d !== undefined)) return false; return (h.cat === "hotel" && (h.stars || 0) >= 4) || h.cat === "museum" || h.cat === "sight" || !!ex.w; }).slice(0, 12);
+  let ci = 0; try { ci = cur ? JSON.parse(cur.json).c || 0 : 0; } catch {}
+  ci = ci % SEO_CITIES.length;
+  const c = SEO_CITIES[ci], d = 0.06;
+  const pick = (await env.DB.prepare("SELECT * FROM lv_hotels WHERE lat BETWEEN ? AND ? AND lng BETWEEN ? AND ? AND ((cat = 'hotel' AND stars >= 4) OR cat IN ('museum', 'sight')) AND (ex IS NULL OR (json_extract(ex, '$.pt') IS NULL AND json_extract(ex, '$.img') IS NULL AND json_extract(ex, '$.i') IS NULL AND json_extract(ex, '$.d') IS NULL)) ORDER BY COALESCE(views, 0) DESC, (cat = 'hotel'), stars DESC LIMIT 12").bind(c[2] - d, c[2] + d, c[3] - d, c[3] + d).all()).results || [];
   for (const h of pick) await ensureWiki(env, h).catch(() => {});
-  const nx = rows.length < 500 ? 0 : rows[rows.length - 1].r;
-  await env.DB.prepare("INSERT OR REPLACE INTO extras (k, created_at, json) VALUES ('photo:cursor', ?, ?)").bind(new Date().toISOString(), JSON.stringify({ r: nx, n: pick.length })).run();
-  return { done: pick.length, next: nx };
+  const nx = pick.length < 12 ? ci + 1 : ci;
+  await env.DB.prepare("INSERT OR REPLACE INTO extras (k, created_at, json) VALUES ('photo:cursor', ?, ?)").bind(new Date().toISOString(), JSON.stringify({ c: nx, city: c[0], n: pick.length })).run();
+  return { city: c[0], done: pick.length, next: nx };
 }
 // Feed RSS de vídeos nuevos (v16.1): /feed.xml (es) y /en/feed.xml
 async function lvFeed(env, en) {
