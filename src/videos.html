@@ -671,6 +671,7 @@ Object.assign(T.es, {
   wSlides:[['🗺️', 'Un mapa con miles de sitios', 'Hoteles, restaurantes, museos y planes. Los rosas aún no tienen vídeo: son misiones.'], ['🎥', 'Grábalo por dentro', 'Ve al sitio y graba hasta 60 s en vertical. El GPS confirma que estás allí (menos de 150 m).'], ['💸', 'Gana con cada reserva', 'Cuando alguien reserva desde tu vídeo te llevas el 2 %. Sin seguidores, sin contratos.']],
   wSkip:'Saltar', wNext:'Siguiente', wLater:'Ahora no', wLocB:'📍 Ver misiones cerca', wLocP:'Usamos tu ubicación solo en este móvil para enseñarte misiones a menos de 5 minutos andando. Puedes cambiarlo cuando quieras.',
   fmH:(m) => `Tu primera misión está a ${m} min`, fmSee:'Ver ficha', fmRec:'Grabar ya', fmGo:'Cómo llegar', refBy:(h) => `Te invita @${h}: empezáis los dos con ventaja`,
+  npH:'Aeropuertos y estaciones', npP:'Hoteles a pocos minutos para vuelos de madrugada, escalas o trenes temprano.', npOne:(n) => `Hoteles cerca ${/^Estación/.test(n) ? 'de la' : 'del'} ${n.replace(/^(Aeropuerto|Estación)/, (m) => m.toLowerCase())}`, npLead:(n) => `${n} hoteles a menos de 5 km, del más cercano al más lejano. Elige fechas y mira la habitación antes de reservar.`,
   chainsH:'Cadenas hoteleras', chainsP:'Elige una cadena y mira sus hoteles por dentro, ciudad por ciudad.', seeHotels:'Ver hoteles', chainH:(c) => `Hoteles ${c} en vídeo`, chainP:(n, v) => `${n} hoteles en Linkveo, ${v} ya con vídeo real. Los demás son misiones: grábalos y gana.`,
   allCities:'Todas las ciudades', latestEy:'Recién grabados', latestH:'Lo último en vídeo', stV:(n) => n === 1 ? 'vídeo' : 'vídeos', stC:(n) => n === 1 ? 'ciudad' : 'ciudades', stCr:(n) => n === 1 ? 'creador' : 'creadores',
   gdprExp:'Descargar mis datos', gdprDel:'Borrar mi cuenta', gdprDelQ:'¿Seguro? Borraremos tu cuenta y tus vídeos en un plazo máximo de 30 días.', gdprDelOk:'Petición recibida: te escribimos por email',
@@ -706,6 +707,7 @@ Object.assign(T.en, {
   wSlides:[['🗺️', 'A map with thousands of places', 'Hotels, restaurants, museums and things to do. Pink ones have no video yet: they are missions.'], ['🎥', 'Film it inside', 'Go there and film up to 60 s vertically. GPS confirms you are on site (under 150 m).'], ['💸', 'Earn on every booking', 'When someone books from your video you get 2%. No followers, no contracts.']],
   wSkip:'Skip', wNext:'Next', wLater:'Not now', wLocB:'📍 Show missions near me', wLocP:'We use your location only on this phone to show missions under 5 minutes away on foot. You can change it any time.',
   fmH:(m) => `Your first mission is ${m} min away`, fmSee:'See place', fmRec:'Film now', fmGo:'Directions', refBy:(h) => `@${h} invited you: you both get a head start`,
+  npH:'Airports and stations', npP:'Hotels minutes away for early flights, layovers or early trains.', npOne:(n) => `Hotels near ${n}`, npLead:(n) => `${n} hotels within 5 km, nearest first. Pick dates and see the room before booking.`,
   chainsH:'Hotel chains', chainsP:'Pick a chain and see its hotels inside, city by city.', seeHotels:'See hotels', chainH:(c) => `${c} hotels on video`, chainP:(n, v) => `${n} hotels on Linkveo, ${v} already with a real video. The rest are missions: film them and earn.`,
   allCities:'All cities', latestEy:'Just filmed', latestH:'Latest videos', stV:(n) => n === 1 ? 'video' : 'videos', stC:(n) => n === 1 ? 'city' : 'cities', stCr:(n) => n === 1 ? 'creator' : 'creators',
   gdprExp:'Download my data', gdprDel:'Delete my account', gdprDelQ:'Are you sure? We will delete your account and videos within 30 days.', gdprDelOk:'Request received: we will email you',
@@ -1046,7 +1048,7 @@ function setView(html, tab){
   V.innerHTML = html; window.scrollTo(0, 0);
   $$('[data-tab]').forEach((a) => a.classList.toggle('on', a.dataset.tab === tab));
 }
-const footer = () => `<footer><div class="wrap" style="display:block;margin-bottom:14px"><b style="color:var(--ink)">${t('explore')}</b><div style="display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px">${SEO_TOP.map((x) => `<a href="/sitios/${x[0]}/hoteles" data-nav>${t('cats').hotel[1]} · ${esc(x[1])}</a><a href="/sitios/${x[0]}/restaurantes" data-nav>${t('cats').food[1]} · ${esc(x[1])}</a>`).join('')}</div></div><div class="wrap"><span>© ${new Date().getFullYear()} Linkveo · ${t('fAff')}</span><span style="display:flex;flex-wrap:wrap;gap:14px"><a href="/sitios" data-nav>${t('citiesH')}</a><a href="/cadenas" data-nav>${t('chainsH')}</a><a href="/viajeros" data-nav>${t('fTravel')}</a><a href="/negocios" data-nav>${t('fBiz')}</a><a href="/youtube">${t('fYt')}</a><a href="/condiciones" data-nav>${t('fTerms')}</a><a href="/privacidad" data-nav>${lang === 'es' ? 'Privacidad' : 'Privacy'}</a><a href="/cookies" data-nav>Cookies</a><a href="/como-ganamos" data-nav>${lang === 'es' ? 'Cómo ganamos dinero' : 'How we make money'}</a><a href="mailto:hola@linkveo.com">hola@linkveo.com</a><button type="button" class="thb" onclick="cycleTheme(this)">${themeLbl()}</button></span></div></footer>`;
+const footer = () => `<footer><div class="wrap" style="display:block;margin-bottom:14px"><b style="color:var(--ink)">${t('explore')}</b><div style="display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px">${SEO_TOP.map((x) => `<a href="/sitios/${x[0]}/hoteles" data-nav>${t('cats').hotel[1]} · ${esc(x[1])}</a><a href="/sitios/${x[0]}/restaurantes" data-nav>${t('cats').food[1]} · ${esc(x[1])}</a>`).join('')}</div></div><div class="wrap"><span>© ${new Date().getFullYear()} Linkveo · ${t('fAff')}</span><span style="display:flex;flex-wrap:wrap;gap:14px"><a href="/sitios" data-nav>${t('citiesH')}</a><a href="/cadenas" data-nav>${t('chainsH')}</a><a href="/cerca" data-nav>${t('npH')}</a><a href="/viajeros" data-nav>${t('fTravel')}</a><a href="/negocios" data-nav>${t('fBiz')}</a><a href="/youtube">${t('fYt')}</a><a href="/condiciones" data-nav>${t('fTerms')}</a><a href="/privacidad" data-nav>${lang === 'es' ? 'Privacidad' : 'Privacy'}</a><a href="/cookies" data-nav>Cookies</a><a href="/como-ganamos" data-nav>${lang === 'es' ? 'Cómo ganamos dinero' : 'How we make money'}</a><a href="mailto:hola@linkveo.com">hola@linkveo.com</a><button type="button" class="thb" onclick="cycleTheme(this)">${themeLbl()}</button></span></div></footer>`;
 const themeLbl = () => ({auto: '🌓 ' + t('thAuto'), light: '☀️ ' + t('thLight'), dark: '🌙 ' + t('thDark')})[store.get('lv_theme', 'auto')] || '🌓';
 function cycleTheme(b){ const cur = store.get('lv_theme', 'auto'), nx = cur === 'auto' ? 'dark' : cur === 'dark' ? 'light' : 'auto'; store.set('lv_theme', nx); applyTheme(nx); if (b) b.textContent = themeLbl(); ev('theme_' + nx); }
 window.cycleTheme = cycleTheme;
@@ -2171,6 +2173,21 @@ async function renderMod(){
   rows.forEach((r, i) => r.addEventListener('focus', () => { ri = i; }));
 }
 
+// ---------- hoteles cerca de aeropuertos y estaciones ----------
+async function renderNearPoi(slug){
+  setView(`<div class="wrap page"><div class="sk" style="height:120px"></div></div>`, '');
+  const j = await api('/api/lv/near/' + encodeURIComponent(slug || 'aeropuerto-malaga'));
+  const nm = (x) => lang === 'es' ? x.es : x.en;
+  if (!slug) { document.title = t('npH') + ' · Linkveo'; V.innerHTML = `<div class="wrap page"><div class="phead"><div><h1>${t('npH')}</h1><p class="lead" style="margin-top:8px">${t('npP')}</p></div></div><div class="cgrid">${(j.all || []).map((c) => `<a class="card cc" href="/cerca/${esc(c.slug)}" data-nav><b>${c.slug.startsWith('aeropuerto') ? '✈️' : '🚆'} ${esc(nm(c))}</b><span class="muted">${t('seeHotels')}</span></a>`).join('')}</div></div>${footer()}`; return; }
+  if (!j.poi) { renderNotFound(); return; }
+  const ps = j.places || [], name = nm(j.poi); document.title = t('npOne')(name) + ' · Linkveo';
+  V.innerHTML = `<div class="wrap page"><nav class="bc" aria-label="breadcrumb"><a href="/" data-nav>${t('homeBc')}</a><span aria-hidden="true">›</span><a href="/cerca" data-nav>${t('npH')}</a><span aria-hidden="true">›</span><span aria-current="page">${esc(name)}</span></nav>
+    <div class="phead"><div><div class="eyebrow">${j.poi.kind === 'air' ? '✈️' : '🚆'} ${esc(name)}</div><h1>${esc(t('npOne')(name))}</h1><p class="lead" style="margin-top:8px">${t('npLead')(nf(ps.length))}</p></div><a class="btn acc" href="/mapa?lat=${j.poi.lat}&lng=${j.poi.lng}&z=14&cat=hotel" data-nav>🗺️ ${t('expMap')}</a></div>
+    ${tripBox()}
+    ${ps.length ? `<div class="pgrid">${ps.map((h) => placeCard({...h, city: dist(h.d)})).join('')}</div>` : `<div class="card empty"><div class="e">🏨</div><p class="muted">${t('soon')}</p></div>`}<p class="fine">${t('fAff')} · © OpenStreetMap</p></div>${footer()}`;
+  bindCmp(V); bindTripBox(() => renderNearPoi(slug));
+}
+
 // ---------- cadenas hoteleras (/cadenas, /cadena/nh) ----------
 async function renderChain(slug){
   setView(`<div class="wrap page"><div class="sk" style="height:120px"></div></div>`, '');
@@ -2259,6 +2276,8 @@ async function route(){ setTimeout(cmpPill, 0);
   if ((m = p.match(/^\/v\/([A-Za-z0-9]{8,14})$/))) return renderVideo(m[1]);
   if (p === '/sitios') return renderCities();
   if (p === '/cadenas') return renderChain(null);
+  if (p === '/cerca') return renderNearPoi(null);
+  if ((m = p.match(/^\/cerca\/([a-z0-9-]{3,50})$/))) return renderNearPoi(m[1]);
   if ((m = p.match(/^\/cadena\/([a-z0-9-]{2,30})$/))) return renderChain(m[1]);
   if ((m = p.match(/^\/sitios\/([a-z0-9-]{2,40})$/))) return renderCityHub(m[1]);
   if ((m = p.match(/^\/sitios\/([a-z0-9-]{2,40})\/([a-z-]{3,20})$/))) return renderExplore(m[1], m[2]);
