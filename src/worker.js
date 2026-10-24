@@ -96,7 +96,7 @@ export default {
       if (url.pathname === "/manifest.webmanifest") {
         return new Response(JSON.stringify({
           id: "/", name: "Linkveo", short_name: "Linkveo", start_url: "/mapa?src=app", display: "standalone", orientation: "portrait",
-          shortcuts: [{ name: "Mapa de misiones", url: "/mapa" }, { name: "Mi panel", url: "/panel" }, { name: "Resumir YouTube", url: "/youtube" }],
+          shortcuts: [{ name: "Grabar cerca de mí", url: "/mapa?near=1" }, { name: "Mapa de misiones", url: "/mapa" }, { name: "Guardados", url: "/guardados" }, { name: "Mi panel", url: "/panel" }],
           share_target: { action: "/share", method: "GET", params: { title: "title", text: "text", url: "url" } },
           background_color: "#ffffff", theme_color: "#ffffff",
           description: "Graba hoteles, restaurantes, museos y planes, y gana comisión por cada reserva. Mira cualquier sitio por dentro antes de ir.",
@@ -140,6 +140,20 @@ export default {
       const em = url.pathname.match(/^\/embed\/([A-Za-z0-9]{6,20})$/);
       if (em) return embedPage(env, em[1], url.searchParams.get("theme"));
       // rutas del resumidor de YouTube; el resto de direcciones que no existen dan la página 404 de Linkveo (antes salía el resumidor con 200)
+      // compartir hacia Linkveo un sitio de Google Maps o Apple Maps (v16.41): abre el mapa en ese punto o busca ese nombre
+      if (url.pathname === "/share") {
+        const all = [url.searchParams.get("url"), url.searchParams.get("text"), url.searchParams.get("title")].filter(Boolean).join(" ");
+        let m = all.match(/https?:\/\/(?:maps\.app\.goo\.gl|goo\.gl\/maps|maps\.apple\.com|www\.google\.[a-z.]+\/maps|maps\.google\.[a-z.]+)[^\s]*/i);
+        if (m && !/youtu/i.test(all)) {
+          let u = m[0];
+          if (/maps\.app\.goo\.gl|goo\.gl\/maps/i.test(u)) { try { const r = await fetch(u, { redirect: "manual", signal: AbortSignal.timeout(4000) }); u = r.headers.get("location") || u; } catch {} }
+          const ll = u.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/) || u.match(/[?&](?:q|ll|query|sll)=(-?\d+\.\d+),\s*(-?\d+\.\d+)/) || u.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/);
+          if (ll) return Response.redirect(`https://linkveo.com/mapa?lat=${(+ll[1]).toFixed(5)}&lng=${(+ll[2]).toFixed(5)}&z=17`, 302);
+          const nm = (u.match(/\/place\/([^/@?]+)/) || [])[1] || (u.match(/[?&]q=([^&]+)/) || [])[1] || url.searchParams.get("title") || "";
+          if (nm) return Response.redirect("https://linkveo.com/mapa?q=" + encodeURIComponent(decodeURIComponent(nm.replace(/\+/g, " "))), 302);
+          return Response.redirect("https://linkveo.com/mapa", 302);
+        }
+      }
       if (/^\/(youtube|amigos|explorar|hoy|login|mix|plan|share|verify|admin)\/?$/.test(url.pathname)) return page(req);
       { const r = await lvPage(req, env, new URL("https://linkveo.com/__404"), false, ctx); return new Response(r.body, { status: 404, headers: r.headers }); }
     } catch (e) {

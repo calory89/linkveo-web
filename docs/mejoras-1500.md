@@ -1410,7 +1410,7 @@ Mismo formato: ✅ = hecho.
 1279. Vídeos relacionados al terminar
 1280. Ocultar vídeos que no quiero ver
 1281. Pantalla completa horizontal en escritorio
-1282. Título y URL actualizados al pasar de vídeo
+1282. ✅ Título y URL actualizados al pasar de vídeo
 1283. Contador de reservas desde el vídeo visible
 1284. Precarga inteligente según red
 1285. Calidad adaptativa (HLS)
@@ -1418,7 +1418,7 @@ Mismo formato: ✅ = hecho.
 1287. Vídeos en caché del CDN
 1288. Gestos: deslizar a la izquierda abre la ficha
 1289. Mantener pulsado para pausar
-1290. Silenciar recordado entre sesiones
+1290. ✅ Silenciar recordado entre sesiones
 1291. Botón de reservar fijo arriba en escritorio
 1292. Compartir minuto exacto del vídeo
 1293. Atajo de teclado para guardar
@@ -1434,7 +1434,7 @@ Mismo formato: ✅ = hecho.
 1301. Chat entre creadores de la misma ciudad
 1302. Retos entre amigos con enlace
 1303. Invitar contactos (Contact Picker)
-1304. Vista previa bonita en WhatsApp de cada ficha
+1304. ✅ Vista previa bonita en WhatsApp de cada ficha
 1305. Bloquear y silenciar usuarios
 1306. Verificación de perfil
 1307. Página de creadores por ciudad
@@ -1450,14 +1450,14 @@ Mismo formato: ✅ = hecho.
 1315. Texto grande opcional
 1316. Lectura en voz alta de la ficha
 1317. Subtítulos obligatorios en vídeos con voz
-1318. Reducir movimiento en todas las animaciones
+1318. ✅ Reducir movimiento en todas las animaciones
 1319. Foco visible en el reproductor
 1320. Alternativa textual a los gráficos del panel
 
 ## 47. App y PWA
 1321. Pantalla de inicio de la app con la misión más cercana
-1322. Accesos directos del icono (Grabar, Mapa, Guardados)
-1323. Compartir hacia Linkveo un enlace de Google Maps
+1322. ✅ Accesos directos del icono (Grabar, Mapa, Guardados)
+1323. ✅ Compartir hacia Linkveo un enlace de Google Maps
 1324. Notificaciones push web (cuando haya claves VAPID)
 1325. App Android TWA en Google Play
 1326. App iOS con Capacitor
