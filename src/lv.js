@@ -1304,7 +1304,7 @@ async function lvPhotoSeed(env) {
   // la hora en que se refrescan los programas de CJ (unas 33 peticiones) no se buscan fotos: así no se pasa del límite de subpeticiones por ejecución
   { const cp = await env.DB.prepare("SELECT created_at, instr(json, '\"v\":2') v2 FROM extras WHERE k = 'cj:programs'").first().catch(() => null);
     if (env.CJ_TOKEN && (!cp || !cp.v2 || Date.now() - Date.parse(cp.created_at) > 19.5 * 3600e3)) return { skipped: "cj" }; }
-  if (env.CJ_TOKEN && new Date().getUTCHours() % 6 === 2) { const ca = await env.DB.prepare("SELECT created_at FROM extras WHERE k = 'cj:available'").first().catch(() => null); if (!ca || Date.now() - Date.parse(ca.created_at) > 7 * 24 * 3600e3 - 3600e3) return { skipped: "cjavail" }; }
+  if (env.CJ_TOKEN) { const ca = await env.DB.prepare("SELECT created_at FROM extras WHERE k = 'cj:available'").first().catch(() => null); if (!ca || Date.now() - Date.parse(ca.created_at) > 7 * 24 * 3600e3 - 3600e3) return { skipped: "cjavail" }; }
   // ciudad a ciudad (las de las páginas SEO primero): hoteles 4★+, museos y monumentos sin foto, 12 por hora
   const cur = await env.DB.prepare("SELECT json FROM extras WHERE k = 'photo:cursor'").first().catch(() => null);
   let ci = 0; try { ci = cur ? JSON.parse(cur.json).c || 0 : 0; } catch {}
