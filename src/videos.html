@@ -1502,7 +1502,8 @@ async function doSearch(go){
   const ck = CAT_KEYS.find((k) => [T.es.cats[k][1], T.es.cats[k][2], T.en.cats[k][1], T.en.cats[k][2]].some((w) => w.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '') === nv));
   if (ck && go) { catSel = new Set([ck]); store.set('lv_cats', [...catSel]); renderCats(); refreshSource(); $('#q').value = ''; box.classList.add('hidden'); toast(t('cats')[ck][0] + ' ' + t('cats')[ck][1]); return; }
   const local = [...hotels.values()].filter((h) => h.name.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').includes(nv)).slice(0, 5);
-  const j = await api('/api/lv/search?lang=' + lang + '&q=' + encodeURIComponent(v));
+  const [j, fj] = await Promise.all([api('/api/lv/search?lang=' + lang + '&q=' + encodeURIComponent(v)), v.length >= 3 ? api('/api/lv/find?q=' + encodeURIComponent(v)) : Promise.resolve({places: []})]);
+  (fj.places || []).forEach((h) => { if (!hotels.has(h.id)) hotels.set(h.id, h); if (local.length < 6 && !local.some((x) => x.id === h.id)) local.push(hotels.get(h.id)); });
   const rs = j.results || [];
   if (go && !local.length && rs[0]) { pick(rs[0]); return; }
   box.innerHTML = local.map((h) => `<button type="button" data-h="${esc(h.id)}">${catE(h.cat)} ${esc(h.name)}<small>${esc(kindTxt(h) + (h.city ? ' · ' + h.city : ''))}</small></button>`).join('') + rs.map((r, i) => `<button type="button" data-i="${i}">📍 ${esc(r.name.split(',')[0])}<small>${esc(r.name.split(',').slice(1, 4).join(','))}</small></button>`).join('');

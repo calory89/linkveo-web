@@ -482,6 +482,14 @@ async function lvApi(req, env, url, ctx) {
   const chm = p.match(/^\/api\/lv\/chain\/([a-z0-9-]{2,30})$/);
   if (chm) { const rows = await chainRows(env, chm[1]); if (!rows) return out({ error: "not_found" }, 404);
     return out({ chain: { slug: chm[1], name: CHAINS[chm[1]][0] }, places: rows.map((r) => ({ ...r, thumb: r.t ? "/media/" + r.t : null, t: undefined })), chains: Object.entries(CHAINS).map(([k, v]) => ({ slug: k, name: v[0] })) }, 200, { "cache-control": "public, max-age=600" }); }
+  // Buscar sitios por nombre en toda la base (v14.1): /api/lv/find?q=molina
+  if (p === "/api/lv/find") {
+    const q = String(url.searchParams.get("q") || "").trim().slice(0, 60);
+    if (q.length < 3) return out({ places: [] });
+    const like = "%" + q.toLowerCase().replace(/[%_]/g, " ") + "%";
+    const rows = (await env.DB.prepare(`SELECT h.id, h.name, h.lat, h.lng, h.cat, h.kind, h.stars, h.city, (SELECT COUNT(*) FROM lv_videos v WHERE v.hotel_id = h.id AND v.status = 'live') nv FROM lv_hotels h WHERE lower(h.name) LIKE ? ORDER BY nv DESC, COALESCE(h.views, 0) DESC LIMIT 8`).bind(like).all()).results || [];
+    return out({ places: rows }, 200, { "cache-control": "public, max-age=300" });
+  }
   // Índice de ciudades con número de sitios y vídeos (v12.1)
   if (p === "/api/lv/cities") {
     const rows = (await env.DB.prepare("SELECT substr(tile, 1, instr(tile, '_') - 1) la, substr(tile, instr(tile, '_') + 1) lo, COUNT(*) n FROM lv_hotels GROUP BY tile").all()).results || [];
