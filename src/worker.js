@@ -107,6 +107,7 @@ export default {
         if (!up || !up.ok) return Response.redirect("https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl." + ml[1], 302);
         return new Response(up.body, { headers: { "content-type": ml[1] === "js" ? "application/javascript; charset=utf-8" : "text/css; charset=utf-8", "cache-control": "public, max-age=31536000, immutable", "access-control-allow-origin": "*", "x-content-type-options": "nosniff" } });
       } }
+      if (url.pathname === "/app.css") return new Response(LV_CSS, { headers: { "content-type": "text/css; charset=utf-8", "cache-control": url.searchParams.get("v") ? "public, max-age=31536000, immutable" : "no-cache", "x-content-type-options": "nosniff" } });
       if (url.pathname === "/app.js") return new Response(LV_JS, { headers: { "content-type": "application/javascript; charset=utf-8", "cache-control": url.searchParams.get("v") ? "public, max-age=31536000, immutable" : "no-cache", "x-content-type-options": "nosniff" } });
       if (url.pathname === "/sw.js") {
         return new Response(SW_JS, { headers: { "content-type": "application/javascript", "cache-control": "no-cache" } });
@@ -144,14 +145,14 @@ export default {
 };
 
 // App instalable y biblioteca sin conexión: red primero, copia guardada si no hay red
-const SW_JS = `const C = "lv-v6";
+const SW_JS = `const C = "lv-v7";
 self.addEventListener("install", (e) => self.skipWaiting());
 self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
 self.addEventListener("fetch", (e) => {
   const u = new URL(e.request.url);
   if (e.request.method !== "GET" || u.origin !== location.origin) return;
   // sin conexión: páginas visitadas, fichas de sitios (API) y miniaturas quedan guardadas
-  const keep = e.request.mode === "navigate" || u.pathname.startsWith("/api/s/") || /^\\/api\\/lv\\/(hotel\\/|places)/.test(u.pathname) || u.pathname.startsWith("/media/t/") || u.pathname === "/app.js" || u.pathname.startsWith("/lib/") || /\\.(png|svg|webmanifest)$/.test(u.pathname);
+  const keep = e.request.mode === "navigate" || u.pathname.startsWith("/api/s/") || /^\\/api\\/lv\\/(hotel\\/|places)/.test(u.pathname) || u.pathname.startsWith("/media/t/") || u.pathname === "/app.js" || u.pathname === "/app.css" || u.pathname.startsWith("/lib/") || /\\.(png|svg|webmanifest)$/.test(u.pathname);
   if (!keep) return;
   e.respondWith(fetch(e.request).then((r) => {
     if (r.ok) { const cp = r.clone(); caches.open(C).then((c) => c.put(e.request.mode === "navigate" ? u.pathname : e.request, cp)); }

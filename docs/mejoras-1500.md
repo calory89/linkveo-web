@@ -1106,7 +1106,7 @@ Mismo formato: ✅ = hecho.
 
 ## 32. Rendimiento real (auditoría 24-oct)
 1001. ✅ Sacar el JS de la app del HTML a /app.js con versión y caché de 1 año (HTML pasa de 338 KB a ~40 KB)
-1002. Sacar el CSS a /app.css con caché larga
+1002. ✅ Sacar el CSS a /app.css con caché larga
 1003. ✅ Preconnect a tiles.openfreemap.org y unpkg.com
 1004. ✅ Cargar MapLibre desde el propio dominio (sin unpkg)
 1005. Fuente Inter autoalojada en WOFF2 con subset latino
