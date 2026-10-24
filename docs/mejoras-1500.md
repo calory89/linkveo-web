@@ -1187,7 +1187,7 @@ Mismo formato: ✅ = hecho.
 1076. El texto alternativo de miniaturas sin nombre del sitio en el feed
 1077. ✅ El título de /v/ no cambia al pasar de vídeo en el reproductor
 1078. ✅ El canonical de /v/ al pasar de vídeo no se actualiza
-1079. Los errores de la API se muestran como "Algo ha fallado" sin reintento
+1079. ✅ Los errores de la API se muestran como "Algo ha fallado" sin reintento
 1080. ✅ La hoja de ubicación no explica cómo activarla en Firefox
 
 ## 35. Conversión y reservas
