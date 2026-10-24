@@ -1176,7 +1176,7 @@ Mismo formato: ✅ = hecho.
 1065. ✅ El scroll se queda bloqueado si se cierra la hoja con el botón atrás
 1066. ✅ El botón atrás del móvil no cierra las hojas modales
 1067. ✅ Doble envío posible del formulario de negocios con red lenta
-1068. Subida de vídeo sin reintento si se corta la conexión
+1068. ✅ Subida de vídeo sin reintento si se corta la conexión
 1069. El reproductor no libera memoria al pasar muchos vídeos
 1070. El SW guarda páginas con sesión iniciada (limpiar al salir)
 1071. ✅ Los enlaces de Booking no llevan idioma (lang=es/en)
