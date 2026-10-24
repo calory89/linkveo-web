@@ -1532,7 +1532,7 @@ Mismo formato: ✅ = hecho.
 1387. Modo invitado hasta subir
 1388. Mensaje de bienvenida personalizado por ciudad del visitante
 1389. Página de "Cómo funciona" con ejemplos reales
-1390. Preguntas frecuentes con buscador
+1390. ✅ Preguntas frecuentes con buscador
 
 ## 52. Retención
 1391. Email semanal rediseñado con vídeos de su ciudad
@@ -1644,7 +1644,7 @@ Mismo formato: ✅ = hecho.
 1487. Vídeo del hotel en el email de confirmación (C)
 1488. Enlace corto linkveo.com/h/ciudad/hotel legible
 1489. Redirección de URLs antiguas del resumidor a la app nueva
-1490. Página de ayuda /ayuda con buscador
+1490. ✅ Página de ayuda /ayuda con buscador
 1491. Chat de ayuda con IA para creadores
 1492. Chat de ayuda con IA para negocios
 1493. Respuestas automáticas a emails frecuentes
