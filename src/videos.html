@@ -676,6 +676,8 @@ Object.assign(T.es, {
   wSlides:[['🗺️', 'Un mapa con miles de sitios', 'Hoteles, restaurantes, museos y planes. Los rosas aún no tienen vídeo: son misiones.'], ['🎥', 'Grábalo por dentro', 'Ve al sitio y graba hasta 60 s en vertical. El GPS confirma que estás allí (menos de 150 m).'], ['💸', 'Gana con cada reserva', 'Cuando alguien reserva desde tu vídeo te llevas el 2 %. Sin seguidores, sin contratos.']],
   wSkip:'Saltar', wNext:'Siguiente', wLater:'Ahora no', wLocB:'📍 Ver misiones cerca', wLocP:'Usamos tu ubicación solo en este móvil para enseñarte misiones a menos de 5 minutos andando. Puedes cambiarlo cuando quieras.',
   fmH:(m) => `Tu primera misión está a ${m} min`, fmSee:'Ver ficha', fmRec:'Grabar ya', fmGo:'Cómo llegar', refBy:(h) => `Te invita @${h}: empezáis los dos con ventaja`,
+  locAskT:'¿Nos dejas ver dónde estás?', locAsk2:'Así te enseñamos los sitios que tienes a pocos minutos y comprobamos que grabas en el sitio. Solo se usa mientras usas Linkveo.', locAllow:'Permitir ubicación', locLater:'Ahora no', locReask:'Volver a preguntar', rGpsNeed:'Falta permitir la ubicación', rLocWhy:'Para que el vídeo cuente comprobamos con el GPS que estás a menos de 150 m del sitio. Toca el botón y elige «Permitir».',
+  locIosSafari:'Safari tiene la ubicación bloqueada para linkveo.com. Arréglalo en 3 toques: pulsa «aA» a la izquierda de la dirección → «Ajustes del sitio web» → «Ubicación» → «Permitir». Después pulsa «Volver a preguntar».', locIosChrome:'Chrome no tiene permiso de ubicación. Abre Ajustes del iPhone → Chrome → Ubicación → «Al usar la app». Después pulsa «Volver a preguntar».', locIosFx:'Firefox no tiene permiso de ubicación. Abre Ajustes del iPhone → Firefox → Ubicación → «Al usar la app». Después pulsa «Volver a preguntar».', locIosDeep:'¿No aparece el aviso? En Ajustes del iPhone → Privacidad y seguridad → Localización, comprueba que esté activada y que «Sitios web de Safari» tenga «Al usar la app».',
   bookHotelB:'Ver disponibilidad y precio', didMean:'¿Quisiste decir', bgPio:'Pionero (1.000 primeros)', igCapH:'Texto para Instagram o TikTok', igCap:(n, c, u) => `${n}${c ? ' (' + c + ')' : ''} por dentro 🎥\nGrabado allí mismo, sin filtros. ¿Irías?\n\nMíralo y reserva aquí 👉 ${u}\n\n#linkveo #viajes #${(c || 'travel').toLowerCase().normalize('NFD').replace(/[^a-z]/g, '')} #hotel`, wxToday:'Hoy', wxTom:'Mañana', wxRain:'Hoy llueve: museos cerca', embedB:'Insertar en tu web', embedP:'Copia este código para poner el vídeo en tu blog o web.',
   prH:'Prensa', prP:'Linkveo es un mapa de vídeos reales de hoteles, restaurantes y planes, grabados en el sitio por viajeros verificados por GPS.', prLive:'Cifras en vivo, se actualizan solas.', prWhatH:'Qué es', prWhat:'Antes de reservar, cualquiera puede ver el sitio por dentro en vídeos sin retocar. Quien graba gana una comisión cuando alguien reserva desde su vídeo. Es gratis para viajeros, creadores y negocios.', prHowH:'Cómo funciona', prHow:['El mapa muestra miles de sitios de OpenStreetMap; los que no tienen vídeo son misiones.', 'El creador graba hasta 60 s en vertical; el GPS confirma que está a menos de 150 m.', 'Los botones de reservar llevan a Booking.com, GetYourGuide y otros socios; Linkveo cobra una comisión de afiliado y comparte el 2 % con el creador.'], prKitH:'Material', prImg:'Imagen para medios', prContactH:'Contacto de prensa',
   svH:'Estado del servicio', svOk:'Funciona', svBad:'Con problemas', svWeb:'Web y API', svDb:'Base de datos', svVid:'Vídeos', svSeed:'Última carga de sitios', svCj:'Última sincronización de comisiones',
@@ -724,6 +726,8 @@ Object.assign(T.en, {
   wSlides:[['🗺️', 'A map with thousands of places', 'Hotels, restaurants, museums and things to do. Pink ones have no video yet: they are missions.'], ['🎥', 'Film it inside', 'Go there and film up to 60 s vertically. GPS confirms you are on site (under 150 m).'], ['💸', 'Earn on every booking', 'When someone books from your video you get 2%. No followers, no contracts.']],
   wSkip:'Skip', wNext:'Next', wLater:'Not now', wLocB:'📍 Show missions near me', wLocP:'We use your location only on this phone to show missions under 5 minutes away on foot. You can change it any time.',
   fmH:(m) => `Your first mission is ${m} min away`, fmSee:'See place', fmRec:'Film now', fmGo:'Directions', refBy:(h) => `@${h} invited you: you both get a head start`,
+  locAskT:'Can we see where you are?', locAsk2:'So we can show the places a few minutes away and check you film on site. Only used while you use Linkveo.', locAllow:'Allow location', locLater:'Not now', locReask:'Ask me again', rGpsNeed:'Location not allowed yet', rLocWhy:'For the video to count we check by GPS that you are within 150 m of the place. Tap the button and choose «Allow».',
+  locIosSafari:'Safari is blocking location for linkveo.com. Fix it in 3 taps: tap «aA» left of the address → «Website Settings» → «Location» → «Allow». Then tap «Ask me again».', locIosChrome:'Chrome has no location permission. Open iPhone Settings → Chrome → Location → «While Using the App». Then tap «Ask me again».', locIosFx:'Firefox has no location permission. Open iPhone Settings → Firefox → Location → «While Using the App». Then tap «Ask me again».', locIosDeep:'No prompt? In iPhone Settings → Privacy & Security → Location Services, check it is on and «Safari Websites» is set to «While Using the App».',
   bookHotelB:'Check availability and price', didMean:'Did you mean', bgPio:'Pioneer (first 1,000)', igCapH:'Caption for Instagram or TikTok', igCap:(n, c, u) => `${n}${c ? ' (' + c + ')' : ''} inside 🎥\nFilmed right there, no filters. Would you go?\n\nWatch and book here 👉 ${u}\n\n#linkveo #travel #${(c || 'travel').toLowerCase().normalize('NFD').replace(/[^a-z]/g, '')} #hotel`, wxToday:'Today', wxTom:'Tomorrow', wxRain:'Rainy today: museums nearby', embedB:'Embed on your site', embedP:'Copy this code to put the video on your blog or website.',
   prH:'Press', prP:'Linkveo is a map of real videos of hotels, restaurants and things to do, filmed on site by GPS-verified travelers.', prLive:'Live figures, updated automatically.', prWhatH:'What it is', prWhat:'Before booking, anyone can see a place inside in unretouched videos. Whoever films earns a commission when someone books from their video. Free for travelers, creators and businesses.', prHowH:'How it works', prHow:['The map shows thousands of OpenStreetMap places; those without video are missions.', 'Creators film up to 60 s vertically; GPS confirms they are within 150 m.', 'Book buttons lead to Booking.com, GetYourGuide and other partners; Linkveo earns an affiliate commission and shares 2% with the creator.'], prKitH:'Media kit', prImg:'Image for media', prContactH:'Press contact',
   svH:'Service status', svOk:'Working', svBad:'Having issues', svWeb:'Website and API', svDb:'Database', svVid:'Videos', svSeed:'Last place load', svCj:'Last commission sync',
@@ -964,13 +968,24 @@ function locate(force){
     }, {enableHighAccuracy: true, timeout: 8000, maximumAge: 15000});
   });
 }
-// Explica cómo activar la ubicación según el móvil, y deja seguir sin ella
-function locHelp(after){
-  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent), android = /android/i.test(navigator.userAgent);
-  const steps = locErr === 'denied' ? (ios ? t('locIos') : android ? t('locAndroid') : t('locDesk')) : locErr === 'nogeo' ? t('locNoGeo') : t('locUnavail');
-  sheet(`<h3>📍 ${t('locT')}</h3><p class="muted" style="margin:0 0 14px">${steps}</p>
-    <div style="display:grid;gap:8px"><button class="btn acc block" type="button" id="lhRetry">${t('locRetry')}</button>${me && me.geo ? `<button class="btn ghost block" type="button" id="lhApprox">🌍 ${esc(t('locApprox')(me.geo.city || ''))}</button>` : ''}<button class="btn ghost block" type="button" id="lhCenter">🗺️ ${t('locCenter')}</button></div>`);
-  $('#lhRetry').onclick = async () => { closeSheet(); const p = await locate(true); if (p) { if (after) after(p); } else locHelp(after); };
+// Estado del permiso de ubicación: 'granted' | 'prompt' | 'denied' | 'unknown'
+async function locPerm(){ try { if (navigator.permissions && navigator.permissions.query) return (await navigator.permissions.query({name: 'geolocation'})).state; } catch {} return 'unknown'; }
+// Pide la ubicación: si el navegador aún puede preguntar, un solo botón lanza el aviso nativo ("¿Permitir que linkveo.com use tu ubicación?").
+// Si ya se denegó, explica el camino corto según navegador (en Safari: aA → Ajustes del sitio web → Ubicación) y "Volver a preguntar" recarga la página, que en Safari vuelve a mostrar el aviso.
+async function locHelp(after){
+  const ua = navigator.userAgent, ios = /iphone|ipad|ipod/i.test(ua), android = /android/i.test(ua), crios = /CriOS/i.test(ua), fxios = /FxiOS/i.test(ua);
+  const st = locErr === 'nogeo' ? 'nogeo' : await locPerm();
+  const denied = st === 'denied' || (st === 'unknown' && locErr === 'denied');
+  const steps = st === 'nogeo' ? t('locNoGeo') : !denied ? t('locAsk2') : ios ? (crios ? t('locIosChrome') : fxios ? t('locIosFx') : t('locIosSafari')) : android ? t('locAndroid') : t('locDesk');
+  sheet(`<div style="text-align:center"><div style="font-size:52px;line-height:1">📍</div><h3 style="margin:8px 0 6px">${denied ? t('locT') : t('locAskT')}</h3></div><p class="muted" style="margin:0 0 14px;font-size:15.5px">${steps}</p>
+    <div style="display:grid;gap:8px"><button class="btn acc block" type="button" id="lhRetry" style="min-height:54px;font-size:17px">${denied ? '🔄 ' + t('locReask') : '📍 ' + t('locAllow')}</button>${me && me.geo ? `<button class="btn ghost block" type="button" id="lhApprox">🌍 ${esc(t('locApprox')(me.geo.city || ''))}</button>` : ''}<button class="btn ghost block" type="button" id="lhCenter">🗺️ ${t('locCenter')}</button></div>
+    ${denied && ios && !crios && !fxios ? `<p class="fine" style="text-align:center">${t('locIosDeep')}</p>` : ''}`);
+  ev(denied ? 'loc_denied_help' : 'loc_ask');
+  $('#lhRetry').onclick = async () => {
+    if (denied) { ev('loc_reload'); store.set('lv_locretry', Date.now()); location.reload(); return; }
+    // dentro del toque: el navegador enseña su aviso nativo
+    const p = await locate(true); closeSheet(); if (p) { ev('loc_ok'); if (after) after(p); } else locHelp(after);
+  };
   if ($('#lhApprox')) $('#lhApprox').onclick = () => { closeSheet(); if (map) map.jumpTo({center: [me.geo.lng, me.geo.lat], zoom: 14.5}); if (after) after(null, true); };
   $('#lhCenter').onclick = () => { closeSheet(); if (after) after(null, true); };
 }
@@ -1730,8 +1745,20 @@ async function renderRecord(hid){
     m.querySelector('#rPick').onclick = () => { stopRecorder(); recPicker(); };
     m.querySelector('#rRe').onclick = () => { m.remove(); recState.farShown = false; };
   };
-  const gpsErr = (e) => { locErr = e && e.code === 1 ? 'denied' : 'unavail'; const g = $('#gps', el); g.className = 'gps bad'; g.textContent = t('rNoGps') + ' ›'; g.style.cursor = 'pointer'; g.onclick = () => locHelp(() => renderRecord(hid)); };
-  if (navigator.geolocation && window.isSecureContext) recState.watch = navigator.geolocation.watchPosition(upd, gpsErr, {enableHighAccuracy: true, maximumAge: 5000, timeout: 20000}); else { locErr = 'nogeo'; gpsErr({}); }
+  const gpsErr = (e) => { locErr = e && e.code === 1 ? 'denied' : 'unavail'; const g = $('#gps', el); g.className = 'gps bad'; g.textContent = t('rNoGps') + ' ›'; g.style.cursor = 'pointer'; g.onclick = () => locHelp(() => renderRecord(hid)); if (!recState.locHelped && e && e.code === 1) { recState.locHelped = true; locHelp(() => renderRecord(hid)); } };
+  const startGps = () => { if (navigator.geolocation && window.isSecureContext) { if (recState.watch != null) navigator.geolocation.clearWatch(recState.watch); recState.watch = navigator.geolocation.watchPosition(upd, gpsErr, {enableHighAccuracy: true, maximumAge: 5000, timeout: 20000}); } else { locErr = 'nogeo'; gpsErr({}); } };
+  const perm = await locPerm();
+  if (perm === 'granted') startGps();
+  else {
+    // botón grande: al tocarlo, el navegador muestra su aviso de permitir ubicación
+    const g = $('#gps', el); g.className = 'gps'; g.textContent = '📍 ' + t('rGpsNeed');
+    const m = document.createElement('div'); m.className = 'rmsg'; m.id = 'locAsk';
+    m.innerHTML = `<div class="box"><div style="font-size:52px">📍</div><h3>${t('locAskT')}</h3><p>${t('rLocWhy')}</p><button class="btn acc block" type="button" id="rLocGo" style="min-height:56px;font-size:17px">📍 ${t('locAllow')}</button><button class="btn ghost" type="button" id="rLocNo" style="margin-top:8px">${t('locLater')}</button></div>`;
+    el.appendChild(m);
+    m.querySelector('#rLocGo').onclick = () => { ev('rec_loc_tap'); startGps(); m.remove(); };
+    m.querySelector('#rLocNo').onclick = () => { m.remove(); locErr = perm === 'denied' ? 'denied' : 'unavail'; gpsErr({code: perm === 'denied' ? 1 : 2}); };
+    if (perm === 'denied') { m.remove(); locErr = 'denied'; gpsErr({code: 1}); locHelp(() => renderRecord(hid)); }
+  }
   // camera
   try {
     recState.stream = await navigator.mediaDevices.getUserMedia({video: {facingMode: {ideal: 'environment'}, width: {ideal: 1080}, height: {ideal: 1920}, frameRate: {ideal: 30}}, audio: true});
