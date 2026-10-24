@@ -278,14 +278,31 @@ async function ensureCity(env, h) {
 // Resumen y foto de Wikipedia (museos, monumentos, hoteles históricos)
 async function ensureWiki(env, h) {
   const ex = exOf(h);
+  // sin enlace de Wikipedia en OpenStreetMap: se busca un artículo a menos de 250 m con el mismo nombre (v16.2), una sola vez por sitio
+  if (!ex.w && ex.pt === undefined && h.name && isFinite(h.lat)) {
+    ex.pt = 0;
+    const norm = (x) => String(x || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9 ]+/g, " ").replace(/\b(the|el|la|los|las|le|les|il|hotel|hostal|hostel|museo|museum|musee|restaurante|restaurant|de|del|of|y|and)\b/g, " ").replace(/\s+/g, " ").trim();
+    const nn = norm(h.name), nt = nn.split(" ").filter((w) => w.length >= 2);
+    const BAD = /\b(calle|street|st|avenue|avenida|av|road|carrer|rua|rue|via|plaza|square|station|estacion|railway|metro|subway|airport|aeropuerto|district|barrio|neighbourhood|neighborhood|line|linea|bridge|puente|park|parque|river|rio|church|iglesia|list|lista)\b/;
+    const ok = (title) => { const tt = norm(title); if (!nn || !tt) return false; const bm = tt.match(BAD); if (bm && !nn.split(" ").includes(bm[1])) return false; if (nn.length >= 5 && (tt.includes(nn) || nn.includes(tt))) return true; const ts = new Set(tt.split(" ")); const hit = nt.filter((w) => ts.has(w)).length; return nt.length > 0 && hit === nt.length && nt.some((w) => w.length >= 4); };
+    for (const l of (/^(es|mx|ar|co|cl|pe|uy|ec|ve|bo|py|cr|pa|do|gt|hn|sv|ni|cu|pr)$/.test(h.country || "") || /[áéíóúñ]/i.test(h.city || "") ? ["es", "en"] : ["en", "es"])) {
+      try {
+        const r = await fetch(`https://${l}.wikipedia.org/w/api.php?action=query&list=geosearch&gscoord=${h.lat}%7C${h.lng}&gsradius=250&gslimit=25&format=json`, { headers: { "user-agent": UA }, signal: AbortSignal.timeout(3000) });
+        const g = r.ok ? ((await r.json()).query || {}).geosearch || [] : [];
+        const m = g.find((x) => ok(x.title));
+        if (m) { ex.w = l + ":" + m.title; ex.pt = 1; delete ex.d; break; }
+      } catch {}
+    }
+    if (!ex.w) { h.ex = JSON.stringify(ex); await env.DB.prepare("UPDATE lv_hotels SET ex = ? WHERE id = ?").bind(h.ex, h.id).run().catch(() => {}); return ex; }
+  }
   if (!ex.w || ex.d !== undefined) return ex;
   try {
     const [l, ...r] = ex.w.split(":");
     const res = await fetch(`https://${l}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(r.join(":").replace(/ /g, "_"))}`, { headers: { "user-agent": UA }, signal: AbortSignal.timeout(3500) });
     const j = res.ok ? await res.json() : {};
     ex.d = String(j.extract || "").slice(0, 420);
-    if (j.thumbnail && j.thumbnail.source) ex.img = j.thumbnail.source;
-    else if (j.originalimage && j.originalimage.source) ex.img = j.originalimage.source;
+    const im = (j.thumbnail && j.thumbnail.source) || (j.originalimage && j.originalimage.source) || "";
+    if (im && !/logo|\.svg|coat_of_arms|escudo|flag|map[_.]|location/i.test(im)) ex.img = im;
   } catch { ex.d = ""; }
   h.ex = JSON.stringify(ex);
   await env.DB.prepare("UPDATE lv_hotels SET ex = ? WHERE id = ?").bind(h.ex, h.id).run().catch(() => {});
@@ -552,10 +569,10 @@ async function lvApi(req, env, url, ctx) {
     const fvId = exOf(h).fv; if (fvId) vids.sort((a, b) => (b.id === fvId) - (a.id === fvId));
     // Cerca de aquí: los 8 sitios más próximos (cualquier tipo), con nº de vídeos
     const dd = 0.012;
-    const near = ((await env.DB.prepare(`SELECT h.id, h.name, h.cat, h.lat, h.lng, (SELECT COUNT(*) FROM lv_videos v WHERE v.hotel_id = h.id AND v.status = 'live') nv FROM lv_hotels h WHERE h.id != ? AND h.cat != 'closed' AND COALESCE(json_extract(h.ex, '$.nr'), 0) != 1 AND h.lat BETWEEN ? AND ? AND h.lng BETWEEN ? AND ? LIMIT 300`).bind(h.id, h.lat - dd, h.lat + dd, h.lng - dd, h.lng + dd).all()).results || [])
+    const near = ((await env.DB.prepare(`SELECT h.id, h.name, h.cat, h.lat, h.lng, (SELECT COUNT(*) FROM lv_videos v WHERE v.hotel_id = h.id AND v.status = 'live') nv FROM lv_hotels h WHERE h.id != ? AND h.cat != 'closed' AND COALESCE(json_extract(h.ex, '$.nr'), 0) != 1 AND h.lat BETWEEN ? AND ? AND h.lng BETWEEN ? AND ? ORDER BY (h.lat - ?) * (h.lat - ?) + (h.lng - ?) * (h.lng - ?) * ? LIMIT 40`).bind(h.id, h.lat - dd, h.lat + dd, h.lng - dd, h.lng + dd, h.lat, h.lat, h.lng, h.lng, Math.cos(h.lat * Math.PI / 180) ** 2).all()).results || [])
       .map((r) => ({ ...r, d: Math.round(haversine(h.lat, h.lng, r.lat, r.lng)) })).sort((a, b) => a.d - b.d).slice(0, 8);
     return out({ hotel: { id: h.id, name: h.name, lat: h.lat, lng: h.lng, kind: h.kind, stars: h.stars, city: h.city, country: h.country, web: h.web, maps: mapsUrl(h), cat: h.cat || "hotel", hot: (h.views || 0) >= HOT, book: AFF[h.cat || "hotel"] ? "/goh/" + h.id : null, aff: AFF[h.cat || "hotel"] ? AFF[h.cat || "hotel"].name : null, exact: (h.cat || "hotel") === "hotel",
-      hours: ex.h || null, phone: ex.p || null, cuisine: ex.c || null, addr: ex.a || null, desc: ex.d || null, img: ex.img || ex.i || null, free: !!ex.f, norec: !!ex.nr,
+      hours: ex.h || null, phone: ex.p || null, cuisine: ex.c || null, addr: ex.a || null, desc: ex.d || null, img: ex.img || ex.i || null, imgSrc: ex.img && ex.w ? "https://" + ex.w.split(":")[0] + ".wikipedia.org/wiki/" + encodeURIComponent(ex.w.split(":").slice(1).join(":").replace(/ /g, "_")) : null, free: !!ex.f, norec: !!ex.nr,
       svc: { wifi: ex.wf, parking: ex.pk, pets: ex.dg, wheel: ex.wc, rooms: ex.rm, beds: ex.bd, pool: ex.sp, ac: ex.ac, breakfast: ex.bf, ci: ex.ci, co: ex.co },
       wa: ex.wa || null, email: ex.em || null, menu: ex.mn || null, views: (h.views || 0) + 1, claimed: !!ex.cl,
       firstBy: vids.length ? (() => { const f = vids.reduce((a, b) => (a.created_at < b.created_at ? a : b)); return { handle: f.handle, at: f.created_at }; })() : null,
@@ -769,7 +786,7 @@ async function lvApi(req, env, url, ctx) {
   }
   if (p === "/api/lv/admin/run") { // lanzar una tarea de la máquina a mano: ?task=daily|mails|backup|cleanup|seed
     const tk = url.searchParams.get("task");
-    const r = tk === "cjprog" ? await lvCjPrograms(env, true) : tk === "owners" ? await lvOwnerReport(env) : tk === "daily" ? await lvDaily(env) : tk === "mails" ? await lvCreatorMails(env) : tk === "backup" ? await lvBackup(env) : tk === "cleanup" ? await lvCleanup(env) : tk === "seed" ? await lvAutoSeed(env, url.searchParams.get("city") || undefined) : "unknown";
+    const r = tk === "photos" ? await lvPhotoSeed(env) : tk === "cjprog" ? await lvCjPrograms(env, true) : tk === "owners" ? await lvOwnerReport(env) : tk === "daily" ? await lvDaily(env) : tk === "mails" ? await lvCreatorMails(env) : tk === "backup" ? await lvBackup(env) : tk === "cleanup" ? await lvCleanup(env) : tk === "seed" ? await lvAutoSeed(env, url.searchParams.get("city") || undefined) : "unknown";
     return out({ ok: true, task: tk, r: r ?? null });
   }
   if (p === "/api/lv/admin/lead" && req.method === "POST") { // estado del lead y verificar la ficha
@@ -1173,6 +1190,17 @@ async function lvPageBuild(req, env, url, enPx, ctx) {
 // Sitemap de vídeos (Google Vídeos)
 const lvSeoUrls = () => lvSeoEs().concat(lvSeoEs().map((u) => u.replace("https://linkveo.com/", "https://linkveo.com/en/")));
 const lvSeoEs = () => ["<url><loc>https://linkveo.com/sitios</loc><changefreq>weekly</changefreq></url>", "<url><loc>https://linkveo.com/cadenas</loc><changefreq>weekly</changefreq></url>"].concat(Object.keys(CHAINS).map((k) => `<url><loc>https://linkveo.com/cadena/${k}</loc><changefreq>weekly</changefreq></url>`), ["<url><loc>https://linkveo.com/cerca</loc></url>", "<url><loc>https://linkveo.com/prensa</loc></url>"], Object.keys(NEAR_POI).map((k) => `<url><loc>https://linkveo.com/cerca/${k}</loc><changefreq>weekly</changefreq></url>`)).concat(SEO_CITIES.map((c) => `<url><loc>https://linkveo.com/sitios/${c[0]}</loc><changefreq>weekly</changefreq></url>`), SEO_CITIES.flatMap((c) => Object.keys(SEO_FILT).map((k) => `<url><loc>https://linkveo.com/sitios/${c[0]}/${k}</loc><changefreq>weekly</changefreq></url>`))).concat(SEO_CITIES.flatMap((c) => Object.keys(SEO_CATS).map((k) => `<url><loc>https://linkveo.com/sitios/${c[0]}/${k}</loc><changefreq>weekly</changefreq></url>`)));
+// Fotos y resumen de Wikipedia para fichas sin vídeo (v16.2): cada hora recorre 500 sitios más (cursor en extras) y enriquece hasta 12 hoteles 4★+, museos y monumentos
+async function lvPhotoSeed(env) {
+  const cur = await env.DB.prepare("SELECT json FROM extras WHERE k = 'photo:cursor'").first().catch(() => null);
+  let last = 0; try { last = cur ? JSON.parse(cur.json).r || 0 : 0; } catch {}
+  const rows = (await env.DB.prepare("SELECT rowid r, * FROM lv_hotels WHERE rowid > ? ORDER BY rowid LIMIT 500").bind(last).all()).results || [];
+  const pick = rows.filter((h) => { if (h.cat === "closed") return false; const ex = exOf(h); if (ex.img || ex.i || ex.pt !== undefined || (ex.w && ex.d !== undefined)) return false; return (h.cat === "hotel" && (h.stars || 0) >= 4) || h.cat === "museum" || h.cat === "sight" || !!ex.w; }).slice(0, 12);
+  for (const h of pick) await ensureWiki(env, h).catch(() => {});
+  const nx = rows.length < 500 ? 0 : rows[rows.length - 1].r;
+  await env.DB.prepare("INSERT OR REPLACE INTO extras (k, created_at, json) VALUES ('photo:cursor', ?, ?)").bind(new Date().toISOString(), JSON.stringify({ r: nx, n: pick.length })).run();
+  return { done: pick.length, next: nx };
+}
 // Feed RSS de vídeos nuevos (v16.1): /feed.xml (es) y /en/feed.xml
 async function lvFeed(env, en) {
   const rows = (await env.DB.prepare("SELECT v.id, v.thumb_key, v.created_at, h.name, h.city, h.id hid, u.handle FROM lv_videos v JOIN lv_hotels h ON h.id = v.hotel_id JOIN users u ON u.id = v.user_id WHERE v.status = 'live' ORDER BY v.created_at DESC LIMIT 40").all().catch(() => ({ results: [] }))).results || [];
