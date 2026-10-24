@@ -95,3 +95,9 @@ Pega un enlace de YouTube o un texto y Linkveo devuelve las mejores ideas, accio
 - **Negocios**: `/w/<id>` widget iframe, `/cartel/<id>` A4 con QR, email automático al lead, estados del lead (extras `ls:`), verificar = `ex.cl` + propietario (extras `own:<hid>` con email) que puede destacar vídeo (`ex.fv`) y responder (extras `or:<vid>`).
 - **Viajeros/creadores**: itinerario IA (`/api/lv/itinerary`), historial, KML, perfil link-in-bio (extras `so:`), portada entre 3 fotogramas, cámara frontal, RGPD (`/api/lv/me/export`, `/api/lv/me/delete`).
 - **Calidad**: errores JS a `fails` (kind `js`), hojas modales accesibles, cabeceras HSTS/frame/permisos, ingresos 30 días en `/moderar` (`/api/lv/admin/revenue`).
+
+## v14-v15 (24 oct 2026)
+- Negocios: página /negocios con kit gratis y FAQ; propietario verificado destaca vídeo y responde; email al propietario por vídeo nuevo e informe mensual; bloquear grabación (`ex.nr`); editar fichas (admin) y correcciones de usuarios (extras `fx:`).
+- Viajeros: buscador global por nombre (`/api/lv/find`), tiempo de 3 días (Open-Meteo, en el navegador), filtro Gratis, feed infinito, modo sin conexión (SW `lv-v5`), insertar vídeo.
+- Creadores: misiones del día (`dayMission`, FNV-1a, igual en cliente y servidor, cuenta como "muy buscado"), corona por ciudad (extras `king:`), email "Has ganado X" (`lvEarnMail`), insignia Pionero, texto para Instagram/TikTok, etiquetas IA de la portada (`lvAutoTag`, extras `ai:`).
+- Medición: test A/B del botón (`lv_ab`, eventos `book_view_a|b`, `book_click_a|b`), alerta de caída de clics, ingresos por socio/ciudad/tipo, /prensa, /estado (`/api/lv/status`).
