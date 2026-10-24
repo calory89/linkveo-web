@@ -3,6 +3,11 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 const html = readFileSync(new URL("../src/app.html", import.meta.url), "utf8");
 let js = readFileSync(new URL("../src/worker.js", import.meta.url), "utf8") + "\n" + readFileSync(new URL("../src/lv.js", import.meta.url), "utf8");
 const lvHtml = readFileSync(new URL("../src/videos.html", import.meta.url), "utf8");
+// La app (script principal) sale del HTML a /app.js?v=<versión> con caché de 1 año: el HTML pasa de ~340 KB a ~90 KB
+const sA = lvHtml.indexOf("\n<script>\n"), sB = lvHtml.lastIndexOf("</script>");
+if (sA < 0 || sB < sA) throw new Error("videos.html: no encuentro el script principal");
+const lvJs = lvHtml.slice(sA + 10, sB);
+const lvShell = lvHtml.slice(0, sA) + '\n<script src="/app.js?v=__VER__" defer></script>\n' + lvHtml.slice(sB + 9);
 if (!js.includes("__HTML__")) throw new Error("missing __HTML__ placeholder");
 const png = (name) => {
   const u = new URL(`../assets/${name}`, import.meta.url);
@@ -10,7 +15,8 @@ const png = (name) => {
 };
 const ver = new Date().toISOString().replace(/\D/g, "").slice(0, 12);
 js = js.replace("__HTML__", () => JSON.stringify(html.replaceAll("__VER__", ver)))
-  .replace("__LV_HTML__", () => JSON.stringify(lvHtml.replaceAll("__VER__", ver)))
+  .replace("__LV_HTML__", () => JSON.stringify(lvShell.replaceAll("__VER__", ver)))
+  .replace("__LV_JS__", () => JSON.stringify(lvJs.replaceAll("__VER__", ver)))
   .replaceAll("__VER__", ver)
   .replace("__OG_PNG__", () => png("og.png"))
   .replace("__OGV_PNG__", () => png("og-videos.png"))
