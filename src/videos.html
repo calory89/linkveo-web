@@ -2065,7 +2065,7 @@ async function renderTop(scope = 'week', city = ''){
   document.title = t('tH') + ' · Linkveo';
   $$('.tabs button').forEach((b) => b.onclick = () => renderTop(b.dataset.s, city));
   const [j, cs] = await Promise.all([api('/api/lv/top?scope=' + scope + (city ? '&city=' + encodeURIComponent(city) : '')), api('/api/lv/cities')]);
-  const cl = cs.cities || [];
+  const cl = (cs.cities || []).filter((c) => c.videos > 0).map((c) => ({city: c.name})); // solo ciudades con vídeos (antes salían botones vacíos)
   if (cl.length) { $('#tc').innerHTML = `<button type="button" data-c="" class="${!city ? 'on' : ''}">${t('allCities')}</button>` + cl.map((c) => `<button type="button" data-c="${esc(c.city)}" class="${c.city === city ? 'on' : ''}">${esc(c.city)}</button>`).join(''); $$('#tc button').forEach((b) => b.onclick = () => renderTop(scope, b.dataset.c)); }
   const rows = j.creators || [];
   if (city && rows[0] && scope === 'week') $('#tking').innerHTML = `<div class="card" style="padding:16px;margin-bottom:12px;display:flex;gap:12px;align-items:center;background:#0b0b0c;color:#fff;border:0"><span style="font-size:30px">👑</span><div style="flex:1"><b>${esc(t('kingOf')(city))}: @${esc(rows[0].handle)}</b><div style="opacity:.7;font-size:14px">${nf(rows[0].points)} ${t('pts')}</div></div><a class="btn acc sm" href="/mapa?q=${encodeURIComponent(city)}" data-nav>${t('steal')}</a></div>`;
