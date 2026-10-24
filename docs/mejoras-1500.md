@@ -1257,7 +1257,7 @@ Mismo formato: ✅ = hecho.
 ## 37. Creadores (fase 2)
 1141. Mapa de mis conquistas en el panel
 1142. Misiones sugeridas según mis ciudades
-1143. Objetivo semanal con barra (3 vídeos)
+1143. ✅ Objetivo semanal con barra (3 vídeos)
 1144. Recordatorio si mi racha está a punto de perderse
 1145. Ranking de amigos
 1146. Duelos 24 h con enlace
