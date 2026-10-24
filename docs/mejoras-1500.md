@@ -1112,7 +1112,7 @@ Mismo formato: ✅ = hecho.
 1005. Fuente Inter autoalojada en WOFF2 con subset latino
 1006. ✅ Imágenes de Wikipedia con srcset y ancho 640
 1007. Miniaturas de vídeo en WebP generadas al subir
-1008. Lazy hydration de secciones de la home fuera de pantalla
+1008. ✅ Lazy hydration de secciones de la home fuera de pantalla
 1009. ✅ Prefetch de /mapa al pasar por "Ver misiones"
 1010. Prefetch de fichas al pasar el ratón por tarjetas
 1011. ✅ Reducir el tamaño de /api/lv/hotels (nombres de campo cortos)
@@ -1222,7 +1222,7 @@ Mismo formato: ✅ = hecho.
 1107. Páginas de universidades con alojamiento cerca
 1108. Páginas de centros de congresos con hoteles cerca
 1109. Páginas de puertos de cruceros con hoteles (enlace a MejorCrucero)
-1110. Páginas por país con sus ciudades
+1110. ✅ Páginas por país con sus ciudades
 1111. Sitemap índice partido por tipo
 1112. lastmod real por URL
 1113. ✅ Imágenes en el sitemap
