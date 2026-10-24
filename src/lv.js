@@ -672,6 +672,16 @@ async function lvApi(req, env, url, ctx) {
     try { const j = await overpass(`[out:json][timeout:20];node["tourism"="hotel"](36.715,-4.43,36.73,-4.41);out tags 5;`, diag); await new Promise((r) => setTimeout(r, 6000)); return out({ ok: true, n: (j.elements || []).length, ms: Date.now() - t0, diag }); }
     catch (e) { return out({ ok: false, err: String(e.message || e), ms: Date.now() - t0, diag }); }
   }
+  if (p === "/api/lv/admin/revenue") { // ingresos de 30 días: por día, socio, ciudad y tipo de clic
+    const since = new Date(Date.now() - 29 * 86400e3).toISOString().slice(0, 10);
+    const q = async (sql, ...a) => (await env.DB.prepare(sql).bind(...a).all().catch(() => ({ results: [] }))).results || [];
+    const daily = await q("SELECT substr(posted_at, 1, 10) d, COUNT(*) n, ROUND(SUM(comm_usd), 2) c, ROUND(SUM(sale_usd), 2) s FROM lv_cj WHERE posted_at >= ? GROUP BY d ORDER BY d", since);
+    const byAdv = await q("SELECT advertiser a, COUNT(*) n, ROUND(SUM(comm_usd), 2) c FROM lv_cj WHERE posted_at >= ? GROUP BY a ORDER BY c DESC", since);
+    const byCity = await q("SELECT COALESCE(h.city, '?') city, COUNT(*) n, ROUND(SUM(j.comm_usd), 2) c FROM lv_cj j LEFT JOIN lv_hotels h ON h.id = COALESCE(j.hotel_id, (SELECT hotel_id FROM lv_videos v WHERE v.id = j.video_id)) WHERE j.posted_at >= ? GROUP BY city ORDER BY c DESC LIMIT 15", since);
+    const clicks = await q("SELECT ev, COUNT(*) n FROM events WHERE day >= ? AND (ev LIKE 'lv_book%' OR ev LIKE 'lv_extra%' OR ev = 'lv_trip_dates' OR ev = 'lv_trip_quick') GROUP BY ev ORDER BY n DESC", since);
+    const tot = daily.reduce((a, r) => ({ n: a.n + r.n, c: a.c + (r.c || 0), s: a.s + (r.s || 0) }), { n: 0, c: 0, s: 0 });
+    return out({ since, daily, byAdv, byCity, clicks, total: { n: tot.n, c: Math.round(tot.c * 100) / 100, s: Math.round(tot.s * 100) / 100 } });
+  }
   if (p === "/api/lv/admin/run") { // lanzar una tarea de la máquina a mano: ?task=daily|mails|backup|cleanup|seed
     const tk = url.searchParams.get("task");
     const r = tk === "daily" ? await lvDaily(env) : tk === "mails" ? await lvCreatorMails(env) : tk === "backup" ? await lvBackup(env) : tk === "cleanup" ? await lvCleanup(env) : tk === "seed" ? await lvAutoSeed(env, url.searchParams.get("city") || undefined) : "unknown";
