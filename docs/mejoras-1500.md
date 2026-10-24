@@ -1194,7 +1194,7 @@ Mismo formato: ✅ = hecho.
 1081. ✅ Idioma y moneda del usuario en todos los enlaces de Booking
 1082. ✅ Locale de GetYourGuide según idioma
 1083. Botón de reservar en cada tarjeta de vídeo del feed
-1084. Fechas recordadas en la tarjeta del mapa
+1084. ✅ Fechas recordadas en la tarjeta del mapa
 1085. "Precio para tus fechas" en la tarjeta (abre Booking con fechas)
 1086. ✅ Recordatorio "¿Sigues buscando hotel en X?" al volver
 1087. Comparar con un toque desde la tarjeta del mapa
@@ -1630,7 +1630,7 @@ Mismo formato: ✅ = hecho.
 1475. Panel de objetivos semanales
 
 ## 57. Remate de conversión y soporte
-1476. Botón de reservar en la tarjeta del mapa con fechas guardadas
+1476. ✅ Botón de reservar en la tarjeta del mapa con fechas guardadas
 1477. ✅ Tarjeta del mapa con foto de Wikipedia
 1478. Hoteles con vídeo primero en la lista del mapa
 1479. Orden por "visto por dentro" en ciudades
