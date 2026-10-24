@@ -391,13 +391,15 @@ async function lvApi(req, env, url, ctx) {
       const rows = (await env.DB.prepare(`SELECT h.id, h.name, h.lat, h.lng, h.kind, h.cat, h.stars, h.city, COALESCE(h.views, 0) hv, (SELECT COUNT(*) FROM lv_videos v WHERE v.hotel_id = h.id AND v.status = 'live') nv,
         (SELECT thumb_key FROM lv_videos v WHERE v.hotel_id = h.id AND v.status = 'live' AND thumb_key IS NOT NULL ORDER BY views DESC LIMIT 1) t
         FROM lv_hotels h WHERE h.cat = 'hotel' AND ${flt.w} AND h.lat BETWEEN ? AND ? AND h.lng BETWEEN ? AND ? ORDER BY nv DESC, hv DESC, (h.stars IS NULL), h.stars DESC LIMIT 60`).bind(c[2] - d, c[2] + d, c[3] - d, c[3] + d).all()).results || [];
-      return out({ city: { slug: c[0], name: c[1], lat: c[2], lng: c[3] }, cat: "hotel", filter: fk, title: es ? `${flt.es[0]} en ${c[1]} en vídeo` : `${c[1]} ${flt.en[0].toLowerCase()} on video`, places: rows.map((r) => ({ ...r, thumb: r.t ? "/media/" + r.t : null, t: undefined })) }, 200, { "cache-control": "public, max-age=600" }); }
+      const it = await env.DB.prepare("SELECT json FROM extras WHERE k = ?").bind(`ct:${c[0]}:${fk}:${es ? "es" : "en"}`).first();
+      return out({ intro: it ? JSON.parse(it.json).t : null, city: { slug: c[0], name: c[1], lat: c[2], lng: c[3] }, cat: "hotel", filter: fk, title: es ? `${flt.es[0]} en ${c[1]} en vídeo` : `${c[1]} ${flt.en[0].toLowerCase()} on video`, places: rows.map((r) => ({ ...r, thumb: r.t ? "/media/" + r.t : null, t: undefined })) }, 200, { "cache-control": "public, max-age=600" }); }
     const d = 0.06;
     const rows = (await env.DB.prepare(`SELECT h.id, h.name, h.lat, h.lng, h.kind, h.cat, h.stars, h.city, COALESCE(h.views, 0) hv, (SELECT COUNT(*) FROM lv_videos v WHERE v.hotel_id = h.id AND v.status = 'live') nv,
       (SELECT thumb_key FROM lv_videos v WHERE v.hotel_id = h.id AND v.status = 'live' AND thumb_key IS NOT NULL ORDER BY views DESC LIMIT 1) t
       FROM lv_hotels h WHERE h.cat = ? AND h.lat BETWEEN ? AND ? AND h.lng BETWEEN ? AND ? ORDER BY nv DESC, hv DESC, (h.stars IS NULL), h.stars DESC LIMIT 60`).bind(cat, c[2] - d, c[2] + d, c[3] - d, c[3] + d).all()).results || [];
     if (!rows.length && ctx) ctx.waitUntil(lvAutoSeed(env, c[0]).catch(() => {}));
-    return out({ city: { slug: c[0], name: c[1], lat: c[2], lng: c[3] }, cat, places: rows.map((r) => ({ ...r, thumb: r.t ? "/media/" + r.t : null, t: undefined })) }, 200, { "cache-control": "public, max-age=600" });
+    const it = await env.DB.prepare("SELECT json FROM extras WHERE k = ?").bind(`ct:${c[0]}:${fk}:${url.searchParams.get("lang") === "en" ? "en" : "es"}`).first();
+    return out({ intro: it ? JSON.parse(it.json).t : null, city: { slug: c[0], name: c[1], lat: c[2], lng: c[3] }, cat, places: rows.map((r) => ({ ...r, thumb: r.t ? "/media/" + r.t : null, t: undefined })) }, 200, { "cache-control": "public, max-age=600" });
   }
 
   // Varios sitios a la vez (comparar hoteles, listas compartidas): /api/lv/places?ids=n1,w2,n3 (máx. 12)
@@ -568,6 +570,14 @@ async function lvApi(req, env, url, ctx) {
     return out({ ok: true });
   }
 
+  // errores JS de los navegadores (v12.6): tabla fails, kind = 'js'
+  if (p === "/api/lv/err" && req.method === "POST") {
+    const b = await req.json().catch(() => ({}));
+    if ((await usedKey(env, today(), "err:" + id.ip)) >= 30) return out({ ok: true });
+    await bumpKey(env, today(), "err:" + id.ip, 1);
+    await env.DB.prepare("INSERT INTO fails (created_at, kind, source, detail) VALUES (?, 'js', ?, ?)").bind(new Date().toISOString(), String(b.path || "").slice(0, 200), [b.m, b.src && b.src + ":" + (b.line || 0), String(b.ua || "").slice(0, 120)].filter(Boolean).join(" | ").slice(0, 600)).run().catch(() => {});
+    return out({ ok: true });
+  }
   if (p === "/api/lv/ev" && req.method === "POST") {
     const b = await req.json().catch(() => ({}));
     const ev = String(b.ev || "").replace(/[^a-z_]/g, "").slice(0, 24);
@@ -828,7 +838,7 @@ async function lvGo(req, env, vid, ctx) {
 }
 
 // Páginas de la app con título y vista previa reales (WhatsApp, Google)
-async function lvPage(req, env, url, enPx = false) {
+async function lvPage(req, env, url, enPx = false, ctx = null) {
   const P = enPx ? (url.pathname.slice(3) || "/") : url.pathname;
   let html = LV_HTML;
   const set = (t, d, img, canon) => {
@@ -859,7 +869,8 @@ async function lvPage(req, env, url, enPx = false) {
         // HTML que Google lee sin JavaScript: lista de sitios con enlaces y textos
         const all = (await env.DB.prepare(`SELECT h.id, h.name, h.stars, h.kind, (SELECT COUNT(*) FROM lv_videos v WHERE v.hotel_id = h.id AND v.status = 'live') nv FROM lv_hotels h WHERE h.cat = ? AND h.lat BETWEEN ? AND ? AND h.lng BETWEEN ? AND ? ORDER BY nv DESC, h.views DESC, (h.stars IS NULL), h.stars DESC LIMIT 60`).bind(k, c[2] - d, c[2] + d, c[3] - d, c[3] + d).all()).results || [];
         const other = Object.keys(SEO_CATS).filter((x) => x !== sm[2]);
-        ssr = `<div class="wrap page"><nav class="bc"><a href="/">Linkveo</a> › <a href="/sitios/${c[0]}/hoteles">${E(c[1])}</a> › <span>${E(NAMES[k][es ? 0 : 1])}</span></nav><h1>${E(es ? `${NAMES[k][0]} en ${c[1]} en vídeo` : `${c[1]} ${NAMES[k][1]} on video`)}</h1>
+        const intro = await cityText(env, ctx, c, sm[2], es, all.length).catch(() => "");
+        ssr = `<div class="wrap page"><nav class="bc"><a href="/">Linkveo</a> › <a href="/sitios/${c[0]}/hoteles">${E(c[1])}</a> › <span>${E(NAMES[k][es ? 0 : 1])}</span></nav><h1>${E(es ? `${NAMES[k][0]} en ${c[1]} en vídeo` : `${c[1]} ${NAMES[k][1]} on video`)}</h1>${intro ? intro.split(/\n+/).map((x) => `<p>${E(x)}</p>`).join("") : ""}
           <p class="lead">${E(es ? `${all.length} ${NAMES[k][0].toLowerCase()} de ${c[1]} grabados o por grabar por viajeros: mira cada sitio por dentro antes de reservar, sin fotos retocadas.` : `${all.length} ${c[1]} ${NAMES[k][1]} filmed by travelers: see every place inside before you book, no retouched photos.`)}</p>
           <ol>${all.map((r) => `<li><a href="/hotel/${r.id}">${E(r.name)}</a>${r.stars ? " " + "★".repeat(Math.min(5, Math.round(r.stars))) : ""}${r.nv ? ` · ${r.nv} ${es ? "vídeos" : "videos"}` : ""}</li>`).join("")}</ol>
           <p>${other.map((x) => `<a href="/sitios/${c[0]}/${x}">${E(NAMES[SEO_CATS[x]][es ? 0 : 1])} ${E(c[1])}</a>`).join(" · ")}</p>
@@ -874,9 +885,10 @@ async function lvPage(req, env, url, enPx = false) {
     const fl = sm && SEO_FILT[sm[2]], fc = sm && SEO_CITIES.find((x) => x[0] === sm[1]);
     if (fl && fc) {
       const d = 0.08, rows = (await env.DB.prepare(`SELECT h.id, h.name, h.stars, (SELECT COUNT(*) FROM lv_videos v WHERE v.hotel_id = h.id AND v.status = 'live') nv FROM lv_hotels h WHERE h.cat = 'hotel' AND ${fl.w} AND h.lat BETWEEN ? AND ? AND h.lng BETWEEN ? AND ? ORDER BY nv DESC, h.views DESC LIMIT 60`).bind(fc[2] - d, fc[2] + d, fc[3] - d, fc[3] + d).all()).results || [];
+      const intro = await cityText(env, ctx, fc, sm[2], es, rows.length).catch(() => "");
       const T = es ? `${fl.es[0]} en ${fc[1]} (${Y}): míralos por dentro en vídeo` : `${fl.en[0]} in ${fc[1]} (${Y}): see them inside on video`;
       set(T + " · Linkveo", es ? `${rows.length} ${fl.es[0].toLowerCase()} en ${fc[1]}. Vídeos reales grabados por viajeros: mira la habitación antes de reservar.` : `${rows.length} ${fl.en[0].toLowerCase()} in ${fc[1]}. Real videos by travelers: see the room before you book.`, null, `https://linkveo.com/sitios/${fc[0]}/${sm[2]}`);
-      ssr = `<div class="wrap page"><nav class="bc"><a href="/">Linkveo</a> › <a href="/sitios/${fc[0]}">${E(fc[1])}</a> › <a href="/sitios/${fc[0]}/hoteles">${es ? "Hoteles" : "Hotels"}</a> › <span>${E(es ? fl.es[1] : fl.en[1])}</span></nav><h1>${E(T)}</h1>
+      ssr = `<div class="wrap page"><nav class="bc"><a href="/">Linkveo</a> › <a href="/sitios/${fc[0]}">${E(fc[1])}</a> › <a href="/sitios/${fc[0]}/hoteles">${es ? "Hoteles" : "Hotels"}</a> › <span>${E(es ? fl.es[1] : fl.en[1])}</span></nav><h1>${E(T)}</h1>${intro ? intro.split(/\n+/).map((x) => `<p>${E(x)}</p>`).join("") : ""}
         <ol>${rows.map((r) => `<li><a href="/hotel/${r.id}">${E(r.name)}</a>${r.stars ? " " + "★".repeat(Math.min(5, Math.round(r.stars))) : ""}${r.nv ? ` · ${r.nv} ${es ? "vídeos" : "videos"}` : ""}</li>`).join("") || `<li>${es ? "Aún no hay datos: los estamos cargando." : "No data yet: loading."}</li>`}</ol>
         <p>${Object.keys(SEO_FILT).filter((x) => x !== sm[2]).map((x) => `<a href="/sitios/${fc[0]}/${x}">${E(es ? SEO_FILT[x].es[0] : SEO_FILT[x].en[0])}</a>`).join(" · ")}</p></div>`;
       if (rows.length) ld = { "@context": "https://schema.org", "@type": "ItemList", name: T, itemListElement: rows.slice(0, 20).map((r, i) => ({ "@type": "ListItem", position: i + 1, name: r.name, url: "https://linkveo.com/hotel/" + r.id })) };
@@ -1003,6 +1015,26 @@ async function lvPoster(env, hid, url) {
     { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=3600" } });
 }
 
+// Texto único por ciudad y tipo escrito por IA (Haiku, ~0,001 $), guardado en extras ct:<ciudad>:<tipo>:<idioma>
+async function cityText(env, ctx, city, catSlug, es, n) {
+  const k = `ct:${city[0]}:${catSlug}:${es ? "es" : "en"}`;
+  const r = await env.DB.prepare("SELECT json FROM extras WHERE k = ?").bind(k).first();
+  if (r) { try { return JSON.parse(r.json).t || ""; } catch { return ""; } }
+  if (!ctx || (!env.PROXY_URL && !env.ANTHROPIC_API_KEY)) return "";
+  // una generación por página y día como mucho (si falla no se reintenta en bucle)
+  if (await usedKey(env, today(), k)) return ""; await bumpKey(env, today(), k, 1);
+  ctx.waitUntil((async () => {
+    const what = SEO_FILT[catSlug] ? (es ? SEO_FILT[catSlug].es[0] : SEO_FILT[catSlug].en[0]) : catSlug;
+    const payload = { model: "claude-haiku-5-5", max_tokens: 500, thinking: { type: "disabled" },
+      system: es ? "Eres editor de una guía de viajes. Escribe en español de España, natural y concreto, sin frases hechas de IA, sin rayas largas, sin inventar datos (nada de precios, nombres de sitios ni cifras que no te den). 2 párrafos cortos, 90-130 palabras en total. Texto plano, sin títulos ni listas."
+        : "You are a travel guide editor. Write in natural, concrete English, no AI clichés, no em dashes, no invented facts (no prices, place names or figures you are not given). 2 short paragraphs, 90-130 words total. Plain text, no headings or lists.",
+      messages: [{ role: "user", content: es ? `Introducción para la página "${what} en ${city[1]}" de Linkveo, donde viajeros graban vídeos reales de cada sitio y se ven por dentro antes de reservar. Hay ${n} sitios en la página. Explica qué buscar en ${what} de ${city[1]} (zonas, ambiente, cuándo ir) en general, y por qué ver un vídeo real ayuda.` : `Intro for the Linkveo page "${what} in ${city[1]}", where travelers film real videos of each place so you can see inside before booking. The page lists ${n} places. Explain in general what to look for in ${city[1]} ${what} (areas, vibe, when to go) and why a real video helps.` }] };
+    try { const j = await claudeJSON(env, payload); const t = (j.content || []).filter((c) => c.type === "text").map((c) => c.text).join("").replace(/\u2014/g, ",").trim().slice(0, 1400);
+      if (t.length > 200) await env.DB.prepare("INSERT OR REPLACE INTO extras (k, created_at, json) VALUES (?, ?, ?)").bind(k, new Date().toISOString(), JSON.stringify({ t })).run(); } catch {}
+  })());
+  return "";
+}
+
 // ---------- la máquina (v12.3): tareas automáticas del cron ----------
 const lvMail = (env, to, subject, html) => env.PROXY_SECRET ? fetch(EMAIL_URL, { method: "POST", headers: { "content-type": "application/json", "x-lv-secret": env.PROXY_SECRET }, body: JSON.stringify({ to, subject, html }) }).then((r) => r.ok).catch(() => false) : Promise.resolve(false);
 const ADMIN_MAIL = "carlos@equinoxinvestmentgroup.com";
@@ -1017,13 +1049,14 @@ async function lvDaily(env) {
   const evs = (await env.DB.prepare("SELECT ev, COUNT(*) n FROM events WHERE day = ? AND ev LIKE 'lv_%' GROUP BY ev ORDER BY n DESC LIMIT 15").bind(y).all().catch(() => ({ results: [] }))).results || [];
   const reps = await one("SELECT COUNT(*) n FROM extras WHERE k LIKE 'rp:%' AND substr(created_at, 1, 10) = ?", y);
   const review = await one("SELECT COUNT(*) n FROM lv_videos WHERE status = 'review'");
+  const jserr = (await env.DB.prepare("SELECT detail, COUNT(*) n FROM fails WHERE kind = 'js' AND substr(created_at, 1, 10) = ? GROUP BY detail ORDER BY n DESC LIMIT 5").bind(y).all().catch(() => ({ results: [] }))).results || [];
   // fraude: IPs con clics a reservar en muchos vídeos el mismo día
   const clicks = (await env.DB.prepare("SELECT k FROM usage WHERE day = ? AND k LIKE 'lvc:%'").bind(y).all().catch(() => ({ results: [] }))).results || [];
   const byIp = {}; clicks.forEach((r) => { const ip = r.k.split(":").slice(2).join(":"); byIp[ip] = (byIp[ip] || 0) + 1; });
   const sus = Object.entries(byIp).filter(([, n]) => n >= 15).sort((a, b) => b[1] - a[1]).slice(0, 10);
   const row = (k, v) => `<tr><td style="padding:4px 12px 4px 0;color:#666">${k}</td><td style="padding:4px 0"><b>${v}</b></td></tr>`;
   const html = `<div style="font-family:Arial,sans-serif;font-size:14px;color:#222"><h2 style="margin:0 0 10px">Linkveo · ${y}</h2><table>${row("Vídeos nuevos", (vids.n || 0) + (vids.nv ? ` (${vids.nv} sin verificar)` : ""))}${row("Usuarios nuevos", users.n || 0)}${row("Negocios que escriben", leads.n || 0)}${row("Comisiones CJ", `${cj.n || 0} · $${cj.c || 0}`)}${row("Reportes", reps.n || 0)}${row("En revisión", review.n || 0)}</table>
-    <h3>Embudo</h3><p>${evs.map((e) => `${e.ev.replace("lv_", "")}: <b>${e.n}</b>`).join(" · ") || "—"}</p>${sus.length ? `<h3 style="color:#c13515">⚠ Posible fraude de clics</h3><p>${sus.map(([ip, n]) => `${ip.slice(0, 10)}…: ${n} vídeos`).join("<br>")}</p>` : ""}<p><a href="https://linkveo.com/moderar">Abrir moderación</a></p></div>`;
+    ${jserr.length ? `<h3>Errores JS</h3><p style="font-size:12px">${jserr.map((e) => `${e.n}× ${String(e.detail).replace(/[<>]/g, "").slice(0, 160)}`).join("<br>")}</p>` : ""}<h3>Embudo</h3><p>${evs.map((e) => `${e.ev.replace("lv_", "")}: <b>${e.n}</b>`).join(" · ") || "—"}</p>${sus.length ? `<h3 style="color:#c13515">⚠ Posible fraude de clics</h3><p>${sus.map(([ip, n]) => `${ip.slice(0, 10)}…: ${n} vídeos`).join("<br>")}</p>` : ""}<p><a href="https://linkveo.com/moderar">Abrir moderación</a></p></div>`;
   await lvMail(env, ADMIN_MAIL, `Linkveo · informe ${y}: ${vids.n || 0} vídeos, ${leads.n || 0} negocios`, html);
 }
 // Emails a creadores: bienvenida con la primera misión y recordatorio a los 3 días sin grabar (una vez cada uno)
