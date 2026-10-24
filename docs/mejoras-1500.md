@@ -1170,7 +1170,7 @@ Mismo formato: ✅ = hecho.
 1059. ✅ El buscador global puede devolver sitios cerrados (cat closed)
 1060. El widget /w/ no tiene tema oscuro automático
 1061. ✅ El cartel A4 depende de un servicio externo de QR (generarlo propio)
-1062. El email diario no se envía si PROXY_SECRET falta (avisar en /estado)
+1062. ✅ El email diario no se envía si PROXY_SECRET falta (avisar en /estado)
 1063. ✅ Los emails no tienen enlace de baja (añadir)
 1064. Al cambiar de idioma no se traduce la ficha abierta hasta recargar
 1065. ✅ El scroll se queda bloqueado si se cierra la hoja con el botón atrás
@@ -1294,9 +1294,9 @@ Mismo formato: ✅ = hecho.
 1173. Detectar fichas sin ciudad y rellenarla con Nominatim por lotes
 1174. Detectar enlaces web rotos de fichas y quitarlos
 1175. Purgar caché de borde al publicar vídeo de una ficha
-1176. Alerta si la tasa de error de la API supera 2 %
+1176. ✅ Alerta si la tasa de error de la API supera 2 %
 1177. Alerta si Overpass falla 6 horas seguidas
-1178. Alerta si la sincronización de CJ falla 24 h
+1178. ✅ Alerta si la sincronización de CJ falla 24 h
 1179. Resumen semanal de SEO (páginas nuevas, indexadas)
 1180. Conectar automáticamente nuevos programas de CJ por categoría
 

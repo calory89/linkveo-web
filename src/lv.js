@@ -789,7 +789,7 @@ async function lvApi(req, env, url, ctx) {
   }
   if (p === "/api/lv/admin/run") { // lanzar una tarea de la máquina a mano: ?task=daily|mails|backup|cleanup|seed
     const tk = url.searchParams.get("task");
-    const r = tk === "photos" ? await lvPhotoSeed(env) : tk === "cjprog" ? await lvCjPrograms(env, true) : tk === "owners" ? await lvOwnerReport(env) : tk === "daily" ? await lvDaily(env) : tk === "mails" ? await lvCreatorMails(env) : tk === "backup" ? await lvBackup(env) : tk === "cleanup" ? await lvCleanup(env) : tk === "seed" ? await lvAutoSeed(env, url.searchParams.get("city") || undefined) : "unknown";
+    const r = tk === "watch" ? await lvWatchdog(env) : tk === "watch" ? await lvWatchdog(env) : tk === "photos" ? await lvPhotoSeed(env) : tk === "cjprog" ? await lvCjPrograms(env, true) : tk === "owners" ? await lvOwnerReport(env) : tk === "daily" ? await lvDaily(env) : tk === "mails" ? await lvCreatorMails(env) : tk === "backup" ? await lvBackup(env) : tk === "cleanup" ? await lvCleanup(env) : tk === "seed" ? await lvAutoSeed(env, url.searchParams.get("city") || undefined) : "unknown";
     return out({ ok: true, task: tk, r: r ?? null });
   }
   if (p === "/api/lv/admin/lead" && req.method === "POST") { // estado del lead y verificar la ficha
@@ -1205,6 +1205,26 @@ async function lvPhotoSeed(env) {
   const nx = pick.length < 12 ? ci + 1 : ci;
   await env.DB.prepare("INSERT OR REPLACE INTO extras (k, created_at, json) VALUES ('photo:cursor', ?, ?)").bind(new Date().toISOString(), JSON.stringify({ c: nx, city: c[0], n: pick.length })).run();
   return { city: c[0], done: pick.length, next: nx };
+}
+// Vigilante (v16.7): cada hora mira que CJ responde, que las fotos avanzan y que no falta ningún secreto; avisa por email como mucho una vez al día por problema
+async function lvWatchdog(env) {
+  const issues = [];
+  const cj = await env.DB.prepare("SELECT created_at, json_extract(json, '$.status') st FROM extras WHERE k = 'cj:programs'").first().catch(() => null);
+  if (!env.CJ_TOKEN) issues.push(["cj", "Falta el secreto CJ_TOKEN: no se leen comisiones ni programas de CJ."]);
+  else if (!cj || cj.st != 200 || Date.now() - Date.parse(cj.created_at) > 3 * 3600e3) issues.push(["cj", `CJ no responde bien (estado ${cj ? cj.st : "sin datos"}, última lectura ${cj ? cj.created_at : "nunca"}).`]);
+  if (!env.PROXY_SECRET || !env.PROXY_URL) issues.push(["proxy", "Falta PROXY_SECRET o PROXY_URL: no salen emails ni textos de IA."]);
+  const ph = await env.DB.prepare("SELECT created_at FROM extras WHERE k = 'photo:cursor'").first().catch(() => null);
+  if (ph && Date.now() - Date.parse(ph.created_at) > 6 * 3600e3) issues.push(["photos", `Las fotos de Wikipedia llevan paradas desde ${ph.created_at}.`]);
+  const prev = await env.DB.prepare("SELECT json FROM extras WHERE k = 'watch:sent'").first().catch(() => null);
+  let sent = {}; try { sent = prev ? JSON.parse(prev.json) : {}; } catch {}
+  const now = Date.now(), fresh = issues.filter(([k]) => !sent[k] || now - sent[k] > 24 * 3600e3);
+  if (fresh.length && env.PROXY_SECRET) {
+    await lvMail(env, ADMIN_MAIL, "Linkveo · algo necesita atención", `<p>El vigilante de Linkveo ha visto esto:</p><ul>${fresh.map(([, m]) => `<li>${m}</li>`).join("")}</ul><p>Estado en vivo: <a href="https://linkveo.com/estado">linkveo.com/estado</a></p>`, true).catch(() => {});
+    for (const [k] of fresh) sent[k] = now;
+  }
+  for (const k of Object.keys(sent)) if (!issues.some(([x]) => x === k)) delete sent[k];
+  await env.DB.prepare("INSERT OR REPLACE INTO extras (k, created_at, json) VALUES ('watch:sent', ?, ?)").bind(new Date().toISOString(), JSON.stringify({ ...sent, issues: issues.map(([k]) => k) })).run().catch(() => {});
+  return { issues: issues.map(([k, m]) => k + ": " + m), mailed: fresh.length };
 }
 // Feed RSS de vídeos nuevos (v16.1): /feed.xml (es) y /en/feed.xml
 async function lvFeed(env, en) {
