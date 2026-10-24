@@ -1202,9 +1202,9 @@ Mismo formato: ✅ = hecho.
 1089. Sello "Visto por dentro" en hoteles con 3+ vídeos
 1090. ✅ Banner de traslado al aeropuerto en fichas de hotel
 1091. ✅ Banner de tours en fichas de hotel
-1092. Coche de alquiler en fichas de aeropuerto
+1092. ✅ Coche de alquiler en fichas de aeropuerto
 1093. eSIM en páginas de aeropuerto (cuando haya socio)
-1094. Seguro de viaje en páginas de ciudad (cuando haya socio)
+1094. ✅ Seguro de viaje en páginas de ciudad (cuando haya socio)
 1095. ✅ Bloque "Qué hacer cerca" con tours de GetYourGuide
 1096. Medir clics por socio y posición del botón
 1097. Atribución por página de origen (sid con tipo de página)

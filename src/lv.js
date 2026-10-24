@@ -82,6 +82,31 @@ const AFF = {
 };
 // Extras de Booking ya aprobados en CJ: traslado (taxi) y vuelos
 const EXTRA = { taxi: { aid: "17322565", url: "https://www.booking.com/taxi/index.html" }, flights: { aid: "17288982", url: "https://www.booking.com/flights/index.html" } };
+// Más programas de CJ unidos (v16.18), con el enlace (AID) que CJ da para cada uno: el clic va al destino propio del enlace
+// where: slugs de ciudad (la ciudad SEO más cercana a menos de 50 km) o "es" (España y Portugal) o "*" (todas)
+const PARTNERS = {
+  transfer_es: { name: "Suntransfers", aid: "17009732", where: ["es"] },
+  transfer: { name: "Welcome Pickups", aid: "17268760", where: ["*"], not: ["es"] },
+  insurance: { name: "World Nomads", aid: "17100505", where: ["*"] },
+  citypass_ny: { name: "CityPASS", aid: "12148425", where: ["nueva-york"] },
+  citypass_bos: { name: "CityPASS", aid: "11502735", where: ["boston"] },
+  nypass: { name: "Undercover Tourist", aid: "13167993", where: ["nueva-york"] },
+  parks_orl: { name: "Undercover Tourist", aid: "12983229", where: ["orlando"] },
+  parks_la: { name: "Undercover Tourist", aid: "13012465", where: ["los-angeles"] },
+  paris: { name: "PARISCityVISION", aid: "12187739", aidEn: "11839291", where: ["paris"] },
+  italy: { name: "Weekend in Italy", aid: "17310733", where: ["roma", "florencia", "venecia", "milan", "napoles"] },
+  laliga: { name: "Sports Events 365", aid: "17211516", where: ["madrid", "barcelona", "sevilla", "valencia", "bilbao", "san-sebastian", "malaga", "granada", "palma", "las-palmas", "cadiz", "zaragoza"] },
+  premier: { name: "Sports Events 365", aid: "17211515", where: ["londres", "manchester", "liverpool"] },
+  seriea: { name: "Sports Events 365", aid: "17211517", where: ["roma", "milan", "napoles", "turin", "florencia"] },
+  car2: { name: "VIP Cars", aid: "17236316", where: ["*"] },
+};
+function nearCity(lat, lng) { let best = null, bd = 50000; for (const c of SEO_CITIES) { const d = haversine(lat, lng, c[2], c[3]); if (d < bd) { bd = d; best = c[0]; } } return best; }
+const inIberia = (lat, lng) => (lat > 35.9 && lat < 43.9 && lng > -9.6 && lng < 4.4) || (lat > 27.5 && lat < 29.5 && lng > -18.3 && lng < -13.3) || (lat > 38.6 && lat < 40.1 && lng > 1.1 && lng < 4.4) || (lat > 32.5 && lat < 33.2 && lng > -17.3 && lng < -16.2);
+function partnersFor(h) {
+  if (!h || !isFinite(h.lat)) return [];
+  const city = nearCity(h.lat, h.lng), es = inIberia(h.lat, h.lng);
+  return Object.entries(PARTNERS).filter(([, p]) => (p.not || []).every((w) => !(w === "es" && es)) && p.where.some((w) => w === "*" || (w === "es" && es) || w === city)).map(([k]) => k);
+}
 const catOf = (t) => { for (const [k, c] of Object.entries(CATS)) for (const [key, re] of c.q) if (t[key] && new RegExp("^(" + re + ")$").test(t[key])) return k; return null; };
 function lvAff(cat, name, city, sid) {
   const a = AFF[cat || "hotel"];
@@ -586,7 +611,7 @@ async function lvApi(req, env, url, ctx) {
       svc: { wifi: ex.wf, parking: ex.pk, pets: ex.dg, wheel: ex.wc, rooms: ex.rm, beds: ex.bd, pool: ex.sp, ac: ex.ac, breakfast: ex.bf, ci: ex.ci, co: ex.co },
       wa: ex.wa || null, email: ex.em || null, menu: ex.mn || null, views: (h.views || 0) + 1, claimed: !!ex.cl,
       firstBy: vids.length ? (() => { const f = vids.reduce((a, b) => (a.created_at < b.created_at ? a : b)); return { handle: f.handle, at: f.created_at }; })() : null,
-      bookings: vids.reduce((a, v) => a + (v.bookings || 0), 0), rating: rates.length ? { avg: Math.round(rates.reduce((a, b) => a + b, 0) / rates.length * 10) / 10, n: rates.length } : null }, todo, videos: vids.map((v) => ({ ...pubVideo(v), ...(meta.get(v.id) || {}), ...(reps.get(v.id) ? { reply: reps.get(v.id) } : {}), ...(v.id === fvId ? { featured: true } : {}) })), owner: isOwner, near });
+      bookings: vids.reduce((a, v) => a + (v.bookings || 0), 0), rating: rates.length ? { avg: Math.round(rates.reduce((a, b) => a + b, 0) / rates.length * 10) / 10, n: rates.length } : null }, partners: partnersFor(h), todo, videos: vids.map((v) => ({ ...pubVideo(v), ...(meta.get(v.id) || {}), ...(reps.get(v.id) ? { reply: reps.get(v.id) } : {}), ...(v.id === fvId ? { featured: true } : {}) })), owner: isOwner, near });
   }
 
   const sv = p.match(/^\/api\/lv\/video\/([A-Za-z0-9]{8,14})$/);
@@ -991,6 +1016,9 @@ async function lvGoHotel(req, env, hid) {
   const hint = sp.get("n") && CATS[sp.get("c")] && isFinite(+sp.get("lat")) && isFinite(+sp.get("lng")) ? { name: sp.get("n").slice(0, 120), lat: +sp.get("lat"), lng: +sp.get("lng"), cat: sp.get("c") } : null;
   const h = await hotelById(env, hid, hint, null).catch(() => null);
   if (!h) return Response.redirect("https://linkveo.com/mapa", 302);
+  { const pk = /^p_([a-z0-9_]+)$/.exec(sp.get("to") || ""), pp = pk && PARTNERS[pk[1]];
+    if (pp && partnersFor(h).includes(pk[1])) { const aid = sp.get("l") === "en" && pp.aidEn ? pp.aidEn : pp.aid;
+      return new Response(null, { status: 302, headers: { location: `https://www.kqzyfj.com/click-${LV_CJ.pid}-${aid}?sid=${encodeURIComponent("lv_" + pk[1] + "_" + hid)}`, "cache-control": "no-store", "referrer-policy": "no-referrer-when-downgrade" } }); } }
   const x0 = EXTRA[u.searchParams.get("to") || ""], en = sp.get("l") === "en";
   const x = x0 ? { ...x0, url: x0.url + (x0.url.includes("?") ? "&" : "?") + "lang=" + (en ? "en-gb" : "es") } : null;
   const to = x ? `https://www.kqzyfj.com/click-${LV_CJ.pid}-${x.aid}?sid=${encodeURIComponent("lv_" + u.searchParams.get("to") + "_" + hid)}&url=${encodeURIComponent(x.url)}`
