@@ -760,9 +760,10 @@ async function lvApi(req, env, url, ctx) {
     const daily = await q("SELECT substr(posted_at, 1, 10) d, COUNT(*) n, ROUND(SUM(comm_usd), 2) c, ROUND(SUM(sale_usd), 2) s FROM lv_cj WHERE posted_at >= ? GROUP BY d ORDER BY d", since);
     const byAdv = await q("SELECT advertiser a, COUNT(*) n, ROUND(SUM(comm_usd), 2) c FROM lv_cj WHERE posted_at >= ? GROUP BY a ORDER BY c DESC", since);
     const byCity = await q("SELECT COALESCE(h.city, '?') city, COUNT(*) n, ROUND(SUM(j.comm_usd), 2) c FROM lv_cj j LEFT JOIN lv_hotels h ON h.id = COALESCE(j.hotel_id, (SELECT hotel_id FROM lv_videos v WHERE v.id = j.video_id)) WHERE j.posted_at >= ? GROUP BY city ORDER BY c DESC LIMIT 15", since);
+    const byCat = await q("SELECT COALESCE(h.cat, '?') cat, COUNT(*) n, ROUND(SUM(j.comm_usd), 2) c FROM lv_cj j LEFT JOIN lv_hotels h ON h.id = COALESCE(j.hotel_id, (SELECT hotel_id FROM lv_videos v WHERE v.id = j.video_id)) WHERE j.posted_at >= ? GROUP BY cat ORDER BY c DESC", since);
     const clicks = await q("SELECT ev, COUNT(*) n FROM events WHERE day >= ? AND (ev LIKE 'lv_book%' OR ev LIKE 'lv_extra%' OR ev = 'lv_trip_dates' OR ev = 'lv_trip_quick') GROUP BY ev ORDER BY n DESC", since);
     const tot = daily.reduce((a, r) => ({ n: a.n + r.n, c: a.c + (r.c || 0), s: a.s + (r.s || 0) }), { n: 0, c: 0, s: 0 });
-    return out({ since, daily, byAdv, byCity, clicks, total: { n: tot.n, c: Math.round(tot.c * 100) / 100, s: Math.round(tot.s * 100) / 100 } });
+    return out({ since, daily, byAdv, byCity, byCat, clicks, total: { n: tot.n, c: Math.round(tot.c * 100) / 100, s: Math.round(tot.s * 100) / 100 } });
   }
   if (p === "/api/lv/admin/run") { // lanzar una tarea de la máquina a mano: ?task=daily|mails|backup|cleanup|seed
     const tk = url.searchParams.get("task");
@@ -800,6 +801,7 @@ async function lvApi(req, env, url, ctx) {
       env.DB.prepare("INSERT INTO lv_bookings (video_id, amount, currency, created_at, note) VALUES (?,?,?,?,?)").bind(v.id, amount, String(b.currency || "EUR").slice(0, 3), new Date().toISOString(), String(b.note || "").slice(0, 200)),
       env.DB.prepare("UPDATE lv_videos SET bookings = bookings + 1 WHERE id = ?").bind(v.id),
     ]);
+    if (ctx) ctx.waitUntil(lvEarnMail(env, v.id, amount, String(b.currency || "EUR").slice(0, 3)).catch(() => {}));
     return out({ ok: true });
   }
   }
@@ -916,7 +918,8 @@ async function lvApi(req, env, url, ctx) {
     for (const r of dRows) { const x = daily.find((z) => z.d === r.day); if (x) x[r.k[1] === "v" ? "v" : "c"] = r.n; }
     const avg = await env.DB.prepare("SELECT AVG(views) v, AVG(clicks) c FROM lv_videos WHERE status = 'live'").first();
     const so = await env.DB.prepare("SELECT json FROM extras WHERE k = ?").bind("so:" + me.id).first(); let social = {}; try { social = so ? JSON.parse(so.json) : {}; } catch {}
-    return out({ social, daily, avg: { views: Math.round(avg && avg.v || 0), clicks: Math.round((avg && avg.c || 0) * 10) / 10 }, payMin: 20, user: { ...pubUser(me), email: me.email || "", verified: !!me.email_verified }, creator: cr ? { adult: !!cr.adult, payout: cr.payout || "", agreed: !!cr.agreed_at } : null, totals: tot, rank: tot.videos ? rank.n : null, videos: vids, share: LV_SHARE });
+    const pio = await env.DB.prepare("SELECT COUNT(*) n FROM users WHERE created_at < ?").bind(me.created_at || "9999").first().catch(() => ({ n: 99999 }));
+    return out({ pioneer: !!(pio && pio.n < 1000), social, daily, avg: { views: Math.round(avg && avg.v || 0), clicks: Math.round((avg && avg.c || 0) * 10) / 10 }, payMin: 20, user: { ...pubUser(me), email: me.email || "", verified: !!me.email_verified }, creator: cr ? { adult: !!cr.adult, payout: cr.payout || "", agreed: !!cr.agreed_at } : null, totals: tot, rank: tot.videos ? rank.n : null, videos: vids, share: LV_SHARE });
   }
 
   if (p === "/api/lv/delete" && req.method === "POST") {
@@ -1111,6 +1114,8 @@ async function lvPageBuild(req, env, url, enPx, ctx) {
         const items = [["Linkveo", "https://linkveo.com/"], ...(sc ? [[sc[1], `https://linkveo.com/sitios/${cs}/hoteles`], [ck, `https://linkveo.com/sitios/${cs}/${ck}`]] : []), [h.name, "https://linkveo.com/hotel/" + hm[1]]];
         ld = [ld, { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: items.map(([n, u], i) => ({ "@type": "ListItem", position: i + 1, name: n, item: u })) }]; }
       if (!h && !url.searchParams.get("n")) notFound = true;
+      if (h && ld) { const rr = (await env.DB.prepare("SELECT x.json FROM extras x JOIN lv_videos v ON x.k = 'vm:' || v.id WHERE v.hotel_id = ? AND v.status = 'live'").bind(hm[1]).all().catch(() => ({ results: [] }))).results || []; const rs = rr.map((r) => { try { return JSON.parse(r.json).rate; } catch { return 0; } }).filter((x) => x >= 1 && x <= 5);
+        if (rs.length >= 3) ld.aggregateRating = { "@type": "AggregateRating", ratingValue: Math.round(rs.reduce((a, b) => a + b, 0) / rs.length * 10) / 10, ratingCount: rs.length, bestRating: 5, worstRating: 1 }; }
       if (h) {
         const nv = (await env.DB.prepare("SELECT COUNT(*) n FROM lv_videos WHERE hotel_id = ? AND status = 'live'").bind(hm[1]).first()).n;
         const near = (await env.DB.prepare("SELECT id, name, cat FROM lv_hotels WHERE id != ? AND lat BETWEEN ? AND ? AND lng BETWEEN ? AND ? LIMIT 12").bind(hm[1], h.lat - 0.01, h.lat + 0.01, h.lng - 0.01, h.lng + 0.01).all()).results || [];
@@ -1276,6 +1281,13 @@ async function lvCreatorMails(env) {
   }
   return sent;
 }
+// "Has ganado X € con tu vídeo de Y" (v15.1): al apuntar una reserva (a mano o por CJ)
+async function lvEarnMail(env, vid, amount, cur) {
+  const r = await env.DB.prepare("SELECT u.email, u.email_verified, u.lang, h.name FROM lv_videos v JOIN users u ON u.id = v.user_id JOIN lv_hotels h ON h.id = v.hotel_id WHERE v.id = ?").bind(vid).first();
+  if (!r || !r.email || !r.email_verified || !(amount > 0)) return;
+  const en = r.lang === "en", earn = (amount * LV_SHARE).toFixed(2), sym = cur === "USD" ? "$" : "€", nm = String(r.name).replace(/[<>&]/g, "");
+  await lvMail(env, r.email, en ? `💸 You earned ${sym}${earn} with your video of ${nm}` : `💸 Has ganado ${earn.replace(".", ",")} ${sym} con tu vídeo de ${nm}`, `<div style="font-family:Arial,sans-serif;font-size:15px;color:#222;max-width:520px"><p>${en ? `Someone booked after watching your video of <b>${nm}</b>. Your 2% (${sym}${earn}) is added once the stay is confirmed.` : `Alguien ha reservado después de ver tu vídeo de <b>${nm}</b>. Tu 2 % (${earn.replace(".", ",")} ${sym}) se suma cuando se confirme la estancia.`}</p><p><a href="https://linkveo.com/panel" style="display:inline-block;background:#ff385c;color:#fff;padding:12px 18px;border-radius:12px;text-decoration:none;font-weight:bold">${en ? "See my dashboard" : "Ver mi panel"}</a></p></div>`);
+}
 // Informe mensual a cada propietario verificado (día 1, 9:07 UTC)
 async function lvOwnerReport(env) {
   const rows = (await env.DB.prepare("SELECT k, json FROM extras WHERE k LIKE 'own:%' LIMIT 1000").all().catch(() => ({ results: [] }))).results || [];
@@ -1369,6 +1381,7 @@ async function lvCjSync(env, days = 3) {
         env.DB.prepare("UPDATE lv_videos SET bookings = MAX(0, bookings + ?) WHERE id = ?").bind(amt > 0 ? 1 : amt < 0 ? -1 : 0, vid),
       ]);
       bookings++;
+      await lvEarnMail(env, vid, amt, "USD").catch(() => {});
     }
   }
   return { ok: true, total: j.data.publisherCommissions.count, linkveo: recs.length, added, bookings };

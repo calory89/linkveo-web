@@ -102,7 +102,7 @@ Ordenadas por bloque y, dentro de cada bloque, por impacto. Las marcadas con ✅
 60. Búsqueda por voz.
 61. Atajos: "Cerca de mí", "Mi hotel", "Guardados".
 62. ✅ Compartir la vista del mapa con un enlace.
-63. Botón de pantalla completa del mapa en escritorio.
+63. ✅ Botón de pantalla completa del mapa en escritorio.
 64. Teclado: flechas para moverse, + y -, Enter abre el sitio.
 65. Accesibilidad: lista alternativa navegable por lector de pantalla.
 66. Clústeres con anillo de progreso (% grabado de la zona).
@@ -151,7 +151,7 @@ Ordenadas por bloque y, dentro de cada bloque, por impacto. Las marcadas con ✅
 107. "Ranking de este sitio": mejor vídeo de la semana.
 108. ✅ Vídeo destacado en grande arriba.
 109. ✅ Reproducción automática silenciada del mejor vídeo.
-110. Datos estructurados de reseñas cuando haya valoraciones.
+110. ✅ Datos estructurados de reseñas cuando haya valoraciones.
 111. ✅ Breadcrumbs: País > Ciudad > Categoría > Sitio. (también en JSON-LD)
 112. ✅ Páginas SEO por ciudad y categoría (/malaga/restaurantes).
 113. ✅ Ficha en inglés con hreflang.
@@ -241,7 +241,7 @@ Ordenadas por bloque y, dentro de cada bloque, por impacto. Las marcadas con ✅
 191. Cofre diario con puntos sorpresa.
 192. Ruleta de bonus al subir 5 vídeos.
 193. Multiplicadores de puntos por hora punta.
-194. Insignia "Pionero" para los 1.000 primeros.
+194. ✅ Insignia "Pionero" para los 1.000 primeros.
 195. Insignia de verificador (corrige datos).
 196. Perfil con mapa de sus conquistas.
 197. Tarjeta anual "Tu año en Linkveo".
@@ -257,14 +257,14 @@ Ordenadas por bloque y, dentro de cada bloque, por impacto. Las marcadas con ✅
 205. ✅ Umbral mínimo de pago visible. (20 €)
 206. Factura automática para el creador.
 207. Datos fiscales (formulario W-8/W-9 o nacional) (C).
-208. Enlace de referido para cada vídeo.
+208. ✅ Enlace de referido para cada vídeo.
 209. Atribución automática de reservas por la API de CJ (C).
 210. Webhook o importación diaria de comisiones de CJ (C).
-211. Notificación "Has ganado 4,20 € con tu vídeo de X".
+211. ✅ Notificación "Has ganado 4,20 € con tu vídeo de X".
 212. Email semanal con ganancias y ranking (✅ existe, mejorar diseño).
 213. ✅ Comparativa con la media de creadores.
 214. ✅ Consejos automáticos para mejorar cada vídeo.
-215. Análisis de qué categorías pagan más.
+215. ✅ Análisis de qué categorías pagan más.
 216. Misiones mejor pagadas destacadas.
 217. ✅ Bonus por primer vídeo de un sitio sin vídeos.
 218. Programa de referidos con 10 % de lo que ganen tus invitados.
@@ -272,7 +272,7 @@ Ordenadas por bloque y, dentro de cada bloque, por impacto. Las marcadas con ✅
 220. ✅ Página pública del creador estilo link-in-bio.
 221. ✅ Conectar TikTok o Instagram al perfil.
 222. Publicar directamente en TikTok (C: API de TikTok).
-223. Plantillas de texto para Instagram con el enlace.
+223. ✅ Plantillas de texto para Instagram con el enlace.
 224. Kit de prensa del creador.
 225. Marketplace: negocios que pagan por vídeos (C).
 
