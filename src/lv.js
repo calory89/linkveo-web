@@ -330,6 +330,25 @@ async function lvApi(req, env, url, ctx) {
   const admin = isAdmin(req, env) || !!(me && me.is_admin);
   const out = (o, s = 200, h = {}) => withDevice(req, json(o, s, h), id);
 
+  // Itinerario con IA a partir de sitios guardados (v13.5): POST {ids, days, lang}
+  if (p === "/api/lv/itinerary" && req.method === "POST") {
+    const b = await req.json().catch(() => ({}));
+    const ids = [...new Set((b.ids || []).filter((x) => /^[nwr]\d{1,14}$/.test(x)))].slice(0, 20), days = Math.max(1, Math.min(4, +b.days || 2)), en = b.lang === "en";
+    if (ids.length < 2) return out({ error: "few" }, 400);
+    if (!admin && (await usedKey(env, today(), "it:" + id.device)) >= 5) return out({ error: "limit" }, 429);
+    await bumpKey(env, today(), "it:" + id.device, 1);
+    const rows = (await env.DB.prepare(`SELECT id, name, cat, kind, city, lat, lng, ex FROM lv_hotels WHERE id IN (${ids.map(() => "?").join(",")})`).bind(...ids).all()).results || [];
+    if (rows.length < 2) return out({ error: "few" }, 400);
+    const list = rows.map((r) => { const x = exOf(r); return { id: r.id, name: r.name, type: r.cat || "hotel", city: r.city || "", lat: +(+r.lat).toFixed(4), lng: +(+r.lng).toFixed(4), hours: x.h || "" }; });
+    const SCH = { type: "object", additionalProperties: false, required: ["title", "days"], properties: { title: { type: "string" }, days: { type: "array", items: { type: "object", additionalProperties: false, required: ["label", "stops"], properties: { label: { type: "string" }, stops: { type: "array", items: { type: "object", additionalProperties: false, required: ["id", "time", "tip"], properties: { id: { type: "string" }, time: { type: "string" }, tip: { type: "string" } } } } } } } } };
+    const payload = { model: "claude-haiku-5-5", max_tokens: 1800, thinking: { type: "disabled" },
+      system: (en ? "Plan a realistic trip itinerary in English." : "Planifica un itinerario de viaje realista en español de España.") + ` Use ONLY the given places (by id), ${days} day(s). Group nearby places on the same day using lat/lng, respect opening hours if given, put hotels as start/end of day (check-in/out), meals around 14:00 and 21:00 in Spain-style timing. Each tip max 18 words, concrete, no invented facts or prices, no em dashes. Short catchy title.`,
+      messages: [{ role: "user", content: JSON.stringify(list) }], output_config: { format: { type: "json_schema", schema: SCH } } };
+    try { const j = await claudeJSON(env, payload); const o = JSON.parse((j.content || []).filter((c) => c.type === "text").map((c) => c.text).join(""));
+      const okIds = new Set(list.map((x) => x.id)); o.days = (o.days || []).slice(0, days).map((d) => ({ label: String(d.label).slice(0, 40), stops: (d.stops || []).filter((x) => okIds.has(x.id)).slice(0, 10).map((x) => ({ id: x.id, time: String(x.time).slice(0, 12), tip: String(x.tip).slice(0, 160) })) }));
+      return out({ ok: true, plan: o, places: list }); }
+    catch (e) { return out({ error: "ai", detail: String(e.message || e).slice(0, 100) }, 502); }
+  }
   // Perfil público estilo link-in-bio (v13.2): bio y redes en extras so:<usuario>
   if (p === "/api/lv/social" && req.method === "POST") {
     if (!me) return out({ error: "auth" }, 401);

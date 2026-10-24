@@ -412,6 +412,7 @@ html.noscroll,html.noscroll body{overflow:hidden}
 .hstats{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--muted)}.hstats b{color:var(--ink);font-size:20px}
 .rflip{position:absolute;right:16px;top:calc(76px + env(safe-area-inset-top));width:46px;height:46px;border-radius:50%;border:0;background:rgba(0,0,0,.4);color:#fff;font-size:20px;cursor:pointer;z-index:3}
 .thpick{display:flex;gap:8px;align-items:center;margin:12px 0 0;flex-wrap:wrap}.thpick span{width:100%;font-size:13px;opacity:.85;text-align:left}.thpick button{padding:0;border:3px solid transparent;border-radius:12px;overflow:hidden;background:none;cursor:pointer;width:72px}.thpick button.on{border-color:#ff385c}.thpick canvas{width:100%;height:auto;display:block}
+#itOut{scroll-margin-top:80px}
 </style>
 </head>
 <body>
@@ -673,6 +674,7 @@ Object.assign(T.es, {
   wSlides:[['🗺️', 'Un mapa con miles de sitios', 'Hoteles, restaurantes, museos y planes. Los rosas aún no tienen vídeo: son misiones.'], ['🎥', 'Grábalo por dentro', 'Ve al sitio y graba hasta 60 s en vertical. El GPS confirma que estás allí (menos de 150 m).'], ['💸', 'Gana con cada reserva', 'Cuando alguien reserva desde tu vídeo te llevas el 2 %. Sin seguidores, sin contratos.']],
   wSkip:'Saltar', wNext:'Siguiente', wLater:'Ahora no', wLocB:'📍 Ver misiones cerca', wLocP:'Usamos tu ubicación solo en este móvil para enseñarte misiones a menos de 5 minutos andando. Puedes cambiarlo cuando quieras.',
   fmH:(m) => `Tu primera misión está a ${m} min`, fmSee:'Ver ficha', fmRec:'Grabar ya', fmGo:'Cómo llegar', refBy:(h) => `Te invita @${h}: empezáis los dos con ventaja`,
+  itB:'Planificar mi viaje con IA', itP:(n) => `Ordenamos tus ${n} sitios guardados por días y zonas, con horas y un consejo para cada uno.`, itDays:(n) => n === 1 ? '1 día' : n + ' días', itGo:'Crear itinerario', itWait:'Pensando la ruta…', itLimit:'Has creado muchos itinerarios hoy: vuelve mañana', itNote:'Itinerario orientativo creado con IA: comprueba horarios antes de ir.',
   rClosed:'Ahora figura cerrado: comprueba que puedes entrar', rFlip:'Cambiar de cámara', rThumb:'Elige la portada del vídeo',
   bioL:'Bio (aparece en tu perfil público)', bioPh:'Viajo cada mes y grabo hoteles de Andalucía',
   npH:'Aeropuertos y estaciones', npP:'Hoteles a pocos minutos para vuelos de madrugada, escalas o trenes temprano.', npOne:(n) => `Hoteles cerca ${/^Estación/.test(n) ? 'de la' : 'del'} ${n.replace(/^(Aeropuerto|Estación)/, (m) => m.toLowerCase())}`, npLead:(n) => `${n} hoteles a menos de 5 km, del más cercano al más lejano. Elige fechas y mira la habitación antes de reservar.`,
@@ -711,6 +713,7 @@ Object.assign(T.en, {
   wSlides:[['🗺️', 'A map with thousands of places', 'Hotels, restaurants, museums and things to do. Pink ones have no video yet: they are missions.'], ['🎥', 'Film it inside', 'Go there and film up to 60 s vertically. GPS confirms you are on site (under 150 m).'], ['💸', 'Earn on every booking', 'When someone books from your video you get 2%. No followers, no contracts.']],
   wSkip:'Skip', wNext:'Next', wLater:'Not now', wLocB:'📍 Show missions near me', wLocP:'We use your location only on this phone to show missions under 5 minutes away on foot. You can change it any time.',
   fmH:(m) => `Your first mission is ${m} min away`, fmSee:'See place', fmRec:'Film now', fmGo:'Directions', refBy:(h) => `@${h} invited you: you both get a head start`,
+  itB:'Plan my trip with AI', itP:(n) => `We order your ${n} saved places by day and area, with times and a tip for each.`, itDays:(n) => n === 1 ? '1 day' : n + ' days', itGo:'Create itinerary', itWait:'Planning the route…', itLimit:'You made many itineraries today: come back tomorrow', itNote:'Indicative itinerary made with AI: check opening hours before going.',
   rClosed:'Listed as closed now: check you can get in', rFlip:'Switch camera', rThumb:'Pick the video cover',
   bioL:'Bio (shown on your public profile)', bioPh:'I travel monthly and film hotels in Andalusia',
   npH:'Airports and stations', npP:'Hotels minutes away for early flights, layovers or early trains.', npOne:(n) => `Hotels near ${n}`, npLead:(n) => `${n} hotels within 5 km, nearest first. Pick dates and see the room before booking.`,
@@ -2000,7 +2003,15 @@ function renderSaved(){
   $$('[data-un]').forEach((b) => b.onclick = () => { toggleFav({id: b.dataset.un}); renderSaved(); });
   const hist = (store.get('lv_hist', []) || []).filter((x) => !isFav(x.id)).slice(0, 12);
   const wrap = $('.wrap.page', V);
-  if (f.length) wrap.insertAdjacentHTML('beforeend', `<div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 0"><button class="btn ghost sm" type="button" id="svKml">🗺️ ${t('kmlB')}</button></div><p class="fine">${t('kmlP')}</p>`);
+  if (f.length) wrap.insertAdjacentHTML('beforeend', `<div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 0">${f.length >= 2 ? `<button class="btn acc sm" type="button" id="svPlan">✨ ${t('itB')}</button>` : ''}<button class="btn ghost sm" type="button" id="svKml">🗺️ ${t('kmlB')}</button></div><p class="fine">${t('kmlP')}</p><div id="itOut"></div>`);
+  if ($('#svPlan')) $('#svPlan').onclick = () => { sheet(`<h3 style="margin:0 0 6px">✨ ${t('itB')}</h3><p class="muted" style="margin:0 0 12px">${t('itP')(f.length)}</p><div class="qd" id="itD">${[1, 2, 3, 4].map((n) => `<button type="button" data-d="${n}" class="${n === 2 ? 'on' : ''}">${t('itDays')(n)}</button>`).join('')}</div><button class="btn acc block" type="button" id="itGo" style="margin-top:14px">${t('itGo')}</button>`);
+    let days = 2; $$('#itD button').forEach((b) => b.onclick = () => { days = +b.dataset.d; $$('#itD button').forEach((x) => x.classList.toggle('on', x === b)); });
+    $('#itGo').onclick = async () => { $('#itGo').disabled = true; $('#itGo').innerHTML = '<span class="spin"></span> ' + t('itWait'); const r = await post('/api/lv/itinerary', {ids: f.slice(0, 20).map((x) => x.id), days, lang}); closeSheet();
+      if (!r.ok) { toast(r.error === 'limit' ? t('itLimit') : t('err')); return; } ev('itinerary');
+      const P = new Map(r.places.map((x) => [x.id, x]));
+      $('#itOut').innerHTML = `<div class="card" style="padding:16px 18px;margin-top:16px"><h2 style="font-size:22px;margin:0 0 6px">${esc(r.plan.title)}</h2>${r.plan.days.map((d) => `<h3 style="font-size:17px;margin:14px 0 6px">${esc(d.label)}</h3>${d.stops.map((x) => { const pl = P.get(x.id) || {}; return `<div class="irow" style="justify-content:flex-start;gap:12px"><span class="muted" style="min-width:52px">${esc(x.time)}</span><div><a href="/hotel/${esc(x.id)}" data-nav style="font-weight:700">${catE(pl.type)} ${esc(pl.name || '')}</a><div class="muted" style="font-size:13.5px">${esc(x.tip)}</div></div></div>`; }).join('')}`).join('')}<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn ghost sm" type="button" id="itSh">↗ ${t('share')}</button></div><p class="fine">${t('itNote')}</p></div>`;
+      $('#itSh').onclick = () => shareUrl('https://linkveo.com/lista?ids=' + f.slice(0, 12).map((x) => x.id).join(',') + '&t=' + encodeURIComponent(r.plan.title), r.plan.title);
+      $('#itOut').scrollIntoView({behavior: 'smooth', block: 'start'}); }; };
   if (hist.length) wrap.insertAdjacentHTML('beforeend', `<h2 style="font-size:22px;margin:26px 0 10px">${t('histH')}</h2><div class="card" style="padding:4px 10px">${hist.map((x) => `<a class="it nr" href="/hotel/${esc(x.id)}" data-nav><span class="ce o">${catE(x.cat)}</span><div><b>${esc(x.name)}</b><span class="muted" style="font-size:13px">${esc(catOne(x.cat))}${x.city ? ' · ' + esc(x.city) : ''}</span></div><span aria-hidden="true">›</span></a>`).join('')}</div><button class="btn ghost sm" type="button" id="hClr" style="margin-top:10px">${t('histClr')}</button>`);
   if ($('#hClr')) $('#hClr').onclick = () => { store.set('lv_hist', []); renderSaved(); };
   if ($('#svKml')) $('#svKml').onclick = () => { const x = (v) => String(v).replace(/[<>&]/g, (c) => ({'<': '&lt;', '>': '&gt;', '&': '&amp;'}[c]));
