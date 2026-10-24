@@ -1,4 +1,4 @@
-# Linkveo: 500 mejoras de UX y funcionalidad (23 oct, actualizado v11.4)
+# Linkveo: 1000 mejoras de UX, funcionalidad, SEO y clientes (23 oct, actualizado v11.4)
 
 Ordenadas por bloque y, dentro de cada bloque, por impacto. Las marcadas con ✅ ya están en producción (v8.4). (C) = necesita una cuenta o un acuerdo externo de Carlos.
 
@@ -576,3 +576,528 @@ Ordenadas por bloque y, dentro de cada bloque, por impacto. Las marcadas con ✅
 498. Modo lujo: solo 5 estrellas y experiencias premium.
 499. Modo low cost: lo mejor gratis o barato (enlace con Happy Low Cost).
 500. Exit: preparar métricas e informes para inversores y compradores.
+
+# Mejoras 501–1000 (24 oct 2026): SEO, clientes y máquina automática
+Mismo formato: ✅ = hecho.
+
+## 21. SEO técnico
+501. ✅ HTML servido desde el servidor en fichas de sitio
+502. ✅ HTML servido desde el servidor en páginas de ciudad
+503. ✅ 126 ciudades × 9 tipos en el sitemap
+504. Sitemap índice partido por tipo (ciudades, sitios, vídeos, artículos)
+505. lastmod real en cada URL del sitemap
+506. Etiqueta hreflang es/en en fichas
+507. Versión /en/ de las páginas de ciudad
+508. Títulos con año ("2026") en páginas de ciudad
+509. Meta description única por ciudad y tipo
+510. Canonical sin parámetros de seguimiento
+511. Quitar ?utm_ de las URLs indexadas
+512. ✅ Breadcrumbs JSON-LD en páginas de ciudad
+513. FAQPage JSON-LD en páginas de ciudad
+514. VideoObject con duración y fecha exactas
+515. Hotel JSON-LD con estrellas (starRating)
+516. AggregateRating cuando haya 3+ valoraciones
+517. Imagen OG por ciudad generada al vuelo
+518. Imagen OG por sitio con su nombre
+519. Robots: noindex en /lista y /comparar
+520. Robots: noindex en fichas vacías sin datos
+521. Paginación de ciudades grandes (/sitios/x/hoteles/2)
+522. ✅ Enlaces internos ciudad ↔ ciudades cercanas
+523. ✅ Enlaces internos sitio → mismo tipo en la ciudad
+524. Página /sitios con todas las ciudades
+525. Página /sitios/<ciudad> con todos los tipos
+526. Páginas por barrio (/sitios/malaga/centro)
+527. Páginas por país (/pais/espana)
+528. Páginas "hoteles con piscina en X"
+529. Páginas "hoteles que admiten mascotas en X"
+530. Páginas "hoteles con parking en X"
+531. Páginas "hoteles accesibles en X"
+532. Páginas "hoteles baratos en X" (hostels, pensiones)
+533. Páginas "hoteles de 5 estrellas en X"
+534. Páginas "qué ver gratis en X"
+535. Páginas "restaurantes abiertos ahora en X"
+536. Páginas de vídeo con transcripción (voz a texto)
+537. Encabezados H2 con preguntas reales de búsqueda
+538. Texto único por ciudad generado con IA y revisado
+539. Contador "N sitios grabados" visible en texto
+540. Fecha de actualización visible en páginas de ciudad
+541. Enlaces a Wikipedia de la ciudad
+542. Página de autor por creador con Person JSON-LD
+543. Perfil de creador indexable con sus vídeos
+544. Evitar contenido duplicado entre /hotel/ y /v/
+545. 404 reales (código 404) para sitios inexistentes
+546. 410 para vídeos borrados
+547. Redirección 301 de www y barra final
+548. Cabecera Link: preload de la fuente
+549. Core Web Vitals: LCP < 2,5 s en fichas
+550. CLS 0 en tarjetas de vídeo
+551. INP < 200 ms en el mapa
+552. Comprimir JSON de la API
+553. Imágenes de Wikipedia con tamaño fijo
+554. IndexNow para Bing al publicar vídeo
+555. Ping de sitemap a Google al añadir ciudad
+556. Search Console: enviar sitemap de vídeos
+557. Bing Webmaster Tools
+558. Yandex y Naver para mercados grandes
+559. Google Discover: imágenes grandes (max-image-preview)
+560. Etiqueta article:modified_time en fichas
+561. Schema Organization en la home
+562. Schema WebSite con SearchAction
+563. Caja de búsqueda de sitios en Google
+564. Microdatos de horarios (openingHours)
+565. Microdatos de dirección completa
+566. Microdatos geo en todas las fichas
+567. Microdatos de teléfono
+568. Precio desde (priceRange) cuando se sepa
+569. Etiqueta noindex en páginas de prueba
+570. Lista de cambios SEO en el README
+571. Informe semanal SEO por email al admin
+572. Detectar páginas sin tráfico y mejorarlas
+573. Detectar enlaces rotos internos
+574. Texto alternativo en fotos de Wikipedia
+575. Atributo lang correcto en cada página
+576. Fuentes autoalojadas
+577. Quitar JS no usado en páginas de ciudad
+578. Precarga de la primera miniatura
+579. Etiquetas de vídeo para Google Vídeos (thumbnail obligatoria)
+580. Sitemap de imágenes
+581. Marcado de lista de vídeos por ciudad
+582. Páginas "mejores vistas de X en vídeo"
+583. Páginas "rooftops de X"
+584. Páginas "beach clubs de X" con mapa
+585. Páginas "spas de X" con precios
+586. Páginas "barcos en X" por horas
+587. Glosario de viajes (SEO de cola larga)
+588. Guías "primera vez en X" con vídeos
+589. Comparativas "hotel A vs hotel B"
+590. Páginas de cadenas hoteleras (NH, Meliá…)
+591. Páginas de aeropuertos con hoteles cerca
+592. Páginas de estaciones con hoteles cerca
+593. Páginas de estadios y eventos con hoteles cerca
+594. Páginas de playas con hoteles cerca
+595. Datos estructurados de evento (cuando haya calendario)
+596. Revisión SEO automática antes de cada despliegue
+
+## 22. Captación de clientes (negocios)
+597. Página /negocios con casos y cifras reales
+598. ✅ Formulario de reclamar ficha precargado desde la ficha
+599. Email automático al negocio que reclama
+600. Verificación del negocio por email de su dominio
+601. Insignia "Negocio verificado" en ficha y mapa
+602. Panel del negocio con vistas, clics y vídeos
+603. El negocio destaca su mejor vídeo
+604. Respuesta del propietario bajo cada vídeo
+605. Oferta del negocio ("10 % con Linkveo")
+606. Widget de vídeos para la web del hotel (iframe)
+607. Botón "Mira nuestro hotel en vídeo" para su web
+608. ✅ QR imprimible para recepción
+609. Cartel A4 "Grábanos y gana" en PDF
+610. Informe mensual automático al negocio
+611. Comparar su hotel con 3 cercanos
+612. Alerta al negocio cuando hay vídeo nuevo
+613. Alerta cuando su ficha se pone muy buscada
+614. Pedir vídeo a creadores de la zona (bounty del negocio)
+615. Precio del bounty sugerido por categoría
+616. Misión patrocinada marcada como tal
+617. Plan Pro de negocio (estadísticas avanzadas)
+618. Plan para cadenas con varias fichas
+619. API para cadenas hoteleras
+620. Importar hoteles de una cadena por CSV
+621. Página de prensa para negocios
+622. Testimonios reales de negocios (sin inventar)
+623. Calculadora "cuánto te ahorras frente a un vídeo profesional"
+624. ✅ Llamada a la acción en fichas sin reclamar
+625. Email frío a hoteles con ficha muy buscada (con aviso de baja)
+626. Lista de hoteles más vistos sin reclamar (admin)
+627. Seguimiento de leads en el panel de moderación
+628. Estados del lead: nuevo, contactado, verificado
+629. Plantillas de respuesta a negocios
+630. Página para agencias de viajes
+631. Página para oficinas de turismo
+632. Página para inmobiliarias (futuro)
+633. Página para coches de alquiler
+634. Página para restaurantes con reservas
+635. Página para museos con entradas
+636. Programa de partners con comisión
+637. Kit de marca para negocios (logos, textos)
+638. Integración con Google Business Profile (enlace al vídeo)
+639. Enlace "Míranos en Linkveo" para su Instagram
+640. Código de descuento del negocio en el botón de reservar
+641. Contador público "N negocios verificados"
+642. Ranking de negocios mejor valorados en vídeo
+643. Sello anual "Verificado por Linkveo"
+644. ✅ Retirada de vídeo en 24 h documentada
+645. Soporte por email con respuesta en 24 h
+646. Base de conocimiento para negocios
+
+## 23. Captación de viajeros y creadores
+647. Landing por ciudad para anuncios (/c/malaga)
+648. Landing para creadores por ciudad
+649. Anuncios de Meta por ciudad con vídeo real
+650. Google Ads en "hotel X por dentro"
+651. Programa de embajadores con enlace propio
+652. Doble recompensa por invitar el fin de semana
+653. Reto semanal por ciudad con premio
+654. Compartir vídeo con marca de agua y enlace
+655. Plantilla de story automática al publicar
+656. Enlace corto linkveo.com/v/id en la marca de agua
+657. Email de bienvenida con la primera misión
+658. Email a los 3 días si no ha grabado
+659. Email cuando un sitio cerca se pone muy buscado
+660. Email mensual con ganancias
+661. Notificaciones push web (cuando haya VAPID)
+662. Grupos de WhatsApp por ciudad (enlace)
+663. Página "cómo grabar un buen vídeo"
+664. Tutorial en vídeo de 15 s
+665. Preguntas frecuentes de creadores
+666. Preguntas frecuentes de viajeros
+667. Calculadora de ganancias en la home
+668. Cifras en vivo en la home (vídeos, ciudades)
+669. Muro de últimos vídeos en la home
+670. Testimonios de creadores reales
+671. Página de prensa con cifras en vivo
+672. Colaboraciones con universidades
+673. Programa para nómadas digitales
+674. Programa para guías turísticos
+675. Programa para azafatas y tripulación
+676. Integración con Happy Low Cost (chollo + vídeo)
+677. Integración con top3hotels (top 3 + vídeo)
+678. Integración con RealHunt (casas en vídeo)
+679. Integración con MejorCrucero (puertos y barcos)
+680. Widget para bloggers de viajes
+681. Enlace de afiliado de Linkveo para bloggers
+682. Newsletter semanal "lo nuevo en vídeo"
+683. Ranking público semanal de creadores
+684. Premio mensual al mejor vídeo
+685. Liga de ciudades en la home
+686. Vídeo del día en la home
+
+## 24. Automatización (la máquina)
+687. ✅ Despliegue automático por GitHub Actions
+688. ✅ Comprobación en vivo tras cada despliegue
+689. ✅ Siembra automática de una ciudad por hora
+690. ✅ Siembra al visitar una ciudad vacía
+691. ✅ Recarga de datos de OSM cada 30 días
+692. ✅ Enriquecer con Wikipedia en segundo plano
+693. ✅ Ciudad y país automáticos por coordenadas
+694. ✅ Comisiones de CJ cada hora
+695. ✅ Atribución automática de reservas a vídeos
+696. ✅ Email semanal automático a creadores
+697. ✅ Revisión automática a los 3 reportes
+698. Alerta al admin por fraude de GPS
+699. Alerta al admin por pico de clics de una IP
+700. Alerta al admin si cae la API
+701. Copia de seguridad semanal de D1 a R2
+702. Limpieza de vídeos borrados en R2
+703. Limpieza de contadores antiguos (usage)
+704. Recalcular rankings cada hora
+705. Recalcular muy buscados cada hora
+706. Generar texto de ciudad con IA una vez
+707. Traducir textos de ciudad al inglés
+708. Generar imagen OG por ciudad
+709. Avisar a Google (IndexNow) al publicar
+710. Sitemap regenerado cada hora
+711. Informe diario de métricas al admin
+712. Informe semanal de ingresos
+713. Detección de vídeos duplicados por hash
+714. Detección de vídeos oscuros o cortos
+715. Miniatura automática si falta
+716. Moderación con IA de desnudos/violencia (C)
+717. Etiquetas automáticas de lo que sale en el vídeo (IA)
+718. Resumen de la ficha con IA a partir de vídeos
+719. Respuesta automática a negocios que escriben
+720. Seguimiento automático de leads a los 3 días
+721. Pagos mensuales calculados solos
+722. Factura del creador generada sola
+723. Recordatorio de datos de cobro pendientes
+724. ✅ Reintentos de Overpass con espejos
+725. ✅ Caché de búsquedas de ciudades
+726. Monitor de errores JS en clientes (beacon)
+
+## 25. UX y funcionalidad
+727. Bottom sheet arrastrable en la tarjeta del mapa
+728. Modo lista a pantalla completa en móvil
+729. Recordar el filtro de categoría por ciudad
+730. Botón "volver arriba" en páginas largas
+731. ✅ Esqueletos de carga en todas las vistas
+732. Errores amables con botón de reintentar
+733. Modo sin conexión con guardados
+734. Compartir ficha con imagen bonita
+735. Copiar dirección con un toque
+736. Abrir en Google Maps / Apple Maps a elegir
+737. Calendario en el selector de fechas propio
+738. ✅ Recordar huéspedes por viaje
+739. Moneda local en estimaciones
+740. ✅ Unidades en millas para EE. UU.
+741. Idioma portugués
+742. Idioma francés
+743. Idioma italiano
+744. Idioma alemán
+745. Selector de idioma con banderas
+746. Detección de idioma por país
+747. Atajos de teclado en la web
+748. Búsqueda por voz
+749. Historial de sitios vistos
+750. Notas privadas en sitios guardados
+751. Carpetas de guardados por viaje
+752. Exportar guardados a Google Maps (KML)
+753. Planificador de día con ruta
+754. Itinerario de 1-3 días con IA
+755. Modo familias
+756. Modo mascotas
+757. Modo lujo
+758. Modo low cost
+759. Modo nómada (wifi y coworking)
+760. Modo "estoy aquí ahora"
+761. Tiempo del día en la ficha
+762. Mejor hora para grabar (luz)
+763. Avisar si el sitio está cerrado al grabar
+764. Grabación con cámara frontal
+765. Recortar el vídeo antes de subir
+766. Elegir miniatura entre 3
+767. Subida en segundo plano
+768. Reintento de subida automático
+769. Cola de subidas sin conexión
+770. Comprimir antes de subir
+771. Subtítulos automáticos
+772. Feed vertical infinito en /viajeros
+773. Vídeos relacionados al terminar
+774. Comentarios en vídeos
+775. Reacciones con emojis
+776. Seguir ciudades
+777. Feed de "siguiendo" mejorado
+778. Perfil público estilo link-in-bio
+779. Conectar Instagram y TikTok al perfil
+780. Mapa de conquistas en el perfil
+781. Tarjeta anual "Tu año en Linkveo"
+782. Ligas semanales con ascenso
+783. Cofre diario de puntos
+784. Rey del barrio en el mapa
+785. Duelos entre amigos
+786. Misiones del día con aro dorado
+787. Misiones caducables de 24 h
+788. Retos "3 sitios en 1 hora"
+789. Insignia Pionero (1.000 primeros)
+790. Comisión mayor por nivel (2 % → 3 %)
+791. Historial de pagos
+792. Datos fiscales del creador
+793. 2FA para cuentas con ganancias
+794. Exportar y borrar mis datos (RGPD)
+795. Bloquear y silenciar usuarios
+796. Verificación de perfil
+797. Modo texto grande
+798. Lectura en voz alta de la ficha
+799. Contraste AA revisado
+800. Navegación completa por teclado
+801. Etiquetas aria en todos los iconos
+802. Respetar reducir movimiento en todo
+803. Animaciones de transición entre páginas
+
+## 26. Errores y calidad
+804. Revisar textos en inglés de todas las vistas
+805. Quitar mensajes de error técnicos al usuario
+806. Arreglar fechas en zona horaria del usuario
+807. Arreglar formato de números en inglés
+808. Arreglar desbordes en móviles pequeños (320 px)
+809. Arreglar teclado tapando el buscador en iPhone
+810. Arreglar vídeo en Safari (Range y tipos)
+811. Arreglar reproducción automática bloqueada
+812. Arreglar mapa en blanco sin WebGL (aviso)
+813. Arreglar ubicación denegada (ayuda clara)
+814. Arreglar doble carga del mapa al volver atrás
+815. Arreglar memoria del reproductor al pasar vídeos
+816. Arreglar foco atrapado en hojas modales
+817. Arreglar Escape en todas las hojas
+818. Arreglar scroll del fondo con hoja abierta
+819. Arreglar enlaces externos sin rel=noopener
+820. Arreglar títulos de página en todas las vistas
+821. Arreglar canonical en páginas con parámetros
+822. Arreglar 404 de la API con mensaje claro
+823. Tests automáticos de las páginas principales en CI
+824. Test de humo tras cada despliegue
+825. Registro de errores JS en el servidor
+826. Página de estado del servicio
+827. Límite de tamaño en todas las entradas de texto
+828. ✅ Validar coordenadas en todas las APIs
+829. ✅ Validar IDs de sitio en todas las APIs
+830. Limitar peticiones por IP en APIs de escritura
+831. Evitar inyección de HTML en nombres de OSM
+832. ✅ Escapar JSON-LD (</script>)
+833. Cabeceras de seguridad (CSP, HSTS, X-Frame)
+
+## 27. Rendimiento e infraestructura
+834. Caché en el borde de páginas de ciudad (10 min)
+835. Caché en el borde de fichas sin sesión
+836. Caché de la API de sitios por cuadrícula
+837. Compresión Brotli del HTML
+838. Separar el JS del mapa
+839. Cargar MapLibre solo en el mapa
+840. Service worker con caché de la app
+841. Precargar la ficha al pasar el ratón
+842. Imágenes WebP para miniaturas
+843. Vídeos con faststart (moov al principio)
+844. Índices de D1 revisados
+845. Consulta del mapa limitada a 2.000 sitios
+846. Agrupar en el servidor a zoom bajo
+847. Medir Web Vitals reales
+848. Presupuesto de rendimiento en CI
+849. Alertas de coste de Cloudflare
+850. Tope de gasto de IA diario
+851. Copia de seguridad de R2
+852. Plan de recuperación documentado
+853. Entorno de pruebas (staging)
+
+## 28. Ingresos y afiliación
+854. ✅ Fechas del viaje pasadas a Booking
+855. ✅ Huéspedes y habitaciones pasados a Booking
+856. Booking con el hotel exacto por ID cuando exista
+857. Expedia como segunda opción (C)
+858. Hotels.com para EE. UU. (C)
+859. Agoda para Asia (C)
+860. Trip.com para China (C)
+861. Elegir el socio que más paga por país
+862. ✅ GetYourGuide con enlace profundo exacto
+863. Civitatis para España y Latinoamérica (C)
+864. Tiqets para museos (C)
+865. TheFork para restaurantes (C)
+866. Click&Boat para barcos (C)
+867. DiscoverCars para coches (C)
+868. Airalo eSIM en la ficha (C)
+869. Heymondo seguro de viaje (C)
+870. Omio trenes entre ciudades (C)
+871. ✅ Booking Taxi desde el aeropuerto (ya activo)
+872. ✅ Vuelos a la ciudad (ya activo)
+873. Panel de ingresos por socio y día
+874. Ingresos por ciudad y tipo
+875. Ingresos por creador
+876. Test A/B del texto del botón
+877. Test A/B del color del botón
+878. ✅ Botón de reservar fijo en móvil
+879. ✅ Recordatorio de fechas al volver
+880. Precio desde en la tarjeta (C: API)
+881. Aviso de cancelación gratis (C)
+882. Etiqueta "patrocinado" para misiones pagadas
+883. Suscripción Linkveo Plus (C)
+884. Programa de afiliados de Linkveo para webs
+885. Venta de licencias de vídeo a OTAs (C)
+886. Datos agregados para destinos (C)
+887. Marketplace de campañas de hoteles (C)
+888. Bounties pagados por viajeros (C: Stripe)
+889. Propinas a creadores (C: Stripe)
+890. Pagos a creadores con Stripe Connect (C)
+891. Umbral de pago configurable
+892. Retención de comisiones canceladas
+893. Informe fiscal anual del creador
+
+## 29. Datos y contenido
+894. ✅ Campings, chalets y refugios como alojamiento
+895. Cafeterías y heladerías
+896. Rooftops
+897. Discotecas aparte de bares
+898. Playas como misiones
+899. Miradores aparte
+900. Mercados y tiendas emblemáticas
+901. Bodegas y catas
+902. Parques temáticos aparte
+903. Surf, buceo y kayak
+904. Clases de cocina
+905. Coworkings
+906. Gimnasios de hotel
+907. ✅ Sitios cerrados fuera
+908. ✅ Nombres en mayúsculas arreglados
+909. ✅ Duplicados nodo/edificio unidos
+910. Estrellas desde Wikidata
+911. Web oficial desde Wikidata
+912. Fotos de Wikimedia Commons
+913. Cadenas hoteleras detectadas
+914. Corrección de ubicación por la comunidad
+915. Reportar datos erróneos en la ficha
+916. Devolver correcciones a OpenStreetMap
+917. Bloquear hospitales y colegios
+918. Lista negra de sitios sin grabación
+919. Puntuación de calidad de cada ficha
+920. Registro de cambios de cada ficha
+921. ✅ Historial de vídeos por ficha
+922. Mejor vídeo de la semana por ficha
+923. ✅ Etiquetas de zonas en cada vídeo
+924. ✅ Valoración del creador por vídeo
+925. ✅ Precio pagado por vídeo
+926. ✅ Nota corta del creador
+927. Resumen IA de los vídeos de un sitio
+928. Preguntas y respuestas por sitio
+929. Fotos oficiales del negocio
+930. Horario corregido por el negocio
+931. Servicios corregidos por el negocio
+932. Idiomas que se hablan en el sitio
+933. Métodos de pago aceptados
+934. Ruido y ambiente (según vídeos)
+935. Accesibilidad real en vídeo
+936. Wifi medido por creadores
+937. Distancia a la playa o al centro
+938. Distancia al aeropuerto
+939. Transporte público cercano
+940. Aparcamiento cercano
+941. Sitios para niños
+942. Sitios pet-friendly
+943. Datos abiertos de accesibilidad
+
+## 30. Internacional y mercados
+944. Inglés completo en todas las páginas
+945. Portugués (Brasil y Portugal)
+946. Francés
+947. Italiano
+948. Alemán
+949. Neerlandés
+950. Árabe con RTL
+951. Japonés
+952. Coreano
+953. Chino simplificado
+954. URLs por idioma (/en/, /pt/)
+955. hreflang en todas las páginas
+956. Monedas locales
+957. Formatos de fecha locales
+958. Millas y Fahrenheit en EE. UU.
+959. Landing México
+960. Landing Argentina
+961. Landing Colombia
+962. Landing EE. UU.
+963. Landing Reino Unido
+964. Páginas SEO de 300 ciudades
+965. Páginas SEO de 1.000 ciudades
+966. Socios de reserva por mercado
+967. Textos legales por país
+968. Impuestos de creadores por país
+969. Pagos a creadores en moneda local
+970. Soporte en varios idiomas
+971. Traducción automática de títulos
+972. Nombres de sitios en dos idiomas
+973. Búsqueda multilingüe
+974. Detección de país por IP
+975. Horarios en zona horaria local
+976. Moderación por idioma
+977. Embajadores por país
+978. Comunidades por idioma
+979. Prensa por país
+980. Alianzas con turismo por país
+981. Datos de turismo por país
+982. Ranking mundial de ciudades
+983. Mapa mundial de conquistas
+984. Torneo internacional de creadores
+985. Estudio anual de hoteles reales
+986. Índice de honestidad hotelera
+987. Premios Linkveo por país
+988. Guía impresa anual
+989. Preparar métricas para inversores
+990. Informe trimestral público
+
+## 31. Medición
+991. Microsoft Clarity con etiqueta linkveo
+992. Cloudflare Web Analytics revisado
+993. Embudo completo: visita → ficha → clic → reserva
+994. Cohortes de creadores por semana
+995. Retención D1/D7/D30 de creadores
+996. Tablero de métricas para Carlos
+997. Alertas si caen las reservas
+998. Objetivos semanales en el panel admin
+999. Revisión mensual de esta lista
+1000. Hoja de ruta pública
