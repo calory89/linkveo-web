@@ -861,6 +861,19 @@ async function lvApi(req, env, url, ctx) {
       else await env.DB.prepare("UPDATE lv_videos SET status = 'review' WHERE id = ?").bind(vid).run();
     })().catch(() => {}));
     if (ctx) ctx.waitUntil(indexNow(["https://linkveo.com/v/" + vid, "https://linkveo.com/hotel/" + hid]));
+    // corona de la ciudad: si cambia el rey, avisar al destronado (y guardar el nuevo)
+    if (ctx) ctx.waitUntil((async () => {
+      const hc = await env.DB.prepare("SELECT city FROM lv_hotels WHERE id = ?").bind(hid).first(); if (!hc || !hc.city) return;
+      const top = await env.DB.prepare(`SELECT v.user_id uid, CAST(SUM(${POINTS}) AS INTEGER) pts FROM lv_videos v JOIN lv_hotels h ON h.id = v.hotel_id WHERE v.status = 'live' AND h.city = ? GROUP BY v.user_id ORDER BY pts DESC LIMIT 1`).bind(hc.city).first(); if (!top) return;
+      const k = "king:" + hc.city.toLowerCase().slice(0, 60), prev = await env.DB.prepare("SELECT json FROM extras WHERE k = ?").bind(k).first(); let pu = null; try { pu = prev ? JSON.parse(prev.json).uid : null; } catch {}
+      if (pu === top.uid) return;
+      await env.DB.prepare("INSERT OR REPLACE INTO extras (k, created_at, json) VALUES (?, ?, ?)").bind(k, new Date().toISOString(), JSON.stringify({ uid: top.uid })).run();
+      if (!pu) return;
+      const old = await env.DB.prepare("SELECT email, email_verified, lang FROM users WHERE id = ?").bind(pu).first(), nw = await env.DB.prepare("SELECT handle FROM users WHERE id = ?").bind(top.uid).first();
+      if (!old || !old.email || !old.email_verified) return;
+      const en = old.lang === "en", city = String(hc.city).replace(/[<>&]/g, "");
+      await lvMail(env, old.email, en ? `👑 @${nw.handle} took your crown in ${city}` : `👑 @${nw.handle} te ha quitado la corona de ${city}`, `<div style="font-family:Arial,sans-serif;font-size:15px;color:#222;max-width:520px"><p>${en ? `You are no longer the top creator in <b>${city}</b>. Film a couple of missions to win it back.` : `Ya no eres el creador nº 1 de <b>${city}</b>. Graba un par de misiones para recuperarla.`}</p><p><a href="https://linkveo.com/creadores" style="display:inline-block;background:#ff385c;color:#fff;padding:12px 18px;border-radius:12px;text-decoration:none;font-weight:bold">${en ? "See the ranking" : "Ver el ranking"}</a></p></div>`);
+    })().catch(() => {}));
     // aviso al propietario verificado: vídeo nuevo de su negocio
     if (ctx) ctx.waitUntil((async () => { const em = await ownerOf(env, hid); if (!em) return; const hh = await env.DB.prepare("SELECT name FROM lv_hotels WHERE id = ?").bind(hid).first();
       await lvMail(env, em, `Nuevo vídeo de ${hh ? hh.name : "tu negocio"} en Linkveo`, `<div style="font-family:Arial,sans-serif;font-size:15px;color:#222;max-width:520px"><p>Un viajero acaba de grabar <b>${String(hh ? hh.name : "").replace(/[<>&]/g, "")}</b>.</p><p><a href="https://linkveo.com/v/${vid}">Ver el vídeo</a> · desde tu ficha puedes destacarlo o responder: <a href="https://linkveo.com/hotel/${hid}">linkveo.com/hotel/${hid}</a></p><p style="color:#888;font-size:12px">Linkveo · hola@linkveo.com</p></div>`); })().catch(() => {}));
