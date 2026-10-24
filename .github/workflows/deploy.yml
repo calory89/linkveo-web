@@ -27,6 +27,8 @@ jobs:
         run: scripts/cf-state.sh > before.json && cat before.json
       - name: Compilar
         run: node scripts/build.mjs && node --check dist/worker.js
+      - name: Revisar (claves repetidas, textos que faltan, rayas largas, tamaños)
+        run: npm i --no-save --no-package-lock acorn@8.14.0 acorn-walk@8.3.4 >/dev/null && node scripts/lint.mjs
       - name: Desplegar
         run: npx --yes wrangler@4 deploy --message "gh ${GITHUB_SHA::7}"
       - name: Foto después y comparación

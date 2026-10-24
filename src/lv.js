@@ -455,8 +455,9 @@ async function lvApi(req, env, url, ctx) {
         if (ctx) ctx.waitUntil(Promise.all([light, ph]));
       }
     }
-    const rows = (await env.DB.prepare(`SELECT h.id, h.name, h.lat, h.lng, h.kind, h.cat, h.stars, h.city, COALESCE(h.views, 0) hv, (COALESCE(h.web, '') != '') w, json_extract(h.ex, '$.h') oh, json_extract(h.ex, '$.nr') nr, json_extract(h.ex, '$.f') fr, (SELECT COUNT(*) FROM lv_videos v WHERE v.hotel_id = h.id AND v.status = 'live') nv
+    const rows = (await env.DB.prepare(`SELECT h.id, h.name, h.lat, h.lng, h.kind, h.cat, h.stars, h.city, COALESCE(h.views, 0) hv, (COALESCE(h.web, '') != '') w, json_extract(h.ex, '$.h') oh, json_extract(h.ex, '$.nr') nr, json_extract(h.ex, '$.f') fr, json_extract(h.ex, '$.img') im, (SELECT COUNT(*) FROM lv_videos v WHERE v.hotel_id = h.id AND v.status = 'live') nv
       FROM lv_hotels h WHERE h.lat BETWEEN ? AND ? AND h.lng BETWEEN ? AND ? LIMIT 4000`).bind(s, n, w, e).all()).results || [];
+    for (const r of rows) if (r.im == null) delete r.im; else r.im = String(r.im).replace(/\/\d+px-/, "/160px-");
     return out({ hotels: rows, ...(partial ? { partial: true } : {}) });
   }
 
@@ -1314,7 +1315,7 @@ async function lvDaily(env) {
   const wk = await one("SELECT COUNT(*) / 7.0 n FROM events WHERE ev = 'lv_book_click' AND day >= ? AND day < ?", new Date(Date.now() - 8 * 86400e3).toISOString().slice(0, 10), y);
   const drop = (wk.n || 0) >= 5 && evN("book_click") < (wk.n || 0) * 0.5;
   const html = `<div style="font-family:Arial,sans-serif;font-size:14px;color:#222"><h2 style="margin:0 0 10px">Linkveo · ${y}</h2>${drop ? `<p style="color:#c13515;font-weight:bold">⚠ Clics a reservar: ${evN("book_click")} ayer frente a ${Math.round(wk.n)} de media. Revisa la web y los enlaces de afiliado.</p>` : ""}<p style="color:#666">Test A/B botón reservar (clics/vistas): ${ab}</p><table>${row("Vídeos nuevos", (vids.n || 0) + (vids.nv ? ` (${vids.nv} sin verificar)` : ""))}${row("Usuarios nuevos", users.n || 0)}${row("Negocios que escriben", leads.n || 0)}${row("Comisiones CJ", `${cj.n || 0} · $${cj.c || 0}`)}${row("Reportes", reps.n || 0)}${row("En revisión", review.n || 0)}</table>
-    ${jserr.length ? `<h3>Errores JS</h3><p style="font-size:12px">${jserr.map((e) => `${e.n}× ${String(e.detail).replace(/[<>]/g, "").slice(0, 160)}`).join("<br>")}</p>` : ""}<h3>Embudo</h3><p>${evs.map((e) => `${e.ev.replace("lv_", "")}: <b>${e.n}</b>`).join(" · ") || "—"}</p>${sus.length ? `<h3 style="color:#c13515">⚠ Posible fraude de clics</h3><p>${sus.map(([ip, n]) => `${ip.slice(0, 10)}…: ${n} vídeos`).join("<br>")}</p>` : ""}<p><a href="https://linkveo.com/moderar">Abrir moderación</a></p></div>`;
+    ${jserr.length ? `<h3>Errores JS</h3><p style="font-size:12px">${jserr.map((e) => `${e.n}× ${String(e.detail).replace(/[<>]/g, "").slice(0, 160)}`).join("<br>")}</p>` : ""}<h3>Embudo</h3><p>${evs.map((e) => `${e.ev.replace("lv_", "")}: <b>${e.n}</b>`).join(" · ") || "-"}</p>${sus.length ? `<h3 style="color:#c13515">⚠ Posible fraude de clics</h3><p>${sus.map(([ip, n]) => `${ip.slice(0, 10)}…: ${n} vídeos`).join("<br>")}</p>` : ""}<p><a href="https://linkveo.com/moderar">Abrir moderación</a></p></div>`;
   await lvMail(env, ADMIN_MAIL, `Linkveo · informe ${y}: ${vids.n || 0} vídeos, ${leads.n || 0} negocios`, html);
 }
 // Emails a creadores: bienvenida con la primera misión y recordatorio a los 3 días sin grabar (una vez cada uno)
