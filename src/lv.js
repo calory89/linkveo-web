@@ -45,6 +45,7 @@ const NEAR_POI = {"aeropuerto-malaga": ["Aeropuerto de Málaga", "Málaga Airpor
 async function nearPoiRows(env, k) { const c = NEAR_POI[k]; if (!c) return null; const d = 0.045;
   return ((await env.DB.prepare(`SELECT h.id, h.name, h.city, h.stars, h.lat, h.lng, h.kind, h.cat, (SELECT COUNT(*) FROM lv_videos v WHERE v.hotel_id = h.id AND v.status = 'live') nv, (SELECT thumb_key FROM lv_videos v WHERE v.hotel_id = h.id AND v.status = 'live' AND thumb_key IS NOT NULL ORDER BY views DESC LIMIT 1) t FROM lv_hotels h WHERE h.cat = 'hotel' AND h.lat BETWEEN ? AND ? AND h.lng BETWEEN ? AND ? LIMIT 400`).bind(c[2] - d, c[2] + d, c[3] - d * 1.4, c[3] + d * 1.4).all()).results || [])
     .map((r) => ({ ...r, d: Math.round(haversine(c[2], c[3], r.lat, r.lng)) })).filter((r) => r.d <= 5000).sort((a, b) => a.d - b.d).slice(0, 60); }
+async function ownerOf(env, hid) { const r = await env.DB.prepare("SELECT json FROM extras WHERE k = ?").bind("own:" + hid).first(); try { return r ? JSON.parse(r.json).email : null; } catch { return null; } }
 // IndexNow (Bing, Yandex, Seznam…): avisar al publicar. Clave pública, servida en /<clave>.txt
 const INDEXNOW_KEY = "lv6e6e24db0644eb6e8d98207b71bfb0";
 async function indexNow(urls) {
@@ -330,6 +331,20 @@ async function lvApi(req, env, url, ctx) {
   const admin = isAdmin(req, env) || !!(me && me.is_admin);
   const out = (o, s = 200, h = {}) => withDevice(req, json(o, s, h), id);
 
+  // Propietario verificado (v13.6): destacar un vídeo y responder a vídeos de su ficha
+  const owm = p.match(/^\/api\/lv\/owner\/([nwr]\d{1,14})$/);
+  if (owm && req.method === "POST") {
+    if (!me && !admin) return out({ error: "auth" }, 401);
+    const em = await ownerOf(env, owm[1]);
+    if (!admin && (!em || !me || em !== String(me.email || "").toLowerCase() || !me.email_verified)) return out({ error: "forbidden" }, 403);
+    const b = await req.json().catch(() => ({}));
+    const v = b.video ? await env.DB.prepare("SELECT id FROM lv_videos WHERE id = ? AND hotel_id = ?").bind(String(b.video), owm[1]).first() : null;
+    if (b.action === "feature") { await env.DB.prepare("UPDATE lv_hotels SET ex = json_set(COALESCE(ex, '{}'), '$.fv', ?) WHERE id = ?").bind(v ? v.id : null, owm[1]).run(); return out({ ok: true }); }
+    if (b.action === "reply" && v) { const txt = String(b.text || "").replace(/[<>]/g, "").replace(/\s+/g, " ").trim().slice(0, 300);
+      if (txt) await env.DB.prepare("INSERT OR REPLACE INTO extras (k, created_at, json) VALUES (?, ?, ?)").bind("or:" + v.id, new Date().toISOString(), JSON.stringify({ t: txt })).run(); else await env.DB.prepare("DELETE FROM extras WHERE k = ?").bind("or:" + v.id).run();
+      return out({ ok: true }); }
+    return out({ error: "action" }, 400);
+  }
   // Itinerario con IA a partir de sitios guardados (v13.5): POST {ids, days, lang}
   if (p === "/api/lv/itinerary" && req.method === "POST") {
     const b = await req.json().catch(() => ({}));
@@ -499,6 +514,9 @@ async function lvApi(req, env, url, ctx) {
     // valoraciones y notas de los creadores (extras vm:<vídeo>)
     const meta = vids.length ? new Map(((await env.DB.prepare(`SELECT k, json FROM extras WHERE k IN (${vids.map(() => "?").join(",")})`).bind(...vids.map((v) => "vm:" + v.id)).all()).results || []).map((r) => { try { return [r.k.slice(3), JSON.parse(r.json)]; } catch { return [r.k.slice(3), {}]; } })) : new Map();
     const rates = [...meta.values()].map((m) => m.rate).filter(Boolean);
+    const reps = vids.length ? new Map(((await env.DB.prepare(`SELECT k, json FROM extras WHERE k IN (${vids.map(() => "?").join(",")})`).bind(...vids.map((v) => "or:" + v.id)).all()).results || []).map((r) => { try { return [r.k.slice(3), JSON.parse(r.json).t]; } catch { return [r.k.slice(3), ""]; } })) : new Map();
+    const ownEm = await ownerOf(env, h.id), isOwner = admin || !!(me && ownEm && me.email_verified && ownEm === String(me.email || "").toLowerCase());
+    const fvId = exOf(h).fv; if (fvId) vids.sort((a, b) => (b.id === fvId) - (a.id === fvId));
     // Cerca de aquí: los 8 sitios más próximos (cualquier tipo), con nº de vídeos
     const dd = 0.012;
     const near = ((await env.DB.prepare(`SELECT h.id, h.name, h.cat, h.lat, h.lng, (SELECT COUNT(*) FROM lv_videos v WHERE v.hotel_id = h.id AND v.status = 'live') nv FROM lv_hotels h WHERE h.id != ? AND h.lat BETWEEN ? AND ? AND h.lng BETWEEN ? AND ? LIMIT 300`).bind(h.id, h.lat - dd, h.lat + dd, h.lng - dd, h.lng + dd).all()).results || [])
@@ -508,7 +526,7 @@ async function lvApi(req, env, url, ctx) {
       svc: { wifi: ex.wf, parking: ex.pk, pets: ex.dg, wheel: ex.wc, rooms: ex.rm, beds: ex.bd, pool: ex.sp, ac: ex.ac, breakfast: ex.bf, ci: ex.ci, co: ex.co },
       wa: ex.wa || null, email: ex.em || null, menu: ex.mn || null, views: (h.views || 0) + 1, claimed: !!ex.cl,
       firstBy: vids.length ? (() => { const f = vids.reduce((a, b) => (a.created_at < b.created_at ? a : b)); return { handle: f.handle, at: f.created_at }; })() : null,
-      bookings: vids.reduce((a, v) => a + (v.bookings || 0), 0), rating: rates.length ? { avg: Math.round(rates.reduce((a, b) => a + b, 0) / rates.length * 10) / 10, n: rates.length } : null }, videos: vids.map((v) => ({ ...pubVideo(v), ...(meta.get(v.id) || {}) })), near });
+      bookings: vids.reduce((a, v) => a + (v.bookings || 0), 0), rating: rates.length ? { avg: Math.round(rates.reduce((a, b) => a + b, 0) / rates.length * 10) / 10, n: rates.length } : null }, videos: vids.map((v) => ({ ...pubVideo(v), ...(meta.get(v.id) || {}), ...(reps.get(v.id) ? { reply: reps.get(v.id) } : {}), ...(v.id === fvId ? { featured: true } : {}) })), owner: isOwner, near });
   }
 
   const sv = p.match(/^\/api\/lv\/video\/([A-Za-z0-9]{8,14})$/);
@@ -710,7 +728,12 @@ async function lvApi(req, env, url, ctx) {
     const b = await req.json().catch(() => ({}));
     const st = ["new", "contacted", "verified", "lost"].includes(b.status) ? b.status : "new";
     await env.DB.prepare("INSERT OR REPLACE INTO extras (k, created_at, json) VALUES (?, ?, ?)").bind("ls:" + (+b.id || 0), new Date().toISOString(), JSON.stringify({ status: st })).run();
-    if (st === "verified" && /^[nwr]\d{1,14}$/.test(b.hid || "")) await env.DB.prepare("UPDATE lv_hotels SET ex = json_set(COALESCE(ex, '{}'), '$.cl', 1) WHERE id = ?").bind(b.hid).run();
+    if (st === "verified" && /^[nwr]\d{1,14}$/.test(b.hid || "")) {
+      await env.DB.prepare("UPDATE lv_hotels SET ex = json_set(COALESCE(ex, '{}'), '$.cl', 1) WHERE id = ?").bind(b.hid).run();
+      // el email del lead pasa a ser propietario de la ficha (si tiene cuenta o cuando la cree con ese email)
+      const ld = await env.DB.prepare("SELECT email FROM lv_leads WHERE id = ?").bind(+b.id || 0).first();
+      if (ld && ld.email) await env.DB.prepare("INSERT OR REPLACE INTO extras (k, created_at, json) VALUES (?, ?, ?)").bind("own:" + b.hid, new Date().toISOString(), JSON.stringify({ email: String(ld.email).toLowerCase() })).run();
+    }
     return out({ ok: true });
   }
   if (p === "/api/lv/admin/video" && req.method === "POST") {
