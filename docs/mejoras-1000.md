@@ -1,4 +1,4 @@
-# Linkveo: 1000 mejoras de UX, funcionalidad, SEO y clientes (23 oct, actualizado v11.4)
+# Linkveo: 1000 mejoras de UX, funcionalidad, SEO y clientes (24 oct, actualizado v14.9)
 
 Ordenadas por bloque y, dentro de cada bloque, por impacto. Las marcadas con ✅ ya están en producción (v8.4). (C) = necesita una cuenta o un acuerdo externo de Carlos.
 
@@ -95,7 +95,7 @@ Ordenadas por bloque y, dentro de cada bloque, por impacto. Las marcadas con ✅
 53. Capa de rey del barrio con su avatar.
 54. Misiones del día destacadas con aro dorado.
 55. Misiones caducables (24 h) con contador.
-56. Búsqueda de sitios por nombre en todo el mundo, no solo en lo cargado.
+56. ✅ Búsqueda de sitios por nombre en todo el mundo, no solo en lo cargado.
 57. ✅ Búsqueda por categoría ("sushi en Málaga").
 58. ✅ Historial de búsquedas recientes.
 59. ✅ Sugerencias de ciudades populares en la búsqueda vacía.
@@ -237,7 +237,7 @@ Ordenadas por bloque y, dentro de cada bloque, por impacto. Las marcadas con ✅
 187. Misiones de equipo.
 188. Duelos 1 contra 1: quién graba más en 24 h.
 189. Rey del barrio con corona en el mapa.
-190. Robar el título: notificación al rey destronado.
+190. ✅ Robar el título: notificación al rey destronado.
 191. Cofre diario con puntos sorpresa.
 192. Ruleta de bonus al subir 5 vídeos.
 193. Multiplicadores de puntos por hora punta.
@@ -378,7 +378,7 @@ Ordenadas por bloque y, dentro de cada bloque, por impacto. Las marcadas con ✅
 316. Empty states con llamada a la acción en todas las listas.
 317. Errores amables con reintento.
 318. ✅ 404 con mapa y misiones cercanas.
-319. Página de estado del servicio.
+319. ✅ Página de estado del servicio.
 320. Favicon con contador de notificaciones.
 
 ## 13. Rendimiento
@@ -418,7 +418,7 @@ Ordenadas por bloque y, dentro de cada bloque, por impacto. Las marcadas con ✅
 352. Rellenar las webs que faltan con búsqueda (C: API de búsqueda).
 353. Detectar cadenas hoteleras.
 354. Puntuación de calidad de cada ficha.
-355. Corrección de ubicación por la comunidad.
+355. ✅ Corrección de ubicación por la comunidad.
 356. Exportar correcciones a OpenStreetMap (devolver a la comunidad).
 357. Actualizar los datos cada 30 días por cron.
 358. Registro de cambios de cada ficha.
@@ -463,7 +463,7 @@ Ordenadas por bloque y, dentro de cada bloque, por impacto. Las marcadas con ✅
 393. Email de reenganche a quien no graba en 7 días.
 394. Notificación "Un sitio cerca de ti se ha puesto muy buscado".
 395. Invitación con recompensa doble los fines de semana.
-396. Página de prensa con cifras en vivo.
+396. ✅ Página de prensa con cifras en vivo.
 397. Landing por país (es, mx, ar, co).
 398. Versión en portugués, francés, italiano y alemán.
 399. Campañas de Meta para captar creadores por ciudad (C).
@@ -488,7 +488,7 @@ Ordenadas por bloque y, dentro de cada bloque, por impacto. Las marcadas con ✅
 414. Panel de ingresos y comisiones por día.
 415. Alertas en Slack o email por fraude.
 416. ✅ Ver un vídeo con su GPS en el mapa.
-417. Editar fichas a mano.
+417. ✅ Editar fichas a mano.
 418. ✅ Lanzar el seed de una ciudad desde el panel.
 419. Ver los errores del servidor (logs) en el panel.
 420. ✅ Exportar datos a CSV.
@@ -590,8 +590,8 @@ Mismo formato: ✅ = hecho.
 507. ✅ Versión /en/ de las páginas de ciudad
 508. ✅ Títulos con año ("2026") en páginas de ciudad
 509. ✅ Meta description única por ciudad y tipo
-510. Canonical sin parámetros de seguimiento
-511. Quitar ?utm_ de las URLs indexadas
+510. ✅ Canonical sin parámetros de seguimiento
+511. ✅ Quitar ?utm_ de las URLs indexadas
 512. ✅ Breadcrumbs JSON-LD en páginas de ciudad
 513. ✅ FAQPage JSON-LD en páginas de ciudad
 514. ✅ VideoObject con duración y fecha exactas
@@ -644,10 +644,10 @@ Mismo formato: ✅ = hecho.
 561. ✅ Schema Organization en la home
 562. ✅ Schema WebSite con SearchAction
 563. ✅ Caja de búsqueda de sitios en Google
-564. Microdatos de horarios (openingHours)
-565. Microdatos de dirección completa
+564. ✅ Microdatos de horarios (openingHours)
+565. ✅ Microdatos de dirección completa
 566. Microdatos geo en todas las fichas
-567. Microdatos de teléfono
+567. ✅ Microdatos de teléfono
 568. Precio desde (priceRange) cuando se sepa
 569. Etiqueta noindex en páginas de prueba
 570. Lista de cambios SEO en el README
@@ -723,12 +723,12 @@ Mismo formato: ✅ = hecho.
 638. Integración con Google Business Profile (enlace al vídeo)
 639. Enlace "Míranos en Linkveo" para su Instagram
 640. Código de descuento del negocio en el botón de reservar
-641. Contador público "N negocios verificados"
+641. ✅ Contador público "N negocios verificados"
 642. Ranking de negocios mejor valorados en vídeo
 643. Sello anual "Verificado por Linkveo"
 644. ✅ Retirada de vídeo en 24 h documentada
-645. Soporte por email con respuesta en 24 h
-646. Base de conocimiento para negocios
+645. ✅ Soporte por email con respuesta en 24 h
+646. ✅ Base de conocimiento para negocios
 
 ## 23. Captación de viajeros y creadores
 647. Landing por ciudad para anuncios (/c/malaga)
@@ -790,7 +790,7 @@ Mismo formato: ✅ = hecho.
 701. ✅ Copia de seguridad semanal de D1 a R2
 702. Limpieza de vídeos borrados en R2
 703. ✅ Limpieza de contadores antiguos (usage)
-704. Recalcular rankings cada hora
+704. ✅ Recalcular rankings cada hora
 705. Recalcular muy buscados cada hora
 706. Generar texto de ciudad con IA una vez
 707. Traducir textos de ciudad al inglés
@@ -821,7 +821,7 @@ Mismo formato: ✅ = hecho.
 730. ✅ Botón "volver arriba" en páginas largas
 731. ✅ Esqueletos de carga en todas las vistas
 732. Errores amables con botón de reintentar
-733. Modo sin conexión con guardados
+733. ✅ Modo sin conexión con guardados
 734. Compartir ficha con imagen bonita
 735. ✅ Copiar dirección con un toque
 736. ✅ Abrir en Google Maps / Apple Maps a elegir
@@ -860,7 +860,7 @@ Mismo formato: ✅ = hecho.
 769. Cola de subidas sin conexión
 770. Comprimir antes de subir
 771. Subtítulos automáticos
-772. Feed vertical infinito en /viajeros
+772. ✅ Feed vertical infinito en /viajeros
 773. Vídeos relacionados al terminar
 774. Comentarios en vídeos
 775. Reacciones con emojis
@@ -874,7 +874,7 @@ Mismo formato: ✅ = hecho.
 783. Cofre diario de puntos
 784. Rey del barrio en el mapa
 785. Duelos entre amigos
-786. Misiones del día con aro dorado
+786. ✅ Misiones del día con aro dorado
 787. Misiones caducables de 24 h
 788. Retos "3 sitios en 1 hora"
 789. Insignia Pionero (1.000 primeros)
@@ -970,7 +970,7 @@ Mismo formato: ✅ = hecho.
 873. ✅ Panel de ingresos por socio y día
 874. ✅ Ingresos por ciudad y tipo
 875. Ingresos por creador
-876. Test A/B del texto del botón
+876. ✅ Test A/B del texto del botón
 877. Test A/B del color del botón
 878. ✅ Botón de reservar fijo en móvil
 879. ✅ Recordatorio de fechas al volver
@@ -1011,10 +1011,10 @@ Mismo formato: ✅ = hecho.
 912. Fotos de Wikimedia Commons
 913. Cadenas hoteleras detectadas
 914. Corrección de ubicación por la comunidad
-915. Reportar datos erróneos en la ficha
+915. ✅ Reportar datos erróneos en la ficha
 916. Devolver correcciones a OpenStreetMap
 917. Bloquear hospitales y colegios
-918. Lista negra de sitios sin grabación
+918. ✅ Lista negra de sitios sin grabación
 919. Puntuación de calidad de cada ficha
 920. Registro de cambios de cada ficha
 921. ✅ Historial de vídeos por ficha
@@ -1097,7 +1097,7 @@ Mismo formato: ✅ = hecho.
 994. Cohortes de creadores por semana
 995. Retención D1/D7/D30 de creadores
 996. Tablero de métricas para Carlos
-997. Alertas si caen las reservas
+997. ✅ Alertas si caen las reservas
 998. Objetivos semanales en el panel admin
 999. Revisión mensual de esta lista
 1000. Hoja de ruta pública
