@@ -275,6 +275,8 @@ async function ensureCity(env, h) {
   } catch {}
   return h.city || "";
 }
+// miniatura de Wikimedia a un ancho estándar (sus tamaños permitidos); si la URL no es de miniatura, se deja igual
+const wthumb = (u, w) => /\/\d+px-[^/]+$/.test(String(u || "")) ? String(u).replace(/\/\d+px-([^/]+)$/, `/${w}px-$1`) : u;
 // Resumen y foto de Wikipedia (museos, monumentos, hoteles históricos)
 async function ensureWiki(env, h) {
   const ex = exOf(h);
@@ -302,7 +304,8 @@ async function ensureWiki(env, h) {
     const j = res.ok ? await res.json() : {};
     ex.d = String(j.extract || "").slice(0, 420);
     let im = (j.thumbnail && j.thumbnail.source) || (j.originalimage && j.originalimage.source) || "";
-    if (j.thumbnail && j.originalimage && (j.originalimage.width || 0) >= 800) im = im.replace(/\/\d+px-/, "/800px-"); // 800 px: nítida en móviles retina
+    // Wikimedia solo sirve anchos estándar (120, 250, 330, 500, 960, 1280…); otros dan error 400
+    if (j.thumbnail && j.originalimage) { const ow = j.originalimage.width || 0; if (ow >= 960) im = wthumb(im, 960); else if (ow >= 500) im = wthumb(im, 500); }
     im = im.replace(/\?utm_[^#]*$/, "");
     if (im && !/logo|\.svg|coat_of_arms|escudo|flag|map[_.]|location/i.test(im)) ex.img = im;
   } catch { ex.d = ""; }
@@ -457,7 +460,7 @@ async function lvApi(req, env, url, ctx) {
     }
     const rows = (await env.DB.prepare(`SELECT h.id, h.name, h.lat, h.lng, h.kind, h.cat, h.stars, h.city, COALESCE(h.views, 0) hv, (COALESCE(h.web, '') != '') w, json_extract(h.ex, '$.h') oh, json_extract(h.ex, '$.nr') nr, json_extract(h.ex, '$.f') fr, json_extract(h.ex, '$.img') im, (SELECT COUNT(*) FROM lv_videos v WHERE v.hotel_id = h.id AND v.status = 'live') nv
       FROM lv_hotels h WHERE h.lat BETWEEN ? AND ? AND h.lng BETWEEN ? AND ? LIMIT 4000`).bind(s, n, w, e).all()).results || [];
-    for (const r of rows) if (r.im == null) delete r.im; else r.im = String(r.im).replace(/\/\d+px-/, "/160px-");
+    for (const r of rows) if (r.im == null) delete r.im; else r.im = wthumb(r.im, 120);
     return out({ hotels: rows, ...(partial ? { partial: true } : {}) });
   }
 
@@ -574,12 +577,15 @@ async function lvApi(req, env, url, ctx) {
     const dd = 0.012;
     const near = ((await env.DB.prepare(`SELECT h.id, h.name, h.cat, h.lat, h.lng, (SELECT COUNT(*) FROM lv_videos v WHERE v.hotel_id = h.id AND v.status = 'live') nv FROM lv_hotels h WHERE h.id != ? AND h.cat != 'closed' AND COALESCE(json_extract(h.ex, '$.nr'), 0) != 1 AND h.lat BETWEEN ? AND ? AND h.lng BETWEEN ? AND ? ORDER BY (h.lat - ?) * (h.lat - ?) + (h.lng - ?) * (h.lng - ?) * ? LIMIT 40`).bind(h.id, h.lat - dd, h.lat + dd, h.lng - dd, h.lng + dd, h.lat, h.lat, h.lng, h.lng, Math.cos(h.lat * Math.PI / 180) ** 2).all()).results || [])
       .map((r) => ({ ...r, d: Math.round(haversine(h.lat, h.lng, r.lat, r.lng)) })).sort((a, b) => a.d - b.d).slice(0, 8);
+    // Qué hacer cerca (v16.10): museos y monumentos más próximos a menos de 2 km, con su enlace de entradas
+    const td = 0.02, todo = (h.cat || "hotel") === "hotel" ? ((await env.DB.prepare(`SELECT h.id, h.name, h.cat, h.lat, h.lng, json_extract(h.ex, '$.img') img FROM lv_hotels h WHERE h.cat IN ('museum', 'sight') AND h.lat BETWEEN ? AND ? AND h.lng BETWEEN ? AND ? ORDER BY (json_extract(h.ex, '$.w') IS NULL), (h.lat - ?) * (h.lat - ?) + (h.lng - ?) * (h.lng - ?) LIMIT 30`).bind(h.lat - td, h.lat + td, h.lng - td * 1.3, h.lng + td * 1.3, h.lat, h.lat, h.lng, h.lng).all().catch(() => ({ results: [] }))).results || [])
+      .map((r) => ({ ...r, d: Math.round(haversine(h.lat, h.lng, r.lat, r.lng)) })).filter((r) => r.d <= 2000).sort((a, b) => (!!b.img - !!a.img) || a.d - b.d).slice(0, 4).map((r) => (r.img ? { ...r, img: wthumb(r.img, 330) } : r)) : [];
     return out({ hotel: { id: h.id, name: h.name, lat: h.lat, lng: h.lng, kind: h.kind, stars: h.stars, city: h.city, country: h.country, web: h.web, maps: mapsUrl(h), cat: h.cat || "hotel", hot: (h.views || 0) >= HOT, book: AFF[h.cat || "hotel"] ? "/goh/" + h.id : null, aff: AFF[h.cat || "hotel"] ? AFF[h.cat || "hotel"].name : null, exact: (h.cat || "hotel") === "hotel",
       hours: ex.h || null, phone: ex.p || null, cuisine: ex.c || null, addr: ex.a || null, desc: ex.d || null, img: ex.img || ex.i || null, imgSrc: ex.img && ex.w ? "https://" + ex.w.split(":")[0] + ".wikipedia.org/wiki/" + encodeURIComponent(ex.w.split(":").slice(1).join(":").replace(/ /g, "_")) : null, free: !!ex.f, norec: !!ex.nr,
       svc: { wifi: ex.wf, parking: ex.pk, pets: ex.dg, wheel: ex.wc, rooms: ex.rm, beds: ex.bd, pool: ex.sp, ac: ex.ac, breakfast: ex.bf, ci: ex.ci, co: ex.co },
       wa: ex.wa || null, email: ex.em || null, menu: ex.mn || null, views: (h.views || 0) + 1, claimed: !!ex.cl,
       firstBy: vids.length ? (() => { const f = vids.reduce((a, b) => (a.created_at < b.created_at ? a : b)); return { handle: f.handle, at: f.created_at }; })() : null,
-      bookings: vids.reduce((a, v) => a + (v.bookings || 0), 0), rating: rates.length ? { avg: Math.round(rates.reduce((a, b) => a + b, 0) / rates.length * 10) / 10, n: rates.length } : null }, videos: vids.map((v) => ({ ...pubVideo(v), ...(meta.get(v.id) || {}), ...(reps.get(v.id) ? { reply: reps.get(v.id) } : {}), ...(v.id === fvId ? { featured: true } : {}) })), owner: isOwner, near });
+      bookings: vids.reduce((a, v) => a + (v.bookings || 0), 0), rating: rates.length ? { avg: Math.round(rates.reduce((a, b) => a + b, 0) / rates.length * 10) / 10, n: rates.length } : null }, todo, videos: vids.map((v) => ({ ...pubVideo(v), ...(meta.get(v.id) || {}), ...(reps.get(v.id) ? { reply: reps.get(v.id) } : {}), ...(v.id === fvId ? { featured: true } : {}) })), owner: isOwner, near });
   }
 
   const sv = p.match(/^\/api\/lv\/video\/([A-Za-z0-9]{8,14})$/);

@@ -1110,7 +1110,7 @@ Mismo formato: ✅ = hecho.
 1003. ✅ Preconnect a tiles.openfreemap.org y unpkg.com
 1004. ✅ Cargar MapLibre desde el propio dominio (sin unpkg)
 1005. Fuente Inter autoalojada en WOFF2 con subset latino
-1006. Imágenes de Wikipedia con srcset y ancho 640
+1006. ✅ Imágenes de Wikipedia con srcset y ancho 640
 1007. Miniaturas de vídeo en WebP generadas al subir
 1008. Lazy hydration de secciones de la home fuera de pantalla
 1009. ✅ Prefetch de /mapa al pasar por "Ver misiones"
@@ -1205,7 +1205,7 @@ Mismo formato: ✅ = hecho.
 1092. Coche de alquiler en fichas de aeropuerto
 1093. eSIM en páginas de aeropuerto (cuando haya socio)
 1094. Seguro de viaje en páginas de ciudad (cuando haya socio)
-1095. Bloque "Qué hacer cerca" con tours de GetYourGuide
+1095. ✅ Bloque "Qué hacer cerca" con tours de GetYourGuide
 1096. Medir clics por socio y posición del botón
 1097. Atribución por página de origen (sid con tipo de página)
 1098. Mostrar reservas confirmadas como prueba social ("12 reservas desde Linkveo")
