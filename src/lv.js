@@ -839,6 +839,15 @@ async function lvGo(req, env, vid, ctx) {
 
 // Páginas de la app con título y vista previa reales (WhatsApp, Google)
 async function lvPage(req, env, url, enPx = false, ctx = null) {
+  // HTML público en caché del borde 10 min (sin cookies; la cookie de dispositivo se pone después)
+  const cacheable = /^\/(en\/)?(sitios|hotel\/|v\/|c\/)/.test(url.pathname) && !url.search && typeof caches !== "undefined";
+  const ckey = cacheable ? new Request("https://linkveo.com/__html" + url.pathname + "?l=" + (enPx || /^en/i.test(req.headers.get("accept-language") || "") ? "en" : "es") + "&v=__VER__") : null;
+  if (ckey) { try { const hit = await caches.default.match(ckey); if (hit) { const st = +(hit.headers.get("x-st") || 200); const r = page(req, await hit.text()); return st === 200 ? r : new Response(r.body, { status: st, headers: r.headers }); } } catch {} }
+  const out0 = await lvPageBuild(req, env, url, enPx, ctx);
+  if (ckey && out0.status !== 500) { try { const body = await out0.clone().text(); ctx && ctx.waitUntil(caches.default.put(ckey, new Response(body, { headers: { "cache-control": "public, max-age=600", "x-st": String(out0.status) } }))); } catch {} }
+  return out0;
+}
+async function lvPageBuild(req, env, url, enPx, ctx) {
   const P = enPx ? (url.pathname.slice(3) || "/") : url.pathname;
   let html = LV_HTML;
   const set = (t, d, img, canon) => {
@@ -909,8 +918,16 @@ async function lvPage(req, env, url, enPx = false, ctx = null) {
       ssr = `<div class="wrap page"><h1>${E(T)}</h1><ul>${SEO_CITIES.map((c) => `<li><a href="/sitios/${c[0]}">${E(c[1])}</a></li>`).join("")}</ul></div>`;
     }
     if (vm) {
-      const v = await env.DB.prepare("SELECT v.thumb_key, v.r2_key, v.created_at, v.dur, h.name, h.city, u.handle FROM lv_videos v JOIN lv_hotels h ON h.id = v.hotel_id JOIN users u ON u.id = v.user_id WHERE v.id = ? AND v.status = 'live'").bind(vm[1]).first();
-      if (v) ld = { "@context": "https://schema.org", "@type": "VideoObject", name: `${v.name} por dentro`, description: `Vídeo real grabado en ${v.name}${v.city ? ", " + v.city : ""} por @${v.handle}.`, thumbnailUrl: v.thumb_key ? "https://linkveo.com/media/" + v.thumb_key : "https://linkveo.com/og-videos.png", uploadDate: v.created_at, contentUrl: "https://linkveo.com/media/" + v.r2_key, embedUrl: "https://linkveo.com/e/" + vm[1], ...(v.dur ? { duration: "PT" + Math.round(v.dur) + "S" } : {}) };
+      const v = await env.DB.prepare("SELECT v.thumb_key, v.r2_key, v.created_at, v.dur, v.views, v.zones, v.hotel_id, h.name, h.city, u.handle FROM lv_videos v JOIN lv_hotels h ON h.id = v.hotel_id JOIN users u ON u.id = v.user_id WHERE v.id = ? AND v.status = 'live'").bind(vm[1]).first();
+      if (!v) notFound = true;
+      if (v) {
+        const vmeta = await env.DB.prepare("SELECT json FROM extras WHERE k = ?").bind("vm:" + vm[1]).first(); let mt = {}; try { mt = vmeta ? JSON.parse(vmeta.json) : {}; } catch {}
+        ssr = `<div class="wrap page"><nav class="bc"><a href="/">Linkveo</a> › <a href="/hotel/${v.hotel_id}">${E(v.name)}</a> › <span>${es ? "Vídeo" : "Video"}</span></nav><h1>${E(es ? `${v.name} por dentro` : `${v.name} inside`)}</h1>
+          <p>${E(es ? `Vídeo real de ${Math.round(v.dur || 0)} s grabado en ${v.name}${v.city ? " (" + v.city + ")" : ""} por @${v.handle} el ${String(v.created_at).slice(0, 10)}, verificado por GPS en el sitio.` : `Real ${Math.round(v.dur || 0)} s video filmed at ${v.name}${v.city ? " (" + v.city + ")" : ""} by @${v.handle} on ${String(v.created_at).slice(0, 10)}, GPS-verified on site.`)}</p>
+          ${mt.note ? `<blockquote>${mt.rate ? "★".repeat(mt.rate) + " " : ""}${E(mt.note)}</blockquote>` : ""}${v.zones ? `<p>${es ? "Se ve" : "Shows"}: ${E(v.zones.split(",").join(", "))}</p>` : ""}
+          <p><a href="/hotel/${v.hotel_id}">${es ? "Ver todos los vídeos y reservar" : "See all videos and book"}: ${E(v.name)}</a> · <a href="/c/${E(v.handle)}">@${E(v.handle)}</a></p></div>`;
+      }
+      if (v) ld = { "@context": "https://schema.org", "@type": "VideoObject", ...(v.dur ? { duration: "PT" + Math.max(1, Math.round(v.dur)) + "S" } : {}), interactionStatistic: { "@type": "InteractionCounter", interactionType: { "@type": "WatchAction" }, userInteractionCount: v.views || 0 }, name: `${v.name} por dentro`, description: `Vídeo real grabado en ${v.name}${v.city ? ", " + v.city : ""} por @${v.handle}.`, thumbnailUrl: v.thumb_key ? "https://linkveo.com/media/" + v.thumb_key : "https://linkveo.com/og-videos.png", uploadDate: v.created_at, contentUrl: "https://linkveo.com/media/" + v.r2_key, embedUrl: "https://linkveo.com/e/" + vm[1], ...(v.dur ? { duration: "PT" + Math.round(v.dur) + "S" } : {}) };
       if (v) set(es ? `${v.name} por dentro · vídeo real · Linkveo` : `${v.name} inside · real video · Linkveo`,
         es ? `Mira ${v.name}${v.city ? " (" + v.city + ")" : ""} por dentro, grabado por @${v.handle} en el sitio. Sin fotos retocadas.` : `See ${v.name}${v.city ? " (" + v.city + ")" : ""} inside, filmed on site by @${v.handle}. No retouched photos.`,
         v.thumb_key ? "https://linkveo.com/media/" + v.thumb_key : null, "https://linkveo.com/v/" + vm[1]);
@@ -939,7 +956,13 @@ async function lvPage(req, env, url, enPx = false, ctx = null) {
         es ? `Vídeos de ${h.name} grabados allí mismo por viajeros. Míralo por dentro antes de ir o reservar.` : `Videos of ${h.name} filmed right there by travelers. See it inside before you go or book.`,
         h.t ? "https://linkveo.com/media/" + h.t : (hx.img || null), "https://linkveo.com/hotel/" + hm[1]);
     } else if (cm) {
-      const u = await env.DB.prepare("SELECT handle, name FROM users WHERE handle = ?").bind(cm[1].toLowerCase()).first();
+      const u = await env.DB.prepare("SELECT id, handle, name FROM users WHERE handle = ?").bind(cm[1].toLowerCase()).first();
+      if (!u) notFound = true;
+      if (u) {
+        const uv = (await env.DB.prepare("SELECT v.id, h.name, h.city FROM lv_videos v JOIN lv_hotels h ON h.id = v.hotel_id WHERE v.user_id = ? AND v.status = 'live' ORDER BY v.created_at DESC LIMIT 60").bind(u.id).all()).results || [];
+        ssr = `<div class="wrap page"><h1>${E(u.name || u.handle)} (@${E(u.handle)})</h1><p>${E(es ? `${uv.length} vídeos reales grabados en el sitio y verificados por GPS.` : `${uv.length} real videos filmed on site and GPS-verified.`)}</p><ul>${uv.map((x) => `<li><a href="/v/${x.id}">${E(x.name)}${x.city ? " · " + E(x.city) : ""}</a></li>`).join("")}</ul></div>`;
+        ld = { "@context": "https://schema.org", "@type": "ProfilePage", mainEntity: { "@type": "Person", name: u.name || u.handle, alternateName: "@" + u.handle, url: "https://linkveo.com/c/" + u.handle } };
+      }
       if (u) set(es ? `${u.name || u.handle} (@${u.handle}) · creador en Linkveo` : `${u.name || u.handle} (@${u.handle}) · Linkveo creator`,
         es ? `Hoteles grabados por @${u.handle}: vídeos reales y verificados en el sitio.` : `Hotels filmed by @${u.handle}: real videos verified on site.`, null, "https://linkveo.com/c/" + u.handle);
     } else if (P !== "/") {
