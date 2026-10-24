@@ -69,6 +69,10 @@ export default {
       if (url.pathname === "/sitemap-videos.xml") return lvVideoSitemap(env);
       const ev = url.pathname.match(/^\/e\/([A-Za-z0-9]{8,14})$/);
       if (ev) return lvEmbed(env, ev[1]);
+      const wv = url.pathname.match(/^\/w\/([nwr]\d{1,14})$/);
+      if (wv) return lvWidget(env, wv[1], url);
+      const cv = url.pathname.match(/^\/cartel\/([nwr]\d{1,14})$/);
+      if (cv) return lvPoster(env, cv[1], url);
       if (url.pathname === "/manifest.webmanifest") {
         return new Response(JSON.stringify({
           id: "/", name: "Linkveo", short_name: "Linkveo", start_url: "/mapa?src=app", display: "standalone", orientation: "portrait",

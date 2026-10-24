@@ -575,6 +575,15 @@ async function lvApi(req, env, url, ctx) {
     await bumpKey(env, today(), "lead:" + id.ip, 1);
     await env.DB.prepare("INSERT INTO lv_leads (created_at, name, email, hotel, city, msg) VALUES (?,?,?,?,?,?)")
       .bind(new Date().toISOString(), String(b.name || "").slice(0, 80), email, String(b.hotel || "").slice(0, 120), String(b.city || "").slice(0, 80), ((/^[nwr]\d{1,14}$/.test(b.hid || "") ? `[reclama ficha https://linkveo.com/hotel/${b.hid}] ` : "") + String(b.msg || "")).slice(0, 1100)).run();
+    // respuesta automática al negocio y aviso al equipo
+    if (ctx && env.PROXY_SECRET) {
+      const en = b.lang === "en", hotel = String(b.hotel || "").slice(0, 120), E2 = (x) => String(x).replace(/[<>&"]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" }[c]));
+      const send = (to, subject, html) => fetch(EMAIL_URL, { method: "POST", headers: { "content-type": "application/json", "x-lv-secret": env.PROXY_SECRET }, body: JSON.stringify({ to, subject, html }) }).catch(() => {});
+      ctx.waitUntil(Promise.all([
+        send(email, en ? `We got your request · ${hotel}` : `Hemos recibido tu solicitud · ${hotel}`, `<div style="font-family:Arial,sans-serif;font-size:15px;color:#222;max-width:520px"><p>${en ? "Hi" : "Hola"}${b.name ? " " + E2(b.name) : ""},</p><p>${en ? `Thanks for writing about <b>${E2(hotel)}</b>. We reply within 24 hours to verify you manage it and activate your page.` : `Gracias por escribirnos sobre <b>${E2(hotel)}</b>. Te respondemos en menos de 24 horas para verificar que lo gestionas y activar tu ficha.`}</p>${/^[nwr]\d{1,14}$/.test(b.hid || "") ? `<p>${en ? "Meanwhile, print your poster for reception:" : "Mientras tanto, imprime tu cartel para recepción:"} <a href="https://linkveo.com/cartel/${b.hid}">linkveo.com/cartel/${b.hid}</a></p><p>${en ? "And add the video widget to your website:" : "Y pon el widget de vídeos en tu web:"}<br><code>&lt;iframe src="https://linkveo.com/w/${b.hid}" width="100%" height="420" style="border:0"&gt;&lt;/iframe&gt;</code></p>` : ""}<p>Linkveo · hola@linkveo.com</p></div>`),
+        send("carlos@equinoxinvestmentgroup.com", `Linkveo · nuevo negocio: ${hotel}`, `<p><b>${E2(hotel)}</b> · ${E2(b.city || "")}<br>${E2(b.name || "")} · ${E2(email)}<br>${/^[nwr]\d{1,14}$/.test(b.hid || "") ? `https://linkveo.com/hotel/${b.hid}<br>` : ""}${E2(String(b.msg || "").slice(0, 600))}</p><p><a href="https://linkveo.com/moderar">Abrir moderación</a></p>`),
+      ]));
+    }
     return out({ ok: true });
   }
 
@@ -584,7 +593,9 @@ async function lvApi(req, env, url, ctx) {
   if (p === "/api/lv/admin/videos") {
     const rows = (await env.DB.prepare(`SELECT ${VCOLS}, v.status, v.acc, v.bytes, v.lat vlat, v.lng vlng, h.name hname, h.city hcity, h.lat hlat, h.lng hlng, h.cat hcat FROM lv_videos v JOIN users u ON u.id = v.user_id JOIN lv_hotels h ON h.id = v.hotel_id
       WHERE v.status IN ('live', 'review', 'hidden') ORDER BY (v.status = 'review') DESC, v.created_at DESC LIMIT 300`).all()).results || [];
-    const leads = (await env.DB.prepare("SELECT * FROM lv_leads ORDER BY id DESC LIMIT 50").all()).results || [];
+    const leads0 = (await env.DB.prepare("SELECT * FROM lv_leads ORDER BY id DESC LIMIT 100").all()).results || [];
+    const lst = new Map(((await env.DB.prepare("SELECT k, json FROM extras WHERE k LIKE 'ls:%'").all()).results || []).map((r) => { try { return [+r.k.slice(3), JSON.parse(r.json).status]; } catch { return [0, "new"]; } }));
+    const leads = leads0.map((l) => ({ ...l, status: lst.get(l.id) || "new", hid: ((l.msg || "").match(/hotel\/([nwr]\d{1,14})/) || [])[1] || null }));
     const bk = (await env.DB.prepare("SELECT * FROM lv_bookings ORDER BY id DESC LIMIT 50").all()).results || [];
     const funnel = (await env.DB.prepare("SELECT ev, COUNT(*) n FROM events WHERE ev LIKE 'lv_%' AND day >= ? GROUP BY ev ORDER BY n DESC").bind(new Date(Date.now() - 7 * 86400e3).toISOString().slice(0, 10)).all()).results || [];
     const cj = (await env.DB.prepare("SELECT advertiser, COUNT(*) n, ROUND(SUM(sale_usd), 2) sale, ROUND(SUM(comm_usd), 2) comm, SUM(video_id IS NOT NULL) vids FROM lv_cj GROUP BY advertiser ORDER BY comm DESC").all().catch(() => ({ results: [] }))).results || [];
@@ -607,6 +618,13 @@ async function lvApi(req, env, url, ctx) {
     const diag = [];
     try { const j = await overpass(`[out:json][timeout:20];node["tourism"="hotel"](36.715,-4.43,36.73,-4.41);out tags 5;`, diag); await new Promise((r) => setTimeout(r, 6000)); return out({ ok: true, n: (j.elements || []).length, ms: Date.now() - t0, diag }); }
     catch (e) { return out({ ok: false, err: String(e.message || e), ms: Date.now() - t0, diag }); }
+  }
+  if (p === "/api/lv/admin/lead" && req.method === "POST") { // estado del lead y verificar la ficha
+    const b = await req.json().catch(() => ({}));
+    const st = ["new", "contacted", "verified", "lost"].includes(b.status) ? b.status : "new";
+    await env.DB.prepare("INSERT OR REPLACE INTO extras (k, created_at, json) VALUES (?, ?, ?)").bind("ls:" + (+b.id || 0), new Date().toISOString(), JSON.stringify({ status: st })).run();
+    if (st === "verified" && /^[nwr]\d{1,14}$/.test(b.hid || "")) await env.DB.prepare("UPDATE lv_hotels SET ex = json_set(COALESCE(ex, '{}'), '$.cl', 1) WHERE id = ?").bind(b.hid).run();
+    return out({ ok: true });
   }
   if (p === "/api/lv/admin/video" && req.method === "POST") {
     const b = await req.json().catch(() => ({}));
@@ -927,6 +945,33 @@ async function lvEmbed(env, vid) {
 <style>html,body{margin:0;height:100%;background:#000;font:600 14px Inter,system-ui,sans-serif;color:#fff}video{width:100%;height:100%;object-fit:cover}.b{position:absolute;left:0;right:0;bottom:0;padding:14px;background:linear-gradient(transparent,rgba(0,0,0,.8));display:flex;gap:8px;align-items:center}.b span{flex:1;min-width:0}.b small{display:block;opacity:.75;font-weight:500}a{background:#d4ff3a;color:#0b0b0c;text-decoration:none;font-weight:800;border-radius:10px;padding:10px 12px;white-space:nowrap}</style></head>
 <body><video src="/media/${e(v.r2_key)}" ${v.thumb_key ? `poster="/media/${e(v.thumb_key)}"` : ""} playsinline muted autoplay loop controls></video><div class="b"><span>${e(v.name)}<small>${e(v.city || "")} · @${e(v.handle)} · linkveo</small></span><a href="https://linkveo.com/go/${v.id}" target="_blank" rel="sponsored noopener">Reservar</a></div></body></html>`,
     { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=600" } });
+}
+
+// Widget para la web del negocio (v12.2): <iframe src="https://linkveo.com/w/n123"> con sus vídeos y botón a la ficha
+async function lvWidget(env, hid, url) {
+  const h = await env.DB.prepare("SELECT id, name, city FROM lv_hotels WHERE id = ?").bind(hid).first();
+  if (!h) return new Response("Not found", { status: 404 });
+  const vs = (await env.DB.prepare("SELECT v.id, v.r2_key, v.thumb_key, u.handle FROM lv_videos v JOIN users u ON u.id = v.user_id WHERE v.hotel_id = ? AND v.status = 'live' ORDER BY v.views DESC LIMIT 6").bind(hid).all()).results || [];
+  const e = escAttr, en = url.searchParams.get("lang") === "en", dark = url.searchParams.get("theme") === "dark";
+  const link = `https://linkveo.com/hotel/${h.id}?utm_source=widget&utm_medium=iframe`;
+  return new Response(`<!doctype html><html lang="${en ? "en" : "es"}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${e(h.name)} · Linkveo</title>
+<style>*{box-sizing:border-box}body{margin:0;font:500 14px Inter,system-ui,sans-serif;background:${dark ? "#121212" : "#fff"};color:${dark ? "#f5f5f5" : "#222"};padding:12px}h2{font-size:16px;margin:0 0 10px;display:flex;justify-content:space-between;align-items:center;gap:8px}h2 a{font-size:12px;color:#ff385c;text-decoration:none;font-weight:700}.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}.g a{position:relative;display:block;aspect-ratio:9/16;border-radius:12px;overflow:hidden;background:#111}.g img,.g video{width:100%;height:100%;object-fit:cover;display:block}.g span{position:absolute;left:6px;bottom:6px;font-size:11px;color:#fff;text-shadow:0 1px 4px #000}.e{padding:18px;border:1px dashed #ccc;border-radius:12px;text-align:center}.b{display:block;margin-top:10px;text-align:center;background:linear-gradient(135deg,#ff385c,#e31c5f);color:#fff;text-decoration:none;border-radius:12px;padding:11px;font-weight:700}</style></head>
+<body><h2><span>🎥 ${en ? "See us inside" : "Míranos por dentro"}</span><a href="${link}" target="_blank" rel="noopener">linkveo</a></h2>${vs.length ? `<div class="g">${vs.map((v) => `<a href="https://linkveo.com/v/${v.id}?utm_source=widget" target="_blank" rel="noopener">${v.thumb_key ? `<img loading="lazy" src="/media/${e(v.thumb_key)}" alt="${e(h.name)}">` : `<video src="/media/${e(v.r2_key)}#t=0.5" muted playsinline preload="metadata"></video>`}<span>@${e(v.handle)}</span></a>`).join("")}</div>` : `<div class="e">${en ? "No videos yet. Guests can film us and earn on Linkveo." : "Aún no hay vídeos. Tus clientes pueden grabarnos y ganar en Linkveo."}</div>`}
+<a class="b" href="${link}" target="_blank" rel="noopener">${en ? "See all videos" : "Ver todos los vídeos"} · ${e(h.name)}</a></body></html>`,
+    { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=600" } });
+}
+// Cartel A4 imprimible para el local (v12.2): /cartel/n123
+async function lvPoster(env, hid, url) {
+  const h = await env.DB.prepare("SELECT id, name, city FROM lv_hotels WHERE id = ?").bind(hid).first();
+  if (!h) return new Response("Not found", { status: 404 });
+  const e = escAttr, en = url.searchParams.get("lang") === "en";
+  const u = `https://linkveo.com/hotel/${h.id}?utm_source=cartel`, qr = "https://api.qrserver.com/v1/create-qr-code/?size=700x700&margin=10&data=" + encodeURIComponent(u);
+  return new Response(`<!doctype html><html lang="${en ? "en" : "es"}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${en ? "Poster" : "Cartel"} · ${e(h.name)}</title>
+<style>@page{size:A4;margin:0}*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;color:#222;background:#eee}.a4{width:210mm;min-height:297mm;margin:0 auto;background:#fff;padding:22mm 18mm;display:flex;flex-direction:column;align-items:center;text-align:center}.lg{font-weight:800;font-size:30px;color:#ff385c;letter-spacing:-.02em}h1{font-size:46px;line-height:1.05;margin:16mm 0 6mm;letter-spacing:-.03em}h1 em{font-style:normal;color:#ff385c}p{font-size:20px;color:#555;margin:0 0 10mm;max-width:150mm}img{width:95mm;height:95mm}.n{font-size:24px;font-weight:800;margin-top:8mm}.s{display:flex;gap:8mm;margin-top:12mm;font-size:16px;font-weight:600}.s div{flex:1}.s b{display:block;font-size:30px;color:#ff385c}.f{margin-top:auto;font-size:13px;color:#888}.pr{position:fixed;top:12px;right:12px;padding:10px 16px;border:0;border-radius:10px;background:#222;color:#fff;font:700 14px Inter,sans-serif;cursor:pointer}@media print{.pr{display:none}body{background:#fff}}</style></head>
+<body><button class="pr" onclick="print()">${en ? "Print" : "Imprimir"}</button><div class="a4"><div class="lg">● linkveo</div><h1>${en ? "Film us.<br><em>Earn on every booking.</em>" : "Grábanos.<br><em>Gana con cada reserva.</em>"}</h1>
+<p>${en ? "Scan, film this place with your phone (up to 60 s) and get paid when someone books thanks to your video." : "Escanea, graba este sitio con tu móvil (hasta 60 s) y cobra cuando alguien reserve gracias a tu vídeo."}</p><img src="${qr}" alt="QR"><div class="n">${e(h.name)}${h.city ? " · " + e(h.city) : ""}</div>
+<div class="s"><div><b>1</b>${en ? "Scan" : "Escanea"}</div><div><b>2</b>${en ? "Film" : "Graba"}</div><div><b>3</b>${en ? "Earn" : "Gana"}</div></div><div class="f">linkveo.com · ${en ? "Free, no followers needed. 18+." : "Gratis, sin seguidores. Mayores de 18."}</div></div></body></html>`,
+    { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=3600" } });
 }
 
 // Email semanal a los creadores (lunes por la mañana, cron del Worker)
