@@ -1159,7 +1159,7 @@ Mismo formato: ✅ = hecho.
 1050. Leyenda del mapa como chip plegable
 
 ## 34. Errores encontrados
-1051. 404 de /hotel/:id inexistente muestra la app sin mensaje claro hasta cargar
+1051. ✅ 404 de /hotel/:id inexistente muestra la app sin mensaje claro hasta cargar
 1052. Fichas creadas al vuelo desde el mapa no tienen URL indexable hasta guardarse
 1053. El mapa abre en la IP del servidor (EE. UU.) en bots y previsualizaciones
 1054. ✅ "0 % grabado" desanima: ocultar con menos de 5 vídeos en la zona

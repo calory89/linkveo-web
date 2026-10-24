@@ -137,7 +137,9 @@ export default {
       if (url.pathname === "/es" || url.pathname === "/en") return Response.redirect("https://linkveo.com" + indexUrl(url.pathname.slice(1)), 301);
       const em = url.pathname.match(/^\/embed\/([A-Za-z0-9]{6,20})$/);
       if (em) return embedPage(env, em[1], url.searchParams.get("theme"));
-      return page(req);
+      // rutas del resumidor de YouTube; el resto de direcciones que no existen dan la página 404 de Linkveo (antes salía el resumidor con 200)
+      if (/^\/(youtube|amigos|explorar|hoy|login|mix|plan|share|verify|admin)\/?$/.test(url.pathname)) return page(req);
+      { const r = await lvPage(req, env, new URL("https://linkveo.com/__404"), false, ctx); return new Response(r.body, { status: 404, headers: r.headers }); }
     } catch (e) {
       return json({ error: "server", detail: String(e && e.message || e) }, 500);
     }
