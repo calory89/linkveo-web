@@ -482,6 +482,16 @@ async function lvApi(req, env, url, ctx) {
   const chm = p.match(/^\/api\/lv\/chain\/([a-z0-9-]{2,30})$/);
   if (chm) { const rows = await chainRows(env, chm[1]); if (!rows) return out({ error: "not_found" }, 404);
     return out({ chain: { slug: chm[1], name: CHAINS[chm[1]][0] }, places: rows.map((r) => ({ ...r, thumb: r.t ? "/media/" + r.t : null, t: undefined })), chains: Object.entries(CHAINS).map(([k, v]) => ({ slug: k, name: v[0] })) }, 200, { "cache-control": "public, max-age=600" }); }
+  // Corregir datos de una ficha (v14.2): cerrado, ubicación, nombre, horario, web, otro
+  const fxm = p.match(/^\/api\/lv\/fix\/([nwr]\d{1,14})$/);
+  if (fxm && req.method === "POST") {
+    const b = await req.json().catch(() => ({}));
+    const kind = ["closed", "location", "name", "hours", "web", "other"].includes(b.kind) ? b.kind : "other";
+    if ((await usedKey(env, today(), "fx:" + id.ip)) >= 20) return out({ error: "too_many" }, 429);
+    await bumpKey(env, today(), "fx:" + id.ip, 1);
+    await env.DB.prepare("INSERT OR REPLACE INTO extras (k, created_at, json) VALUES (?, ?, ?)").bind("fx:" + fxm[1] + ":" + id.device, new Date().toISOString(), JSON.stringify({ kind, note: String(b.note || "").replace(/[<>]/g, "").slice(0, 300) })).run();
+    return out({ ok: true });
+  }
   // Buscar sitios por nombre en toda la base (v14.1): /api/lv/find?q=molina
   if (p === "/api/lv/find") {
     const q = String(url.searchParams.get("q") || "").trim().slice(0, 60);
@@ -704,7 +714,8 @@ async function lvApi(req, env, url, ctx) {
     const cjLast = (await env.DB.prepare("SELECT * FROM lv_cj ORDER BY posted_at DESC LIMIT 30").all().catch(() => ({ results: [] }))).results || [];
     // reportes por vídeo (extras rp:<vídeo>:<dispositivo>)
     const reps = new Map(); for (const r of ((await env.DB.prepare("SELECT k, json FROM extras WHERE k LIKE 'rp:%' ORDER BY created_at DESC LIMIT 2000").all()).results || [])) { const vid = r.k.split(":")[1]; let reason = "other"; try { reason = JSON.parse(r.json).reason; } catch {} const x = reps.get(vid) || { n: 0, reasons: {} }; x.n++; x.reasons[reason] = (x.reasons[reason] || 0) + 1; reps.set(vid, x); }
-    return out({ videos: rows.map((r) => ({ ...pubVideo(r), status: r.status, acc: r.acc, bytes: r.bytes, vlat: r.vlat, vlng: r.vlng, dist: r.dist, reports: reps.get(r.id) || null })), leads, bookings: bk, funnel, cj, cjLast, cities: SEO_CITIES.map((c) => ({ slug: c[0], name: c[1], lat: c[2], lng: c[3] })) });
+    const fixes = ((await env.DB.prepare("SELECT x.k, x.created_at, x.json, h.name FROM extras x LEFT JOIN lv_hotels h ON h.id = substr(x.k, 4, instr(substr(x.k, 4), ':') - 1) WHERE x.k LIKE 'fx:%' ORDER BY x.created_at DESC LIMIT 60").all().catch(() => ({ results: [] }))).results || []).map((r) => { let j = {}; try { j = JSON.parse(r.json); } catch {} return { hid: r.k.split(":")[1], name: r.name, at: r.created_at, ...j }; });
+    return out({ fixes, videos: rows.map((r) => ({ ...pubVideo(r), status: r.status, acc: r.acc, bytes: r.bytes, vlat: r.vlat, vlng: r.vlng, dist: r.dist, reports: reps.get(r.id) || null })), leads, bookings: bk, funnel, cj, cjLast, cities: SEO_CITIES.map((c) => ({ slug: c[0], name: c[1], lat: c[2], lng: c[3] })) });
   }
   if (p === "/api/lv/admin/seed") { // precarga una zona completa: ?bbox=s,w,n,e (máx. 0,4° x 0,4°)
     const b = (url.searchParams.get("bbox") || "").split(",").map(Number);
