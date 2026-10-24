@@ -74,6 +74,7 @@ export default {
       if (url.pathname === "/" + INDEXNOW_KEY + ".txt") return new Response(INDEXNOW_KEY, { headers: { "content-type": "text/plain" } });
       if (url.pathname === "/sitemap.xml") return sitemap(env);
       if (url.pathname === "/sitemap-videos.xml") return lvVideoSitemap(env);
+      if (url.pathname === "/feed.xml" || url.pathname === "/en/feed.xml") return lvFeed(env, url.pathname.startsWith("/en/"));
       const ev = url.pathname.match(/^\/e\/([A-Za-z0-9]{8,14})$/);
       if (ev) return lvEmbed(env, ev[1]);
       if (url.pathname === "/baja") { const em = String(url.searchParams.get("e") || "").toLowerCase().slice(0, 190), ok = em && url.searchParams.get("t") === await unsubToken(env, em);
@@ -93,6 +94,12 @@ export default {
           icons: [{ src: "/icon-192.png", sizes: "192x192", type: "image/png" }, { src: "/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any maskable" }],
         }), { headers: { "content-type": "application/manifest+json", "cache-control": "public, max-age=86400" } });
       }
+      // MapLibre servido desde el propio dominio (v16.1): sin depender de unpkg en cada visita, misma conexión HTTP/2
+      { const ml = url.pathname.match(/^\/lib\/maplibre-gl-4\.7\.1\.(js|css)$/); if (ml) {
+        const up = await fetch("https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl." + ml[1], { cf: { cacheTtl: 2592000, cacheEverything: true } }).catch(() => null);
+        if (!up || !up.ok) return Response.redirect("https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl." + ml[1], 302);
+        return new Response(up.body, { headers: { "content-type": ml[1] === "js" ? "application/javascript; charset=utf-8" : "text/css; charset=utf-8", "cache-control": "public, max-age=31536000, immutable", "access-control-allow-origin": "*", "x-content-type-options": "nosniff" } });
+      } }
       if (url.pathname === "/app.js") return new Response(LV_JS, { headers: { "content-type": "application/javascript; charset=utf-8", "cache-control": url.searchParams.get("v") ? "public, max-age=31536000, immutable" : "no-cache", "x-content-type-options": "nosniff" } });
       if (url.pathname === "/sw.js") {
         return new Response(SW_JS, { headers: { "content-type": "application/javascript", "cache-control": "no-cache" } });
@@ -137,7 +144,7 @@ self.addEventListener("fetch", (e) => {
   const u = new URL(e.request.url);
   if (e.request.method !== "GET" || u.origin !== location.origin) return;
   // sin conexión: páginas visitadas, fichas de sitios (API) y miniaturas quedan guardadas
-  const keep = e.request.mode === "navigate" || u.pathname.startsWith("/api/s/") || /^\\/api\\/lv\\/(hotel\\/|places)/.test(u.pathname) || u.pathname.startsWith("/media/t/") || u.pathname === "/app.js" || /\\.(png|svg|webmanifest)$/.test(u.pathname);
+  const keep = e.request.mode === "navigate" || u.pathname.startsWith("/api/s/") || /^\\/api\\/lv\\/(hotel\\/|places)/.test(u.pathname) || u.pathname.startsWith("/media/t/") || u.pathname === "/app.js" || u.pathname.startsWith("/lib/") || /\\.(png|svg|webmanifest)$/.test(u.pathname);
   if (!keep) return;
   e.respondWith(fetch(e.request).then((r) => {
     if (r.ok) { const cp = r.clone(); caches.open(C).then((c) => c.put(e.request.mode === "navigate" ? u.pathname : e.request, cp)); }

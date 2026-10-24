@@ -16,6 +16,7 @@
 <meta name="twitter:image" content="https://linkveo.com/og-videos.png">
 <meta name="theme-color" content="#ffffff">
 <link rel="canonical" href="https://linkveo.com/">
+<link rel="alternate" type="application/rss+xml" title="Linkveo" href="/feed.xml">
 <link rel="icon" href="/favicon-v.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
@@ -24,7 +25,6 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Linkveo","url":"https://linkveo.com/","applicationCategory":"TravelApplication","operatingSystem":"Any","inLanguage":["es","en"],"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"description":"Graba hoteles, restaurantes, museos y planes con tu móvil y gana comisión por cada reserva. Mira cualquier sitio por dentro antes de ir."}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preconnect" href="https://unpkg.com" crossorigin>
 <link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Inter+Tight:wght@700;800&display=swap" rel="stylesheet">
 <style>
@@ -851,12 +851,16 @@ function sheet(html){
   const was = $('#scrim').classList.contains('show');
   $('#sheetBody').innerHTML = html; $('#scrim').classList.add('show'); document.documentElement.classList.add('noscroll');
   const sh = $('#scrim').firstElementChild; if (sh) { sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-modal', 'true'); const h = $('#sheetBody h3'); if (h) { h.id = h.id || 'sheetT'; sh.setAttribute('aria-labelledby', h.id); } }
-  if (!was) sheetRet = document.activeElement;
+  if (!was) { sheetRet = document.activeElement; try { const st = history.state || {}; if (st.lvSheetDead) history.replaceState({lvSheet: 1}, '', location.href); else if (!st.lvSheet) history.pushState({lvSheet: 1}, '', location.href); } catch {} }
   setTimeout(() => { const f = $('#sheetBody').querySelector('input:not([type=hidden]),button,a[href],select,textarea'); if (f && !f.closest('[readonly]')) f.focus({preventScroll: true}); }, 60);
 }
-function closeSheet(){ if (!$('#scrim').classList.contains('show')) return; $('#scrim').classList.remove('show'); document.documentElement.classList.remove('noscroll'); if (sheetRet && sheetRet.focus && document.contains(sheetRet)) sheetRet.focus({preventScroll: true}); sheetRet = null; }
+let skipPop = false;
+// el botón atrás del móvil cierra la hoja (cada hoja abierta añade una entrada al historial con la misma URL)
+function closeSheet(viaPop){ if (!$('#scrim').classList.contains('show')) return;
+  if (!viaPop) { try { if (history.state && history.state.lvSheet) { history.replaceState({lvSheetDead: 1}, '', location.href); setTimeout(() => { if (history.state && history.state.lvSheetDead) { skipPop = true; history.back(); } }, 0); } } catch {} }
+  $('#scrim').classList.remove('show'); document.documentElement.classList.remove('noscroll'); if (sheetRet && sheetRet.focus && document.contains(sheetRet)) sheetRet.focus({preventScroll: true}); sheetRet = null; }
 document.addEventListener('keydown', (e) => { if (e.key !== 'Tab' || !$('#scrim').classList.contains('show')) return; const els = [...$('#scrim').querySelectorAll('a[href],button:not([disabled]),input,select,textarea,[tabindex]:not([tabindex="-1"])')].filter((x) => x.offsetParent); if (!els.length) return; const a = els[0], z = els[els.length - 1]; if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); } });
-$('#sheetX').onclick = closeSheet;
+$('#sheetX').onclick = () => closeSheet();
 $('#scrim').addEventListener('click', (e) => { if (e.target.id === 'scrim') closeSheet(); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeSheet(); if (playerEl) playerEl.querySelector('.px').click(); } });
 function confetti(){
@@ -1019,6 +1023,7 @@ async function openPlayer(v, replace){
   if (!v.src) { const j = await api('/api/lv/video/' + encodeURIComponent(v.id)); if (!j.video) { toast(t('notFound')); return; } v = j.video; }
   closePlayer(true);
   if (location.pathname !== '/v/' + v.id) { playerPrev = location.pathname + location.search; history[replace ? 'replaceState' : 'pushState']({player: 1}, '', '/v/' + v.id); }
+  try { document.title = (v.hotel_name ? v.hotel_name + (v.city ? ', ' + v.city : '') + ' · ' : '') + (lang === 'en' ? 'Video' : 'Vídeo') + ' · Linkveo'; let c = document.querySelector('link[rel=canonical]'); if (!c) { c = document.createElement('link'); c.rel = 'canonical'; document.head.appendChild(c); } c.href = 'https://linkveo.com/v/' + v.id; } catch {}
   const el = document.createElement('div'); el.className = 'player';
   const muted0 = store.get('lv_muted', false);
   el.innerHTML = `<video src="${esc(v.src)}" ${v.thumb ? `poster="${esc(v.thumb)}"` : ''} playsinline autoplay loop ${muted0 ? 'muted' : ''}></video><div class="pprog" role="slider" aria-label="${t('pSeek')}" tabindex="0"><i></i></div><div class="pheart" aria-hidden="true">♥</div><div class="ppause hidden" aria-hidden="true">▶</div>
@@ -1211,11 +1216,14 @@ const CITIES = [['Málaga', 36.7213, -4.4214], ['Madrid', 40.4168, -3.7038], ['B
 function loadMapLib(){
   if (mapReady) return mapReady;
   mapReady = new Promise((res, rej) => {
-    const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css'; document.head.appendChild(l);
-    const s = document.createElement('script'); s.src = 'https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js'; s.onload = res; s.onerror = rej; document.head.appendChild(s);
+    const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/lib/maplibre-gl-4.7.1.css'; document.head.appendChild(l);
+    const s = document.createElement('script'); s.src = '/lib/maplibre-gl-4.7.1.js'; s.onload = res; s.onerror = (e) => { mapReady = null; rej(e); }; document.head.appendChild(s);
   });
   return mapReady;
 }
+// precarga del mapa al acercarse a un enlace que lleva a él (ratón encima o dedo apoyado)
+{ const warm = (e) => { const a = e.target.closest && e.target.closest('a[href^="/mapa"],a[href^="/en/mapa"],#bnMap'); if (a && !window.maplibregl) loadMapLib().catch(() => {}); };
+  addEventListener('pointerover', warm, {passive: true}); addEventListener('touchstart', warm, {passive: true}); addEventListener('focusin', warm); }
 const AFF_CATS = new Set(['hotel', 'museum', 'sight', 'car']);
 const CAT_KEYS = ['hotel', 'museum', 'sight', 'food', 'night', 'beach', 'spa', 'boat', 'car'];
 let catSel = new Set((store.get('lv_cats', null) || ['hotel']).filter((k) => CAT_KEYS.includes(k))); if (!catSel.size) catSel = new Set(['hotel']);
@@ -1274,7 +1282,7 @@ function updStat(txt, busy){
   if (!v.length) { const b = map.getBounds(), o = [...hotels.values()].filter((h) => b.contains([h.lng, h.lat])).length; if (o) { el.innerHTML = esc(t('otherCats')(nf(o))); el.classList.remove('hidden'); el.onclick = () => { catSel = new Set(CAT_KEYS); openNowF = false; filter = 'all'; store.set('lv_cats', [...catSel]); renderCats(); refreshSource(); }; } else el.classList.add('hidden'); return; }
   el.onclick = null;
   const wv = v.filter((h) => h.nv).length, pct = v.length ? Math.round(wv * 100 / v.length) : 0;
-  el.innerHTML = esc(t('hereN')(nf(v.length), nf(v.length - wv))) + (v.length >= 5 ? ` · <b>${t('pctRec')(pct)}</b>` : ''); el.classList.remove('hidden');
+  el.innerHTML = esc(t('hereN')(nf(v.length), nf(v.length - wv))) + (wv >= 3 ? ` · <b>${t('pctRec')(pct)}</b>` : ''); el.classList.remove('hidden');
 }
 function setSel(h){ const s = map && map.getSource('sel'); if (s) s.setData({type: 'FeatureCollection', features: h ? [{type: 'Feature', geometry: {type: 'Point', coordinates: [h.lng, h.lat]}, properties: {nv: h.nv || 0}}] : []}); }
 async function initMap(){
@@ -2396,8 +2404,9 @@ function renderNotFound(){
 }
 
 // ---------- router ----------
-function nav(path){ history.pushState(null, '', path); curPath = location.pathname + location.search; route(); }
+function nav(path){ const st = history.state || {}; if (st.lvSheet || st.lvSheetDead) history.replaceState(null, '', path); else history.pushState(null, '', path); curPath = location.pathname + location.search; route(); }
 async function route(){ setTimeout(cmpPill, 0);
+  try { const c = document.querySelector('link[rel=canonical]'); if (c) c.href = 'https://linkveo.com' + (location.pathname === '/' ? '/' : location.pathname.replace(/\/$/, '')); } catch {}
   // /en/... = misma página en inglés (para Google y enlaces compartidos)
   if (location.pathname === '/en' || location.pathname.startsWith('/en/')) { if (lang !== 'en') { lang = 'en'; store.set('lv_lang', 'en'); try { applyLang(); } catch {} } }
   const p = location.pathname.replace(/^\/en(?=\/|$)/, '').replace(/\/$/, '') || '/';
@@ -2446,8 +2455,10 @@ document.addEventListener('click', (e) => { const a = e.target.closest && e.targ
 addEventListener('keydown', (e) => { if (e.key === '/' && !e.target.closest('input,textarea,select') && !playerEl) { e.preventDefault(); if (location.pathname !== '/mapa') nav('/mapa'); setTimeout(() => { const q = $('#q'); if (q) q.focus(); }, 300); } });
 let curPath = location.pathname + location.search;
 window.addEventListener('popstate', () => {
+  if (skipPop) { skipPop = false; return; }
   const np = location.pathname + location.search;
-  if (np === curPath && location.hash) return; // solo cambió el #ancla: no volver a pintar la página
+  if ($('#scrim').classList.contains('show')) { closeSheet(true); if (np === curPath) return; }
+  if (np === curPath) return; // misma página (p. ej. se cerró una hoja o cambió el #ancla): no volver a pintarla // solo cambió el #ancla: no volver a pintar la página
   curPath = np;
   if (playerEl && !location.pathname.startsWith('/v/')) closePlayer(); route();
 });
