@@ -721,7 +721,7 @@ async function lvApi(req, env, url, ctx) {
   }
   if (p === "/api/lv/admin/run") { // lanzar una tarea de la máquina a mano: ?task=daily|mails|backup|cleanup|seed
     const tk = url.searchParams.get("task");
-    const r = tk === "daily" ? await lvDaily(env) : tk === "mails" ? await lvCreatorMails(env) : tk === "backup" ? await lvBackup(env) : tk === "cleanup" ? await lvCleanup(env) : tk === "seed" ? await lvAutoSeed(env, url.searchParams.get("city") || undefined) : "unknown";
+    const r = tk === "owners" ? await lvOwnerReport(env) : tk === "daily" ? await lvDaily(env) : tk === "mails" ? await lvCreatorMails(env) : tk === "backup" ? await lvBackup(env) : tk === "cleanup" ? await lvCleanup(env) : tk === "seed" ? await lvAutoSeed(env, url.searchParams.get("city") || undefined) : "unknown";
     return out({ ok: true, task: tk, r: r ?? null });
   }
   if (p === "/api/lv/admin/lead" && req.method === "POST") { // estado del lead y verificar la ficha
@@ -815,6 +815,9 @@ async function lvApi(req, env, url, ctx) {
       else await env.DB.prepare("UPDATE lv_videos SET status = 'review' WHERE id = ?").bind(vid).run();
     })().catch(() => {}));
     if (ctx) ctx.waitUntil(indexNow(["https://linkveo.com/v/" + vid, "https://linkveo.com/hotel/" + hid]));
+    // aviso al propietario verificado: vídeo nuevo de su negocio
+    if (ctx) ctx.waitUntil((async () => { const em = await ownerOf(env, hid); if (!em) return; const hh = await env.DB.prepare("SELECT name FROM lv_hotels WHERE id = ?").bind(hid).first();
+      await lvMail(env, em, `Nuevo vídeo de ${hh ? hh.name : "tu negocio"} en Linkveo`, `<div style="font-family:Arial,sans-serif;font-size:15px;color:#222;max-width:520px"><p>Un viajero acaba de grabar <b>${String(hh ? hh.name : "").replace(/[<>&]/g, "")}</b>.</p><p><a href="https://linkveo.com/v/${vid}">Ver el vídeo</a> · desde tu ficha puedes destacarlo o responder: <a href="https://linkveo.com/hotel/${hid}">linkveo.com/hotel/${hid}</a></p><p style="color:#888;font-size:12px">Linkveo · hola@linkveo.com</p></div>`); })().catch(() => {}));
     return out({ ok: true, id: vid, first: !!first, hot: !!hot, verified, dist: Math.round(dist), url: "https://linkveo.com/v/" + vid });
   }
 
@@ -1206,6 +1209,20 @@ async function lvCreatorMails(env) {
     if (!k) continue;
     if (await lvMail(env, r.email, subj, wrap(body))) { await env.DB.prepare("INSERT OR IGNORE INTO extras (k, created_at, json) VALUES (?, ?, '{}')").bind(k + r.id, new Date().toISOString()).run(); sent++; }
     if (sent >= 50) break;
+  }
+  return sent;
+}
+// Informe mensual a cada propietario verificado (día 1, 9:07 UTC)
+async function lvOwnerReport(env) {
+  const rows = (await env.DB.prepare("SELECT k, json FROM extras WHERE k LIKE 'own:%' LIMIT 1000").all().catch(() => ({ results: [] }))).results || [];
+  let sent = 0;
+  for (const r of rows) {
+    const hid = r.k.slice(4); let em = null; try { em = JSON.parse(r.json).email; } catch {} if (!em) continue;
+    const h = await env.DB.prepare("SELECT id, name, city, views FROM lv_hotels WHERE id = ?").bind(hid).first(); if (!h) continue;
+    const v = await env.DB.prepare("SELECT COUNT(*) n, COALESCE(SUM(views), 0) vw, COALESCE(SUM(clicks), 0) cl, COALESCE(SUM(bookings), 0) bk FROM lv_videos WHERE hotel_id = ? AND status = 'live'").bind(hid).first();
+    const nm = String(h.name).replace(/[<>&]/g, "");
+    const row = (k, x) => `<tr><td style="padding:4px 14px 4px 0;color:#666">${k}</td><td><b>${x}</b></td></tr>`;
+    if (await lvMail(env, em, `${nm} en Linkveo: tu informe del mes`, `<div style="font-family:Arial,sans-serif;font-size:15px;color:#222;max-width:520px"><h2 style="margin:0 0 10px">${nm}</h2><table>${row("Visitas a tu ficha (total)", h.views || 0)}${row("Vídeos publicados", v.n)}${row("Reproducciones", v.vw)}${row("Clics a reservar", v.cl)}${row("Reservas confirmadas", v.bk)}</table><p>¿Quieres más vídeos? Imprime tu cartel para recepción: <a href="https://linkveo.com/cartel/${hid}">linkveo.com/cartel/${hid}</a></p><p>Pon el widget en tu web: <code>&lt;iframe src="https://linkveo.com/w/${hid}" width="100%" height="420" style="border:0"&gt;&lt;/iframe&gt;</code></p><p style="color:#888;font-size:12px">Linkveo · hola@linkveo.com</p></div>`)) sent++;
   }
   return sent;
 }
