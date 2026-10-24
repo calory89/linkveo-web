@@ -410,6 +410,8 @@ footer a:hover{color:var(--ink)}
 .intro{max-width:760px;margin:10px 0 4px}.intro p{font-size:15.5px;line-height:1.6;color:var(--muted);margin:0 0 10px}
 html.noscroll,html.noscroll body{overflow:hidden}
 .hstats{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--muted)}.hstats b{color:var(--ink);font-size:20px}
+.rflip{position:absolute;right:16px;top:calc(76px + env(safe-area-inset-top));width:46px;height:46px;border-radius:50%;border:0;background:rgba(0,0,0,.4);color:#fff;font-size:20px;cursor:pointer;z-index:3}
+.thpick{display:flex;gap:8px;align-items:center;margin:12px 0 0;flex-wrap:wrap}.thpick span{width:100%;font-size:13px;opacity:.85;text-align:left}.thpick button{padding:0;border:3px solid transparent;border-radius:12px;overflow:hidden;background:none;cursor:pointer;width:72px}.thpick button.on{border-color:#ff385c}.thpick canvas{width:100%;height:auto;display:block}
 </style>
 </head>
 <body>
@@ -671,6 +673,7 @@ Object.assign(T.es, {
   wSlides:[['🗺️', 'Un mapa con miles de sitios', 'Hoteles, restaurantes, museos y planes. Los rosas aún no tienen vídeo: son misiones.'], ['🎥', 'Grábalo por dentro', 'Ve al sitio y graba hasta 60 s en vertical. El GPS confirma que estás allí (menos de 150 m).'], ['💸', 'Gana con cada reserva', 'Cuando alguien reserva desde tu vídeo te llevas el 2 %. Sin seguidores, sin contratos.']],
   wSkip:'Saltar', wNext:'Siguiente', wLater:'Ahora no', wLocB:'📍 Ver misiones cerca', wLocP:'Usamos tu ubicación solo en este móvil para enseñarte misiones a menos de 5 minutos andando. Puedes cambiarlo cuando quieras.',
   fmH:(m) => `Tu primera misión está a ${m} min`, fmSee:'Ver ficha', fmRec:'Grabar ya', fmGo:'Cómo llegar', refBy:(h) => `Te invita @${h}: empezáis los dos con ventaja`,
+  rClosed:'Ahora figura cerrado: comprueba que puedes entrar', rFlip:'Cambiar de cámara', rThumb:'Elige la portada del vídeo',
   bioL:'Bio (aparece en tu perfil público)', bioPh:'Viajo cada mes y grabo hoteles de Andalucía',
   npH:'Aeropuertos y estaciones', npP:'Hoteles a pocos minutos para vuelos de madrugada, escalas o trenes temprano.', npOne:(n) => `Hoteles cerca ${/^Estación/.test(n) ? 'de la' : 'del'} ${n.replace(/^(Aeropuerto|Estación)/, (m) => m.toLowerCase())}`, npLead:(n) => `${n} hoteles a menos de 5 km, del más cercano al más lejano. Elige fechas y mira la habitación antes de reservar.`,
   chainsH:'Cadenas hoteleras', chainsP:'Elige una cadena y mira sus hoteles por dentro, ciudad por ciudad.', seeHotels:'Ver hoteles', chainH:(c) => `Hoteles ${c} en vídeo`, chainP:(n, v) => `${n} hoteles en Linkveo, ${v} ya con vídeo real. Los demás son misiones: grábalos y gana.`,
@@ -708,6 +711,7 @@ Object.assign(T.en, {
   wSlides:[['🗺️', 'A map with thousands of places', 'Hotels, restaurants, museums and things to do. Pink ones have no video yet: they are missions.'], ['🎥', 'Film it inside', 'Go there and film up to 60 s vertically. GPS confirms you are on site (under 150 m).'], ['💸', 'Earn on every booking', 'When someone books from your video you get 2%. No followers, no contracts.']],
   wSkip:'Skip', wNext:'Next', wLater:'Not now', wLocB:'📍 Show missions near me', wLocP:'We use your location only on this phone to show missions under 5 minutes away on foot. You can change it any time.',
   fmH:(m) => `Your first mission is ${m} min away`, fmSee:'See place', fmRec:'Film now', fmGo:'Directions', refBy:(h) => `@${h} invited you: you both get a head start`,
+  rClosed:'Listed as closed now: check you can get in', rFlip:'Switch camera', rThumb:'Pick the video cover',
   bioL:'Bio (shown on your public profile)', bioPh:'I travel monthly and film hotels in Andalusia',
   npH:'Airports and stations', npP:'Hotels minutes away for early flights, layovers or early trains.', npOne:(n) => `Hotels near ${n}`, npLead:(n) => `${n} hotels within 5 km, nearest first. Pick dates and see the room before booking.`,
   chainsH:'Hotel chains', chainsP:'Pick a chain and see its hotels inside, city by city.', seeHotels:'See hotels', chainH:(c) => `${c} hotels on video`, chainP:(n, v) => `${n} hotels on Linkveo, ${v} already with a real video. The rest are missions: film them and earn.`,
@@ -1634,7 +1638,7 @@ async function renderRecord(hid){
   stopRecorder();
   const el = document.createElement('div'); el.className = 'recw';
   el.innerHTML = `<video id="rv" playsinline muted autoplay></video>
-    <div class="rtop"><div><b>${esc(h.name)}</b><span>${esc(h.city || '')}</span><div class="gps" id="gps">📡 ${t('rGps')}</div></div><button class="rx" type="button" aria-label="✕">✕</button></div>
+    <div class="rtop"><div><b>${esc(h.name)}</b><span>${esc(h.city || '')}</span>${isOpen(h.hours) === false ? `<div class="gps bad" style="margin-bottom:4px">🔒 ${t('rClosed')}</div>` : ''}<div class="gps" id="gps">📡 ${t('rGps')}</div></div><button class="rx" type="button" aria-label="✕">✕</button></div>
     <div class="timer hidden" id="rt">0:00</div>
     <div class="zones" id="rz">${Object.entries((h.cat || 'hotel') === 'hotel' ? t('zones') : t('zonesGen')).map(([k, v]) => `<button type="button" data-z="${k}">${v}</button>`).join('')}</div>
     <div class="tipr" id="rTip"></div><div class="rot">${t('rot')}</div>
@@ -1642,6 +1646,11 @@ async function renderRecord(hid){
   document.body.appendChild(el);
   recState = {el, chunks: [], zones: new Set(), best: null, h};
   el.querySelector('.rx').onclick = () => { stopRecorder(); nav('/hotel/' + h.id); };
+  // cámara frontal / trasera (solo antes de grabar): se cambia la pista de vídeo y el lienzo sigue igual
+  { const fb = document.createElement('button'); fb.type = 'button'; fb.className = 'rflip'; fb.textContent = '🔄'; fb.setAttribute('aria-label', t('rFlip')); el.appendChild(fb);
+    fb.onclick = async () => { const st = recState; if (!st || !st.stream || st.mr) return; st.facing = st.facing === 'user' ? 'environment' : 'user';
+      try { const ns = await navigator.mediaDevices.getUserMedia({video: {facingMode: {ideal: st.facing}, width: {ideal: 1080}, height: {ideal: 1920}}}); st.stream.getVideoTracks().forEach((tr) => tr.stop());
+        const ms = new MediaStream([...ns.getVideoTracks(), ...st.stream.getAudioTracks()]); st.stream = ms; const v = $('#rv', el); v.srcObject = ms; v.style.transform = st.facing === 'user' ? 'scaleX(-1)' : ''; v.play().catch(() => {}); ev('rec_flip'); } catch { toast(t('err')); } }; }
   $$('#rz button', el).forEach((b) => b.onclick = () => { b.classList.toggle('on'); recState.zones[b.classList.contains('on') ? 'add' : 'delete'](b.dataset.z); });
   // GPS
   const upd = (p) => {
@@ -1744,6 +1753,14 @@ function reviewRec(){
   m.innerHTML = `<div class="box" style="width:100%"><h3>${t('rReview')}</h3><video src="${u}" playsinline controls autoplay loop style="width:100%;max-height:52vh;border-radius:16px;background:#000;position:static"></video>
     <div id="rUpBox" style="margin-top:14px"><div style="display:flex;gap:10px"><button class="btn ghost" type="button" id="rAg" style="flex:1">${t('rAgain')}</button><button class="btn acc" type="button" id="rUp" style="flex:2">⬆ ${t('rUp')}</button></div>${!s.ok && me && me.admin ? `<p style="font-size:13px;opacity:.8">${t('rAdmin')}</p>` : ''}</div></div>`;
   s.el.appendChild(m);
+  // elegir miniatura entre 3 fotogramas (20 %, 50 %, 80 %)
+  (async () => { const rv = m.querySelector('video'); try { await new Promise((ok, ko) => { if (rv.readyState >= 1) ok(); else { rv.addEventListener('loadedmetadata', ok, {once: true}); setTimeout(ko, 4000); } }); } catch { return; }
+    let d = rv.duration; if (!isFinite(d) || !d) d = s.dur || 10; const pv = document.createElement('video'); pv.muted = true; pv.playsInline = true; pv.src = rv.src; await new Promise((ok) => { pv.addEventListener('loadeddata', ok, {once: true}); setTimeout(ok, 3000); });
+    const shots = [];
+    for (const f of [.2, .5, .8]) { try { await new Promise((ok) => { pv.addEventListener('seeked', ok, {once: true}); pv.currentTime = Math.max(.1, d * f); setTimeout(ok, 1500); }); if (!pv.videoWidth) continue; const c = document.createElement('canvas'); c.width = 540; c.height = Math.round(540 * pv.videoHeight / pv.videoWidth); c.getContext('2d').drawImage(pv, 0, 0, c.width, c.height); shots.push(c); } catch {} }
+    if (shots.length < 2 || !document.contains(m)) return;
+    const box = document.createElement('div'); box.className = 'thpick'; box.innerHTML = `<span>${t('rThumb')}</span>`; shots.forEach((c, i) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', t('rThumb') + ' ' + (i + 1)); b.appendChild(c); b.onclick = () => { $$('button', box).forEach((x) => x.classList.remove('on')); b.classList.add('on'); c.toBlob((bl) => { if (recState && bl) recState.thumb = bl; }, 'image/jpeg', .8); }; box.appendChild(b); });
+    const up = m.querySelector('#rUpBox'); if (up) up.parentElement.insertBefore(box, up); })();
   m.querySelector('#rAg').onclick = () => { URL.revokeObjectURL(u); m.remove(); s.mr = null; s.thumb = null; const sh = $('#shut', s.el); sh.classList.remove('on'); $('#ring', s.el).style.strokeDashoffset = '251.3'; $('#rt', s.el).classList.add('hidden'); $('#rHint', s.el).textContent = t('rStart'); };
   m.querySelector('#rUp').onclick = () => upload(m);
 }
