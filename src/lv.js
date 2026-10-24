@@ -321,6 +321,21 @@ async function lvApi(req, env, url, ctx) {
   const admin = isAdmin(req, env) || !!(me && me.is_admin);
   const out = (o, s = 200, h = {}) => withDevice(req, json(o, s, h), id);
 
+  // RGPD (v12.5): descargar mis datos y pedir el borrado de la cuenta
+  if (p === "/api/lv/me/export") {
+    if (!me) return out({ error: "auth" }, 401);
+    const vids = (await env.DB.prepare("SELECT id, hotel_id, created_at, dur, lat, lng, acc, dist, zones, status, views, clicks, bookings, likes FROM lv_videos WHERE user_id = ?").bind(me.id).all()).results || [];
+    const cr = await env.DB.prepare("SELECT adult, payout, agreed_at, created_at FROM lv_creators WHERE user_id = ?").bind(me.id).first();
+    const bk = (await env.DB.prepare("SELECT b.* FROM lv_bookings b JOIN lv_videos v ON v.id = b.video_id WHERE v.user_id = ?").bind(me.id).all().catch(() => ({ results: [] }))).results || [];
+    return new Response(JSON.stringify({ exported_at: new Date().toISOString(), user: { id: me.id, handle: me.handle, name: me.name, email: me.email, created_at: me.created_at, lang: me.lang }, creator: cr || null, videos: vids, bookings: bk }, null, 2),
+      { headers: { "content-type": "application/json", "content-disposition": `attachment; filename="linkveo-${me.handle}.json"`, "cache-control": "no-store" } });
+  }
+  if (p === "/api/lv/me/delete" && req.method === "POST") {
+    if (!me) return out({ error: "auth" }, 401);
+    await env.DB.prepare("INSERT OR REPLACE INTO extras (k, created_at, json) VALUES (?, ?, ?)").bind("del:" + me.id, new Date().toISOString(), JSON.stringify({ handle: me.handle, email: me.email })).run();
+    if (ctx) ctx.waitUntil(lvMail(env, ADMIN_MAIL, `Linkveo · petición de borrado @${me.handle}`, `<p>@${me.handle} (${String(me.email || "").replace(/[<>]/g, "")}) pide borrar su cuenta. Plazo legal: 30 días.</p>`));
+    return out({ ok: true });
+  }
   if (p === "/api/lv/me") {
     const cr = me ? await env.DB.prepare("SELECT adult, payout, agreed_at FROM lv_creators WHERE user_id = ?").bind(me.id).first() : null;
     const cf = req.cf || {};
