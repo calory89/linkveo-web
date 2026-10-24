@@ -93,7 +93,7 @@ const PARTNERS = {
   nypass: { name: "Undercover Tourist", aid: "13167993", where: ["nueva-york"] },
   parks_orl: { name: "Undercover Tourist", aid: "12983229", where: ["orlando"] },
   parks_la: { name: "Undercover Tourist", aid: "13012465", where: ["los-angeles"] },
-  paris: { name: "PARISCityVISION", aid: "12187739", aidEn: "11839291", where: ["paris"] },
+  paris: { name: "PARISCityVISION", aid: "11669325", url: "https://www.pariscityvision.com/es/", urlEn: "https://www.pariscityvision.com/en/", where: ["paris"] },
   italy: { name: "Weekend in Italy", aid: "17310733", where: ["roma", "florencia", "venecia", "milan", "napoles"] },
   laliga: { name: "Sports Events 365", aid: "17211516", where: ["madrid", "barcelona", "sevilla", "valencia", "bilbao", "san-sebastian", "malaga", "granada", "palma", "las-palmas", "cadiz", "zaragoza"] },
   premier: { name: "Sports Events 365", aid: "17211515", where: ["londres", "manchester", "liverpool"] },
@@ -1017,8 +1017,8 @@ async function lvGoHotel(req, env, hid) {
   const h = await hotelById(env, hid, hint, null).catch(() => null);
   if (!h) return Response.redirect("https://linkveo.com/mapa", 302);
   { const pk = /^p_([a-z0-9_]+)$/.exec(sp.get("to") || ""), pp = pk && PARTNERS[pk[1]];
-    if (pp && partnersFor(h).includes(pk[1])) { const aid = sp.get("l") === "en" && pp.aidEn ? pp.aidEn : pp.aid;
-      return new Response(null, { status: 302, headers: { location: `https://www.kqzyfj.com/click-${LV_CJ.pid}-${aid}?sid=${encodeURIComponent("lv_" + pk[1] + "_" + hid)}`, "cache-control": "no-store", "referrer-policy": "no-referrer-when-downgrade" } }); } }
+    if (pp && partnersFor(h).includes(pk[1])) { const en2 = sp.get("l") === "en", aid = en2 && pp.aidEn ? pp.aidEn : pp.aid, du = en2 && pp.urlEn ? pp.urlEn : pp.url;
+      return new Response(null, { status: 302, headers: { location: `https://www.kqzyfj.com/click-${LV_CJ.pid}-${aid}?sid=${encodeURIComponent("lv_" + pk[1] + "_" + hid)}${du ? "&url=" + encodeURIComponent(du) : ""}`, "cache-control": "no-store", "referrer-policy": "no-referrer-when-downgrade" } }); } }
   const x0 = EXTRA[u.searchParams.get("to") || ""], en = sp.get("l") === "en";
   const x = x0 ? { ...x0, url: x0.url + (x0.url.includes("?") ? "&" : "?") + "lang=" + (en ? "en-gb" : "es") } : null;
   const to = x ? `https://www.kqzyfj.com/click-${LV_CJ.pid}-${x.aid}?sid=${encodeURIComponent("lv_" + u.searchParams.get("to") + "_" + hid)}&url=${encodeURIComponent(x.url)}`
