@@ -330,6 +330,16 @@ async function lvApi(req, env, url, ctx) {
   const admin = isAdmin(req, env) || !!(me && me.is_admin);
   const out = (o, s = 200, h = {}) => withDevice(req, json(o, s, h), id);
 
+  // Perfil público estilo link-in-bio (v13.2): bio y redes en extras so:<usuario>
+  if (p === "/api/lv/social" && req.method === "POST") {
+    if (!me) return out({ error: "auth" }, 401);
+    const b = await req.json().catch(() => ({}));
+    const h = (x) => String(x || "").trim().replace(/^@/, "").replace(/^https?:\/\/(www\.)?(instagram|tiktok|youtube)\.com\/@?/i, "").replace(/[^A-Za-z0-9_.-]/g, "").slice(0, 40);
+    const web = String(b.web || "").trim().slice(0, 120);
+    const soc = { bio: String(b.bio || "").replace(/[<>]/g, "").replace(/\s+/g, " ").trim().slice(0, 160), ig: h(b.ig), tt: h(b.tt), yt: h(b.yt), web: /^https:\/\/[\w.-]+\.[a-z]{2,}(\/\S*)?$/i.test(web) ? web : "" };
+    await env.DB.prepare("INSERT OR REPLACE INTO extras (k, created_at, json) VALUES (?, ?, ?)").bind("so:" + me.id, new Date().toISOString(), JSON.stringify(soc)).run();
+    return out({ ok: true, social: soc });
+  }
   // RGPD (v12.5): descargar mis datos y pedir el borrado de la cuenta
   if (p === "/api/lv/me/export") {
     if (!me) return out({ error: "auth" }, 401);
@@ -540,7 +550,8 @@ async function lvApi(req, env, url, ctx) {
     const pts = await env.DB.prepare(`SELECT CAST(COALESCE(SUM(${POINTS}),0) AS INTEGER) points, COALESCE(SUM(v.views),0) views, COALESCE(SUM(v.first),0) firsts FROM lv_videos v WHERE v.user_id = ? AND v.status = 'live'`).bind(u.id).first();
     const fol = await env.DB.prepare("SELECT (SELECT COUNT(*) FROM follows WHERE followee = ?) followers, (SELECT COUNT(*) FROM follows WHERE followee = ? AND follower = ?) me").bind(u.id, u.id, me ? me.id : "").first();
     const cities = new Set(rows.map((r) => r.hcity).filter(Boolean)).size;
-    return out({ user: { handle: u.handle, name: u.name || u.handle, since: u.created_at, points: pts.points, views: pts.views, firsts: pts.firsts, cities, followers: fol.followers, following: !!fol.me, own: !!(me && me.id === u.id) }, videos: rows.map(pubVideo) });
+    const so = await env.DB.prepare("SELECT json FROM extras WHERE k = ?").bind("so:" + u.id).first(); let soc = {}; try { soc = so ? JSON.parse(so.json) : {}; } catch {}
+    return out({ user: { handle: u.handle, name: u.name || u.handle, since: u.created_at, points: pts.points, views: pts.views, firsts: pts.firsts, cities, followers: fol.followers, following: !!fol.me, own: !!(me && me.id === u.id), bio: soc.bio || "", ig: soc.ig || "", tt: soc.tt || "", yt: soc.yt || "", web: soc.web || "" }, videos: rows.map(pubVideo) });
   }
 
   const vm = p.match(/^\/api\/lv\/view\/([A-Za-z0-9]{8,14})$/);
@@ -790,7 +801,8 @@ async function lvApi(req, env, url, ctx) {
     const daily = Array.from({ length: 30 }, (_, i) => { const d = new Date(Date.now() - (29 - i) * 86400e3).toISOString().slice(0, 10); return { d, v: 0, c: 0 }; });
     for (const r of dRows) { const x = daily.find((z) => z.d === r.day); if (x) x[r.k[1] === "v" ? "v" : "c"] = r.n; }
     const avg = await env.DB.prepare("SELECT AVG(views) v, AVG(clicks) c FROM lv_videos WHERE status = 'live'").first();
-    return out({ daily, avg: { views: Math.round(avg && avg.v || 0), clicks: Math.round((avg && avg.c || 0) * 10) / 10 }, payMin: 20, user: { ...pubUser(me), email: me.email || "", verified: !!me.email_verified }, creator: cr ? { adult: !!cr.adult, payout: cr.payout || "", agreed: !!cr.agreed_at } : null, totals: tot, rank: tot.videos ? rank.n : null, videos: vids, share: LV_SHARE });
+    const so = await env.DB.prepare("SELECT json FROM extras WHERE k = ?").bind("so:" + me.id).first(); let social = {}; try { social = so ? JSON.parse(so.json) : {}; } catch {}
+    return out({ social, daily, avg: { views: Math.round(avg && avg.v || 0), clicks: Math.round((avg && avg.c || 0) * 10) / 10 }, payMin: 20, user: { ...pubUser(me), email: me.email || "", verified: !!me.email_verified }, creator: cr ? { adult: !!cr.adult, payout: cr.payout || "", agreed: !!cr.agreed_at } : null, totals: tot, rank: tot.videos ? rank.n : null, videos: vids, share: LV_SHARE });
   }
 
   if (p === "/api/lv/delete" && req.method === "POST") {
@@ -1004,7 +1016,9 @@ async function lvPageBuild(req, env, url, enPx, ctx) {
       if (u) {
         const uv = (await env.DB.prepare("SELECT v.id, h.name, h.city FROM lv_videos v JOIN lv_hotels h ON h.id = v.hotel_id WHERE v.user_id = ? AND v.status = 'live' ORDER BY v.created_at DESC LIMIT 60").bind(u.id).all()).results || [];
         ssr = `<div class="wrap page"><h1>${E(u.name || u.handle)} (@${E(u.handle)})</h1><p>${E(es ? `${uv.length} vídeos reales grabados en el sitio y verificados por GPS.` : `${uv.length} real videos filmed on site and GPS-verified.`)}</p><ul>${uv.map((x) => `<li><a href="/v/${x.id}">${E(x.name)}${x.city ? " · " + E(x.city) : ""}</a></li>`).join("")}</ul></div>`;
-        ld = { "@context": "https://schema.org", "@type": "ProfilePage", mainEntity: { "@type": "Person", name: u.name || u.handle, alternateName: "@" + u.handle, url: "https://linkveo.com/c/" + u.handle } };
+        const so = await env.DB.prepare("SELECT json FROM extras WHERE k = ?").bind("so:" + u.id).first(); let sc = {}; try { sc = so ? JSON.parse(so.json) : {}; } catch {}
+        const same = [sc.ig && "https://instagram.com/" + sc.ig, sc.tt && "https://www.tiktok.com/@" + sc.tt, sc.yt && "https://www.youtube.com/@" + sc.yt, sc.web].filter(Boolean);
+        ld = { "@context": "https://schema.org", "@type": "ProfilePage", mainEntity: { "@type": "Person", name: u.name || u.handle, alternateName: "@" + u.handle, url: "https://linkveo.com/c/" + u.handle, ...(sc.bio ? { description: sc.bio } : {}), ...(same.length ? { sameAs: same } : {}) } };
       }
       if (u) set(es ? `${u.name || u.handle} (@${u.handle}) · creador en Linkveo` : `${u.name || u.handle} (@${u.handle}) · Linkveo creator`,
         es ? `Hoteles grabados por @${u.handle}: vídeos reales y verificados en el sitio.` : `Hotels filmed by @${u.handle}: real videos verified on site.`, null, "https://linkveo.com/c/" + u.handle);
