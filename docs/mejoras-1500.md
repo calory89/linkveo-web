@@ -1232,7 +1232,7 @@ Mismo formato: ✅ = hecho.
 1117. Bloque "Cadenas en esta ciudad"
 1118. FAQ por cadena hotelera
 1119. FAQ por aeropuerto
-1120. Breadcrumbs JSON-LD en cadenas y aeropuertos
+1120. ✅ Breadcrumbs JSON-LD en cadenas y aeropuertos
 1121. Texto IA también para cadenas y aeropuertos
 1122. Títulos con número real de sitios
 1123. ✅ Meta robots max-image-preview:large
