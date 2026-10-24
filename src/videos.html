@@ -408,6 +408,7 @@ footer a:hover{color:var(--ink)}
 .totop{position:fixed;right:16px;bottom:calc(var(--nav) + 76px + env(safe-area-inset-bottom));z-index:43;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:18px;box-shadow:var(--shadow);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s}.totop.show{opacity:1;pointer-events:auto}@media (min-width:761px){.totop{bottom:84px}}
 .cpy{border:0;background:var(--chip);color:var(--ink);border-radius:8px;padding:2px 7px;margin-left:4px;cursor:pointer;font-size:13px}
 .intro{max-width:760px;margin:10px 0 4px}.intro p{font-size:15.5px;line-height:1.6;color:var(--muted);margin:0 0 10px}
+html.noscroll,html.noscroll body{overflow:hidden}
 </style>
 </head>
 <body>
@@ -801,8 +802,17 @@ async function loadMe(){ me = await api('/api/lv/me'); renderAcct(); return me; 
 
 // ---------- UI helpers ----------
 function toast(m){ const el = $('#toast'); el.textContent = m; el.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove('show'), 2800); }
-function sheet(html){ $('#sheetBody').innerHTML = html; $('#scrim').classList.add('show'); }
-function closeSheet(){ $('#scrim').classList.remove('show'); }
+// Hojas modales accesibles: foco dentro, Tab no se escapa, fondo sin scroll y el foco vuelve al botón que la abrió
+let sheetRet = null;
+function sheet(html){
+  const was = $('#scrim').classList.contains('show');
+  $('#sheetBody').innerHTML = html; $('#scrim').classList.add('show'); document.documentElement.classList.add('noscroll');
+  const sh = $('#scrim').firstElementChild; if (sh) { sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-modal', 'true'); const h = $('#sheetBody h3'); if (h) { h.id = h.id || 'sheetT'; sh.setAttribute('aria-labelledby', h.id); } }
+  if (!was) sheetRet = document.activeElement;
+  setTimeout(() => { const f = $('#sheetBody').querySelector('input:not([type=hidden]),button,a[href],select,textarea'); if (f && !f.closest('[readonly]')) f.focus({preventScroll: true}); }, 60);
+}
+function closeSheet(){ if (!$('#scrim').classList.contains('show')) return; $('#scrim').classList.remove('show'); document.documentElement.classList.remove('noscroll'); if (sheetRet && sheetRet.focus && document.contains(sheetRet)) sheetRet.focus({preventScroll: true}); sheetRet = null; }
+document.addEventListener('keydown', (e) => { if (e.key !== 'Tab' || !$('#scrim').classList.contains('show')) return; const els = [...$('#scrim').querySelectorAll('a[href],button:not([disabled]),input,select,textarea,[tabindex]:not([tabindex="-1"])')].filter((x) => x.offsetParent); if (!els.length) return; const a = els[0], z = els[els.length - 1]; if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); } });
 $('#sheetX').onclick = closeSheet;
 $('#scrim').addEventListener('click', (e) => { if (e.target.id === 'scrim') closeSheet(); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeSheet(); if (playerEl) playerEl.querySelector('.px').click(); } });
