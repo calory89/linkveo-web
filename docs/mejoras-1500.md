@@ -1155,7 +1155,7 @@ Mismo formato: ✅ = hecho.
 1046. Guía de estilo en /estilo para el equipo
 1047. Cabecera que se oculta al bajar en móvil
 1048. Barra inferior con etiqueta activa en negrita
-1049. Chips de filtros con contador
+1049. ✅ Chips de filtros con contador
 1050. Leyenda del mapa como chip plegable
 
 ## 34. Errores encontrados
@@ -1345,17 +1345,17 @@ Mismo formato: ✅ = hecho.
 1220. Etiquetas de nombres solo a zoom 16+ para despejar
 
 ## 42. Ficha (fase 2)
-1221. Galería de fotos de Wikimedia Commons
+1221. ✅ Galería de fotos de Wikimedia Commons
 1222. Mejor vídeo de la semana destacado
 1223. "También grabado por" otros creadores
 1224. Resumen IA de lo que se ve en los vídeos
 1225. Preguntas y respuestas de la comunidad
 1226. Pedir un vídeo con una pregunta concreta
-1227. Horario con "cierra a las 19:00"
+1227. ✅ Horario con "cierra a las 19:00"
 1228. Precio medio pagado por los creadores
 1229. Idiomas que se hablan
 1230. Métodos de pago
-1231. Distancia a playa y centro
+1231. ✅ Distancia a playa y centro
 1232. Transporte cercano (metro, bus)
 1233. Aparcamiento cercano
 1234. Ficha imprimible para el negocio
