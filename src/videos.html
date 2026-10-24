@@ -675,6 +675,7 @@ Object.assign(T.es, {
   wSlides:[['🗺️', 'Un mapa con miles de sitios', 'Hoteles, restaurantes, museos y planes. Los rosas aún no tienen vídeo: son misiones.'], ['🎥', 'Grábalo por dentro', 'Ve al sitio y graba hasta 60 s en vertical. El GPS confirma que estás allí (menos de 150 m).'], ['💸', 'Gana con cada reserva', 'Cuando alguien reserva desde tu vídeo te llevas el 2 %. Sin seguidores, sin contratos.']],
   wSkip:'Saltar', wNext:'Siguiente', wLater:'Ahora no', wLocB:'📍 Ver misiones cerca', wLocP:'Usamos tu ubicación solo en este móvil para enseñarte misiones a menos de 5 minutos andando. Puedes cambiarlo cuando quieras.',
   fmH:(m) => `Tu primera misión está a ${m} min`, fmSee:'Ver ficha', fmRec:'Grabar ya', fmGo:'Cómo llegar', refBy:(h) => `Te invita @${h}: empezáis los dos con ventaja`,
+  bookHotelB:'Ver disponibilidad y precio',
   noRecH:'Aquí no se puede grabar', noRecP:'El negocio ha pedido que no se grabe en sus instalaciones. Elige otra misión cerca.',
   fixB:'¿Algún dato mal?', fixP:'Cuéntanos qué está mal y lo corregimos.', fixPh:'Detalle (opcional): horario correcto, web, ubicación…', fixOk:'Gracias: lo revisamos', fxClosed:'Ha cerrado', fxLoc:'Ubicación mal', fxName:'Nombre mal', fxHours:'Horario mal', fxWeb:'Web o teléfono mal',
   dayM:'⭐ Misión del día · puntos x3', bResp:'Te respondemos en menos de 24 horas.', bKitEy:'Gratis para tu negocio', bKitH:'Todo lo que tienes al reclamar tu ficha',
@@ -720,6 +721,7 @@ Object.assign(T.en, {
   wSlides:[['🗺️', 'A map with thousands of places', 'Hotels, restaurants, museums and things to do. Pink ones have no video yet: they are missions.'], ['🎥', 'Film it inside', 'Go there and film up to 60 s vertically. GPS confirms you are on site (under 150 m).'], ['💸', 'Earn on every booking', 'When someone books from your video you get 2%. No followers, no contracts.']],
   wSkip:'Skip', wNext:'Next', wLater:'Not now', wLocB:'📍 Show missions near me', wLocP:'We use your location only on this phone to show missions under 5 minutes away on foot. You can change it any time.',
   fmH:(m) => `Your first mission is ${m} min away`, fmSee:'See place', fmRec:'Film now', fmGo:'Directions', refBy:(h) => `@${h} invited you: you both get a head start`,
+  bookHotelB:'Check availability and price',
   noRecH:'Filming is not allowed here', noRecP:'The business asked not to be filmed on its premises. Pick another mission nearby.',
   fixB:'Something wrong?', fixP:'Tell us what is wrong and we will fix it.', fixPh:'Details (optional): correct hours, website, location…', fixOk:'Thanks: we will review it', fxClosed:'Closed down', fxLoc:'Wrong location', fxName:'Wrong name', fxHours:'Wrong hours', fxWeb:'Wrong website or phone',
   dayM:'⭐ Mission of the day · triple points', bResp:'We reply within 24 hours.', bKitEy:'Free for your business', bKitH:'Everything you get when you claim your page',
@@ -752,6 +754,8 @@ Object.assign(T.en, {
 });
 // Fechas del viaje (se recuerdan en este navegador). Se pasan a Booking por /goh y /go
 const dayMission = (id) => { let x = 0x811c9dc5; const s = new Date().toISOString().slice(0, 10) + id; for (let i = 0; i < s.length; i++) { x ^= s.charCodeAt(i); x = Math.imul(x, 0x01000193) >>> 0; } return x % 15 === 0; };
+// Test A/B del botón de reservar (v14.6): variante fija por navegador; se mide con eventos book_click_a / _b
+const AB = (() => { let v = store.get('lv_ab', null); if (v !== 'a' && v !== 'b') { v = Math.random() < .5 ? 'a' : 'b'; store.set('lv_ab', v); } return v; })();
 const ymd = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 const addD = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
 function trip(){ const tr = store.get('lv_trip', {}) || {}; const today = ymd(new Date()); if (tr.ci && tr.ci < today) { delete tr.ci; delete tr.co; } return {ad: 2, ch: 0, ro: 1, ...tr}; }
@@ -1571,7 +1575,7 @@ async function renderHotel(id, openVid){
   const info = [[h.addr ? t('addrL') : t('cityL'), (h.addr ? esc(h.addr) + (h.city ? ', ' + esc(h.city) : '') : (h.city ? esc(h.city) : '')) + (h.addr ? ` <button type="button" class="cpy" id="hCpy" aria-label="${t('copyAddr')}" title="${t('copyAddr')}">⧉</button>` : '')], ['', `<a href="${esc(dirUrl(h))}" target="_blank" rel="noopener">Google Maps</a> · <a href="https://maps.apple.com/?daddr=${h.lat},${h.lng}&dirflg=w" target="_blank" rel="noopener">Apple Maps</a> · <a href="https://www.waze.com/ul?ll=${h.lat},${h.lng}&navigate=yes" target="_blank" rel="noopener">Waze</a>`], [t('hoursL'), h.hours ? esc(niceHours(h.hours)) + (isOpen(h.hours) === true ? ` <span class="op">· ${t('openNow')}</span>` : isOpen(h.hours) === false ? ` <span class="cl">· ${t('closedNow')}</span>` : '') : ''], [t('phoneL'), h.phone ? `<a href="tel:${esc(h.phone.replace(/[^+\d]/g, ''))}">${esc(h.phone)}</a>` : ''], [t('waB'), h.wa ? `<a href="https://wa.me/${esc(h.wa.replace(/^\+/, ''))}" target="_blank" rel="noopener">${esc(h.wa)}</a>` : ''], [t('mailB'), h.email ? `<a href="mailto:${esc(h.email)}">${esc(h.email)}</a>` : ''], [t('cuisineL'), h.cuisine ? esc(niceCuisine(h.cuisine)) : ''], ['', h.menu ? `<a href="${esc(h.menu)}" target="_blank" rel="noopener">${t('menuB')}</a>` : ''], ['', h.free ? '🆓 ' + t('freeL') : '']].filter((r) => r[1]);
   const cs = slugC(h.city), seoCity = SEO_TOP.find((x) => x[0] === cs);
   const bc = `<nav class="bc" aria-label="breadcrumb"><a href="/" data-nav>${t('homeBc')}</a>${h.city ? `<span aria-hidden="true">›</span>${seoCity ? `<a href="/sitios/${cs}/${SEO_SLUG.hotel}" data-nav>${esc(h.city)}</a>` : `<a href="/mapa?lat=${h.lat}&lng=${h.lng}&z=14" data-nav>${esc(h.city)}</a>`}` : ''}<span aria-hidden="true">›</span>${seoCity ? `<a href="/sitios/${cs}/${SEO_SLUG[c]}" data-nav>${esc(t('cats')[c][1])}</a>` : `<span>${esc(t('cats')[c][1])}</span>`}<span aria-hidden="true">›</span><span aria-current="page">${esc(h.name)}</span></nav>`;
-  const bookTxt = isH ? catE(c) + ' ' + t('bookHotel') : bookLbl(c);
+  const bookTxt = isH ? catE(c) + ' ' + (AB === 'b' ? t('bookHotelB') : t('bookHotel')) : bookLbl(c);
   const facts = [h.rating ? `⭐ ${String(h.rating.avg).replace('.', lang === 'es' ? ',' : '.')} · ${t('ratedBy')(h.rating.n)}` : '', h.firstBy ? t('firstByT')(esc(h.firstBy.handle), fmtD(String(h.firstBy.at).slice(0, 10))) : '', h.bookings ? t('bookedT')(h.bookings) : '', h.views > 1 ? t('viewsT')(h.views) : ''].filter(Boolean);
   const best = vs[0];
   V.innerHTML = `<div class="wrap page">${bc}
@@ -1600,7 +1604,8 @@ async function renderHotel(id, openVid){
   $('#hShare').onclick = () => shareUrl('https://linkveo.com/hotel/' + h.id, t('shareTxt')(h.name));
   if ($('#hCpy')) $('#hCpy').onclick = async () => { try { await navigator.clipboard.writeText(h.addr + (h.city ? ', ' + h.city : '')); toast(t('copied')); } catch {} };
   $('#hFav').onclick = () => { const on = toggleFav(h); $('#hFav').textContent = on ? '♥' : '♡'; toast(on ? t('savedH') + ' ♥' : t('favOff')); };
-  if ($('#hBook')) $('#hBook').addEventListener('click', () => ev('book_click'));
+  if ($('#hBook')) $('#hBook').addEventListener('click', () => { ev('book_click'); if (isH) ev('book_click_' + AB); });
+  if (isH && h.book) ev('book_view_' + AB);
   if ($('#stickB')) $('#stickB').addEventListener('click', () => ev('book_click_sticky'));
   $$('[data-x]').forEach((a) => a.addEventListener('click', () => ev('extra_' + a.dataset.x)));
   if ($('#hWant')) $('#hWant').onclick = async () => { await post('/api/lv/want/' + h.id); $('#hWant').disabled = true; $('#hWant').textContent = '✓ ' + t('wantOk'); ev('want'); };
