@@ -321,7 +321,16 @@ async function ensureWiki(env, h) {
         if (m) { ex.w = l + ":" + m.title; ex.pt = 1; delete ex.d; break; }
       } catch {}
     }
-    if (!ex.w) { h.ex = JSON.stringify(ex); await env.DB.prepare("UPDATE lv_hotels SET ex = ? WHERE id = ?").bind(h.ex, h.id).run().catch(() => {}); return ex; }
+    // sin artículo: foto libre de Wikimedia Commons hecha a menos de 120 m cuyo nombre de archivo lleve el nombre del sitio (v16.20)
+    if (!ex.w) {
+      try {
+        const r = await fetch(`https://commons.wikimedia.org/w/api.php?action=query&generator=geosearch&ggscoord=${h.lat}%7C${h.lng}&ggsradius=120&ggslimit=30&ggsnamespace=6&prop=imageinfo&iiprop=url%7Csize&iiurlwidth=960&format=json`, { headers: { "user-agent": UA }, signal: AbortSignal.timeout(3500) });
+        const pages = r.ok ? Object.values(((await r.json()).query || {}).pages || {}) : [];
+        const m = pages.find((pg) => { const ii = (pg.imageinfo || [])[0]; return ii && (ii.width || 0) >= 500 && /\.(jpe?g|png|webp)$/i.test(pg.title) && !/view from|vista desde|vue depuis|blick vom|panorama/i.test(pg.title) && ((h.cat || "hotel") !== "hotel" || /hotel|hostal|hostel|inn|resort|suites|parador/i.test(pg.title)) && ok(pg.title.replace(/^File:/, "").replace(/\.[a-z]+$/i, "").replace(/[_-]+/g, " ").replace(/\(?\d{4}\)?|\d+$/g, " ")); });
+        if (m) { const ii = m.imageinfo[0]; ex.img = ii.thumburl || ii.url; ex.ws = ii.descriptionurl || ""; ex.pt = 2; }
+      } catch {}
+      h.ex = JSON.stringify(ex); await env.DB.prepare("UPDATE lv_hotels SET ex = ? WHERE id = ?").bind(h.ex, h.id).run().catch(() => {}); return ex;
+    }
   }
   if (!ex.w || ex.d !== undefined) return ex;
   try {
@@ -607,7 +616,7 @@ async function lvApi(req, env, url, ctx) {
     const td = 0.02, todo = (h.cat || "hotel") === "hotel" ? ((await env.DB.prepare(`SELECT h.id, h.name, h.cat, h.lat, h.lng, json_extract(h.ex, '$.img') img FROM lv_hotels h WHERE h.cat IN ('museum', 'sight') AND h.lat BETWEEN ? AND ? AND h.lng BETWEEN ? AND ? ORDER BY (json_extract(h.ex, '$.w') IS NULL), (h.lat - ?) * (h.lat - ?) + (h.lng - ?) * (h.lng - ?) LIMIT 30`).bind(h.lat - td, h.lat + td, h.lng - td * 1.3, h.lng + td * 1.3, h.lat, h.lat, h.lng, h.lng).all().catch(() => ({ results: [] }))).results || [])
       .map((r) => ({ ...r, d: Math.round(haversine(h.lat, h.lng, r.lat, r.lng)) })).filter((r) => r.d <= 2000).sort((a, b) => (!!b.img - !!a.img) || a.d - b.d).slice(0, 4).map((r) => (r.img ? { ...r, img: wthumb(r.img, 330) } : r)) : [];
     return out({ hotel: { id: h.id, name: h.name, lat: h.lat, lng: h.lng, kind: h.kind, stars: h.stars, city: h.city, country: h.country, web: h.web, maps: mapsUrl(h), cat: h.cat || "hotel", hot: (h.views || 0) >= HOT, book: AFF[h.cat || "hotel"] ? "/goh/" + h.id : null, aff: AFF[h.cat || "hotel"] ? AFF[h.cat || "hotel"].name : null, exact: (h.cat || "hotel") === "hotel",
-      hours: ex.h || null, phone: ex.p || null, cuisine: ex.c || null, addr: ex.a || null, desc: ex.d || null, img: ex.img || ex.i || null, imgSrc: ex.img && ex.w ? "https://" + ex.w.split(":")[0] + ".wikipedia.org/wiki/" + encodeURIComponent(ex.w.split(":").slice(1).join(":").replace(/ /g, "_")) : null, free: !!ex.f, norec: !!ex.nr,
+      hours: ex.h || null, phone: ex.p || null, cuisine: ex.c || null, addr: ex.a || null, desc: ex.d || null, img: ex.img || ex.i || null, imgSrc: ex.ws && ex.img ? ex.ws : ex.img && ex.w ? "https://" + ex.w.split(":")[0] + ".wikipedia.org/wiki/" + encodeURIComponent(ex.w.split(":").slice(1).join(":").replace(/ /g, "_")) : null, free: !!ex.f, norec: !!ex.nr,
       svc: { wifi: ex.wf, parking: ex.pk, pets: ex.dg, wheel: ex.wc, rooms: ex.rm, beds: ex.bd, pool: ex.sp, ac: ex.ac, breakfast: ex.bf, ci: ex.ci, co: ex.co },
       wa: ex.wa || null, email: ex.em || null, menu: ex.mn || null, views: (h.views || 0) + 1, claimed: !!ex.cl,
       firstBy: vids.length ? (() => { const f = vids.reduce((a, b) => (a.created_at < b.created_at ? a : b)); return { handle: f.handle, at: f.created_at }; })() : null,
