@@ -1225,7 +1225,7 @@ Mismo formato: ✅ = hecho.
 1110. Páginas por país con sus ciudades
 1111. Sitemap índice partido por tipo
 1112. lastmod real por URL
-1113. Imágenes en el sitemap
+1113. ✅ Imágenes en el sitemap
 1114. Ping a IndexNow al crear páginas de ciudad
 1115. Enlazado interno desde artículos del resumidor a ciudades
 1116. ✅ Bloque "Ciudades cercanas" en cada ciudad
