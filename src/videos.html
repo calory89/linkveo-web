@@ -878,7 +878,7 @@ function applyLang(){
   $('#nearBtn').textContent = t('near'); $('#listBtn').textContent = t('list'); renderCats();
   renderAcct();
 }
-$('#langBtn').onclick = () => { lang = lang === 'es' ? 'en' : 'es'; store.set('lv_lang', lang); applyLang(); route(); };
+$('#langBtn').onclick = () => { lang = lang === 'es' ? 'en' : 'es'; store.set('lv_lang', lang); if (lang === 'es' && /^\/en(\/|$)/.test(location.pathname)) { history.replaceState(history.state, '', (location.pathname.replace(/^\/en/, '') || '/') + location.search); curPath = location.pathname + location.search; } applyLang(); route(); };
 function renderAcct(){
   const b = $('#acct'); const u = me && me.user;
   b.innerHTML = u ? `<span class="av" style="width:26px;height:26px;font-size:12px">${esc((u.name || u.handle)[0])}</span><span class="hide-m">@${esc(u.handle)}</span>` : esc(t('enter'));

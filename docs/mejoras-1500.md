@@ -1172,7 +1172,7 @@ Mismo formato: ✅ = hecho.
 1061. ✅ El cartel A4 depende de un servicio externo de QR (generarlo propio)
 1062. ✅ El email diario no se envía si PROXY_SECRET falta (avisar en /estado)
 1063. ✅ Los emails no tienen enlace de baja (añadir)
-1064. Al cambiar de idioma no se traduce la ficha abierta hasta recargar
+1064. ✅ Al cambiar de idioma no se traduce la ficha abierta hasta recargar
 1065. ✅ El scroll se queda bloqueado si se cierra la hoja con el botón atrás
 1066. ✅ El botón atrás del móvil no cierra las hojas modales
 1067. ✅ Doble envío posible del formulario de negocios con red lenta
