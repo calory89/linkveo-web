@@ -1628,3 +1628,30 @@ Mismo formato: ✅ = hecho.
 1473. NPS de creadores
 1474. Cohortes de negocios verificados
 1475. Panel de objetivos semanales
+
+## 57. Remate de conversión y soporte
+1476. Botón de reservar en la tarjeta del mapa con fechas guardadas
+1477. Tarjeta del mapa con foto de Wikipedia
+1478. Hoteles con vídeo primero en la lista del mapa
+1479. Orden por "visto por dentro" en ciudades
+1480. Comparar desde la lista del mapa
+1481. Guardar desde la lista del mapa
+1482. Indicador de "nuevo" en sitios con vídeo de esta semana
+1483. Contador de vídeos por barrio
+1484. Sugerencia "graba este sitio" a viajeros alojados (tras reservar)
+1485. Email tras la estancia pidiendo un vídeo (con enlace de afiliado atribuido)
+1486. Puntos extra por grabar el hotel donde reservaste desde Linkveo
+1487. Vídeo del hotel en el email de confirmación (C)
+1488. Enlace corto linkveo.com/h/ciudad/hotel legible
+1489. Redirección de URLs antiguas del resumidor a la app nueva
+1490. Página de ayuda /ayuda con buscador
+1491. Chat de ayuda con IA para creadores
+1492. Chat de ayuda con IA para negocios
+1493. Respuestas automáticas a emails frecuentes
+1494. Plantillas de email a negocios en 5 idiomas
+1495. Panel de negocio en inglés
+1496. Ficha de negocio con horario de check-in editable
+1497. Política de cancelación visible (C)
+1498. Mostrar si el hotel admite niños
+1499. Mostrar si tiene ascensor (OSM)
+1500. Mostrar si es solo adultos
