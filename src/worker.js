@@ -64,6 +64,7 @@ export default {
       if (url.pathname === "/robots.txt") {
         return text("User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /admin\nDisallow: /go/\nDisallow: /goh/\nDisallow: /panel\nDisallow: /moderar\nSitemap: https://linkveo.com/sitemap.xml\nSitemap: https://linkveo.com/sitemap-videos.xml\n");
       }
+      if (url.pathname === "/" + INDEXNOW_KEY + ".txt") return new Response(INDEXNOW_KEY, { headers: { "content-type": "text/plain" } });
       if (url.pathname === "/sitemap.xml") return sitemap(env);
       if (url.pathname === "/sitemap-videos.xml") return lvVideoSitemap(env);
       const ev = url.pathname.match(/^\/e\/([A-Za-z0-9]{8,14})$/);
@@ -183,6 +184,9 @@ function page(req, html = HTML) {
     "cache-control": "no-cache",
     "x-content-type-options": "nosniff",
     "referrer-policy": "strict-origin-when-cross-origin",
+    "strict-transport-security": "max-age=31536000; includeSubDomains",
+    "x-frame-options": "SAMEORIGIN",
+    "permissions-policy": "camera=(self), microphone=(self), geolocation=(self), payment=()",
   };
   const res = new Response(html, { headers });
   return withDevice(req, res);

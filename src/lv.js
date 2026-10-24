@@ -23,10 +23,24 @@
 // ===================================================================
 
 const LV_HTML = __LV_HTML__;
-const LV_PATHS = /^\/(?:$|guardados\/?$|siguiendo\/?$|mapa\/?$|explorar-hoteles\/?$|viajeros\/?$|negocios\/?$|creadores\/?$|panel\/?$|moderar\/?$|condiciones\/?$|comparar\/?$|lista\/?$|privacidad\/?$|cookies\/?$|como-ganamos\/?$|negocios\/condiciones\/?$|hotel\/[nwr]\d{1,14}\/?$|grabar\/[nwr]\d{1,14}\/?$|c\/[A-Za-z0-9_.]{3,20}\/?$|v\/[A-Za-z0-9]{8,14}\/?$|sitios\/[a-z0-9-]{2,40}\/[a-z-]{3,20}\/?$)/;
+const LV_PATHS = /^\/(?:$|guardados\/?$|siguiendo\/?$|mapa\/?$|explorar-hoteles\/?$|viajeros\/?$|negocios\/?$|creadores\/?$|panel\/?$|moderar\/?$|condiciones\/?$|comparar\/?$|lista\/?$|privacidad\/?$|cookies\/?$|como-ganamos\/?$|negocios\/condiciones\/?$|hotel\/[nwr]\d{1,14}\/?$|grabar\/[nwr]\d{1,14}\/?$|c\/[A-Za-z0-9_.]{3,20}\/?$|v\/[A-Za-z0-9]{8,14}\/?$|sitios\/?$|sitios\/[a-z0-9-]{2,40}\/?$|sitios\/[a-z0-9-]{2,40}\/[a-z-]{3,20}\/?$)/;
 // Páginas SEO por ciudad y tipo: /sitios/malaga/restaurantes
 const SEO_CITIES = [["malaga", "Málaga", 36.7213, -4.4214], ["madrid", "Madrid", 40.4168, -3.7038], ["barcelona", "Barcelona", 41.3874, 2.1686], ["sevilla", "Sevilla", 37.3891, -5.9845], ["valencia", "Valencia", 39.4699, -0.3763], ["granada", "Granada", 37.1773, -3.5986], ["marbella", "Marbella", 36.5101, -4.8825], ["cordoba", "Córdoba", 37.8882, -4.7794], ["bilbao", "Bilbao", 43.263, -2.935], ["san-sebastian", "San Sebastián", 43.3183, -1.9812], ["palma", "Palma", 39.5696, 2.6502], ["ibiza", "Ibiza", 38.9067, 1.4206], ["las-palmas", "Las Palmas", 28.1235, -15.4363], ["santa-cruz-de-tenerife", "Santa Cruz de Tenerife", 28.4636, -16.2518], ["alicante", "Alicante", 38.3452, -0.481], ["cadiz", "Cádiz", 36.5271, -6.2886], ["lisboa", "Lisboa", 38.7223, -9.1393], ["oporto", "Oporto", 41.1579, -8.6291], ["paris", "París", 48.8566, 2.3522], ["londres", "Londres", 51.5074, -0.1278], ["roma", "Roma", 41.9028, 12.4964], ["milan", "Milán", 45.4642, 9.19], ["florencia", "Florencia", 43.7696, 11.2558], ["venecia", "Venecia", 45.4408, 12.3155], ["amsterdam", "Ámsterdam", 52.3676, 4.9041], ["berlin", "Berlín", 52.52, 13.405], ["copenhague", "Copenhague", 55.6761, 12.5683], ["praga", "Praga", 50.0755, 14.4378], ["viena", "Viena", 48.2082, 16.3738], ["budapest", "Budapest", 47.4979, 19.0402], ["atenas", "Atenas", 37.9838, 23.7275], ["estambul", "Estambul", 41.0082, 28.9784], ["dubai", "Dubái", 25.2048, 55.2708], ["nueva-york", "Nueva York", 40.7128, -74.006], ["miami", "Miami", 25.7617, -80.1918], ["cancun", "Cancún", 21.1619, -86.8515], ["ciudad-de-mexico", "Ciudad de México", 19.4326, -99.1332], ["buenos-aires", "Buenos Aires", -34.6037, -58.3816], ["bogota", "Bogotá", 4.711, -74.0721], ["lima", "Lima", -12.0464, -77.0428], ["bali", "Bali", -8.65, 115.1385], ["bangkok", "Bangkok", 13.7563, 100.5018], ["tokio", "Tokio", 35.6762, 139.6503], ["marrakech", "Marrakech", 31.6295, -7.9811], ["napoles", "Nápoles", 40.8518, 14.2681], ["niza", "Niza", 43.7102, 7.262], ["marsella", "Marsella", 43.2965, 5.3698], ["lyon", "Lyon", 45.764, 4.8357], ["bruselas", "Bruselas", 50.8503, 4.3517], ["munich", "Múnich", 48.1351, 11.582], ["hamburgo", "Hamburgo", 53.5511, 9.9937], ["zurich", "Zúrich", 47.3769, 8.5417], ["ginebra", "Ginebra", 46.2044, 6.1432], ["edimburgo", "Edimburgo", 55.9533, -3.1883], ["dublin", "Dublín", 53.3498, -6.2603], ["estocolmo", "Estocolmo", 59.3293, 18.0686], ["oslo", "Oslo", 59.9139, 10.7522], ["helsinki", "Helsinki", 60.1699, 24.9384], ["varsovia", "Varsovia", 52.2297, 21.0122], ["cracovia", "Cracovia", 50.0647, 19.945], ["dubrovnik", "Dubrovnik", 42.6507, 18.0944], ["split", "Split", 43.5081, 16.4402], ["santorini", "Santorini", 36.4166, 25.4318], ["mykonos", "Mykonos", 37.4467, 25.3289], ["malta", "La Valeta", 35.8989, 14.5146], ["funchal", "Funchal", 32.6669, -16.9241], ["faro", "Faro", 37.0194, -7.9322], ["tallin", "Tallin", 59.437, 24.7536], ["reikiavik", "Reikiavik", 64.1466, -21.9426], ["el-cairo", "El Cairo", 30.0444, 31.2357], ["ciudad-del-cabo", "Ciudad del Cabo", -33.9249, 18.4241], ["zanzibar", "Zanzíbar", -6.1659, 39.2026], ["tel-aviv", "Tel Aviv", 32.0853, 34.7818], ["doha", "Doha", 25.2854, 51.531], ["abu-dabi", "Abu Dabi", 24.4539, 54.3773], ["maldivas", "Malé", 4.1755, 73.5093], ["phuket", "Phuket", 7.8804, 98.3923], ["chiang-mai", "Chiang Mai", 18.7883, 98.9853], ["singapur", "Singapur", 1.3521, 103.8198], ["kuala-lumpur", "Kuala Lumpur", 3.139, 101.6869], ["hanoi", "Hanói", 21.0278, 105.8342], ["ho-chi-minh", "Ho Chi Minh", 10.8231, 106.6297], ["hong-kong", "Hong Kong", 22.3193, 114.1694], ["kioto", "Kioto", 35.0116, 135.7681], ["osaka", "Osaka", 34.6937, 135.5023], ["seul", "Seúl", 37.5665, 126.978], ["shanghai", "Shanghái", 31.2304, 121.4737], ["pekin", "Pekín", 39.9042, 116.4074], ["sidney", "Sídney", -33.8688, 151.2093], ["melbourne", "Melbourne", -37.8136, 144.9631], ["auckland", "Auckland", -36.8485, 174.7633], ["los-angeles", "Los Ángeles", 34.0522, -118.2437], ["san-francisco", "San Francisco", 37.7749, -122.4194], ["las-vegas", "Las Vegas", 36.1699, -115.1398], ["chicago", "Chicago", 41.8781, -87.6298], ["boston", "Boston", 42.3601, -71.0589], ["washington", "Washington", 38.9072, -77.0369], ["orlando", "Orlando", 28.5383, -81.3792], ["toronto", "Toronto", 43.6532, -79.3832], ["montreal", "Montreal", 45.5017, -73.5673], ["vancouver", "Vancouver", 49.2827, -123.1207], ["playa-del-carmen", "Playa del Carmen", 20.6296, -87.0739], ["tulum", "Tulum", 20.2114, -87.4654], ["punta-cana", "Punta Cana", 18.582, -68.4055], ["la-habana", "La Habana", 23.1136, -82.3666], ["cartagena", "Cartagena de Indias", 10.391, -75.4794], ["medellin", "Medellín", 6.2442, -75.5812], ["rio-de-janeiro", "Río de Janeiro", -22.9068, -43.1729], ["sao-paulo", "São Paulo", -23.5505, -46.6333], ["santiago", "Santiago de Chile", -33.4489, -70.6693], ["montevideo", "Montevideo", -34.9011, -56.1645], ["cusco", "Cusco", -13.532, -71.9675], ["san-jose-costa-rica", "San José", 9.9281, -84.0907], ["panama", "Ciudad de Panamá", 8.9824, -79.5199], ["benidorm", "Benidorm", 38.5411, -0.1225], ["salou", "Salou", 41.0764, 1.1398], ["toledo", "Toledo", 39.8628, -4.0273], ["salamanca", "Salamanca", 40.9701, -5.6635], ["santiago-de-compostela", "Santiago de Compostela", 42.8782, -8.5448], ["zaragoza", "Zaragoza", 41.6488, -0.8891], ["menorca", "Mahón", 39.8885, 4.2658], ["lanzarote", "Arrecife", 28.963, -13.5477], ["fuerteventura", "Corralejo", 28.73, -13.867], ["tarifa", "Tarifa", 36.0143, -5.6044], ["nerja", "Nerja", 36.758, -3.874], ["ronda", "Ronda", 36.7423, -5.1667]];
 const SEO_CATS = { hoteles: "hotel", museos: "museum", "que-ver": "sight", restaurantes: "food", noche: "night", "beach-clubs": "beach", spa: "spa", barcos: "boat", coches: "car" };
+// Páginas por filtro (v12.1): /sitios/malaga/hoteles-piscina … solo hoteles
+const SEO_FILT = {
+  "hoteles-piscina": { w: "json_extract(h.ex, '$.sp') = 1", es: ["Hoteles con piscina", "con piscina"], en: ["Hotels with a pool", "with a pool"] },
+  "hoteles-mascotas": { w: "json_extract(h.ex, '$.dg') = 1", es: ["Hoteles que admiten mascotas", "que admiten mascotas"], en: ["Pet-friendly hotels", "pet-friendly"] },
+  "hoteles-parking": { w: "json_extract(h.ex, '$.pk') = 1", es: ["Hoteles con parking", "con parking"], en: ["Hotels with parking", "with parking"] },
+  "hoteles-accesibles": { w: "json_extract(h.ex, '$.wc') IN (1, 2)", es: ["Hoteles accesibles", "accesibles"], en: ["Accessible hotels", "accessible"] },
+  "hoteles-lujo": { w: "h.stars >= 5", es: ["Hoteles de 5 estrellas", "de 5 estrellas"], en: ["5-star hotels", "5-star"] },
+  "hoteles-baratos": { w: "(h.kind IN ('hostel', 'guest_house', 'camp_site', 'alpine_hut') OR h.stars <= 2)", es: ["Hoteles baratos y hostales", "baratos"], en: ["Cheap hotels and hostels", "cheap"] },
+};
+// IndexNow (Bing, Yandex, Seznam…): avisar al publicar. Clave pública, servida en /<clave>.txt
+const INDEXNOW_KEY = "lv6e6e24db0644eb6e8d98207b71bfb0";
+async function indexNow(urls) {
+  try { await fetch("https://api.indexnow.org/indexnow", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ host: "linkveo.com", key: INDEXNOW_KEY, keyLocation: `https://linkveo.com/${INDEXNOW_KEY}.txt`, urlList: urls }) }); } catch {}
+}
 const LV_CJ = { pid: "101900924", aid: "17288959" }; // CJ · Booking.com hoteles
 // Categorías de sitios (OpenStreetMap) y con quién se monetiza cada una. Cambiar aquí al aprobar nuevos afiliados.
 const CATS = {
@@ -355,8 +369,14 @@ async function lvApi(req, env, url, ctx) {
   }
 
   if (p === "/api/lv/explore") {
-    const c = SEO_CITIES.find((x) => x[0] === url.searchParams.get("city")), cat = SEO_CATS[url.searchParams.get("cat") || ""];
+    const fk = url.searchParams.get("cat") || "", flt = SEO_FILT[fk];
+    const c = SEO_CITIES.find((x) => x[0] === url.searchParams.get("city")), cat = flt ? "hotel" : SEO_CATS[fk];
     if (!c || !cat) return out({ error: "not_found" }, 404);
+    if (flt) { const d = 0.08, es = url.searchParams.get("lang") !== "en";
+      const rows = (await env.DB.prepare(`SELECT h.id, h.name, h.lat, h.lng, h.kind, h.cat, h.stars, h.city, COALESCE(h.views, 0) hv, (SELECT COUNT(*) FROM lv_videos v WHERE v.hotel_id = h.id AND v.status = 'live') nv,
+        (SELECT thumb_key FROM lv_videos v WHERE v.hotel_id = h.id AND v.status = 'live' AND thumb_key IS NOT NULL ORDER BY views DESC LIMIT 1) t
+        FROM lv_hotels h WHERE h.cat = 'hotel' AND ${flt.w} AND h.lat BETWEEN ? AND ? AND h.lng BETWEEN ? AND ? ORDER BY nv DESC, hv DESC, (h.stars IS NULL), h.stars DESC LIMIT 60`).bind(c[2] - d, c[2] + d, c[3] - d, c[3] + d).all()).results || [];
+      return out({ city: { slug: c[0], name: c[1], lat: c[2], lng: c[3] }, cat: "hotel", filter: fk, title: es ? `${flt.es[0]} en ${c[1]} en vídeo` : `${c[1]} ${flt.en[0].toLowerCase()} on video`, places: rows.map((r) => ({ ...r, thumb: r.t ? "/media/" + r.t : null, t: undefined })) }, 200, { "cache-control": "public, max-age=600" }); }
     const d = 0.06;
     const rows = (await env.DB.prepare(`SELECT h.id, h.name, h.lat, h.lng, h.kind, h.cat, h.stars, h.city, COALESCE(h.views, 0) hv, (SELECT COUNT(*) FROM lv_videos v WHERE v.hotel_id = h.id AND v.status = 'live') nv,
       (SELECT thumb_key FROM lv_videos v WHERE v.hotel_id = h.id AND v.status = 'live' AND thumb_key IS NOT NULL ORDER BY views DESC LIMIT 1) t
@@ -379,6 +399,14 @@ async function lvApi(req, env, url, ctx) {
         img: ex.img || ex.i || null, desc: ex.d || null, hours: ex.h || null, addr: ex.a || null, book: AFF[r.cat || "hotel"] ? "/goh/" + r.id : null,
         svc: { wifi: ex.wf, parking: ex.pk, pets: ex.dg, wheel: ex.wc, rooms: ex.rm, pool: ex.sp, ac: ex.ac, breakfast: ex.bf },
         video: vid ? { id: vid, src: "/media/" + key, thumb: th ? "/media/" + th : null } : null }; }) }, 200, { "cache-control": "public, max-age=120" });
+  }
+
+  // Índice de ciudades con número de sitios y vídeos (v12.1)
+  if (p === "/api/lv/cities") {
+    const rows = (await env.DB.prepare("SELECT substr(tile, 1, instr(tile, '_') - 1) la, substr(tile, instr(tile, '_') + 1) lo, COUNT(*) n FROM lv_hotels GROUP BY tile").all()).results || [];
+    const vids = (await env.DB.prepare("SELECT h.lat, h.lng FROM lv_videos v JOIN lv_hotels h ON h.id = v.hotel_id WHERE v.status = 'live'").all()).results || [];
+    const cnt = (c, list, f) => list.reduce((a, r) => a + (Math.abs(f(r)[0] - c[2]) < 0.07 && Math.abs(f(r)[1] - c[3]) < 0.07 ? (r.n || 1) : 0), 0);
+    return out({ cities: SEO_CITIES.map((c) => ({ slug: c[0], name: c[1], lat: c[2], lng: c[3], places: cnt(c, rows, (r) => [(+r.la + 0.5) / 10, (+r.lo + 0.5) / 10]), videos: cnt(c, vids, (r) => [r.lat, r.lng]) })) }, 200, { "cache-control": "public, max-age=3600" });
   }
 
   if (p === "/api/lv/ingest" && req.method === "POST") {
@@ -658,6 +686,7 @@ async function lvApi(req, env, url, ctx) {
       if (row && haversine(row.lat, row.lng, h.lat, h.lng) < 100) await insHotel(env, row, tileOf(row.lat, row.lng), new Date().toISOString()).run();
       else await env.DB.prepare("UPDATE lv_videos SET status = 'review' WHERE id = ?").bind(vid).run();
     })().catch(() => {}));
+    if (ctx) ctx.waitUntil(indexNow(["https://linkveo.com/v/" + vid, "https://linkveo.com/hotel/" + hid]));
     return out({ ok: true, id: vid, first: !!first, hot: !!hot, verified, dist: Math.round(dist), url: "https://linkveo.com/v/" + vid });
   }
 
@@ -774,7 +803,7 @@ async function lvPage(req, env, url) {
     if (img) html = html.replace(/(<meta property="og:image" content=")[^"]*"/, `$1${img}"`).replace(/(<meta name="twitter:image" content=")[^"]*"/, `$1${img}"`);
   };
   const es = !/^en/i.test(req.headers.get("accept-language") || "es");
-  let ld = null, ssr = "";
+  let ld = null, ssr = "", notFound = false;
   const E = (x) => String(x == null ? "" : x).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   try {
     const vm = url.pathname.match(/^\/v\/([A-Za-z0-9]{8,14})/);
@@ -784,7 +813,7 @@ async function lvPage(req, env, url) {
     if (sm) {
       const c = SEO_CITIES.find((x) => x[0] === sm[1]), k = SEO_CATS[sm[2]];
       const NAMES = { hotel: ["Hoteles", "hotels"], museum: ["Museos", "museums"], sight: ["Qué ver", "sights"], food: ["Restaurantes", "restaurants"], night: ["Bares y noche", "nightlife"], beach: ["Beach clubs", "beach clubs"], spa: ["Spas", "spas"], boat: ["Barcos", "boats"], car: ["Alquiler de coches", "car rentals"] };
-      if (c && k) set(es ? `${NAMES[k][0]} en ${c[1]} en vídeo: míralos por dentro · Linkveo` : `${c[1]} ${NAMES[k][1]} on video: see them inside · Linkveo`,
+      if (c && k) set(es ? `${NAMES[k][0]} en ${c[1]} en vídeo (${new Date().getFullYear()}): míralos por dentro · Linkveo` : `${c[1]} ${NAMES[k][1]} on video (${new Date().getFullYear()}): see them inside · Linkveo`,
         es ? `${NAMES[k][0]} de ${c[1]} grabados por viajeros, por dentro y sin filtros. Mira el vídeo antes de ir o reservar.` : `${c[1]} ${NAMES[k][1]} filmed by travelers, inside and unfiltered. Watch before you go or book.`, null, `https://linkveo.com/sitios/${sm[1]}/${sm[2]}`);
       // Top 10 de la página como ItemList (resultados enriquecidos en Google)
       if (c && k) { const d = 0.06, top = (await env.DB.prepare(`SELECT h.id, h.name FROM lv_hotels h WHERE h.cat = ? AND h.lat BETWEEN ? AND ? AND h.lng BETWEEN ? AND ? AND EXISTS (SELECT 1 FROM lv_videos v WHERE v.hotel_id = h.id AND v.status = 'live') ORDER BY (SELECT COUNT(*) FROM lv_videos v WHERE v.hotel_id = h.id AND v.status = 'live') DESC, h.views DESC LIMIT 10`).bind(k, c[2] - d, c[2] + d, c[3] - d, c[3] + d).all()).results || [];
@@ -796,7 +825,37 @@ async function lvPage(req, env, url) {
           <ol>${all.map((r) => `<li><a href="/hotel/${r.id}">${E(r.name)}</a>${r.stars ? " " + "★".repeat(Math.min(5, Math.round(r.stars))) : ""}${r.nv ? ` · ${r.nv} ${es ? "vídeos" : "videos"}` : ""}</li>`).join("")}</ol>
           <p>${other.map((x) => `<a href="/sitios/${c[0]}/${x}">${E(NAMES[SEO_CATS[x]][es ? 0 : 1])} ${E(c[1])}</a>`).join(" · ")}</p>
           <p>${SEO_CITIES.filter((x) => x[0] !== c[0]).slice(0, 40).map((x) => `<a href="/sitios/${x[0]}/${sm[2]}">${E(x[1])}</a>`).join(" · ")}</p></div>`;
-        if (top.length) ld = { "@context": "https://schema.org", "@type": "ItemList", name: es ? `Top ${top.length} · ${NAMES[k][0]} de ${c[1]} en vídeo` : `Top ${top.length} · ${c[1]} ${NAMES[k][1]} on video`, itemListElement: top.map((r, i) => ({ "@type": "ListItem", position: i + 1, name: r.name, url: "https://linkveo.com/hotel/" + r.id })) }; }
+        const faq = { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: (es ? [[`¿Cómo ver ${NAMES[k][0].toLowerCase()} de ${c[1]} por dentro antes de ir?`, `En Linkveo cada sitio tiene vídeos grabados allí mismo por viajeros, verificados por GPS a menos de 150 m. Elige uno de los ${all.length} sitios de esta página y mira sus vídeos.`], [`¿Cuesta algo reservar desde Linkveo?`, `No. Pagas lo mismo que en Booking o GetYourGuide; Linkveo cobra una comisión de afiliado al socio.`], [`¿Puedo grabar un sitio de ${c[1]} y ganar dinero?`, `Sí. Si no tiene vídeo es una misión: ve, grábalo con el móvil y cobras el 2 % de cada reserva hecha desde tu vídeo.`]] : [[`How can I see ${c[1]} ${NAMES[k][1]} inside before going?`, `On Linkveo every place has videos filmed on site by travelers, GPS-verified within 150 m. Pick one of the ${all.length} places on this page.`], [`Does booking through Linkveo cost more?`, `No. You pay the same as on Booking or GetYourGuide; Linkveo earns an affiliate commission from the partner.`], [`Can I film a place in ${c[1]} and earn money?`, `Yes. If it has no video it is a mission: film it with your phone and earn 2% of every booking made from your video.`]]).map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) };
+        ssr = ssr.replace("</div>", "") + `<h2>${es ? "Preguntas frecuentes" : "FAQ"}</h2>${faq.mainEntity.map((q) => `<h3>${E(q.name)}</h3><p>${E(q.acceptedAnswer.text)}</p>`).join("")}</div>`;
+        ld = [faq];
+        if (top.length) ld = [faq, { "@context": "https://schema.org", "@type": "ItemList", name: es ? `Top ${top.length} · ${NAMES[k][0]} de ${c[1]} en vídeo` : `Top ${top.length} · ${c[1]} ${NAMES[k][1]} on video`, itemListElement: top.map((r, i) => ({ "@type": "ListItem", position: i + 1, name: r.name, url: "https://linkveo.com/hotel/" + r.id })) }]; }
+    }
+    const Y = new Date().getFullYear();
+    // /sitios/<ciudad>/hoteles-piscina … (filtros de hotel)
+    const fl = sm && SEO_FILT[sm[2]], fc = sm && SEO_CITIES.find((x) => x[0] === sm[1]);
+    if (fl && fc) {
+      const d = 0.08, rows = (await env.DB.prepare(`SELECT h.id, h.name, h.stars, (SELECT COUNT(*) FROM lv_videos v WHERE v.hotel_id = h.id AND v.status = 'live') nv FROM lv_hotels h WHERE h.cat = 'hotel' AND ${fl.w} AND h.lat BETWEEN ? AND ? AND h.lng BETWEEN ? AND ? ORDER BY nv DESC, h.views DESC LIMIT 60`).bind(fc[2] - d, fc[2] + d, fc[3] - d, fc[3] + d).all()).results || [];
+      const T = es ? `${fl.es[0]} en ${fc[1]} (${Y}): míralos por dentro en vídeo` : `${fl.en[0]} in ${fc[1]} (${Y}): see them inside on video`;
+      set(T + " · Linkveo", es ? `${rows.length} ${fl.es[0].toLowerCase()} en ${fc[1]}. Vídeos reales grabados por viajeros: mira la habitación antes de reservar.` : `${rows.length} ${fl.en[0].toLowerCase()} in ${fc[1]}. Real videos by travelers: see the room before you book.`, null, `https://linkveo.com/sitios/${fc[0]}/${sm[2]}`);
+      ssr = `<div class="wrap page"><nav class="bc"><a href="/">Linkveo</a> › <a href="/sitios/${fc[0]}">${E(fc[1])}</a> › <a href="/sitios/${fc[0]}/hoteles">${es ? "Hoteles" : "Hotels"}</a> › <span>${E(es ? fl.es[1] : fl.en[1])}</span></nav><h1>${E(T)}</h1>
+        <ol>${rows.map((r) => `<li><a href="/hotel/${r.id}">${E(r.name)}</a>${r.stars ? " " + "★".repeat(Math.min(5, Math.round(r.stars))) : ""}${r.nv ? ` · ${r.nv} ${es ? "vídeos" : "videos"}` : ""}</li>`).join("") || `<li>${es ? "Aún no hay datos: los estamos cargando." : "No data yet: loading."}</li>`}</ol>
+        <p>${Object.keys(SEO_FILT).filter((x) => x !== sm[2]).map((x) => `<a href="/sitios/${fc[0]}/${x}">${E(es ? SEO_FILT[x].es[0] : SEO_FILT[x].en[0])}</a>`).join(" · ")}</p></div>`;
+      if (rows.length) ld = { "@context": "https://schema.org", "@type": "ItemList", name: T, itemListElement: rows.slice(0, 20).map((r, i) => ({ "@type": "ListItem", position: i + 1, name: r.name, url: "https://linkveo.com/hotel/" + r.id })) };
+    }
+    // /sitios/<ciudad>: todos los tipos de la ciudad
+    const cim = url.pathname.match(/^\/sitios\/([a-z0-9-]{2,40})\/?$/), cc = cim && SEO_CITIES.find((x) => x[0] === cim[1]);
+    if (cc) {
+      const T = es ? `${cc[1]} en vídeo (${Y}): hoteles, restaurantes y qué ver por dentro` : `${cc[1]} on video (${Y}): hotels, restaurants and sights inside`;
+      set(T + " · Linkveo", es ? `Mira ${cc[1]} por dentro antes de ir: hoteles, restaurantes, museos y planes grabados por viajeros.` : `See ${cc[1]} inside before you go: hotels, restaurants, museums and things to do filmed by travelers.`, null, "https://linkveo.com/sitios/" + cc[0]);
+      const NM = { hotel: ["Hoteles", "Hotels"], museum: ["Museos", "Museums"], sight: ["Qué ver", "Sights"], food: ["Restaurantes", "Restaurants"], night: ["Bares y noche", "Nightlife"], beach: ["Beach clubs", "Beach clubs"], spa: ["Spas", "Spas"], boat: ["Barcos", "Boats"], car: ["Alquiler de coches", "Car rental"] };
+      ssr = `<div class="wrap page"><nav class="bc"><a href="/">Linkveo</a> › <a href="/sitios">${es ? "Ciudades" : "Cities"}</a> › <span>${E(cc[1])}</span></nav><h1>${E(T)}</h1><ul>${Object.keys(SEO_CATS).map((k) => `<li><a href="/sitios/${cc[0]}/${k}">${E(NM[SEO_CATS[k]][es ? 0 : 1])} ${es ? "en" : "in"} ${E(cc[1])}</a></li>`).join("")}${Object.keys(SEO_FILT).map((k) => `<li><a href="/sitios/${cc[0]}/${k}">${E(es ? SEO_FILT[k].es[0] : SEO_FILT[k].en[0])} ${es ? "en" : "in"} ${E(cc[1])}</a></li>`).join("")}</ul></div>`;
+      ld = { "@context": "https://schema.org", "@type": "City", name: cc[1], geo: { "@type": "GeoCoordinates", latitude: cc[2], longitude: cc[3] }, url: "https://linkveo.com/sitios/" + cc[0] };
+    }
+    // /sitios: todas las ciudades
+    if (/^\/sitios\/?$/.test(url.pathname)) {
+      const T = es ? `Ciudades en vídeo: ${SEO_CITIES.length} destinos por dentro` : `Cities on video: ${SEO_CITIES.length} destinations inside`;
+      set(T + " · Linkveo", es ? "Elige una ciudad y mira sus hoteles, restaurantes y planes grabados por viajeros." : "Pick a city and watch its hotels, restaurants and things to do filmed by travelers.", null, "https://linkveo.com/sitios");
+      ssr = `<div class="wrap page"><h1>${E(T)}</h1><ul>${SEO_CITIES.map((c) => `<li><a href="/sitios/${c[0]}">${E(c[1])}</a></li>`).join("")}</ul></div>`;
     }
     if (vm) {
       const v = await env.DB.prepare("SELECT v.thumb_key, v.r2_key, v.created_at, v.dur, h.name, h.city, u.handle FROM lv_videos v JOIN lv_hotels h ON h.id = v.hotel_id JOIN users u ON u.id = v.user_id WHERE v.id = ? AND v.status = 'live'").bind(vm[1]).first();
@@ -814,6 +873,7 @@ async function lvPage(req, env, url) {
       if (h) { const cs = slug(h.city), sc = SEO_CITIES.find((x) => x[0] === cs), ck = Object.keys(SEO_CATS).find((k) => SEO_CATS[k] === (h.cat || "hotel"));
         const items = [["Linkveo", "https://linkveo.com/"], ...(sc ? [[sc[1], `https://linkveo.com/sitios/${cs}/hoteles`], [ck, `https://linkveo.com/sitios/${cs}/${ck}`]] : []), [h.name, "https://linkveo.com/hotel/" + hm[1]]];
         ld = [ld, { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: items.map(([n, u], i) => ({ "@type": "ListItem", position: i + 1, name: n, item: u })) }]; }
+      if (!h && !url.searchParams.get("n")) notFound = true;
       if (h) {
         const nv = (await env.DB.prepare("SELECT COUNT(*) n FROM lv_videos WHERE hotel_id = ? AND status = 'live'").bind(hm[1]).first()).n;
         const near = (await env.DB.prepare("SELECT id, name, cat FROM lv_hotels WHERE id != ? AND lat BETWEEN ? AND ? AND lng BETWEEN ? AND ? LIMIT 12").bind(hm[1], h.lat - 0.01, h.lat + 0.01, h.lng - 0.01, h.lng + 0.01).all()).results || [];
@@ -839,11 +899,18 @@ async function lvPage(req, env, url) {
   if (ld) html = html.replace("</head>", `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script></head>`);
   // en el mapa y al grabar, la librería del mapa empieza a bajar desde el primer byte
   if (/^\/(mapa|grabar\/)/.test(url.pathname)) html = html.replace("</head>", '<link rel="preload" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" as="script"><link rel="preload" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" as="style"></head>');
-  return page(req, html);
+  // páginas personales o de parámetros: no indexar
+  if (/^\/(lista|comparar|panel|moderar|guardados|siguiendo|grabar\/)/.test(url.pathname)) html = html.replace("</head>", '<meta name="robots" content="noindex,follow"></head>');
+  // home: WebSite con buscador + Organization
+  if (url.pathname === "/") html = html.replace("</head>", `<script type="application/ld+json">${JSON.stringify([{ "@context": "https://schema.org", "@type": "WebSite", name: "Linkveo", url: "https://linkveo.com/", potentialAction: { "@type": "SearchAction", target: "https://linkveo.com/mapa?q={search_term_string}", "query-input": "required name=search_term_string" } }, { "@context": "https://schema.org", "@type": "Organization", name: "Linkveo", url: "https://linkveo.com/", logo: "https://linkveo.com/icon-512.png", email: "hola@linkveo.com" }])}</script></head>`);
+  const res = page(req, html);
+  // ficha o vídeo que no existe: 404 de verdad para Google (la app enseña su propia página)
+  if (notFound) return new Response(res.body, { status: 404, headers: res.headers });
+  return res;
 }
 
 // Sitemap de vídeos (Google Vídeos)
-const lvSeoUrls = () => SEO_CITIES.flatMap((c) => Object.keys(SEO_CATS).map((k) => `<url><loc>https://linkveo.com/sitios/${c[0]}/${k}</loc><changefreq>weekly</changefreq></url>`));
+const lvSeoUrls = () => ["<url><loc>https://linkveo.com/sitios</loc><changefreq>weekly</changefreq></url>"].concat(SEO_CITIES.map((c) => `<url><loc>https://linkveo.com/sitios/${c[0]}</loc><changefreq>weekly</changefreq></url>`), SEO_CITIES.flatMap((c) => Object.keys(SEO_FILT).map((k) => `<url><loc>https://linkveo.com/sitios/${c[0]}/${k}</loc><changefreq>weekly</changefreq></url>`))).concat(SEO_CITIES.flatMap((c) => Object.keys(SEO_CATS).map((k) => `<url><loc>https://linkveo.com/sitios/${c[0]}/${k}</loc><changefreq>weekly</changefreq></url>`)));
 async function lvVideoSitemap(env) {
   const rows = (await env.DB.prepare("SELECT v.id, v.r2_key, v.thumb_key, v.created_at, v.dur, h.name, h.city, u.handle FROM lv_videos v JOIN lv_hotels h ON h.id = v.hotel_id JOIN users u ON u.id = v.user_id WHERE v.status = 'live' AND v.thumb_key IS NOT NULL ORDER BY v.created_at DESC LIMIT 20000").all()).results || [];
   const x = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
