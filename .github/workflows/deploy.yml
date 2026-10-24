@@ -1,37 +1,62 @@
-# Publica linkveo.com en Cloudflare en cada push a main.
-# Requiere el secreto del repo CLOUDFLARE_API_TOKEN (permiso "Workers Scripts: Edit" en la cuenta Equinox).
-# Sin el secreto, el job compila, comprueba y se salta el despliegue sin fallar.
+# Publica linkveo.com (Worker "linkveo") en cada push a main o a mano.
+# Secretos del repo: CLOUDFLARE_API_TOKEN (solo linkveo) y CLOUDFLARE_ACCOUNT_ID.
+# 1) foto del Worker (bindings, crons) 2) build 3) wrangler deploy 4) foto de nuevo y comparación
+# 5) comprobación en vivo; si algo falla, wrangler rollback a la versión anterior.
 name: deploy
 on:
   push:
     branches: [main]
     paths: ["src/**", "scripts/**", "assets/**", "wrangler.toml", ".github/workflows/deploy.yml"]
   workflow_dispatch:
-concurrency: { group: deploy, cancel-in-progress: false }
+concurrency: { group: deploy-linkveo, cancel-in-progress: false }
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      CLOUDFLARE_ACCOUNT_ID: d275d2609c10aa655477fd7a47e9b443
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
+      - name: Comprobar secretos
+        run: |
+          [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ] || { echo "::error::Faltan CLOUDFLARE_API_TOKEN o CLOUDFLARE_ACCOUNT_ID"; exit 1; }
+      - name: Foto antes
+        run: scripts/cf-state.sh > before.json && cat before.json
       - name: Compilar
         run: node scripts/build.mjs && node --check dist/worker.js
-      - name: Desplegar en Cloudflare
-        if: ${{ env.CLOUDFLARE_API_TOKEN != '' }}
-        run: npx --yes wrangler@4 deploy
-      - name: Sin token
-        if: ${{ env.CLOUDFLARE_API_TOKEN == '' }}
-        run: echo "::warning::Falta el secreto CLOUDFLARE_API_TOKEN en el repo; no se despliega."
-      - name: Comprobar en vivo
-        if: ${{ env.CLOUDFLARE_API_TOKEN != '' }}
+      - name: Desplegar
+        run: npx --yes wrangler@4 deploy --message "gh ${GITHUB_SHA::7}"
+      - name: Foto después y comparación
         run: |
-          sleep 20
+          scripts/cf-state.sh > after.json && cat after.json
+          python3 - <<'PY'
+          import json, sys
+          a, b = json.load(open("before.json")), json.load(open("after.json"))
+          bad = [k for k in ("bindings", "crons", "compat") if a[k] != b[k]]
+          if bad:
+              print("::error::Cambió la configuración del Worker:", bad); sys.exit(1)
+          if a["version"] == b["version"]:
+              print("::warning::La versión activa no cambió")
+          print("Bindings, crons y compatibilidad iguales")
+          PY
+      - name: Comprobar en vivo
+        run: |
+          sleep 15
           fail=0
-          for u in / /mapa /sitios /sitios/malaga/hoteles /sitemap.xml /robots.txt; do c=$(curl -s -o /dev/null -w '%{http_code}' "https://linkveo.com$u?ci=$GITHUB_SHA"); echo "$u $c"; [ "$c" = "200" ] || fail=1; done
-          curl -sf https://linkveo.com/ | grep -q linkveo || fail=1
+          for u in / /mapa /youtube /panel /sitios /sitios/malaga/hoteles /sitemap.xml /robots.txt /api/lv/status; do
+            for ua in "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Mobile" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/130"; do
+              c=$(curl -s -o /tmp/b -w '%{http_code}' -A "$ua" "https://linkveo.com$u?ci=${GITHUB_SHA::7}")
+              echo "$c $u"; [ "$c" = "200" ] || fail=1
+            done
+          done
+          grep -q '"ok":true' /tmp/b || { echo "::error::/api/lv/status no está ok"; fail=1; }
+          curl -s https://linkveo.com/ | grep -q 'linkveo' || fail=1
           exit $fail
+      - name: Volver a la versión anterior si algo falló
+        if: failure()
+        run: |
+          v=$(python3 -c "import json;print((json.load(open('before.json'))['version'] or [''])[0])" 2>/dev/null || true)
+          if [ -n "$v" ]; then npx --yes wrangler@4 rollback "$v" --name linkveo --message "auto rollback ${GITHUB_SHA::7}" --yes; echo "::error::Desplegado ${GITHUB_SHA::7} con fallos: vuelto a $v"; fi
