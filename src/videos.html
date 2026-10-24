@@ -465,7 +465,7 @@ const store = {
   del(k){ try { localStorage.removeItem(k); } catch {} }
 };
 if (location.hash.startsWith('#k=')) { store.set('lv_admin', decodeURIComponent(location.hash.slice(3))); history.replaceState(null, '', location.pathname); }
-let lang = store.get('lv_lang', null) || ((navigator.language || 'es').toLowerCase().startsWith('es') ? 'es' : 'en');
+let lang = /^\/en(\/|$)/.test(location.pathname) ? 'en' : store.get('lv_lang', null) || ((navigator.language || 'es').toLowerCase().startsWith('es') ? 'es' : 'en');
 const SHARE = 0.02;
 
 const T = {
@@ -2180,7 +2180,9 @@ function renderNotFound(){
 // ---------- router ----------
 function nav(path){ history.pushState(null, '', path); curPath = location.pathname + location.search; route(); }
 async function route(){ setTimeout(cmpPill, 0);
-  const p = location.pathname.replace(/\/$/, '') || '/';
+  // /en/... = misma página en inglés (para Google y enlaces compartidos)
+  if (location.pathname === '/en' || location.pathname.startsWith('/en/')) { if (lang !== 'en') { lang = 'en'; store.set('lv_lang', 'en'); try { applyLang(); } catch {} } }
+  const p = location.pathname.replace(/^\/en(?=\/|$)/, '').replace(/\/$/, '') || '/';
   if (recState && !p.startsWith('/grabar/')) stopRecorder();
   if (playerEl && !p.startsWith('/v/')) closePlayer();
   if (playerEl && p.startsWith('/v/')) return;

@@ -813,7 +813,8 @@ async function lvGo(req, env, vid, ctx) {
 }
 
 // Páginas de la app con título y vista previa reales (WhatsApp, Google)
-async function lvPage(req, env, url) {
+async function lvPage(req, env, url, enPx = false) {
+  const P = enPx ? (url.pathname.slice(3) || "/") : url.pathname;
   let html = LV_HTML;
   const set = (t, d, img, canon) => {
     t = escAttr(t); d = escAttr(d);
@@ -825,14 +826,14 @@ async function lvPage(req, env, url) {
       .replace(/(<meta property="og:url" content=")[^"]*"/, `$1${canon}"`);
     if (img) html = html.replace(/(<meta property="og:image" content=")[^"]*"/, `$1${img}"`).replace(/(<meta name="twitter:image" content=")[^"]*"/, `$1${img}"`);
   };
-  const es = !/^en/i.test(req.headers.get("accept-language") || "es");
+  const es = !enPx && !/^en/i.test(req.headers.get("accept-language") || "es");
   let ld = null, ssr = "", notFound = false;
   const E = (x) => String(x == null ? "" : x).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   try {
-    const vm = url.pathname.match(/^\/v\/([A-Za-z0-9]{8,14})/);
-    const hm = url.pathname.match(/^\/hotel\/([nwr]\d{1,14})/);
-    const cm = url.pathname.match(/^\/c\/([A-Za-z0-9_.]{3,20})/);
-    const sm = url.pathname.match(/^\/sitios\/([a-z0-9-]{2,40})\/([a-z-]{3,20})/);
+    const vm = P.match(/^\/v\/([A-Za-z0-9]{8,14})/);
+    const hm = P.match(/^\/hotel\/([nwr]\d{1,14})/);
+    const cm = P.match(/^\/c\/([A-Za-z0-9_.]{3,20})/);
+    const sm = P.match(/^\/sitios\/([a-z0-9-]{2,40})\/([a-z-]{3,20})/);
     if (sm) {
       const c = SEO_CITIES.find((x) => x[0] === sm[1]), k = SEO_CATS[sm[2]];
       const NAMES = { hotel: ["Hoteles", "hotels"], museum: ["Museos", "museums"], sight: ["Qué ver", "sights"], food: ["Restaurantes", "restaurants"], night: ["Bares y noche", "nightlife"], beach: ["Beach clubs", "beach clubs"], spa: ["Spas", "spas"], boat: ["Barcos", "boats"], car: ["Alquiler de coches", "car rentals"] };
@@ -866,7 +867,7 @@ async function lvPage(req, env, url) {
       if (rows.length) ld = { "@context": "https://schema.org", "@type": "ItemList", name: T, itemListElement: rows.slice(0, 20).map((r, i) => ({ "@type": "ListItem", position: i + 1, name: r.name, url: "https://linkveo.com/hotel/" + r.id })) };
     }
     // /sitios/<ciudad>: todos los tipos de la ciudad
-    const cim = url.pathname.match(/^\/sitios\/([a-z0-9-]{2,40})\/?$/), cc = cim && SEO_CITIES.find((x) => x[0] === cim[1]);
+    const cim = P.match(/^\/sitios\/([a-z0-9-]{2,40})\/?$/), cc = cim && SEO_CITIES.find((x) => x[0] === cim[1]);
     if (cc) {
       const T = es ? `${cc[1]} en vídeo (${Y}): hoteles, restaurantes y qué ver por dentro` : `${cc[1]} on video (${Y}): hotels, restaurants and sights inside`;
       set(T + " · Linkveo", es ? `Mira ${cc[1]} por dentro antes de ir: hoteles, restaurantes, museos y planes grabados por viajeros.` : `See ${cc[1]} inside before you go: hotels, restaurants, museums and things to do filmed by travelers.`, null, "https://linkveo.com/sitios/" + cc[0]);
@@ -875,7 +876,7 @@ async function lvPage(req, env, url) {
       ld = { "@context": "https://schema.org", "@type": "City", name: cc[1], geo: { "@type": "GeoCoordinates", latitude: cc[2], longitude: cc[3] }, url: "https://linkveo.com/sitios/" + cc[0] };
     }
     // /sitios: todas las ciudades
-    if (/^\/sitios\/?$/.test(url.pathname)) {
+    if (/^\/sitios\/?$/.test(P)) {
       const T = es ? `Ciudades en vídeo: ${SEO_CITIES.length} destinos por dentro` : `Cities on video: ${SEO_CITIES.length} destinations inside`;
       set(T + " · Linkveo", es ? "Elige una ciudad y mira sus hoteles, restaurantes y planes grabados por viajeros." : "Pick a city and watch its hotels, restaurants and things to do filmed by travelers.", null, "https://linkveo.com/sitios");
       ssr = `<div class="wrap page"><h1>${E(T)}</h1><ul>${SEO_CITIES.map((c) => `<li><a href="/sitios/${c[0]}">${E(c[1])}</a></li>`).join("")}</ul></div>`;
@@ -914,18 +915,25 @@ async function lvPage(req, env, url) {
       const u = await env.DB.prepare("SELECT handle, name FROM users WHERE handle = ?").bind(cm[1].toLowerCase()).first();
       if (u) set(es ? `${u.name || u.handle} (@${u.handle}) · creador en Linkveo` : `${u.name || u.handle} (@${u.handle}) · Linkveo creator`,
         es ? `Hoteles grabados por @${u.handle}: vídeos reales y verificados en el sitio.` : `Hotels filmed by @${u.handle}: real videos verified on site.`, null, "https://linkveo.com/c/" + u.handle);
-    } else if (url.pathname !== "/") {
-      html = html.replace(/(<link rel="canonical" href=")[^"]*"/, `$1https://linkveo.com${url.pathname.replace(/\/$/, "")}"`);
+    } else if (P !== "/") {
+      html = html.replace(/(<link rel="canonical" href=")[^"]*"/, `$1https://linkveo.com${P.replace(/\/$/, "")}"`);
     }
   } catch {}
   if (ssr) html = html.replace('<main id="view"></main>', `<main id="view">${ssr}</main>`);
   if (ld) html = html.replace("</head>", `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script></head>`);
   // en el mapa y al grabar, la librería del mapa empieza a bajar desde el primer byte
-  if (/^\/(mapa|grabar\/)/.test(url.pathname)) html = html.replace("</head>", '<link rel="preload" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" as="script"><link rel="preload" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" as="style"></head>');
+  if (/^\/(mapa|grabar\/)/.test(P)) html = html.replace("</head>", '<link rel="preload" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" as="script"><link rel="preload" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" as="style"></head>');
+  // versiones de idioma: /x (español) y /en/x (inglés) enlazadas con hreflang en las páginas públicas
+  if (/^\/($|sitios|hotel\/|v\/|c\/|viajeros|negocios|como-ganamos|creadores)/.test(P)) {
+    const base = "https://linkveo.com" + (P === "/" ? "" : P.replace(/\/$/, ""));
+    const enU = "https://linkveo.com/en" + (P === "/" ? "" : P.replace(/\/$/, ""));
+    html = html.replace("</head>", `<link rel="alternate" hreflang="es" href="${base || "https://linkveo.com/"}"><link rel="alternate" hreflang="en" href="${enU}"><link rel="alternate" hreflang="x-default" href="${base || "https://linkveo.com/"}"></head>`);
+    if (enPx) html = html.replace(/(<link rel="canonical" href=")[^"]*"/, `$1${enU}"`).replace(/(<meta property="og:url" content=")[^"]*"/, `$1${enU}"`).replace(/<html lang="[a-z]+"/, '<html lang="en"');
+  }
   // páginas personales o de parámetros: no indexar
-  if (/^\/(lista|comparar|panel|moderar|guardados|siguiendo|grabar\/)/.test(url.pathname)) html = html.replace("</head>", '<meta name="robots" content="noindex,follow"></head>');
+  if (/^\/(lista|comparar|panel|moderar|guardados|siguiendo|grabar\/)/.test(P)) html = html.replace("</head>", '<meta name="robots" content="noindex,follow"></head>');
   // home: WebSite con buscador + Organization
-  if (url.pathname === "/") html = html.replace("</head>", `<script type="application/ld+json">${JSON.stringify([{ "@context": "https://schema.org", "@type": "WebSite", name: "Linkveo", url: "https://linkveo.com/", potentialAction: { "@type": "SearchAction", target: "https://linkveo.com/mapa?q={search_term_string}", "query-input": "required name=search_term_string" } }, { "@context": "https://schema.org", "@type": "Organization", name: "Linkveo", url: "https://linkveo.com/", logo: "https://linkveo.com/icon-512.png", email: "hola@linkveo.com" }])}</script></head>`);
+  if (P === "/") html = html.replace("</head>", `<script type="application/ld+json">${JSON.stringify([{ "@context": "https://schema.org", "@type": "WebSite", name: "Linkveo", url: "https://linkveo.com/", potentialAction: { "@type": "SearchAction", target: "https://linkveo.com/mapa?q={search_term_string}", "query-input": "required name=search_term_string" } }, { "@context": "https://schema.org", "@type": "Organization", name: "Linkveo", url: "https://linkveo.com/", logo: "https://linkveo.com/icon-512.png", email: "hola@linkveo.com" }])}</script></head>`);
   const res = page(req, html);
   // ficha o vídeo que no existe: 404 de verdad para Google (la app enseña su propia página)
   if (notFound) return new Response(res.body, { status: 404, headers: res.headers });
@@ -933,7 +941,8 @@ async function lvPage(req, env, url) {
 }
 
 // Sitemap de vídeos (Google Vídeos)
-const lvSeoUrls = () => ["<url><loc>https://linkveo.com/sitios</loc><changefreq>weekly</changefreq></url>"].concat(SEO_CITIES.map((c) => `<url><loc>https://linkveo.com/sitios/${c[0]}</loc><changefreq>weekly</changefreq></url>`), SEO_CITIES.flatMap((c) => Object.keys(SEO_FILT).map((k) => `<url><loc>https://linkveo.com/sitios/${c[0]}/${k}</loc><changefreq>weekly</changefreq></url>`))).concat(SEO_CITIES.flatMap((c) => Object.keys(SEO_CATS).map((k) => `<url><loc>https://linkveo.com/sitios/${c[0]}/${k}</loc><changefreq>weekly</changefreq></url>`)));
+const lvSeoUrls = () => lvSeoEs().concat(lvSeoEs().map((u) => u.replace("https://linkveo.com/", "https://linkveo.com/en/")));
+const lvSeoEs = () => ["<url><loc>https://linkveo.com/sitios</loc><changefreq>weekly</changefreq></url>"].concat(SEO_CITIES.map((c) => `<url><loc>https://linkveo.com/sitios/${c[0]}</loc><changefreq>weekly</changefreq></url>`), SEO_CITIES.flatMap((c) => Object.keys(SEO_FILT).map((k) => `<url><loc>https://linkveo.com/sitios/${c[0]}/${k}</loc><changefreq>weekly</changefreq></url>`))).concat(SEO_CITIES.flatMap((c) => Object.keys(SEO_CATS).map((k) => `<url><loc>https://linkveo.com/sitios/${c[0]}/${k}</loc><changefreq>weekly</changefreq></url>`)));
 async function lvVideoSitemap(env) {
   const rows = (await env.DB.prepare("SELECT v.id, v.r2_key, v.thumb_key, v.created_at, v.dur, h.name, h.city, u.handle FROM lv_videos v JOIN lv_hotels h ON h.id = v.hotel_id JOIN users u ON u.id = v.user_id WHERE v.status = 'live' AND v.thumb_key IS NOT NULL ORDER BY v.created_at DESC LIMIT 20000").all()).results || [];
   const x = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));

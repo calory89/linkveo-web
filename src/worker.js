@@ -63,6 +63,7 @@ export default {
       if (go) return await lvGo(req, env, go[1], ctx);
       const goh = url.pathname.match(/^\/goh\/([nwr]\d{1,14})$/);
       if (goh) return await lvGoHotel(req, env, goh[1]);
+      if (url.pathname.startsWith("/en/") && lvIsPath(url.pathname.slice(3))) return await lvPage(req, env, url, true);
       if (lvIsPath(url.pathname)) return await lvPage(req, env, url);
       if (url.pathname === "/youtube/") return Response.redirect("https://linkveo.com/youtube", 301);
       if (url.pathname === "/robots.txt") {
