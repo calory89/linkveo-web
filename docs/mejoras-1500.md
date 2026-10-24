@@ -1149,7 +1149,7 @@ Mismo formato: ✅ = hecho.
 1040. Favicon adaptado al modo oscuro
 1041. Imagen OG por ciudad con su nombre (pre-generadas)
 1042. Imagen OG por cadena hotelera
-1043. Plantilla de story para compartir una ficha
+1043. ✅ Plantilla de story para compartir una ficha
 1044. ✅ Página 404 con ilustración y búsqueda
 1045. Logo animado sutil en la carga
 1046. Guía de estilo en /estilo para el equipo
@@ -1198,7 +1198,7 @@ Mismo formato: ✅ = hecho.
 1085. "Precio para tus fechas" en la tarjeta (abre Booking con fechas)
 1086. ✅ Recordatorio "¿Sigues buscando hotel en X?" al volver
 1087. Comparar con un toque desde la tarjeta del mapa
-1088. Lista de "Hoteles con vídeo" primero en cada ciudad
+1088. ✅ Lista de "Hoteles con vídeo" primero en cada ciudad
 1089. Sello "Visto por dentro" en hoteles con 3+ vídeos
 1090. ✅ Banner de traslado al aeropuerto en fichas de hotel
 1091. ✅ Banner de tours en fichas de hotel
@@ -1359,7 +1359,7 @@ Mismo formato: ✅ = hecho.
 1232. Transporte cercano (metro, bus)
 1233. Aparcamiento cercano
 1234. Ficha imprimible para el negocio
-1235. Compartir ficha como story
+1235. ✅ Compartir ficha como story
 1236. Traducir la descripción
 1237. Mapa de sitios cercanos en la ficha
 1238. Enlace a la web del negocio con UTM
@@ -1633,7 +1633,7 @@ Mismo formato: ✅ = hecho.
 1476. ✅ Botón de reservar en la tarjeta del mapa con fechas guardadas
 1477. ✅ Tarjeta del mapa con foto de Wikipedia
 1478. Hoteles con vídeo primero en la lista del mapa
-1479. Orden por "visto por dentro" en ciudades
+1479. ✅ Orden por "visto por dentro" en ciudades
 1480. Comparar desde la lista del mapa
 1481. Guardar desde la lista del mapa
 1482. Indicador de "nuevo" en sitios con vídeo de esta semana
