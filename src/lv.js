@@ -767,7 +767,7 @@ async function lvApi(req, env, url, ctx) {
   }
   if (p === "/api/lv/admin/run") { // lanzar una tarea de la máquina a mano: ?task=daily|mails|backup|cleanup|seed
     const tk = url.searchParams.get("task");
-    const r = tk === "owners" ? await lvOwnerReport(env) : tk === "daily" ? await lvDaily(env) : tk === "mails" ? await lvCreatorMails(env) : tk === "backup" ? await lvBackup(env) : tk === "cleanup" ? await lvCleanup(env) : tk === "seed" ? await lvAutoSeed(env, url.searchParams.get("city") || undefined) : "unknown";
+    const r = tk === "cjprog" ? await lvCjPrograms(env, true) : tk === "owners" ? await lvOwnerReport(env) : tk === "daily" ? await lvDaily(env) : tk === "mails" ? await lvCreatorMails(env) : tk === "backup" ? await lvBackup(env) : tk === "cleanup" ? await lvCleanup(env) : tk === "seed" ? await lvAutoSeed(env, url.searchParams.get("city") || undefined) : "unknown";
     return out({ ok: true, task: tk, r: r ?? null });
   }
   if (p === "/api/lv/admin/lead" && req.method === "POST") { // estado del lead y verificar la ficha
@@ -1366,6 +1366,27 @@ async function lvWeekly(env) {
 // ---------- CJ: comisiones reales (Commission Detail API) ----------
 // Cada clic sale con sid = lv_<vídeo> (reserva atribuida al creador), lv_h_<sitio>, lv_taxi_<sitio>…
 // Cron cada hora: trae las comisiones de los últimos días y apunta las reservas de cada vídeo.
+// Programas de CJ (v15.4): anunciantes unidos y sus enlaces, guardados en extras cj:programs (lo lee el equipo por D1)
+async function lvCjPrograms(env, force = false) {
+  if (!env.CJ_TOKEN) return { error: "no CJ_TOKEN" };
+  const prev = await env.DB.prepare("SELECT created_at FROM extras WHERE k = 'cj:programs'").first().catch(() => null);
+  if (!force && prev && Date.now() - new Date(prev.created_at).getTime() < 20 * 3600e3) return { cached: true };
+  const H = { authorization: "Bearer " + env.CJ_TOKEN }, tag = (x, t) => ((x.match(new RegExp(`<${t}>([\\s\\S]*?)</${t}>`)) || [])[1] || "").replace(/<!\[CDATA\[|\]\]>/g, "").trim();
+  const adv = async (rel, page) => { const r = await fetch(`https://advertiser-lookup.api.cj.com/v2/advertiser-lookup?requestor-cid=8094558&advertiser-ids=${rel}&records-per-page=100&page-number=${page}`, { headers: H, signal: AbortSignal.timeout(25000) }); const x = await r.text();
+    return { status: r.status, total: +((x.match(/total-matched="(\d+)"/) || [])[1] || 0), list: [...x.matchAll(/<advertiser>([\s\S]*?)<\/advertiser>/g)].map((m) => ({ id: tag(m[1], "advertiser-id"), name: tag(m[1], "advertiser-name"), rel: tag(m[1], "relationship-status"), cat: tag(m[1], "primary-category").replace(/\s+/g, " ").slice(0, 80), url: tag(m[1], "program-url").slice(0, 120), epc: tag(m[1], "seven-day-epc") })), err: r.ok ? undefined : x.slice(0, 300) }; };
+  const j1 = await adv("joined", 1); let joined = j1.list;
+  for (let p = 2; p <= Math.min(5, Math.ceil(j1.total / 100)); p++) joined = joined.concat((await adv("joined", p)).list);
+  // enlaces de texto de los unidos (para deep links): en tandas de 20 anunciantes
+  const links = [];
+  for (let i = 0; i < joined.length && i < 120; i += 20) {
+    const ids = joined.slice(i, i + 20).map((a) => a.id).join(",");
+    const r = await fetch(`https://link-search.api.cj.com/v2/link-search?website-id=${LV_CJ.pid}&advertiser-ids=${ids}&records-per-page=100`, { headers: H, signal: AbortSignal.timeout(25000) }); const x = await r.text();
+    for (const m of x.matchAll(/<link>([\s\S]*?)<\/link>/g)) links.push({ adv: tag(m[1], "advertiser-id"), id: tag(m[1], "link-id"), type: tag(m[1], "link-type"), name: tag(m[1], "link-name").slice(0, 70), dest: tag(m[1], "destination").slice(0, 140), lang: tag(m[1], "language") });
+  }
+  const outj = { at: new Date().toISOString(), status: j1.status, err: j1.err, total: j1.total, joined, links: links.slice(0, 600) };
+  await env.DB.prepare("INSERT OR REPLACE INTO extras (k, created_at, json) VALUES ('cj:programs', ?, ?)").bind(outj.at, JSON.stringify(outj)).run();
+  return { ok: true, joined: joined.length, links: links.length };
+}
 // Siembra automática (cron cada hora): la ciudad SEO con menos datos recientes se carga de OSM (centro ±0,05°)
 async function lvAutoSeed(env, slug) {
   const list = slug ? SEO_CITIES.filter((c) => c[0] === slug) : SEO_CITIES;

@@ -44,6 +44,7 @@ export default {
     if (event.cron === "17 7 * * 1") ctx.waitUntil(lvWeekly(env));
     ctx.waitUntil(lvCjSync(env, 3).catch(() => {}));
     ctx.waitUntil(lvAutoSeed(env).catch(() => {}));
+    ctx.waitUntil(lvCjPrograms(env).catch(() => {}));
     const now = new Date();
     if (now.getUTCHours() === 7) { ctx.waitUntil(lvDaily(env).catch(() => {})); ctx.waitUntil(lvCleanup(env).catch(() => {})); }
     if (now.getUTCHours() === 10 || now.getUTCHours() === 17) ctx.waitUntil(lvCreatorMails(env).catch(() => {}));
