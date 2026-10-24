@@ -892,6 +892,7 @@ async function lvApi(req, env, url, ctx) {
     const key = `t/${v.hotel_id}/${v.id}.jpg`;
     await env.VIDEOS.put(key, req.body, { httpMetadata: { contentType: "image/jpeg", cacheControl: "public, max-age=31536000, immutable" } });
     await env.DB.prepare("UPDATE lv_videos SET thumb_key = ? WHERE id = ?").bind(key, v.id).run();
+    if (ctx) ctx.waitUntil(lvAutoTag(env, v.id, key).catch(() => {}));
     return out({ ok: true });
   }
 
@@ -1280,6 +1281,25 @@ async function lvCreatorMails(env) {
     if (sent >= 50) break;
   }
   return sent;
+}
+// Etiquetas automáticas con IA (v15.2): Claude mira la portada y añade zonas (piscina, vistas…) y servicios detectados a la ficha
+const AUTO_TAGS = ["room", "bath", "view", "pool", "lobby", "food", "terrace", "gym", "inside", "vibe", "menu", "entry"];
+async function lvAutoTag(env, vid, key) {
+  if (!env.PROXY_URL && !env.ANTHROPIC_API_KEY) return;
+  const obj = await env.VIDEOS.get(key); if (!obj) return;
+  const buf = new Uint8Array(await obj.arrayBuffer()); let bin = ""; for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode.apply(null, buf.subarray(i, i + 0x8000));
+  const SCH = { type: "object", additionalProperties: false, required: ["tags", "people", "ok"], properties: { tags: { type: "array", items: { type: "string", enum: AUTO_TAGS } }, people: { type: "boolean" }, ok: { type: "boolean" } } };
+  const payload = { model: "claude-haiku-5-5", max_tokens: 200, thinking: { type: "disabled" },
+    system: "You tag frames from travel videos of hotels, restaurants and attractions. Return only tags clearly visible. people = a recognizable human face is visible. ok = false if the frame is black, blurry beyond recognition, or clearly not a place (e.g. a screenshot or a document).",
+    messages: [{ role: "user", content: [{ type: "image", source: { type: "base64", media_type: "image/jpeg", data: btoa(bin) } }, { type: "text", text: "Tag this frame." }] }],
+    output_config: { format: { type: "json_schema", schema: SCH } } };
+  const j = await claudeJSON(env, payload); const o = JSON.parse((j.content || []).filter((c) => c.type === "text").map((c) => c.text).join(""));
+  const v = await env.DB.prepare("SELECT zones, hotel_id FROM lv_videos WHERE id = ?").bind(vid).first(); if (!v) return;
+  const z = [...new Set([...(v.zones || "").split(",").filter(Boolean), ...(o.tags || []).filter((x) => AUTO_TAGS.includes(x))])].slice(0, 8).join(",");
+  await env.DB.prepare("UPDATE lv_videos SET zones = ? WHERE id = ?").bind(z, vid).run();
+  await env.DB.prepare("INSERT OR REPLACE INTO extras (k, created_at, json) VALUES (?, ?, ?)").bind("ai:" + vid, new Date().toISOString(), JSON.stringify(o)).run();
+  if ((o.tags || []).includes("pool")) await env.DB.prepare("UPDATE lv_hotels SET ex = json_set(COALESCE(ex, '{}'), '$.sp', 1) WHERE id = ? AND cat = 'hotel'").bind(v.hotel_id).run();
+  if (o.ok === false) await env.DB.prepare("UPDATE lv_videos SET status = 'review' WHERE id = ? AND status = 'live'").bind(vid).run();
 }
 // "Has ganado X € con tu vídeo de Y" (v15.1): al apuntar una reserva (a mano o por CJ)
 async function lvEarnMail(env, vid, amount, cur) {

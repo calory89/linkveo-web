@@ -125,7 +125,7 @@ Ordenadas por bloque y, dentro de cada bloque, por impacto. Las marcadas con ✅
 81. ✅ Mapa pequeño con el pin y los sitios de alrededor. (mapa OSM en la ficha)
 82. ✅ "Cerca de aquí": 6 sitios similares.
 83. "También grabado por": otros creadores de la zona.
-84. Etiquetas automáticas de los vídeos (piscina, vistas, terraza).
+84. ✅ Etiquetas automáticas de los vídeos (piscina, vistas, terraza).
 85. Resumen con IA de lo que se ve en los vídeos.
 86. Preguntas y respuestas de la comunidad.
 87. ✅ Botón "¿Sigue abierto?" para corregir datos.
@@ -182,7 +182,7 @@ Ordenadas por bloque y, dentro de cada bloque, por impacto. Las marcadas con ✅
 136. Cola de subidas offline (grabar sin cobertura).
 137. ✅ Miniatura elegible entre 3 fotogramas.
 138. ✅ Título y nota del vídeo (opcional). (nota corta)
-139. Etiquetar lo que sale (zonas) con un toque.
+139. ✅ Etiquetar lo que sale (zonas) con un toque.
 140. ✅ Valoración rápida del sitio (1-5) al terminar.
 141. ✅ Precio pagado (opcional) para la comunidad.
 142. Misión doble: hotel + restaurante del hotel.
@@ -800,10 +800,10 @@ Mismo formato: ✅ = hecho.
 711. ✅ Informe diario de métricas al admin
 712. Informe semanal de ingresos
 713. Detección de vídeos duplicados por hash
-714. Detección de vídeos oscuros o cortos
+714. ✅ Detección de vídeos oscuros o cortos
 715. Miniatura automática si falta
 716. Moderación con IA de desnudos/violencia (C)
-717. Etiquetas automáticas de lo que sale en el vídeo (IA)
+717. ✅ Etiquetas automáticas de lo que sale en el vídeo (IA)
 718. Resumen de la ficha con IA a partir de vídeos
 719. Respuesta automática a negocios que escriben
 720. Seguimiento automático de leads a los 3 días
