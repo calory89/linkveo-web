@@ -181,7 +181,7 @@ function osmEx(t) {
   return Object.keys(e).length ? JSON.stringify(e) : null;
 }
 function insHotel(env, h, tile, now) {
-  return env.DB.prepare("INSERT INTO lv_hotels (id, name, lat, lng, kind, stars, city, country, web, tile, updated_at, src, cat, ex) VALUES (?,?,?,?,?,?,?,?,?,?,?,'s',?,?) ON CONFLICT(id) DO UPDATE SET src='s', cat=excluded.cat, name=excluded.name, lat=excluded.lat, lng=excluded.lng, kind=excluded.kind, stars=excluded.stars, city=CASE WHEN excluded.city != '' THEN excluded.city ELSE lv_hotels.city END, web=CASE WHEN excluded.web != '' THEN excluded.web ELSE lv_hotels.web END, ex=COALESCE(excluded.ex, lv_hotels.ex), tile=excluded.tile, updated_at=excluded.updated_at")
+  return env.DB.prepare("INSERT INTO lv_hotels (id, name, lat, lng, kind, stars, city, country, web, tile, updated_at, src, cat, ex) VALUES (?,?,?,?,?,?,?,?,?,?,?,'s',?,?) ON CONFLICT(id) DO UPDATE SET src='s', cat=CASE WHEN lv_hotels.cat = 'closed' THEN 'closed' ELSE excluded.cat END, name=excluded.name, lat=excluded.lat, lng=excluded.lng, kind=excluded.kind, stars=excluded.stars, city=CASE WHEN excluded.city != '' THEN excluded.city ELSE lv_hotels.city END, web=CASE WHEN excluded.web != '' THEN excluded.web ELSE lv_hotels.web END, ex=COALESCE(excluded.ex, lv_hotels.ex), tile=excluded.tile, updated_at=excluded.updated_at")
     .bind(h.id, h.name, h.lat, h.lng, h.kind, h.stars, h.city, h.country, h.web, tile, now, h.cat || "hotel", h.ex || null);
 }
 
@@ -731,6 +731,17 @@ async function lvApi(req, env, url, ctx) {
     const diag = [];
     try { const j = await overpass(`[out:json][timeout:20];node["tourism"="hotel"](36.715,-4.43,36.73,-4.41);out tags 5;`, diag); await new Promise((r) => setTimeout(r, 6000)); return out({ ok: true, n: (j.elements || []).length, ms: Date.now() - t0, diag }); }
     catch (e) { return out({ ok: false, err: String(e.message || e), ms: Date.now() - t0, diag }); }
+  }
+  if (p === "/api/lv/admin/place" && req.method === "POST") { // editar una ficha a mano
+    const b = await req.json().catch(() => ({}));
+    if (!/^[nwr]\d{1,14}$/.test(b.id || "")) return out({ error: "id" }, 400);
+    const cl = (x, n) => String(x == null ? "" : x).replace(/[<>]/g, "").trim().slice(0, n);
+    if (b.name) await env.DB.prepare("UPDATE lv_hotels SET name = ? WHERE id = ?").bind(cl(b.name, 120), b.id).run();
+    if (b.web != null) await env.DB.prepare("UPDATE lv_hotels SET web = ? WHERE id = ?").bind(/^https:\/\//.test(b.web) ? cl(b.web, 200) : "", b.id).run();
+    for (const [k, f] of [["h", "hours"], ["p", "phone"], ["a", "addr"]]) if (b[f] != null) await env.DB.prepare(`UPDATE lv_hotels SET ex = ${b[f] ? `json_set(COALESCE(ex, '{}'), '$.${k}', ?)` : `json_remove(COALESCE(ex, '{}'), '$.${k}')`} WHERE id = ?`).bind(...(b[f] ? [cl(b[f], 120), b.id] : [b.id])).run();
+    if (b.closed) await env.DB.prepare("UPDATE lv_hotels SET cat = 'closed' WHERE id = ?").bind(b.id).run();
+    await env.DB.prepare("DELETE FROM extras WHERE k LIKE ?").bind("fx:" + b.id + ":%").run();
+    return out({ ok: true });
   }
   if (p === "/api/lv/admin/revenue") { // ingresos de 30 días: por día, socio, ciudad y tipo de clic
     const since = new Date(Date.now() - 29 * 86400e3).toISOString().slice(0, 10);
