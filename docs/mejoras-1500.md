@@ -1213,7 +1213,7 @@ Mismo formato: ✅ = hecho.
 1100. Abrir reservas en la misma pestaña en apps instaladas
 
 ## 36. Crecimiento y SEO (fase 2)
-1101. Páginas por barrio en las 20 ciudades grandes
+1101. ✅ Páginas por barrio en las 20 ciudades grandes
 1102. Páginas "qué ver gratis en X"
 1103. Páginas "rooftops en X" cuando haya datos
 1104. Páginas de playas con hoteles cerca
