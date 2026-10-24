@@ -12,6 +12,9 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: d275d2609c10aa655477fd7a47e9b443
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -19,16 +22,16 @@ jobs:
       - name: Compilar
         run: node scripts/build.mjs && node --check dist/worker.js
       - name: Desplegar en Cloudflare
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: d275d2609c10aa655477fd7a47e9b443
-        run: |
-          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then echo "::warning::Falta el secreto CLOUDFLARE_API_TOKEN: no se despliega"; exit 0; fi
-          npx --yes wrangler@4 deploy
+        if: ${{ env.CLOUDFLARE_API_TOKEN != '' }}
+        run: npx --yes wrangler@4 deploy
+      - name: Sin token
+        if: ${{ env.CLOUDFLARE_API_TOKEN == '' }}
+        run: echo "::warning::Falta el secreto CLOUDFLARE_API_TOKEN en el repo; no se despliega."
       - name: Comprobar en vivo
-        if: ${{ env.CF != '' }}
-        env: { CF: "${{ secrets.CLOUDFLARE_API_TOKEN }}" }
+        if: ${{ env.CLOUDFLARE_API_TOKEN != '' }}
         run: |
-          sleep 15
-          for u in / /mapa /hotel/n1 /sitemap.xml; do echo "$u $(curl -s -o /dev/null -w '%{http_code}' https://linkveo.com$u)"; done
-          curl -sf https://linkveo.com/ | grep -q linkveo
+          sleep 20
+          fail=0
+          for u in / /mapa /sitios /sitios/malaga/hoteles /sitemap.xml /robots.txt; do c=$(curl -s -o /dev/null -w '%{http_code}' "https://linkveo.com$u?ci=$GITHUB_SHA"); echo "$u $c"; [ "$c" = "200" ] || fail=1; done
+          curl -sf https://linkveo.com/ | grep -q linkveo || fail=1
+          exit $fail
