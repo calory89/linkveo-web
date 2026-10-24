@@ -619,6 +619,11 @@ async function lvApi(req, env, url, ctx) {
     try { const j = await overpass(`[out:json][timeout:20];node["tourism"="hotel"](36.715,-4.43,36.73,-4.41);out tags 5;`, diag); await new Promise((r) => setTimeout(r, 6000)); return out({ ok: true, n: (j.elements || []).length, ms: Date.now() - t0, diag }); }
     catch (e) { return out({ ok: false, err: String(e.message || e), ms: Date.now() - t0, diag }); }
   }
+  if (p === "/api/lv/admin/run") { // lanzar una tarea de la máquina a mano: ?task=daily|mails|backup|cleanup|seed
+    const tk = url.searchParams.get("task");
+    const r = tk === "daily" ? await lvDaily(env) : tk === "mails" ? await lvCreatorMails(env) : tk === "backup" ? await lvBackup(env) : tk === "cleanup" ? await lvCleanup(env) : tk === "seed" ? await lvAutoSeed(env, url.searchParams.get("city") || undefined) : "unknown";
+    return out({ ok: true, task: tk, r: r ?? null });
+  }
   if (p === "/api/lv/admin/lead" && req.method === "POST") { // estado del lead y verificar la ficha
     const b = await req.json().catch(() => ({}));
     const st = ["new", "contacted", "verified", "lost"].includes(b.status) ? b.status : "new";
@@ -972,6 +977,62 @@ async function lvPoster(env, hid, url) {
 <p>${en ? "Scan, film this place with your phone (up to 60 s) and get paid when someone books thanks to your video." : "Escanea, graba este sitio con tu móvil (hasta 60 s) y cobra cuando alguien reserve gracias a tu vídeo."}</p><img src="${qr}" alt="QR"><div class="n">${e(h.name)}${h.city ? " · " + e(h.city) : ""}</div>
 <div class="s"><div><b>1</b>${en ? "Scan" : "Escanea"}</div><div><b>2</b>${en ? "Film" : "Graba"}</div><div><b>3</b>${en ? "Earn" : "Gana"}</div></div><div class="f">linkveo.com · ${en ? "Free, no followers needed. 18+." : "Gratis, sin seguidores. Mayores de 18."}</div></div></body></html>`,
     { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=3600" } });
+}
+
+// ---------- la máquina (v12.3): tareas automáticas del cron ----------
+const lvMail = (env, to, subject, html) => env.PROXY_SECRET ? fetch(EMAIL_URL, { method: "POST", headers: { "content-type": "application/json", "x-lv-secret": env.PROXY_SECRET }, body: JSON.stringify({ to, subject, html }) }).then((r) => r.ok).catch(() => false) : Promise.resolve(false);
+const ADMIN_MAIL = "carlos@equinoxinvestmentgroup.com";
+// Informe diario al admin (7:07 UTC): lo de ayer + posibles fraudes
+async function lvDaily(env) {
+  const y = new Date(Date.now() - 86400e3).toISOString().slice(0, 10);
+  const one = async (q, ...a) => { try { return (await env.DB.prepare(q).bind(...a).first()) || {}; } catch { return {}; } };
+  const vids = await one("SELECT COUNT(*) n, SUM(verified = 0) nv FROM lv_videos WHERE substr(created_at, 1, 10) = ?", y);
+  const leads = await one("SELECT COUNT(*) n FROM lv_leads WHERE substr(created_at, 1, 10) = ?", y);
+  const users = await one("SELECT COUNT(*) n FROM users WHERE substr(created_at, 1, 10) = ?", y);
+  const cj = await one("SELECT COUNT(*) n, ROUND(SUM(comm_usd), 2) c FROM lv_cj WHERE substr(posted_at, 1, 10) = ?", y);
+  const evs = (await env.DB.prepare("SELECT ev, COUNT(*) n FROM events WHERE day = ? AND ev LIKE 'lv_%' GROUP BY ev ORDER BY n DESC LIMIT 15").bind(y).all().catch(() => ({ results: [] }))).results || [];
+  const reps = await one("SELECT COUNT(*) n FROM extras WHERE k LIKE 'rp:%' AND substr(created_at, 1, 10) = ?", y);
+  const review = await one("SELECT COUNT(*) n FROM lv_videos WHERE status = 'review'");
+  // fraude: IPs con clics a reservar en muchos vídeos el mismo día
+  const clicks = (await env.DB.prepare("SELECT k FROM usage WHERE day = ? AND k LIKE 'lvc:%'").bind(y).all().catch(() => ({ results: [] }))).results || [];
+  const byIp = {}; clicks.forEach((r) => { const ip = r.k.split(":").slice(2).join(":"); byIp[ip] = (byIp[ip] || 0) + 1; });
+  const sus = Object.entries(byIp).filter(([, n]) => n >= 15).sort((a, b) => b[1] - a[1]).slice(0, 10);
+  const row = (k, v) => `<tr><td style="padding:4px 12px 4px 0;color:#666">${k}</td><td style="padding:4px 0"><b>${v}</b></td></tr>`;
+  const html = `<div style="font-family:Arial,sans-serif;font-size:14px;color:#222"><h2 style="margin:0 0 10px">Linkveo · ${y}</h2><table>${row("Vídeos nuevos", (vids.n || 0) + (vids.nv ? ` (${vids.nv} sin verificar)` : ""))}${row("Usuarios nuevos", users.n || 0)}${row("Negocios que escriben", leads.n || 0)}${row("Comisiones CJ", `${cj.n || 0} · $${cj.c || 0}`)}${row("Reportes", reps.n || 0)}${row("En revisión", review.n || 0)}</table>
+    <h3>Embudo</h3><p>${evs.map((e) => `${e.ev.replace("lv_", "")}: <b>${e.n}</b>`).join(" · ") || "—"}</p>${sus.length ? `<h3 style="color:#c13515">⚠ Posible fraude de clics</h3><p>${sus.map(([ip, n]) => `${ip.slice(0, 10)}…: ${n} vídeos`).join("<br>")}</p>` : ""}<p><a href="https://linkveo.com/moderar">Abrir moderación</a></p></div>`;
+  await lvMail(env, ADMIN_MAIL, `Linkveo · informe ${y}: ${vids.n || 0} vídeos, ${leads.n || 0} negocios`, html);
+}
+// Emails a creadores: bienvenida con la primera misión y recordatorio a los 3 días sin grabar (una vez cada uno)
+async function lvCreatorMails(env) {
+  const rows = (await env.DB.prepare(`SELECT u.id, u.email, u.name, u.lang, c.agreed_at, (SELECT COUNT(*) FROM lv_videos v WHERE v.user_id = u.id) nv,
+    (SELECT 1 FROM extras x WHERE x.k = 'cm1:' || u.id) w1, (SELECT 1 FROM extras x WHERE x.k = 'cm3:' || u.id) w3
+    FROM lv_creators c JOIN users u ON u.id = c.user_id WHERE c.agreed_at IS NOT NULL AND u.email IS NOT NULL AND u.email_verified = 1 AND c.agreed_at > ? LIMIT 300`).bind(new Date(Date.now() - 20 * 86400e3).toISOString()).all().catch(() => ({ results: [] }))).results || [];
+  let sent = 0;
+  for (const r of rows) {
+    const en = r.lang === "en", age = Date.now() - new Date(r.agreed_at).getTime(), hi = (en ? "Hi" : "Hola") + (r.name ? " " + String(r.name).replace(/[<>&]/g, "") : "");
+    const wrap = (b) => `<div style="font-family:Arial,sans-serif;font-size:15px;color:#222;max-width:520px"><p>${hi},</p>${b}<p><a href="https://linkveo.com/mapa?near=1" style="display:inline-block;background:#ff385c;color:#fff;padding:12px 18px;border-radius:12px;text-decoration:none;font-weight:bold">${en ? "See missions near me" : "Ver misiones cerca"}</a></p><p style="color:#888;font-size:12px">Linkveo · hola@linkveo.com</p></div>`;
+    let k = null, subj = "", body = "";
+    if (!r.w1) { k = "cm1:"; subj = en ? "Your first Linkveo mission" : "Tu primera misión en Linkveo"; body = en ? "<p>Welcome! Pink pins on the map have no video yet: go to one, film it vertically for 30-60 s (entrance, room, bathroom, view) and earn 2% of every booking from your video.</p>" : "<p>¡Bienvenido! Los pines rosas del mapa aún no tienen vídeo: ve a uno, grábalo en vertical 30-60 s (entrada, habitación, baño, vistas) y gana el 2 % de cada reserva hecha desde tu vídeo.</p>"; }
+    else if (!r.w3 && !r.nv && age > 3 * 86400e3) { k = "cm3:"; subj = en ? "There's a mission 3 minutes from you" : "Tienes una misión a 3 minutos"; body = en ? "<p>You haven't filmed yet. Tip: hotels near you that are marked 🔥 earn triple points. One video is enough to start appearing in the ranking.</p>" : "<p>Aún no has grabado. Truco: los hoteles cerca de ti marcados con 🔥 dan triple de puntos. Con un vídeo ya sales en el ranking.</p>"; }
+    if (!k) continue;
+    if (await lvMail(env, r.email, subj, wrap(body))) { await env.DB.prepare("INSERT OR IGNORE INTO extras (k, created_at, json) VALUES (?, ?, '{}')").bind(k + r.id, new Date().toISOString()).run(); sent++; }
+    if (sent >= 50) break;
+  }
+  return sent;
+}
+// Copia de seguridad semanal de las tablas de negocio a R2 (backup/AAAA-MM-DD/<tabla>.json); no es público (/media solo sirve v/ y t/)
+async function lvBackup(env) {
+  if (!env.VIDEOS) return;
+  const d = new Date().toISOString().slice(0, 10);
+  for (const t of ["users", "lv_videos", "lv_creators", "lv_bookings", "lv_leads", "lv_cj", "lv_likes", "extras", "follows"]) {
+    try { const rows = (await env.DB.prepare(`SELECT * FROM ${t} LIMIT 200000`).all()).results || []; await env.VIDEOS.put(`backup/${d}/${t}.json`, JSON.stringify(rows), { httpMetadata: { contentType: "application/json" } }); } catch {}
+  }
+}
+// Limpieza: contadores diarios de más de 60 días (los del panel de creadores, 400 días)
+async function lvCleanup(env) {
+  const d60 = new Date(Date.now() - 60 * 86400e3).toISOString().slice(0, 10), d400 = new Date(Date.now() - 400 * 86400e3).toISOString().slice(0, 10);
+  await env.DB.prepare("DELETE FROM usage WHERE day < ? AND k NOT LIKE 'cv:%' AND k NOT LIKE 'cc:%'").bind(d60).run().catch(() => {});
+  await env.DB.prepare("DELETE FROM usage WHERE day < ?").bind(d400).run().catch(() => {});
 }
 
 // Email semanal a los creadores (lunes por la mañana, cron del Worker)
