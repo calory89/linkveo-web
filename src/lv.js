@@ -1251,7 +1251,7 @@ async function lvPoster(env, hid, url) {
   const h = await env.DB.prepare("SELECT id, name, city FROM lv_hotels WHERE id = ?").bind(hid).first();
   if (!h) return new Response("Not found", { status: 404 });
   const e = escAttr, en = url.searchParams.get("lang") === "en";
-  const u = `https://linkveo.com/hotel/${h.id}?utm_source=cartel`, qr = "https://api.qrserver.com/v1/create-qr-code/?size=700x700&margin=10&data=" + encodeURIComponent(u);
+  const u = `https://linkveo.com/hotel/${h.id}?utm_source=cartel`, qr = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(qrSvg(u, { margin: 2 }));
   return new Response(`<!doctype html><html lang="${en ? "en" : "es"}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${en ? "Poster" : "Cartel"} · ${e(h.name)}</title>
 <style>@page{size:A4;margin:0}*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;color:#222;background:#eee}.a4{width:210mm;min-height:297mm;margin:0 auto;background:#fff;padding:22mm 18mm;display:flex;flex-direction:column;align-items:center;text-align:center}.lg{font-weight:800;font-size:30px;color:#ff385c;letter-spacing:-.02em}h1{font-size:46px;line-height:1.05;margin:16mm 0 6mm;letter-spacing:-.03em}h1 em{font-style:normal;color:#ff385c}p{font-size:20px;color:#555;margin:0 0 10mm;max-width:150mm}img{width:95mm;height:95mm}.n{font-size:24px;font-weight:800;margin-top:8mm}.s{display:flex;gap:8mm;margin-top:12mm;font-size:16px;font-weight:600}.s div{flex:1}.s b{display:block;font-size:30px;color:#ff385c}.f{margin-top:auto;font-size:13px;color:#888}.pr{position:fixed;top:12px;right:12px;padding:10px 16px;border:0;border-radius:10px;background:#222;color:#fff;font:700 14px Inter,sans-serif;cursor:pointer}@media print{.pr{display:none}body{background:#fff}}</style></head>
 <body><button class="pr" onclick="print()">${en ? "Print" : "Imprimir"}</button><div class="a4"><div class="lg">● linkveo</div><h1>${en ? "Film us.<br><em>Earn on every booking.</em>" : "Grábanos.<br><em>Gana con cada reserva.</em>"}</h1>
@@ -1481,4 +1481,87 @@ async function lvCjSync(env, days = 3) {
     }
   }
   return { ok: true, total: j.data.publisherCommissions.count, linkveo: recs.length, added, bookings };
+}
+// Códigos QR propios (v16.5): modo byte, corrección M, versiones 1 a 10, máscara con menor penalización. Devuelve SVG.
+const QR_M = [null, [10, 1, 16, 0, 0], [16, 1, 28, 0, 0], [26, 1, 44, 0, 0], [18, 2, 32, 0, 0], [24, 2, 43, 0, 0], [16, 4, 27, 0, 0], [18, 4, 31, 0, 0], [22, 2, 38, 2, 39], [22, 3, 36, 2, 37], [26, 4, 43, 1, 44]];
+const QR_AL = [null, [], [6, 18], [6, 22], [6, 26], [6, 30], [6, 34], [6, 22, 38], [6, 24, 42], [6, 26, 46], [6, 28, 50]];
+function qrRs(data, n) {
+  // Reed-Solomon sobre GF(256) con polinomio 0x11D
+  const mul = (x, y) => { let z = 0; for (let i = 7; i >= 0; i--) { z = (z << 1) ^ ((z >>> 7) * 0x11d); z ^= ((y >>> i) & 1) * x; } return z & 0xff; };
+  const gen = new Array(n).fill(0); gen[n - 1] = 1; let root = 1;
+  for (let i = 0; i < n; i++) { for (let j = 0; j < n; j++) { gen[j] = mul(gen[j], root); if (j + 1 < n) gen[j] ^= gen[j + 1]; } root = mul(root, 2); }
+  const res = new Array(n).fill(0);
+  for (const b of data) { const f = b ^ res.shift(); res.push(0); for (let i = 0; i < n; i++) res[i] ^= mul(gen[i], f); }
+  return res;
+}
+function qrMatrix(text) {
+  const bytes = [...new TextEncoder().encode(String(text))];
+  let ver = 0;
+  for (let v = 1; v <= 10; v++) { const t = QR_M[v], cap = t[1] * t[2] + t[3] * t[4]; if (4 + (v < 10 ? 8 : 16) + bytes.length * 8 <= cap * 8) { ver = v; break; } }
+  if (!ver) throw new Error("qr: texto demasiado largo");
+  const [ecn, b1, d1, b2, d2] = QR_M[ver], cap = b1 * d1 + b2 * d2;
+  const bits = []; const put = (v, n) => { for (let i = n - 1; i >= 0; i--) bits.push((v >>> i) & 1); };
+  put(4, 4); put(bytes.length, ver < 10 ? 8 : 16); for (const b of bytes) put(b, 8);
+  put(0, Math.min(4, cap * 8 - bits.length)); while (bits.length % 8) bits.push(0);
+  const cw = []; for (let i = 0; i < bits.length; i += 8) cw.push(bits.slice(i, i + 8).reduce((a, b) => (a << 1) | b, 0));
+  for (let p = 0xec; cw.length < cap; p ^= 0xec ^ 0x11) cw.push(p);
+  // bloques, corrección y entrelazado
+  const blocks = []; let k = 0;
+  for (let i = 0; i < b1 + b2; i++) { const len = i < b1 ? d1 : d2; const d = cw.slice(k, k + len); k += len; blocks.push({ d, e: qrRs(d, ecn) }); }
+  const out = [];
+  for (let i = 0; i < Math.max(d1, d2); i++) for (const b of blocks) if (i < b.d.length) out.push(b.d[i]);
+  for (let i = 0; i < ecn; i++) for (const b of blocks) out.push(b.e[i]);
+  const size = ver * 4 + 17;
+  const M = Array.from({ length: size }, () => new Array(size).fill(false)), F = Array.from({ length: size }, () => new Array(size).fill(false));
+  const set = (x, y, v) => { M[y][x] = !!v; F[y][x] = true; };
+  // patrones de búsqueda, separadores, sincronización, alineación
+  for (const [cx, cy] of [[3, 3], [size - 4, 3], [3, size - 4]]) for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) { const x = cx + dx, y = cy + dy; if (x < 0 || y < 0 || x >= size || y >= size) continue; const d = Math.max(Math.abs(dx), Math.abs(dy)); set(x, y, d !== 2 && d !== 4); }
+  for (let i = 0; i < size; i++) { if (!F[6][i]) set(i, 6, i % 2 === 0); if (!F[i][6]) set(6, i, i % 2 === 0); }
+  const al = QR_AL[ver];
+  for (const ay of al) for (const ax of al) { if ((ax === 6 && ay === 6) || (ax === 6 && ay === al[al.length - 1]) || (ay === 6 && ax === al[al.length - 1])) continue; for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) set(ax + dx, ay + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1); }
+  // reservar zonas de formato y versión
+  const fmt = (mask) => {
+    const d = (0 << 3) | mask; let r = d; for (let i = 0; i < 10; i++) r = (r << 1) ^ ((r >>> 9) * 0x537);
+    const b = ((d << 10) | r) ^ 0x5412;
+    for (let i = 0; i <= 5; i++) set(8, i, (b >>> i) & 1);
+    set(8, 7, (b >>> 6) & 1); set(8, 8, (b >>> 7) & 1); set(7, 8, (b >>> 8) & 1);
+    for (let i = 9; i < 15; i++) set(14 - i, 8, (b >>> i) & 1);
+    for (let i = 0; i < 8; i++) set(size - 1 - i, 8, (b >>> i) & 1);
+    for (let i = 8; i < 15; i++) set(8, size - 15 + i, (b >>> i) & 1);
+    set(8, size - 8, 1);
+  };
+  fmt(0);
+  if (ver >= 7) { let r = ver; for (let i = 0; i < 12; i++) r = (r << 1) ^ ((r >>> 11) * 0x1f25); const b = (ver << 12) | r; for (let i = 0; i < 18; i++) { const v = (b >>> i) & 1, a = size - 11 + (i % 3), c = Math.floor(i / 3); set(a, c, v); set(c, a, v); } }
+  // datos en zigzag
+  const allBits = []; for (const b of out) for (let i = 7; i >= 0; i--) allBits.push((b >>> i) & 1);
+  let bi = 0;
+  for (let right = size - 1; right >= 1; right -= 2) {
+    if (right === 6) right = 5;
+    for (let vert = 0; vert < size; vert++) for (let j = 0; j < 2; j++) {
+      const x = right - j, up = ((right + 1) & 2) === 0, y = up ? size - 1 - vert : vert;
+      if (!F[y][x] && bi < allBits.length) { M[y][x] = allBits[bi] === 1; bi++; } else if (!F[y][x]) { M[y][x] = false; }
+    }
+  }
+  const MASKS = [(x, y) => (x + y) % 2 === 0, (x, y) => y % 2 === 0, (x) => x % 3 === 0, (x, y) => (x + y) % 3 === 0, (x, y) => (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0, (x, y) => x * y % 2 + x * y % 3 === 0, (x, y) => (x * y % 2 + x * y % 3) % 2 === 0, (x, y) => ((x + y) % 2 + x * y % 3) % 2 === 0];
+  const apply = (m) => { for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) if (!F[y][x] && MASKS[m](x, y)) M[y][x] = !M[y][x]; };
+  const penalty = () => {
+    let p = 0;
+    for (let pass = 0; pass < 2; pass++) for (let a = 0; a < size; a++) { let run = 1; for (let b = 1; b < size; b++) { const c = pass ? M[b][a] : M[a][b], pr = pass ? M[b - 1][a] : M[a][b - 1]; if (c === pr) { run++; if (run === 5) p += 3; else if (run > 5) p++; } else run = 1; } }
+    for (let y = 0; y < size - 1; y++) for (let x = 0; x < size - 1; x++) { const c = M[y][x]; if (c === M[y][x + 1] && c === M[y + 1][x] && c === M[y + 1][x + 1]) p += 3; }
+    const pat = [1, 0, 1, 1, 1, 0, 1, 0, 0, 0, 0], pat2 = [0, 0, 0, 0, 1, 0, 1, 1, 1, 0, 1];
+    for (let a = 0; a < size; a++) for (let b = 0; b <= size - 11; b++) for (const pt of [pat, pat2]) { let h = true, v = true; for (let i = 0; i < 11; i++) { if (M[a][b + i] !== !!pt[i]) h = false; if (M[b + i][a] !== !!pt[i]) v = false; } if (h) p += 40; if (v) p += 40; }
+    let dark = 0; for (const row of M) for (const c of row) if (c) dark++;
+    p += Math.floor(Math.abs(dark * 20 - size * size * 10) / (size * size)) * 10;
+    return p;
+  };
+  let best = 0, bestP = Infinity;
+  for (let m = 0; m < 8; m++) { apply(m); fmt(m); const p = penalty(); if (p < bestP) { bestP = p; best = m; } apply(m); }
+  apply(best); fmt(best);
+  return M;
+}
+function qrSvg(text, opt = {}) {
+  const M = qrMatrix(text), n = M.length, q = opt.margin == null ? 4 : opt.margin, s = n + q * 2;
+  let d = "";
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (M[y][x]) d += `M${x + q} ${y + q}h1v1h-1z`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${s} ${s}" shape-rendering="crispEdges"${opt.size ? ` width="${opt.size}" height="${opt.size}"` : ""}><rect width="${s}" height="${s}" fill="${opt.bg || "#fff"}"/><path d="${d}" fill="${opt.fg || "#000"}"/></svg>`;
 }

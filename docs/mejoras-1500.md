@@ -1105,15 +1105,15 @@ Mismo formato: ✅ = hecho.
 # Mejoras 1001–1500 (24 oct 2026, tras auditoría en vivo)
 
 ## 32. Rendimiento real (auditoría 24-oct)
-1001. Sacar el JS de la app del HTML a /app.js con versión y caché de 1 año (HTML pasa de 338 KB a ~40 KB)
+1001. ✅ Sacar el JS de la app del HTML a /app.js con versión y caché de 1 año (HTML pasa de 338 KB a ~40 KB)
 1002. Sacar el CSS a /app.css con caché larga
-1003. Preconnect a tiles.openfreemap.org y unpkg.com
-1004. Cargar MapLibre desde el propio dominio (sin unpkg)
+1003. ✅ Preconnect a tiles.openfreemap.org y unpkg.com
+1004. ✅ Cargar MapLibre desde el propio dominio (sin unpkg)
 1005. Fuente Inter autoalojada en WOFF2 con subset latino
 1006. Imágenes de Wikipedia con srcset y ancho 640
 1007. Miniaturas de vídeo en WebP generadas al subir
 1008. Lazy hydration de secciones de la home fuera de pantalla
-1009. Prefetch de /mapa al pasar por "Ver misiones"
+1009. ✅ Prefetch de /mapa al pasar por "Ver misiones"
 1010. Prefetch de fichas al pasar el ratón por tarjetas
 1011. Reducir el tamaño de /api/lv/hotels (nombres de campo cortos)
 1012. Respuesta de /api/lv/hotels con ETag y 304
@@ -1134,7 +1134,7 @@ Mismo formato: ✅ = hecho.
 1025. Estado vacío ilustrado en Guardados
 1026. Estado vacío ilustrado en Siguiendo
 1027. Estado vacío ilustrado en el panel sin vídeos
-1028. Tarjetas de sitio con foto de Wikipedia cuando no hay vídeo
+1028. ✅ Tarjetas de sitio con foto de Wikipedia cuando no hay vídeo
 1029. Hero de ficha con degradado más suave y legible
 1030. Botón de reservar con precio "desde" cuando exista
 1031. Animación de entrada de las tarjetas (respeta reducir movimiento)
@@ -1150,7 +1150,7 @@ Mismo formato: ✅ = hecho.
 1041. Imagen OG por ciudad con su nombre (pre-generadas)
 1042. Imagen OG por cadena hotelera
 1043. Plantilla de story para compartir una ficha
-1044. Página 404 con ilustración y búsqueda
+1044. ✅ Página 404 con ilustración y búsqueda
 1045. Logo animado sutil en la carga
 1046. Guía de estilo en /estilo para el equipo
 1047. Cabecera que se oculta al bajar en móvil
@@ -1162,37 +1162,37 @@ Mismo formato: ✅ = hecho.
 1051. 404 de /hotel/:id inexistente muestra la app sin mensaje claro hasta cargar
 1052. Fichas creadas al vuelo desde el mapa no tienen URL indexable hasta guardarse
 1053. El mapa abre en la IP del servidor (EE. UU.) en bots y previsualizaciones
-1054. "0 % grabado" desanima: ocultar con menos de 5 vídeos en la zona
+1054. ✅ "0 % grabado" desanima: ocultar con menos de 5 vídeos en la zona
 1055. Contador de sitios en la home cuenta 1 ciudad como "1 ciudades" (revisar todos los plurales)
 1056. Los textos de IA de ciudad pueden salir en inglés en /en/ antes de generarse
 1057. La caché de borde comparte HTML entre builds del mismo minuto
 1058. Fechas en el panel en formato del sistema en vez del idioma elegido
-1059. El buscador global puede devolver sitios cerrados (cat closed)
+1059. ✅ El buscador global puede devolver sitios cerrados (cat closed)
 1060. El widget /w/ no tiene tema oscuro automático
-1061. El cartel A4 depende de un servicio externo de QR (generarlo propio)
+1061. ✅ El cartel A4 depende de un servicio externo de QR (generarlo propio)
 1062. El email diario no se envía si PROXY_SECRET falta (avisar en /estado)
-1063. Los emails no tienen enlace de baja (añadir)
+1063. ✅ Los emails no tienen enlace de baja (añadir)
 1064. Al cambiar de idioma no se traduce la ficha abierta hasta recargar
-1065. El scroll se queda bloqueado si se cierra la hoja con el botón atrás
-1066. El botón atrás del móvil no cierra las hojas modales
-1067. Doble envío posible del formulario de negocios con red lenta
+1065. ✅ El scroll se queda bloqueado si se cierra la hoja con el botón atrás
+1066. ✅ El botón atrás del móvil no cierra las hojas modales
+1067. ✅ Doble envío posible del formulario de negocios con red lenta
 1068. Subida de vídeo sin reintento si se corta la conexión
 1069. El reproductor no libera memoria al pasar muchos vídeos
 1070. El SW guarda páginas con sesión iniciada (limpiar al salir)
-1071. Los enlaces de Booking no llevan idioma (lang=es/en)
-1072. GetYourGuide siempre en locale es-es aunque la web esté en inglés
-1073. Taxi y vuelos de Booking sin idioma ni moneda
+1071. ✅ Los enlaces de Booking no llevan idioma (lang=es/en)
+1072. ✅ GetYourGuide siempre en locale es-es aunque la web esté en inglés
+1073. ✅ Taxi y vuelos de Booking sin idioma ni moneda
 1074. El filtro de estrellas se mantiene oculto al cambiar de categoría
-1075. La lista de cercanos incluye sitios marcados como no grabables
+1075. ✅ La lista de cercanos incluye sitios marcados como no grabables
 1076. El texto alternativo de miniaturas sin nombre del sitio en el feed
-1077. El título de /v/ no cambia al pasar de vídeo en el reproductor
-1078. El canonical de /v/ al pasar de vídeo no se actualiza
+1077. ✅ El título de /v/ no cambia al pasar de vídeo en el reproductor
+1078. ✅ El canonical de /v/ al pasar de vídeo no se actualiza
 1079. Los errores de la API se muestran como "Algo ha fallado" sin reintento
-1080. La hoja de ubicación no explica cómo activarla en Firefox
+1080. ✅ La hoja de ubicación no explica cómo activarla en Firefox
 
 ## 35. Conversión y reservas
-1081. Idioma y moneda del usuario en todos los enlaces de Booking
-1082. Locale de GetYourGuide según idioma
+1081. ✅ Idioma y moneda del usuario en todos los enlaces de Booking
+1082. ✅ Locale de GetYourGuide según idioma
 1083. Botón de reservar en cada tarjeta de vídeo del feed
 1084. Fechas recordadas en la tarjeta del mapa
 1085. "Precio para tus fechas" en la tarjeta (abre Booking con fechas)
@@ -1200,8 +1200,8 @@ Mismo formato: ✅ = hecho.
 1087. Comparar con un toque desde la tarjeta del mapa
 1088. Lista de "Hoteles con vídeo" primero en cada ciudad
 1089. Sello "Visto por dentro" en hoteles con 3+ vídeos
-1090. Banner de traslado al aeropuerto en fichas de hotel
-1091. Banner de tours en fichas de hotel
+1090. ✅ Banner de traslado al aeropuerto en fichas de hotel
+1091. ✅ Banner de tours en fichas de hotel
 1092. Coche de alquiler en fichas de aeropuerto
 1093. eSIM en páginas de aeropuerto (cuando haya socio)
 1094. Seguro de viaje en páginas de ciudad (cuando haya socio)
@@ -1228,16 +1228,16 @@ Mismo formato: ✅ = hecho.
 1113. Imágenes en el sitemap
 1114. Ping a IndexNow al crear páginas de ciudad
 1115. Enlazado interno desde artículos del resumidor a ciudades
-1116. Bloque "Ciudades cercanas" en cada ciudad
+1116. ✅ Bloque "Ciudades cercanas" en cada ciudad
 1117. Bloque "Cadenas en esta ciudad"
 1118. FAQ por cadena hotelera
 1119. FAQ por aeropuerto
 1120. Breadcrumbs JSON-LD en cadenas y aeropuertos
 1121. Texto IA también para cadenas y aeropuertos
 1122. Títulos con número real de sitios
-1123. Meta robots max-image-preview:large
+1123. ✅ Meta robots max-image-preview:large
 1124. Paginación de listas largas con rel next
-1125. Hreflang x-default en todas
+1125. ✅ Hreflang x-default en todas
 1126. Páginas en portugués (/pt/) para las ciudades
 1127. Páginas en francés (/fr/)
 1128. Páginas en alemán (/de/)
@@ -1247,7 +1247,7 @@ Mismo formato: ✅ = hecho.
 1132. Comparativas "hotel A vs hotel B" indexables para pares populares
 1133. Ranking "los 10 hoteles más vistos por dentro del mes"
 1134. Página "nuevos vídeos de hoy" (contenido fresco)
-1135. Feed RSS de vídeos nuevos
+1135. ✅ Feed RSS de vídeos nuevos
 1136. Cuenta de Pinterest automática con portadas (C)
 1137. YouTube Shorts automáticos con marca de agua (C)
 1138. Newsletter semanal pública con lo nuevo
@@ -1274,7 +1274,7 @@ Mismo formato: ✅ = hecho.
 1157. Retos temáticos mensuales
 1158. Insignia de verificador por correcciones aprobadas
 1159. Perfil con fondo de su mejor vídeo
-1160. Código QR de mi perfil
+1160. ✅ Código QR de mi perfil
 
 ## 38. Negocios (fase 2)
 1161. Panel de negocio en /negocio/:id con estadísticas
@@ -1289,7 +1289,7 @@ Mismo formato: ✅ = hecho.
 1170. Página de casos de éxito (con datos reales)
 
 ## 39. Automatización (fase 2)
-1171. Siembra de 2 ciudades por hora hasta completar las 126
+1171. ✅ Siembra de 2 ciudades por hora hasta completar las 126
 1172. Regenerar textos de ciudad cada 6 meses
 1173. Detectar fichas sin ciudad y rellenarla con Nominatim por lotes
 1174. Detectar enlaces web rotos de fichas y quitarlos
@@ -1555,9 +1555,9 @@ Mismo formato: ✅ = hecho.
 1406. Tests automáticos de la API con D1 local en CI
 1407. Tests de interfaz con Playwright en CI antes de desplegar
 1408. Lint de JS en CI
-1409. Comprobación de textos ES/EN sin claves duplicadas en CI
-1410. Comprobación de rayas largas en textos en CI
-1411. Tamaño máximo del bundle en CI
+1409. ✅ Comprobación de textos ES/EN sin claves duplicadas en CI
+1410. ✅ Comprobación de rayas largas en textos en CI
+1411. ✅ Tamaño máximo del bundle en CI
 1412. Separar lv.js en módulos por área
 1413. Separar videos.html en vistas
 1414. Tipos con JSDoc en funciones de la API
@@ -1631,7 +1631,7 @@ Mismo formato: ✅ = hecho.
 
 ## 57. Remate de conversión y soporte
 1476. Botón de reservar en la tarjeta del mapa con fechas guardadas
-1477. Tarjeta del mapa con foto de Wikipedia
+1477. ✅ Tarjeta del mapa con foto de Wikipedia
 1478. Hoteles con vídeo primero en la lista del mapa
 1479. Orden por "visto por dentro" en ciudades
 1480. Comparar desde la lista del mapa

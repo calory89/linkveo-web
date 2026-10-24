@@ -75,6 +75,11 @@ export default {
       if (url.pathname === "/" + INDEXNOW_KEY + ".txt") return new Response(INDEXNOW_KEY, { headers: { "content-type": "text/plain" } });
       if (url.pathname === "/sitemap.xml") return sitemap(env);
       if (url.pathname === "/sitemap-videos.xml") return lvVideoSitemap(env);
+      if (url.pathname === "/qr.svg") { // QR propio (sin servicios externos), solo para enlaces de linkveo.com
+        const d = url.searchParams.get("d") || "";
+        if (!/^https:\/\/linkveo\.com\//.test(d) || d.length > 200) return new Response("bad", { status: 400 });
+        return new Response(qrSvg(d, { margin: 3 }), { headers: { "content-type": "image/svg+xml", "cache-control": "public, max-age=31536000, immutable", "x-content-type-options": "nosniff" } });
+      }
       if (url.pathname === "/feed.xml" || url.pathname === "/en/feed.xml") return lvFeed(env, url.pathname.startsWith("/en/"));
       const ev = url.pathname.match(/^\/e\/([A-Za-z0-9]{8,14})$/);
       if (ev) return lvEmbed(env, ev[1]);
