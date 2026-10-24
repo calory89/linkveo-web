@@ -1274,6 +1274,11 @@ async function lvPhotoSeed(env) {
 }
 // Vigilante (v16.7): cada hora mira que CJ responde, que las fotos avanzan y que no falta ningún secreto; avisa por email como mucho una vez al día por problema
 async function lvWatchdog(env) {
+  // aviso único a IndexNow de las páginas nuevas (v16.22): se guarda una marca por lote para no repetir
+  for (const [k, urls] of [["idx:gana", ["https://linkveo.com/gana", ...SEO_CITIES.flatMap((c) => ["https://linkveo.com/gana/" + c[0], "https://linkveo.com/en/gana/" + c[0]])]]]) {
+    const done = await env.DB.prepare("SELECT 1 FROM extras WHERE k = ?").bind(k).first().catch(() => null);
+    if (!done) { await indexNow(urls); await env.DB.prepare("INSERT OR REPLACE INTO extras (k, created_at, json) VALUES (?, ?, ?)").bind(k, new Date().toISOString(), JSON.stringify({ n: urls.length })).run().catch(() => {}); }
+  }
   const issues = [];
   const cj = await env.DB.prepare("SELECT created_at, json_extract(json, '$.status') st FROM extras WHERE k = 'cj:programs'").first().catch(() => null);
   if (!env.CJ_TOKEN) issues.push(["cj", "Falta el secreto CJ_TOKEN: no se leen comisiones ni programas de CJ."]);
