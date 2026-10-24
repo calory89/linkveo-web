@@ -51,12 +51,12 @@ Ordenadas por bloque y, dentro de cada bloque, por impacto. Las marcadas con ✅
 11. Vídeo de 15 s "así se graba una misión" en la bienvenida.
 12. ✅ Banner "Instala la app" solo tras la 2.ª visita.
 13. Página de entrada distinta para viajero y para creador según el anuncio de origen.
-14. Recordar la última ciudad vista y abrir ahí.
+14. ✅ Recordar la última ciudad vista y abrir ahí.
 15. Modo invitado completo hasta el momento de subir.
 16. ✅ Checklist "Primeros pasos" en el panel (perfil, primer vídeo, invitar).
 17. Recompensa de bienvenida: 50 puntos al completar el perfil.
 18. Formulario de registro de 1 paso (el usuario se sugiere solo).
-19. Validar el email en línea mientras se escribe.
+19. ✅ Validar el email en línea mientras se escribe.
 20. Enlace mágico que abre directamente la app instalada.
 21. Aviso de cookies mínimo y bonito (si se añade analítica).
 22. "¿Cómo nos conociste?" opcional para medir canales.
@@ -78,10 +78,10 @@ Ordenadas por bloque y, dentro de cada bloque, por impacto. Las marcadas con ✅
 36. Filtro por precio (C: datos de Booking).
 37. Filtro "Misiones a menos de X min andando".
 38. Filtro por cocina en restaurantes.
-39. Filtro "Gratis" (museos y miradores sin entrada).
+39. ✅ Filtro "Gratis" (museos y miradores sin entrada).
 40. ✅ Ordenar la lista por distancia, puntos o popularidad.
 41. Lista en pantalla dividida mapa/lista en escritorio.
-42. Al pasar el ratón por la lista se resalta el pin.
+42. ✅ Al pasar el ratón por la lista se resalta el pin.
 43. La tarjeta del sitio se arrastra hacia arriba para ver la ficha completa (bottom sheet).
 44. ✅ Deslizar entre tarjetas de sitios cercanos (carrusel tipo Airbnb). (botones ‹ › y deslizar)
 45. Rumbo hacia la misión con la brújula del móvil.
@@ -93,7 +93,7 @@ Ordenadas por bloque y, dentro de cada bloque, por impacto. Las marcadas con ✅
 51. Notificación push de misión cerca con la app cerrada (C: push).
 52. Capa de "zonas conquistadas" por el usuario (territorios tipo juego).
 53. Capa de rey del barrio con su avatar.
-54. Misiones del día destacadas con aro dorado.
+54. ✅ Misiones del día destacadas con aro dorado.
 55. Misiones caducables (24 h) con contador.
 56. ✅ Búsqueda de sitios por nombre en todo el mundo, no solo en lo cargado.
 57. ✅ Búsqueda por categoría ("sushi en Málaga").
@@ -112,7 +112,7 @@ Ordenadas por bloque y, dentro de cada bloque, por impacto. Las marcadas con ✅
 70. ✅ Leyenda plegable de colores de pines.
 71. Ocultar pines con vídeo ya visto.
 72. Aviso de "estás fuera de cobertura" con reintento.
-73. Modo sin conexión con los sitios guardados.
+73. ✅ Modo sin conexión con los sitios guardados.
 74. ✅ Cachear en el navegador los sitios de la última zona.
 75. Mapa más ligero en móviles lentos (menos etiquetas).
 
@@ -128,16 +128,16 @@ Ordenadas por bloque y, dentro de cada bloque, por impacto. Las marcadas con ✅
 84. Etiquetas automáticas de los vídeos (piscina, vistas, terraza).
 85. Resumen con IA de lo que se ve en los vídeos.
 86. Preguntas y respuestas de la comunidad.
-87. Botón "¿Sigue abierto?" para corregir datos.
-88. Reportar datos erróneos (nombre, ubicación).
+87. ✅ Botón "¿Sigue abierto?" para corregir datos.
+88. ✅ Reportar datos erróneos (nombre, ubicación).
 89. ✅ Horario con "Abierto ahora / Cierra a las 19:00".
 90. ✅ Accesibilidad del sitio (wheelchair de OSM).
 91. ✅ Wifi, aparcamiento y mascotas (tags de OSM).
-92. Enlace a la carta del restaurante.
+92. ✅ Enlace a la carta del restaurante.
 93. Reservar mesa (C: TheFork).
 94. Entradas exactas del museo (C: Tiqets, GetYourGuide).
 95. Comparador de precios del hotel en 2-3 webs (C).
-96. Clima del sitio hoy.
+96. ✅ Clima del sitio hoy.
 97. Mejor hora para ir (afluencia).
 98. Traducir la descripción al idioma del usuario.
 99. ✅ Botón de llamar en restaurantes y spas.
@@ -154,8 +154,8 @@ Ordenadas por bloque y, dentro de cada bloque, por impacto. Las marcadas con ✅
 110. Datos estructurados de reseñas cuando haya valoraciones.
 111. ✅ Breadcrumbs: País > Ciudad > Categoría > Sitio. (también en JSON-LD)
 112. ✅ Páginas SEO por ciudad y categoría (/malaga/restaurantes).
-113. Ficha en inglés con hreflang.
-114. Enlaces internos a sitios cercanos para SEO.
+113. ✅ Ficha en inglés con hreflang.
+114. ✅ Enlaces internos a sitios cercanos para SEO.
 115. Ficha imprimible o en PDF para el negocio.
 
 ## 4. Grabación
@@ -180,14 +180,14 @@ Ordenadas por bloque y, dentro de cada bloque, por impacto. Las marcadas con ✅
 134. Comprimir en el móvil antes de subir.
 135. Guardar el borrador si cierras la app.
 136. Cola de subidas offline (grabar sin cobertura).
-137. Miniatura elegible entre 3 fotogramas.
+137. ✅ Miniatura elegible entre 3 fotogramas.
 138. ✅ Título y nota del vídeo (opcional). (nota corta)
 139. Etiquetar lo que sale (zonas) con un toque.
 140. ✅ Valoración rápida del sitio (1-5) al terminar.
 141. ✅ Precio pagado (opcional) para la comunidad.
 142. Misión doble: hotel + restaurante del hotel.
 143. Retos: "graba 3 sitios en 1 hora".
-144. Cámara frontal para comentar.
+144. ✅ Cámara frontal para comentar.
 145. Modo selfie con el sitio de fondo.
 146. ✅ Indicador de GPS con precisión en metros.
 147. ✅ Explicar por qué no deja grabar (lejos, sin GPS).
@@ -196,7 +196,7 @@ Ordenadas por bloque y, dentro de cada bloque, por impacto. Las marcadas con ✅
 150. Marca de agua opcional para cuentas Pro.
 
 ## 5. Vídeo y reproductor
-151. Feed vertical infinito tipo TikTok en /viajeros.
+151. ✅ Feed vertical infinito tipo TikTok en /viajeros.
 152. ✅ Doble toque para dar like con corazón animado.
 153. ✅ Barra de progreso fina arriba.
 154. ✅ Silenciar y activar con un toque.
@@ -205,14 +205,14 @@ Ordenadas por bloque y, dentro de cada bloque, por impacto. Las marcadas con ✅
 157. Subtítulos en el reproductor.
 158. Comentarios en los vídeos.
 159. Guardar un vídeo.
-160. Compartir el vídeo con el enlace de referido del creador.
+160. ✅ Compartir el vídeo con el enlace de referido del creador.
 161. Descargar el vídeo propio sin marca para el creador.
 162. ✅ Velocidad 1,5x.
 163. Pantalla completa horizontal en escritorio.
-164. "Ver la ficha" desde el vídeo.
+164. ✅ "Ver la ficha" desde el vídeo.
 165. ✅ Botón de reservar que aparece a los 3 s (más clics).
 166. ✅ Contador "X personas reservaron desde este vídeo".
-167. Insertar en otras webs (/e/:id) con un botón visible.
+167. ✅ Insertar en otras webs (/e/:id) con un botón visible.
 168. ✅ Reproductor accesible por teclado.
 169. Vídeos relacionados al terminar.
 170. Ocultar vídeos que el usuario no quiere ver.
@@ -266,11 +266,11 @@ Ordenadas por bloque y, dentro de cada bloque, por impacto. Las marcadas con ✅
 214. ✅ Consejos automáticos para mejorar cada vídeo.
 215. Análisis de qué categorías pagan más.
 216. Misiones mejor pagadas destacadas.
-217. Bonus por primer vídeo de un sitio sin vídeos.
+217. ✅ Bonus por primer vídeo de un sitio sin vídeos.
 218. Programa de referidos con 10 % de lo que ganen tus invitados.
 219. Plan Pro para creadores (estadísticas avanzadas) (C: Stripe).
-220. Página pública del creador estilo link-in-bio.
-221. Conectar TikTok o Instagram al perfil.
+220. ✅ Página pública del creador estilo link-in-bio.
+221. ✅ Conectar TikTok o Instagram al perfil.
 222. Publicar directamente en TikTok (C: API de TikTok).
 223. Plantillas de texto para Instagram con el enlace.
 224. Kit de prensa del creador.
@@ -278,14 +278,14 @@ Ordenadas por bloque y, dentro de cada bloque, por impacto. Las marcadas con ✅
 
 ## 8. Viajeros (lado comprador)
 226. ✅ Home de viajero: "¿A dónde vas?" con fechas. (fechas en /viajeros)
-227. Planificador de viaje con sitios guardados.
+227. ✅ Planificador de viaje con sitios guardados.
 228. ✅ Listas compartibles ("Mi Málaga"). (/lista)
 229. ✅ Comparar 2-3 hoteles con sus vídeos lado a lado. (/comparar)
 230. Alertas de precio en hoteles guardados (C).
-231. Itinerario por días generado con IA.
+231. ✅ Itinerario por días generado con IA.
 232. ✅ "Lo mejor de X en vídeos" (top 10 por ciudad). (Top 10 en /sitios)
 233. Vídeos por tipo de viaje: pareja, familia, negocios.
-234. Filtro "con piscina", "con vistas" según etiquetas.
+234. ✅ Filtro "con piscina", "con vistas" según etiquetas.
 235. Reseña rápida tras la estancia (email).
 236. Reservar vuelo + hotel (C: Kiwi o Booking).
 237. ✅ Traslados del aeropuerto (C: Booking Taxi 17322565, ya aprobado).
@@ -299,8 +299,8 @@ Ordenadas por bloque y, dentro de cada bloque, por impacto. Las marcadas con ✅
 245. Mesas en restaurantes (C: TheFork).
 246. Conciertos y planes (C: Fever).
 247. Mapa offline de la ciudad para el viaje.
-248. Modo "estoy aquí ahora": qué hay abierto cerca.
-249. Recomendaciones según el tiempo (lluvia → museos).
+248. ✅ Modo "estoy aquí ahora": qué hay abierto cerca.
+249. ✅ Recomendaciones según el tiempo (lluvia → museos).
 250. Widget de reserva en el email de confirmación.
 
 ## 9. Social

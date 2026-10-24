@@ -434,7 +434,7 @@ async function lvApi(req, env, url, ctx) {
         if (ctx) ctx.waitUntil(Promise.all([light, ph]));
       }
     }
-    const rows = (await env.DB.prepare(`SELECT h.id, h.name, h.lat, h.lng, h.kind, h.cat, h.stars, h.city, COALESCE(h.views, 0) hv, (COALESCE(h.web, '') != '') w, json_extract(h.ex, '$.h') oh, json_extract(h.ex, '$.nr') nr, (SELECT COUNT(*) FROM lv_videos v WHERE v.hotel_id = h.id AND v.status = 'live') nv
+    const rows = (await env.DB.prepare(`SELECT h.id, h.name, h.lat, h.lng, h.kind, h.cat, h.stars, h.city, COALESCE(h.views, 0) hv, (COALESCE(h.web, '') != '') w, json_extract(h.ex, '$.h') oh, json_extract(h.ex, '$.nr') nr, json_extract(h.ex, '$.f') fr, (SELECT COUNT(*) FROM lv_videos v WHERE v.hotel_id = h.id AND v.status = 'live') nv
       FROM lv_hotels h WHERE h.lat BETWEEN ? AND ? AND h.lng BETWEEN ? AND ? LIMIT 4000`).bind(s, n, w, e).all()).results || [];
     return out({ hotels: rows, ...(partial ? { partial: true } : {}) });
   }

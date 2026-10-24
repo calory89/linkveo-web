@@ -414,6 +414,7 @@ html.noscroll,html.noscroll body{overflow:hidden}
 .thpick{display:flex;gap:8px;align-items:center;margin:12px 0 0;flex-wrap:wrap}.thpick span{width:100%;font-size:13px;opacity:.85;text-align:left}.thpick button{padding:0;border:3px solid transparent;border-radius:12px;overflow:hidden;background:none;cursor:pointer;width:72px}.thpick button.on{border-color:#ff385c}.thpick canvas{width:100%;height:auto;display:block}
 #itOut{scroll-margin-top:80px}
 .player .preply{position:absolute;left:16px;right:70px;bottom:calc(150px + env(safe-area-inset-bottom));color:#fff;font-size:13.5px;background:rgba(0,0,0,.45);border-radius:12px;padding:8px 10px}
+.wxr{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:0 0 18px;font-size:14px}.wxr span em{font-style:normal;color:var(--muted)}.wxr a{font-weight:700;color:var(--acc);text-decoration:none}
 </style>
 </head>
 <body>
@@ -675,7 +676,7 @@ Object.assign(T.es, {
   wSlides:[['🗺️', 'Un mapa con miles de sitios', 'Hoteles, restaurantes, museos y planes. Los rosas aún no tienen vídeo: son misiones.'], ['🎥', 'Grábalo por dentro', 'Ve al sitio y graba hasta 60 s en vertical. El GPS confirma que estás allí (menos de 150 m).'], ['💸', 'Gana con cada reserva', 'Cuando alguien reserva desde tu vídeo te llevas el 2 %. Sin seguidores, sin contratos.']],
   wSkip:'Saltar', wNext:'Siguiente', wLater:'Ahora no', wLocB:'📍 Ver misiones cerca', wLocP:'Usamos tu ubicación solo en este móvil para enseñarte misiones a menos de 5 minutos andando. Puedes cambiarlo cuando quieras.',
   fmH:(m) => `Tu primera misión está a ${m} min`, fmSee:'Ver ficha', fmRec:'Grabar ya', fmGo:'Cómo llegar', refBy:(h) => `Te invita @${h}: empezáis los dos con ventaja`,
-  bookHotelB:'Ver disponibilidad y precio',
+  bookHotelB:'Ver disponibilidad y precio', didMean:'¿Quisiste decir', wxToday:'Hoy', wxTom:'Mañana', wxRain:'Hoy llueve: museos cerca', embedB:'Insertar en tu web', embedP:'Copia este código para poner el vídeo en tu blog o web.',
   prH:'Prensa', prP:'Linkveo es un mapa de vídeos reales de hoteles, restaurantes y planes, grabados en el sitio por viajeros verificados por GPS.', prLive:'Cifras en vivo, se actualizan solas.', prWhatH:'Qué es', prWhat:'Antes de reservar, cualquiera puede ver el sitio por dentro en vídeos sin retocar. Quien graba gana una comisión cuando alguien reserva desde su vídeo. Es gratis para viajeros, creadores y negocios.', prHowH:'Cómo funciona', prHow:['El mapa muestra miles de sitios de OpenStreetMap; los que no tienen vídeo son misiones.', 'El creador graba hasta 60 s en vertical; el GPS confirma que está a menos de 150 m.', 'Los botones de reservar llevan a Booking.com, GetYourGuide y otros socios; Linkveo cobra una comisión de afiliado y comparte el 2 % con el creador.'], prKitH:'Material', prImg:'Imagen para medios', prContactH:'Contacto de prensa',
   svH:'Estado del servicio', svOk:'Funciona', svBad:'Con problemas', svWeb:'Web y API', svDb:'Base de datos', svVid:'Vídeos', svSeed:'Última carga de sitios', svCj:'Última sincronización de comisiones',
   noRecH:'Aquí no se puede grabar', noRecP:'El negocio ha pedido que no se grabe en sus instalaciones. Elige otra misión cerca.',
@@ -723,7 +724,7 @@ Object.assign(T.en, {
   wSlides:[['🗺️', 'A map with thousands of places', 'Hotels, restaurants, museums and things to do. Pink ones have no video yet: they are missions.'], ['🎥', 'Film it inside', 'Go there and film up to 60 s vertically. GPS confirms you are on site (under 150 m).'], ['💸', 'Earn on every booking', 'When someone books from your video you get 2%. No followers, no contracts.']],
   wSkip:'Skip', wNext:'Next', wLater:'Not now', wLocB:'📍 Show missions near me', wLocP:'We use your location only on this phone to show missions under 5 minutes away on foot. You can change it any time.',
   fmH:(m) => `Your first mission is ${m} min away`, fmSee:'See place', fmRec:'Film now', fmGo:'Directions', refBy:(h) => `@${h} invited you: you both get a head start`,
-  bookHotelB:'Check availability and price',
+  bookHotelB:'Check availability and price', didMean:'Did you mean', wxToday:'Today', wxTom:'Tomorrow', wxRain:'Rainy today: museums nearby', embedB:'Embed on your site', embedP:'Copy this code to put the video on your blog or website.',
   prH:'Press', prP:'Linkveo is a map of real videos of hotels, restaurants and things to do, filmed on site by GPS-verified travelers.', prLive:'Live figures, updated automatically.', prWhatH:'What it is', prWhat:'Before booking, anyone can see a place inside in unretouched videos. Whoever films earns a commission when someone books from their video. Free for travelers, creators and businesses.', prHowH:'How it works', prHow:['The map shows thousands of OpenStreetMap places; those without video are missions.', 'Creators film up to 60 s vertically; GPS confirms they are within 150 m.', 'Book buttons lead to Booking.com, GetYourGuide and other partners; Linkveo earns an affiliate commission and shares 2% with the creator.'], prKitH:'Media kit', prImg:'Image for media', prContactH:'Press contact',
   svH:'Service status', svOk:'Working', svBad:'Having issues', svWeb:'Website and API', svDb:'Database', svVid:'Videos', svSeed:'Last place load', svCj:'Last commission sync',
   noRecH:'Filming is not allowed here', noRecP:'The business asked not to be filmed on its premises. Pick another mission nearby.',
@@ -901,6 +902,10 @@ function authSheet(mode = 'signup', after, note){
       <p class="fine" style="text-align:center">${t('cTermsI')}</p></form>
     <p style="text-align:center;margin:10px 0 0"><a href="#" id="toLi">${t('haveAcc')}</a></p>`);
   setTimeout(() => { const i = $('#se'); if (i) i.focus(); }, 250);
+  { const i = $('#se'); if (i) i.addEventListener('blur', () => { const v = i.value.trim(), typo = v.match(/@(gmial|gmal|gamil|gnail|hotmial|hotmai|yaho|outlok)\.(com|es)$/i); const fix = typo ? v.replace(/@[^.]+/, '@' + {gmial: 'gmail', gmal: 'gmail', gamil: 'gmail', gnail: 'gmail', hotmial: 'hotmail', hotmai: 'hotmail', yaho: 'yahoo', outlok: 'outlook'}[typo[1].toLowerCase()]) : null;
+      let n = $('#seHint'); if (!n) { n = document.createElement('p'); n.id = 'seHint'; n.className = 'fine'; n.style.margin = '-6px 0 10px'; i.closest('.field').after(n); }
+      n.innerHTML = v && !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(v) ? `<span style="color:var(--bad)">${t('eEmail')}</span>` : fix ? `${t('didMean')} <a href="#" id="seFix">${esc(fix)}</a>?` : '';
+      const f = $('#seFix'); if (f) f.onclick = (e) => { e.preventDefault(); i.value = fix; n.innerHTML = ''; }; }); }
   $('#toLi').onclick = (e) => { e.preventDefault(); authSheet('login', after); };
   const norm = (x) => x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9_.]/g, '').replace(/^[._]+|[._]+$/g, '').slice(0, 15);
   $('#sf').onsubmit = async (e) => {
@@ -1009,7 +1014,9 @@ async function openPlayer(v, replace){
     <div class="pbot"><a class="btn acc" href="/go/${esc(v.id)}${(v.cat || 'hotel') === 'hotel' ? tripQS() : ''}" target="_blank" rel="sponsored noopener" id="pBook">${bookLbl(v.cat)}</a><button class="btn ghost" type="button" id="pLike" aria-pressed="false">♡ <span>${nf(v.likes || 0)}</span></button><button class="btn ghost" type="button" id="pShare" aria-label="${t('share')}">↗</button></div>`;
   document.body.appendChild(el); playerEl = el;
   el.querySelector('.px').onclick = () => { if (history.state && history.state.player) history.back(); else { closePlayer(); nav(playerPrev || '/hotel/' + v.hotel); } };
-  el.querySelector('#pShare').onclick = () => shareUrl('https://linkveo.com/v/' + v.id, t('shareTxt')(v.hotel_name || t('thisPlace')));
+  el.querySelector('#pShare').onclick = () => shareUrl('https://linkveo.com/v/' + v.id + (v.by && v.by.handle ? '?ref=' + v.by.handle : ''), t('shareTxt')(v.hotel_name || t('thisPlace')));
+  { const eb = document.createElement('button'); eb.className = 'pn'; eb.type = 'button'; eb.textContent = '</>'; eb.style.fontSize = '12px'; eb.setAttribute('aria-label', t('embedB')); el.querySelector('.pctl').appendChild(eb);
+    eb.onclick = () => { vd.pause(); const code = `<iframe src="https://linkveo.com/e/${v.id}" width="360" height="640" style="border:0;border-radius:16px;max-width:100%" allow="autoplay" loading="lazy" title="${esc(v.hotel_name || 'Linkveo')}"></iframe>`; sheet(`<h3 style="margin:0 0 6px">${t('embedB')}</h3><p class="muted" style="margin:0 0 10px">${t('embedP')}</p><textarea readonly rows="4" style="width:100%;box-sizing:border-box;font:13px ui-monospace,monospace;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--soft);color:var(--ink)">${esc(code)}</textarea><button class="btn block" type="button" id="ebC" style="margin-top:10px">📋 ${t('widCopy')}</button>`); $('#ebC').onclick = async () => { try { await navigator.clipboard.writeText(code); toast(t('copied')); } catch {} ev('embed_copy'); }; }; }
   el.querySelector('#pBook').addEventListener('click', () => ev('book_click'));
   const likes = store.get('lv_likes', []), lb = el.querySelector('#pLike');
   const paintL = (on, n) => { lb.innerHTML = (on ? '♥' : '♡') + ` <span>${nf(n)}</span>`; lb.setAttribute('aria-pressed', on ? 'true' : 'false'); lb.style.color = on ? '#ff385c' : ''; lb.style.borderColor = on ? '#ff385c' : ''; };
@@ -1198,14 +1205,15 @@ const AFF_CATS = new Set(['hotel', 'museum', 'sight', 'car']);
 const CAT_KEYS = ['hotel', 'museum', 'sight', 'food', 'night', 'beach', 'spa', 'boat', 'car'];
 let catSel = new Set((store.get('lv_cats', null) || ['hotel']).filter((k) => CAT_KEYS.includes(k))); if (!catSel.size) catSel = new Set(['hotel']);
 let openNowF = false;
-let starsF = +store.get('lv_stars', 0) || 0; // 0 = todas, 3 = 3★ o más…
-const passes = (h) => !h.nr && catSel.has(h.cat || 'hotel') && (filter === 'all' || (filter === 'open' ? !h.nv : h.nv > 0)) && (!openNowF || isOpen(h.oh) === true) && (!starsF || (h.cat || 'hotel') !== 'hotel' || (+h.stars || 0) >= starsF);
+let starsF = +store.get('lv_stars', 0) || 0, freeF = false; // 0 = todas, 3 = 3★ o más…
+const passes = (h) => !h.nr && (!freeF || h.fr == 1) && catSel.has(h.cat || 'hotel') && (filter === 'all' || (filter === 'open' ? !h.nv : h.nv > 0)) && (!openNowF || isOpen(h.oh) === true) && (!starsF || (h.cat || 'hotel') !== 'hotel' || (+h.stars || 0) >= starsF);
 function renderCats(){
   const el = $('#cats'); if (!el) return; const all = catSel.size === CAT_KEYS.length;
   const cnt = catCounts();
-  el.innerHTML = `<button type="button" data-m="1" class="${filter === 'open' ? 'on' : ''}">🎯 ${t('fOpen')}</button><button type="button" data-o="1" class="${openNowF ? 'on' : ''}">🟢 ${t('openNow')}</button><button type="button" data-r="1">${t('route')}</button>${catSel.has('hotel') ? `<button type="button" data-s="1" class="${starsF ? 'on' : ''}">⭐ ${starsF ? starsF + '+' : t('starsAll')}</button>` : ''}<i class="fsep"></i><button type="button" data-c="*" class="${all ? 'on' : ''}">✨ ${t('catAll')}</button>` + [...CAT_KEYS].sort((x, y) => (all ? 0 : (catSel.has(y) ? 1 : 0) - (catSel.has(x) ? 1 : 0))).filter((k) => !cnt || cnt[k] || catSel.has(k) && !all).map((k) => `<button type="button" data-c="${k}" class="${!all && catSel.has(k) ? 'on' : ''}">${t('cats')[k][0]} ${t('cats')[k][1]}${cnt && cnt[k] ? ` <small>${nf(cnt[k])}</small>` : ''}</button>`).join('');
+  el.innerHTML = `<button type="button" data-m="1" class="${filter === 'open' ? 'on' : ''}">🎯 ${t('fOpen')}</button><button type="button" data-o="1" class="${openNowF ? 'on' : ''}">🟢 ${t('openNow')}</button><button type="button" data-r="1">${t('route')}</button>${catSel.has('museum') || catSel.has('sight') ? `<button type="button" data-fr="1" class="${freeF ? 'on' : ''}">🆓 ${t('freeL')}</button>` : ''}${catSel.has('hotel') ? `<button type="button" data-s="1" class="${starsF ? 'on' : ''}">⭐ ${starsF ? starsF + '+' : t('starsAll')}</button>` : ''}<i class="fsep"></i><button type="button" data-c="*" class="${all ? 'on' : ''}">✨ ${t('catAll')}</button>` + [...CAT_KEYS].sort((x, y) => (all ? 0 : (catSel.has(y) ? 1 : 0) - (catSel.has(x) ? 1 : 0))).filter((k) => !cnt || cnt[k] || catSel.has(k) && !all).map((k) => `<button type="button" data-c="${k}" class="${!all && catSel.has(k) ? 'on' : ''}">${t('cats')[k][0]} ${t('cats')[k][1]}${cnt && cnt[k] ? ` <small>${nf(cnt[k])}</small>` : ''}</button>`).join('');
   $('[data-m]', el).onclick = () => { filter = filter === 'open' ? 'all' : 'open'; store.set('lv_filter', filter); renderCats(); refreshSource(); if (!$('#nlist').classList.contains('hidden')) showList(); };
   $('[data-r]', el).onclick = showRoute;
+  if ($('[data-fr]', el)) $('[data-fr]', el).onclick = () => { freeF = !freeF; renderCats(); refreshSource(); if (!$('#nlist').classList.contains('hidden')) showList(); ev('f_free'); };
   if ($('[data-s]', el)) $('[data-s]', el).onclick = () => { starsF = starsF === 0 ? 3 : starsF === 3 ? 4 : starsF === 4 ? 5 : 0; store.set('lv_stars', starsF); renderCats(); refreshSource(); if (!$('#nlist').classList.contains('hidden')) showList(); toast(starsF ? t('starsT')(starsF) : t('starsOff')); ev('f_stars'); };
   $('[data-o]', el).onclick = () => { openNowF = !openNowF; renderCats(); refreshSource(); if (!$('#nlist').classList.contains('hidden')) showList(); if (openNowF) toast(t('openNowT')); };
   $$('button[data-c]', el).forEach((b) => b.onclick = () => {
@@ -1371,7 +1379,8 @@ function listHtml(list, title){
 }
 function bindList(el){
   el.querySelector('.x').onclick = () => el.classList.add('hidden');
-  $$('.it', el).forEach((it) => it.onclick = () => { const h = hotels.get(it.dataset.id); map.easeTo({center: [h.lng, h.lat], zoom: Math.max(16, map.getZoom())}); showHotel(h); });
+  $$('.it', el).forEach((it) => { it.onclick = () => { const h = hotels.get(it.dataset.id); map.easeTo({center: [h.lng, h.lat], zoom: Math.max(16, map.getZoom())}); showHotel(h); };
+    it.addEventListener('mouseenter', () => { const h = hotels.get(it.dataset.id); if (h) setSel(h); }); });
   $$('[data-c]', el).forEach((b) => b.onclick = () => { const c = CITIES[+b.dataset.c]; el.classList.add('hidden'); map.jumpTo({center: [c[2], c[1]], zoom: 14.5}); });
 }
 let listSort = store.get('lv_sort', 'd');
@@ -1592,7 +1601,7 @@ async function renderHotel(id, openVid){
     ${isH && h.book ? tripBox() : ''}
     ${best ? `<div class="feat" id="feat" role="button" tabindex="0" aria-label="${esc(t('featT'))}"><video muted playsinline loop preload="metadata" ${best.thumb ? `poster="${esc(best.thumb)}"` : ''} src="${esc(best.src)}#t=0.5"></video><span class="pl" aria-hidden="true">▶</span><div class="fo"><div><b>${t('featT')}</b><br><span>@${esc(best.by.handle)} · ${t('tapPlay')}</span></div>${best.verified ? '<span class="chip">✓</span>' : ''}</div></div>` : ''}
     ${h.desc || info.length ? `<div class="two" style="margin-bottom:22px">${h.desc ? `<div class="card" style="padding:18px 20px"><h3 style="font-size:18px;margin-bottom:6px">${t('aboutH')}</h3><p class="muted" style="margin:0;font-size:15px">${esc(h.desc)}</p></div>` : ''}${info.length ? `<div class="card" style="padding:12px 20px"><h3 style="font-size:18px;margin:6px 0 4px">${t('infoH')}</h3>${info.map(([k, v]) => `<div class="irow">${k ? `<span class="muted">${k}</span>` : ''}<b>${v}</b></div>`).join('')}</div>` : ''}</div>` : ''}
-    ${svcHtml(h)}
+    <div id="wx"></div>${svcHtml(h)}
     ${!vs.length ? `<div class="earn" style="margin:0 0 18px">${earnOf(c)}</div>` : ''}
     ${h.city ? `<h3 style="font-size:18px;margin:0 0 10px">${t('moreB')}</h3><div class="xrow"><a class="btn soft sm" href="/goh/${esc(h.id)}?to=taxi" target="_blank" rel="sponsored noopener" data-x="taxi">${t('taxiB')}</a><a class="btn soft sm" href="/goh/${esc(h.id)}?to=tours" target="_blank" rel="sponsored noopener" data-x="tours">${esc(t('toursB')(h.city))}</a><a class="btn soft sm" href="/goh/${esc(h.id)}?to=flights" target="_blank" rel="sponsored noopener" data-x="flights">${esc(t('flightB')(h.city))}</a>${c !== 'car' ? `<a class="btn soft sm" href="/goh/${esc(h.id)}?to=car" target="_blank" rel="sponsored noopener" data-x="car">${esc(t('carB')(h.city))}</a>` : ''}</div>` : ''}
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin:8px 0 14px;flex-wrap:wrap"><h2 style="font-size:24px">${t('vidsOf')}</h2>${vs.length > 1 ? `<button class="btn ghost sm" type="button" id="hFeed">${t('feedMode')}</button>` : ''}</div>
@@ -1606,6 +1615,14 @@ async function renderHotel(id, openVid){
     <p class="fine">${t('fAff')} · © OpenStreetMap${h.desc ? ' · Wikipedia (CC BY-SA)' : ''} · <a href="#" id="hFix">${t('fixB')}</a>${store.get('lv_admin', '') ? ' · <a href="#" id="hEdit">✏️ Editar (admin)</a>' : ''}</p>
   </div>${h.book ? `<div class="stick" id="stick" aria-hidden="true"><div><b>${esc(h.name)}</b><span id="stickS">${isH ? (nightsOf(trip()) ? `${fmtD(trip().ci)} – ${fmtD(trip().co)} · ${t('nightsT')(nightsOf(trip()))}` : t('pickDates')) : esc(kindTxt(h))}</span></div><a class="btn acc sm" href="${esc(h.book + (isH ? tripQS() : ''))}" target="_blank" rel="sponsored noopener" id="stickB" tabindex="-1">${isH ? t('bookS') : bookLbl(c)}</a></div>` : ''}${footer()}`;
   $('#hShare').onclick = () => shareUrl('https://linkveo.com/hotel/' + h.id, t('shareTxt')(h.name));
+  // tiempo de hoy y 2 días (Open-Meteo, sin clave); si llueve, sugerir planes bajo techo
+  fetch(`https://api.open-meteo.com/v1/forecast?latitude=${(+h.lat).toFixed(3)}&longitude=${(+h.lng).toFixed(3)}&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=3`).then((r) => r.json()).then((w) => {
+    const d = w && w.daily; if (!d || !$('#wx')) return; const ic = (c) => c === 0 ? '☀️' : c <= 2 ? '🌤️' : c <= 3 ? '☁️' : c <= 48 ? '🌫️' : c <= 67 ? '🌧️' : c <= 77 ? '❄️' : c <= 82 ? '🌦️' : '⛈️';
+    const day = (i) => i === 0 ? t('wxToday') : i === 1 ? t('wxTom') : new Date(d.time[i] + 'T12:00').toLocaleDateString(lang === 'es' ? 'es-ES' : 'en-GB', {weekday: 'short'});
+    const F = /^en-us/i.test(navigator.language || '') ? (x) => Math.round(x * 9 / 5 + 32) + '°F' : (x) => Math.round(x) + '°';
+    const rain = d.weather_code[0] >= 51;
+    $('#wx').innerHTML = `<div class="wxr">${d.time.map((_, i) => `<span><b>${day(i)}</b> ${ic(d.weather_code[i])} ${F(d.temperature_2m_max[i])} <em>${F(d.temperature_2m_min[i])}</em></span>`).join('')}${rain && c !== 'museum' ? `<a href="/mapa?lat=${h.lat}&lng=${h.lng}&z=15&cat=museum" data-nav>☔ ${t('wxRain')}</a>` : ''}</div>`;
+  }).catch(() => {});
   if ($('#hCpy')) $('#hCpy').onclick = async () => { try { await navigator.clipboard.writeText(h.addr + (h.city ? ', ' + h.city : '')); toast(t('copied')); } catch {} };
   $('#hFav').onclick = () => { const on = toggleFav(h); $('#hFav').textContent = on ? '♥' : '♡'; toast(on ? t('savedH') + ' ♥' : t('favOff')); };
   if ($('#hBook')) $('#hBook').addEventListener('click', () => { ev('book_click'); if (isH) ev('book_click_' + AB); });
