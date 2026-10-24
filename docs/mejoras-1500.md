@@ -1196,7 +1196,7 @@ Mismo formato: ✅ = hecho.
 1083. Botón de reservar en cada tarjeta de vídeo del feed
 1084. Fechas recordadas en la tarjeta del mapa
 1085. "Precio para tus fechas" en la tarjeta (abre Booking con fechas)
-1086. Recordatorio "¿Sigues buscando hotel en X?" al volver
+1086. ✅ Recordatorio "¿Sigues buscando hotel en X?" al volver
 1087. Comparar con un toque desde la tarjeta del mapa
 1088. Lista de "Hoteles con vídeo" primero en cada ciudad
 1089. Sello "Visto por dentro" en hoteles con 3+ vídeos
@@ -1528,7 +1528,7 @@ Mismo formato: ✅ = hecho.
 1383. Registro en un paso con Google (C)
 1384. Enlace mágico que abre la app instalada
 1385. "¿Cómo nos conociste?" opcional
-1386. Recordar la última ciudad
+1386. ✅ Recordar la última ciudad
 1387. Modo invitado hasta subir
 1388. Mensaje de bienvenida personalizado por ciudad del visitante
 1389. Página de "Cómo funciona" con ejemplos reales
