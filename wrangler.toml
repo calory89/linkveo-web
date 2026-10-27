@@ -6,7 +6,10 @@ workers_dev = true
 keep_vars = true
 routes = [
   { pattern = "linkveo.com", custom_domain = true },
-  { pattern = "www.linkveo.com", custom_domain = true }
+  { pattern = "www.linkveo.com", custom_domain = true },
+  # resumidor de YouTube (ver ldFetch en src/worker.js)
+  { pattern = "linkedeo.com", custom_domain = true },
+  { pattern = "www.linkedeo.com", custom_domain = true }
 ]
 
 [vars]
