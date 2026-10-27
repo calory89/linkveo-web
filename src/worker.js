@@ -61,6 +61,37 @@ export default {
       url.hostname = url.hostname.slice(4);
       return Response.redirect(url.toString(), 301);
     }
+    if (url.hostname === LD_HOST) return ldFetch(req, env, ctx, url);
+    // el resumidor de YouTube vive ahora en linkedeo.com
+    if (LD_PATHS.test(url.pathname)) return Response.redirect("https://" + LD_HOST + (/^\/youtube\/?$/.test(url.pathname) ? "/" : url.pathname) + url.search, 301);
+    return route(req, env, ctx, url);
+  },
+};
+
+const LD_HOST = "linkedeo.com";
+const LD_PATHS = /^\/(?:youtube\/?$|s\/|@|i\/|embed\/|amigos\/?$|explorar\/?$|ranking\/?$|share\/?$|(?:es|en)(?:\/|$))/;
+
+async function ldFetch(req, env, ctx, url) {
+  const p = url.pathname;
+  if (/^\/youtube\/?$/.test(p)) return Response.redirect("https://" + LD_HOST + "/" + url.search, 301);
+  if (p !== "/" && (lvIsPath(p) || /^\/(?:go|goh|e)\//.test(p))) return Response.redirect("https://linkveo.com" + p + url.search, 301);
+  if (p === "/robots.txt") return text("User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: https://" + LD_HOST + "/sitemap.xml\n");
+  const res = p === "/" ? page(req) : await route(req, env, ctx, url);
+  const ct = res.headers.get("content-type") || "";
+  if (!/text\/html|xml|manifest/.test(ct)) return res;
+  let t = await res.text();
+  if (p === "/sitemap.xml") t = t.replace(/<url><loc>https:\/\/linkveo\.com(\/[^<]*)<\/loc>.*?<\/url>/g, (m, q) => (q !== "/" && lvIsPath(q)) || q === "/" ? "" : m);
+  t = t.replace(/href="\/"([^>]*>\s*🎬)/g, 'href="@@LV@@/"$1')
+    .replace(/https:\/\/linkveo\.com\/youtube/g, "https://" + LD_HOST + "/")
+    .replace(/href="\/youtube"/g, 'href="/"')
+    .replace(/(?<!@)linkveo\.com/g, LD_HOST)
+    .replace(/(?<![@\w-])Linkveo/g, "Linkedeo").replace(/(?<![@\w./-])linkveo(?![\w-])/g, "linkedeo")
+    .replaceAll("@@LV@@", "https://linkveo.com");
+  const h = new Headers(res.headers); h.delete("content-length");
+  return new Response(t, { status: res.status, headers: h });
+}
+
+async function route(req, env, ctx, url) {
     try {
       if (url.pathname.startsWith("/api/lv/")) return await lvApi(req, env, url, ctx);
       if (url.pathname.startsWith("/api/")) return await api(req, env, url, ctx);
@@ -132,11 +163,11 @@ export default {
       if (am) return articlePage(env, am[1], am[3], ctx);
       const tm = url.pathname.match(/^\/(es|en)\/(temas|topics)\/([a-z0-9-]{1,60})$/);
       if (tm) return topicPage(env, tm[1], tm[3]);
-      if (url.pathname === "/ranking") return Response.redirect("https://linkveo.com/" + (/^es/i.test(req.headers.get("accept-language") || "es") ? "es" : "en") + "/ranking", 302);
+      if (url.pathname === "/ranking") return Response.redirect(url.origin + "/" + (/^es/i.test(req.headers.get("accept-language") || "es") ? "es" : "en") + "/ranking", 302);
       const rk = url.pathname.match(/^\/(es|en)\/ranking(?:\/([a-z0-9-]{1,60}))?\/?$/);
       if (rk) return rankingPage(env, rk[1], rk[2]);
       if (url.pathname === "/es/resumenes" || url.pathname === "/en/summaries") return indexPage(env, url.pathname.slice(1, 3));
-      if (url.pathname === "/es" || url.pathname === "/en") return Response.redirect("https://linkveo.com" + indexUrl(url.pathname.slice(1)), 301);
+      if (url.pathname === "/es" || url.pathname === "/en") return Response.redirect(url.origin + indexUrl(url.pathname.slice(1)), 301);
       const em = url.pathname.match(/^\/embed\/([A-Za-z0-9]{6,20})$/);
       if (em) return embedPage(env, em[1], url.searchParams.get("theme"));
       // rutas del resumidor de YouTube; el resto de direcciones que no existen dan la página 404 de Linkveo (antes salía el resumidor con 200)
@@ -159,8 +190,7 @@ export default {
     } catch (e) {
       return json({ error: "server", detail: String(e && e.message || e) }, 500);
     }
-  },
-};
+}
 
 // App instalable y biblioteca sin conexión: red primero, copia guardada si no hay red
 const SW_JS = `const C = "lv-v7";
