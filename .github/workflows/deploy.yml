@@ -50,7 +50,7 @@ jobs:
           fail=0
           for u in / /mapa /youtube /panel /sitios /sitios/malaga/hoteles /sitemap.xml /robots.txt /api/lv/status; do
             for ua in "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Mobile" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/130"; do
-              c=$(curl -s -o /tmp/b -w '%{http_code}' -A "$ua" "https://linkveo.com$u?ci=${GITHUB_SHA::7}")
+              c=$(curl -sL -o /tmp/b -w '%{http_code}' -A "$ua" "https://linkveo.com$u?ci=${GITHUB_SHA::7}")
               echo "$c $u"; [ "$c" = "200" ] || fail=1
             done
           done
