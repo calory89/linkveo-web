@@ -284,7 +284,7 @@ async function api(req, env, url, ctx) {
     const lg = url.searchParams.get("lang") === "en" ? "en" : "es";
     if (!/^[A-Za-z0-9_-]{11}$/.test(v)) return json({ error: "bad_id" }, 400);
     const src = "https://www.youtube.com/watch?v=" + v;
-    const vl = await env.DB.prepare("SELECT json FROM extras WHERE k = ?").bind("ytlang:" + v).first().catch(() => null);
+    const vl = await env.DB.prepare("SELECT json FROM extras WHERE k = ?").bind("yl:" + v).first().catch(() => null);
     const [hit, any, meta, probe] = await Promise.all([
       vl ? findCached(env, { source: src }, vl.json, admin, "normal|normal") : null, // sin idioma conocido no se ofrece un resumen viejo que podría estar en otro idioma
       env.DB.prepare("SELECT id FROM summaries WHERE source_url = ? LIMIT 1").bind(src).first(),
@@ -646,7 +646,7 @@ async function summarizeWork(env, admin, id, ctx, { input, lang, vlang, focus, l
   }
 
   if (lang === "auto") lang = (await detectLang(env, out.result.tldr + " " + out.result.summary).catch(() => null)) || "en";
-  if (vid && !vlang) await env.DB.prepare("INSERT OR REPLACE INTO extras (k, created_at, json) VALUES (?, ?, ?)").bind("ytlang:" + vid, new Date().toISOString(), lang).run().catch(() => {});
+  if (vid && !vlang) await env.DB.prepare("INSERT OR REPLACE INTO extras (k, created_at, json) VALUES (?, ?, ?)").bind("yl:" + vid, new Date().toISOString(), lang).run().catch(() => {});
 
   // 4) Guardar (si otra petición ya lo guardó, se devuelve ese)
   const again = await findCached(env, key, lang, admin, opts);
@@ -1457,9 +1457,9 @@ function langName(c) {
   try { return new Intl.DisplayNames(["en"], { type: "language" }).of(c) || "English"; } catch { return "English"; }
 }
 
-// Idioma hablado en un vídeo de YouTube (código ISO). Se guarda en extras ytlang:<id> y deja los subtítulos pre-cargados.
+// Idioma hablado en un vídeo de YouTube (código ISO). Se guarda en extras yl:<id> y deja los subtítulos pre-cargados.
 async function videoLang(env, vid) {
-  const k = "ytlang:" + vid;
+  const k = "yl:" + vid;
   const hit = await env.DB.prepare("SELECT json FROM extras WHERE k = ?").bind(k).first().catch(() => null);
   if (hit && hit.json) return hit.json;
   const info = {};
@@ -1959,7 +1959,10 @@ async function ytTracks(id, c, log) {
     });
     const j = await r.json();
     const tracks = j?.captions?.playerCaptionsTracklistRenderer?.captionTracks || [];
-    log && log.push(`${c.name}: http ${r.status}, ${j?.playabilityStatus?.status}, ${tracks.length} tracks`);
+    // Vídeos con doblaje: el audio marcado como "original" dice el idioma real del vídeo
+    const o = (j?.streamingData?.adaptiveFormats || []).find((f) => f.audioTrack && /original/i.test(f.audioTrack.displayName || ""));
+    if (o) tracks.orig = String(o.audioTrack.id || "").split(".")[0];
+    log && log.push(`${c.name}: http ${r.status}, ${j?.playabilityStatus?.status}, ${tracks.length} tracks${tracks.orig ? ", audio original " + tracks.orig : ""}`);
     return tracks;
   } catch (e) { log && log.push(`${c.name}: error ${e.message}`); return []; }
 }
@@ -1972,7 +1975,9 @@ async function ytWebTracks(id, log) {
     const html = await r.text();
     const m = html.match(/"captionTracks":(\[.*?\])/);
     const tracks = m ? JSON.parse(m[1]) : [];
-    log && log.push(`WEB: http ${r.status}, ${tracks.length} tracks`);
+    const o = html.match(/"audioTrack":\{"displayName":"[^"]*original","id":"([A-Za-z-]+)\./i);
+    if (o) tracks.orig = o[1];
+    log && log.push(`WEB: http ${r.status}, ${tracks.length} tracks${tracks.orig ? ", audio original " + tracks.orig : ""}`);
     return tracks;
   } catch (e) { log && log.push(`WEB: error ${e.message}`); return []; }
 }
@@ -1982,10 +1987,11 @@ async function ytFetchTrack(tracks, lang, ua, log, info) {
   // Se prefieren los subtítulos manuales en ese idioma; nunca una traducción (p. ej. alemán en un vídeo en inglés).
   const base = (c) => String(c || "").toLowerCase().split(/[-_]/)[0];
   const asr = tracks.find((t) => t.kind === "asr");
-  const orig = asr ? base(asr.languageCode) : tracks.length === 1 ? base(tracks[0].languageCode) : "";
+  const orig = tracks.orig ? base(tracks.orig) : asr ? base(asr.languageCode) : tracks.length === 1 ? base(tracks[0].languageCode) : "";
   const pick =
     (orig && tracks.find((t) => t.kind !== "asr" && base(t.languageCode) === orig)) ||
-    asr ||
+    (orig && tracks.find((t) => t.kind === "asr" && base(t.languageCode) === orig)) ||
+    (!tracks.orig && asr) ||
     tracks.find((t) => t.languageCode?.startsWith(lang) && t.kind !== "asr") ||
     tracks.find((t) => t.kind !== "asr") ||
     tracks[0];
