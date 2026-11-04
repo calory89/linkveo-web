@@ -49,10 +49,15 @@ async function transcript(id: string, lang: string): Promise<string | null> {
       // deno-lint-ignore no-explicit-any
       const tracks: any[] = j?.captions?.playerCaptionsTracklistRenderer?.captionTracks || [];
       if (!tracks.length) continue;
+      // Subtítulos en el idioma que se habla (el de la pista automática), nunca una traducción
+      const b = (c: string) => String(c || "").toLowerCase().split(/[-_]/)[0];
+      const asr = tracks.find((t) => t.kind === "asr");
+      const orig = asr ? b(asr.languageCode) : tracks.length === 1 ? b(tracks[0].languageCode) : "";
       const pick =
+        (orig && tracks.find((t) => t.kind !== "asr" && b(t.languageCode) === orig)) ||
+        asr ||
         tracks.find((t) => t.languageCode?.startsWith(lang) && t.kind !== "asr") ||
         tracks.find((t) => t.kind !== "asr") ||
-        tracks.find((t) => t.languageCode?.startsWith(lang)) ||
         tracks[0];
       const base = String(pick.baseUrl).replace(/([?&])fmt=[^&]*/, "$1").replace(/&$/, "");
       const t = await (await fetch(base + "&fmt=json3", { headers: { "user-agent": c.ua } })).text();

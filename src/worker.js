@@ -284,20 +284,17 @@ async function api(req, env, url, ctx) {
     const lg = url.searchParams.get("lang") === "en" ? "en" : "es";
     if (!/^[A-Za-z0-9_-]{11}$/.test(v)) return json({ error: "bad_id" }, 400);
     const src = "https://www.youtube.com/watch?v=" + v;
+    const vl = await env.DB.prepare("SELECT json FROM extras WHERE k = ?").bind("ytlang:" + v).first().catch(() => null);
     const [hit, any, meta, probe] = await Promise.all([
-      findCached(env, { source: src }, lg, admin, "normal|normal"),
+      findCached(env, { source: src }, vl ? vl.json : lg, admin, "normal|normal"),
       env.DB.prepare("SELECT id FROM summaries WHERE source_url = ? LIMIT 1").bind(src).first(),
       ytMeta(v),
       ytProbe(v),
     ]);
     // Pre-carga: mientras el usuario mira el aviso y pulsa el botón, ya bajamos los subtítulos (ahorra 2-10 s)
     if (!hit && !any && probe.captions !== false && ctx) ctx.waitUntil((async () => {
-      const k = "ytp:" + v + "|" + lg;
-      const have = await env.DB.prepare("SELECT 1 FROM extras WHERE k = ?").bind(k).first();
-      if (have) return;
-      let tr = await ytTranscript(v, lg).catch(() => null);
-      if (!tr) tr = await ytViaProxy(env, v, lg).catch(() => null);
-      if (tr && tr.length >= MIN_INPUT) await env.DB.prepare("INSERT OR REPLACE INTO extras (k, created_at, json) VALUES (?, ?, ?)").bind(k, new Date().toISOString(), tr).run();
+      if (vl) return;
+      await videoLang(env, v); // baja los subtítulos originales y recuerda el idioma del vídeo
     })().catch(() => {}));
     return json({
       cached: hit ? { id: hit.id } : null, other_lang: !hit && !!any,
@@ -523,7 +520,7 @@ async function api(req, env, url, ctx) {
 async function summarize(req, env, admin, id, ctx) {
   let body;
   try { body = await req.json(); } catch { return { error: "bad_json" }; }
-  const lang = body.lang === "en" ? "en" : "es";
+  let lang = body.lang === "en" ? "en" : "es";
   const focus = ["all", "personal", "professional", "health", "money", "relationships"].includes(body.focus) ? body.focus : "all";
   let input = String(body.input || "").trim();
   if (!input) return { error: "empty" };
@@ -542,7 +539,11 @@ async function summarize(req, env, admin, id, ctx) {
   const key = vid0 ? { source: "https://www.youtube.com/watch?v=" + vid0 }
     : url0 ? { source: url0 }
     : { hash: await sha(cleanPasted(input).toLowerCase()) };
-  if (!body.fresh) {
+  // Los vídeos se resumen siempre en el idioma en que se habla, no en el de la web
+  let vlang = false;
+  if (vid0) { const vl = await videoLang(env, vid0); if (vl) { lang = vl; vlang = true; } }
+  const useCache = !body.fresh && (!vid0 || vlang); // vídeo sin idioma conocido: no servir resúmenes viejos en otro idioma
+  if (useCache) {
     const row = await findCached(env, key, lang, admin, opts);
     if (row) {
       let remaining = null;
@@ -552,7 +553,7 @@ async function summarize(req, env, admin, id, ctx) {
   }
 
   // 0b) Ya resumido en el otro idioma: se traduce (segundos, ~$0.002) en vez de volver a resumir, y no gasta el resumen del día
-  if (!body.fresh && key.source) {
+  if (useCache && key.source) {
     const o = await findCached(env, key, lang === "en" ? "es" : "en", admin, opts);
     if (o) {
       try {
@@ -583,24 +584,25 @@ async function summarize(req, env, admin, id, ctx) {
   const lockTs = resume ? running.created_at : new Date().toISOString();
   if (!resume) await env.DB.prepare("INSERT OR REPLACE INTO extras (k, created_at, json) VALUES (?, ?, '{}')").bind(jobKey, lockTs).run();
   const jobBase = "lv" + (await sha(jobKey + "|" + lockTs)).slice(0, 28);
-  try { return await summarizeWork(env, admin, id, ctx, { input, lang, focus, len, lvl, opts, goals, vid0, url0, key, day, limit, resume, jobBase, cheap }); }
+  try { return await summarizeWork(env, admin, id, ctx, { input, lang, vlang, focus, len, lvl, opts, goals, vid0, url0, key, day, limit, resume, jobBase, cheap }); }
   finally { await env.DB.prepare("DELETE FROM extras WHERE k = ? AND created_at = ?").bind(jobKey, lockTs).run().catch(() => {}); }
 }
 
-async function summarizeWork(env, admin, id, ctx, { input, lang, focus, len, lvl, opts, goals, vid0, url0, key, day, limit, resume, jobBase, cheap }) {
+async function summarizeWork(env, admin, id, ctx, { input, lang, vlang, focus, len, lvl, opts, goals, vid0, url0, key, day, limit, resume, jobBase, cheap }) {
   // 1) Resolver el contenido (enlace de YouTube, enlace a una web o texto pegado)
   let sourceUrl = null, title = null, content = input, author = null;
   const vid = vid0;
   if (vid) {
     sourceUrl = "https://www.youtube.com/watch?v=" + vid;
     const pre = await env.DB.prepare("SELECT json FROM extras WHERE k = ? AND created_at > ?").bind("ytp:" + vid + "|" + lang, new Date(Date.now() - 3600000).toISOString()).first().catch(() => null);
-    const [meta, first] = await Promise.all([ytMeta(vid), pre ? Promise.resolve(pre.json) : ytTranscript(vid, lang).catch(() => null)]);
+    const info = {};
+    const [meta, first] = await Promise.all([ytMeta(vid), pre ? Promise.resolve(pre.json) : ytTranscript(vid, lang, null, info).catch(() => null)]);
     author = meta && meta.author_name || null;
     let tr = first;
     if (!tr) tr = await ytViaProxy(env, vid, lang); // YouTube bloquea a ratos la IP: Supabase + ScrapingBee (proxies residenciales)
     if (!tr) { // último intento desde Cloudflare
       await new Promise((r) => setTimeout(r, 1200));
-      tr = await ytTranscript(vid, lang).catch(() => null);
+      tr = await ytTranscript(vid, lang, null, info).catch(() => null);
     }
     title = meta && meta.title || null;
     if (!tr || tr.length < MIN_INPUT) {
@@ -608,6 +610,7 @@ async function summarizeWork(env, admin, id, ctx, { input, lang, focus, len, lvl
       return { error: "no_transcript", title, video_id: vid };
     }
     content = tr;
+    if (!vlang) lang = info.lang || "auto"; // sin pista conocida (vía proxy): la IA escribe en el idioma del vídeo
   } else if (url0) {
     const art = await fetchArticle(url0);
     if (!art || art.text.length < MIN_INPUT) {
@@ -642,6 +645,9 @@ async function summarizeWork(env, admin, id, ctx, { input, lang, focus, len, lvl
     await logFail(env, "ai_failed", sourceUrl || "text", String(e && e.message || e).slice(0, 200), id);
     return { error: "ai_failed", detail: String(e && e.message || e).slice(0, 300) };
   }
+
+  if (lang === "auto") lang = (await detectLang(env, out.result.tldr + " " + out.result.summary).catch(() => null)) || "en";
+  if (vid && !vlang) await env.DB.prepare("INSERT OR REPLACE INTO extras (k, created_at, json) VALUES (?, ?, ?)").bind("ytlang:" + vid, new Date().toISOString(), lang).run().catch(() => {});
 
   // 4) Guardar (si otra petición ya lo guardó, se devuelve ese)
   const again = await findCached(env, key, lang, admin, opts);
@@ -721,7 +727,7 @@ async function ask(env, b, admin, id) {
   if (!okId(b.id)) return { error: "bad_id" };
   const row = await env.DB.prepare("SELECT id, lang, title, result_json, source_text FROM summaries WHERE id = ?").bind(b.id).first();
   if (!row) return { error: "not_found" };
-  const L = (x) => (x === "en" ? "English" : "Spanish (Spain, natural, tuteo)");
+  const L = langName;
   const ekey = mode === "quiz" ? `quiz:${row.id}` : mode === "translate" ? `tr:${row.id}:${b.to === "en" ? "en" : "es"}` : null;
   if (ekey) {
     const hit = await env.DB.prepare("SELECT json FROM extras WHERE k = ?").bind(ekey).first();
@@ -951,6 +957,8 @@ async function scoreSummary(env, sid) {
 }
 
 async function afterCreate(env, sid) {
+  const r = await env.DB.prepare("SELECT lang FROM summaries WHERE id = ?").bind(sid).first().catch(() => null);
+  if (!r || (r.lang !== "es" && r.lang !== "en")) return;
   // la nota primero (unos segundos) y el artículo a la vez: así la nota aparece casi al momento en el resumen
   await Promise.all([scoreSummary(env, sid).catch(() => {}), makeArticle(env, sid).catch(() => {})]);
 }
@@ -1443,6 +1451,38 @@ function articleSystem(lang) {
   ].join("\n");
 }
 
+// Nombre del idioma para el prompt a partir del código (es, en, de, fr...)
+function langName(c) {
+  if (c === "en") return "English";
+  if (c === "es" || !c) return "Spanish (Spain, natural and direct, tuteo)";
+  try { return new Intl.DisplayNames(["en"], { type: "language" }).of(c) || "English"; } catch { return "English"; }
+}
+
+// Idioma hablado en un vídeo de YouTube (código ISO). Se guarda en extras ytlang:<id> y deja los subtítulos pre-cargados.
+async function videoLang(env, vid) {
+  const k = "ytlang:" + vid;
+  const hit = await env.DB.prepare("SELECT json FROM extras WHERE k = ?").bind(k).first().catch(() => null);
+  if (hit && hit.json) return hit.json;
+  const info = {};
+  const tr = await ytTranscript(vid, "en", null, info).catch(() => null);
+  if (!tr || !info.lang) return null;
+  const now = new Date().toISOString();
+  await env.DB.batch([
+    env.DB.prepare("INSERT OR REPLACE INTO extras (k, created_at, json) VALUES (?, ?, ?)").bind(k, now, info.lang),
+    env.DB.prepare("INSERT OR REPLACE INTO extras (k, created_at, json) VALUES (?, ?, ?)").bind("ytp:" + vid + "|" + info.lang, now, tr),
+  ]).catch(() => {});
+  return info.lang;
+}
+
+// Código ISO del idioma de un texto (solo cuando no se supo por los subtítulos)
+async function detectLang(env, text) {
+  const j = await claudeJSON(env, { model: "claude-haiku-5-5", max_tokens: 10, thinking: { type: "disabled" },
+    system: "Reply only with the ISO 639-1 code (two lowercase letters) of the language of the text.",
+    messages: [{ role: "user", content: String(text).slice(0, 1500) }] });
+  const c = (j.content || []).map((x) => x.text || "").join("").trim().toLowerCase().slice(0, 2);
+  return /^[a-z]{2}$/.test(c) ? c : null;
+}
+
 // idioma aproximado de un texto (es / en) por palabras frecuentes
 function langOf(t) {
   const w = String(t).toLowerCase().match(/[a-záéíóúñü]+/g) || [];
@@ -1758,7 +1798,7 @@ const STRICT_SCHEMA = (function strict(o) {
 })(JSON.parse(JSON.stringify(SCHEMA)));
 
 function systemPrompt(lang, focus, admin, structured, len = "normal", lvl = "normal", goals = "") {
-  const L = lang === "en" ? "English" : "Spanish (Spain, natural and direct, tuteo)";
+  const L = lang === "auto" ? "the same language the speaker uses in the source" : langName(lang);
   const focusLine = focus === "all"
     ? "Cover personal and professional growth, picking whatever the content supports best."
     : `The reader wants to improve mainly in this area: ${focus}. Prioritize ideas for it, but do not invent content that is not in the source.`;
@@ -1938,16 +1978,22 @@ async function ytWebTracks(id, log) {
   } catch (e) { log && log.push(`WEB: error ${e.message}`); return []; }
 }
 
-async function ytFetchTrack(tracks, lang, ua, log) {
+async function ytFetchTrack(tracks, lang, ua, log, info) {
+  // La pista automática (asr) está en el idioma que se habla: ese es el idioma del vídeo.
+  // Se prefieren los subtítulos manuales en ese idioma; nunca una traducción (p. ej. alemán en un vídeo en inglés).
+  const base = (c) => String(c || "").toLowerCase().split(/[-_]/)[0];
+  const asr = tracks.find((t) => t.kind === "asr");
+  const orig = asr ? base(asr.languageCode) : tracks.length === 1 ? base(tracks[0].languageCode) : "";
   const pick =
+    (orig && tracks.find((t) => t.kind !== "asr" && base(t.languageCode) === orig)) ||
+    asr ||
     tracks.find((t) => t.languageCode?.startsWith(lang) && t.kind !== "asr") ||
     tracks.find((t) => t.kind !== "asr") ||
-    tracks.find((t) => t.languageCode?.startsWith(lang)) ||
     tracks[0];
-  const base = pick.baseUrl.replace(/\\u0026/g, "&");
+  const url0 = pick.baseUrl.replace(/\\u0026/g, "&");
   for (const fmt of ["json3", "srv1"]) {
     try {
-      const u = base.replace(/([?&])fmt=[^&]*/, "$1").replace(/&$/, "") + "&fmt=" + fmt;
+      const u = url0.replace(/([?&])fmt=[^&]*/, "$1").replace(/&$/, "") + "&fmt=" + fmt;
       const r = await fetch(u, { headers: { "user-agent": ua || "Mozilla/5.0" } });
       const t = await r.text();
       log && log.push(`  track ${pick.languageCode}${pick.kind === "asr" ? " (auto)" : ""} ${fmt}: http ${r.status}, ${t.length} bytes`);
@@ -1959,21 +2005,21 @@ async function ytFetchTrack(tracks, lang, ua, log) {
         const parts = [...t.matchAll(/<text[^>]*start="([\d.]+)"[^>]*>([\s\S]*?)<\/text>/g)].map((m) => [Number(m[1]), m[2]]);
         out = parts.length ? withMarks(parts) : tidy(t.replace(/<[^>]+>/g, " "));
       }
-      if (out.length > 50) return out;
+      if (out.length > 50) { if (info) info.lang = base(pick.languageCode) || null; return out; }
     } catch (e) { log && log.push(`  track ${fmt}: error ${e.message}`); }
   }
   return null;
 }
 
-async function ytTranscript(id, lang, log) {
+async function ytTranscript(id, lang, log, info) {
   for (const c of YT_CLIENTS) {
     const tracks = await ytTracks(id, c, log);
     if (!tracks.length) continue;
-    const out = await ytFetchTrack(tracks, lang, c.ua, log);
+    const out = await ytFetchTrack(tracks, lang, c.ua, log, info);
     if (out) return out;
   }
   const web = await ytWebTracks(id, log);
-  if (web.length) return await ytFetchTrack(web, lang, null, log);
+  if (web.length) return await ytFetchTrack(web, lang, null, log, info);
   return null;
 }
 
