@@ -286,14 +286,13 @@ async function api(req, env, url, ctx) {
     const src = "https://www.youtube.com/watch?v=" + v;
     const vl = await env.DB.prepare("SELECT json FROM extras WHERE k = ?").bind("ytlang:" + v).first().catch(() => null);
     const [hit, any, meta, probe] = await Promise.all([
-      findCached(env, { source: src }, vl ? vl.json : lg, admin, "normal|normal"),
+      vl ? findCached(env, { source: src }, vl.json, admin, "normal|normal") : null, // sin idioma conocido no se ofrece un resumen viejo que podría estar en otro idioma
       env.DB.prepare("SELECT id FROM summaries WHERE source_url = ? LIMIT 1").bind(src).first(),
       ytMeta(v),
       ytProbe(v),
     ]);
     // Pre-carga: mientras el usuario mira el aviso y pulsa el botón, ya bajamos los subtítulos (ahorra 2-10 s)
-    if (!hit && !any && probe.captions !== false && ctx) ctx.waitUntil((async () => {
-      if (vl) return;
+    if (!vl && probe.captions !== false && ctx) ctx.waitUntil((async () => {
       await videoLang(env, v); // baja los subtítulos originales y recuerda el idioma del vídeo
     })().catch(() => {}));
     return json({
