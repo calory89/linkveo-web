@@ -172,6 +172,13 @@ section.blk h3{font-size:13px;text-transform:uppercase;letter-spacing:.08em;colo
 .remind{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px;padding:12px;border-radius:12px;background:var(--soft);border:1px dashed var(--line)}
 .remind input[type=time]{border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--card);color:var(--ink);font:inherit}
 .remind .hint{font-size:13px;color:var(--muted)}
+.nbars{display:grid;gap:8px;margin-top:10px}
+.nbar{display:grid;grid-template-columns:96px 1fr 44px;gap:10px;align-items:center;font-size:14px}
+.nbar i{height:8px;border-radius:8px;background:var(--chip);overflow:hidden}
+.nbar i b{display:block;height:100%;border-radius:8px}
+.nbar span:last-child{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
+.ntop{display:flex;gap:14px;align-items:center}
+.ntop .score{min-width:84px}
 .verdict{margin-top:22px;padding:14px 16px;border-radius:12px;background:var(--soft);border:1px solid var(--line);font-size:15px}
 .verdict b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:4px}
 .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
@@ -838,9 +845,13 @@ T.es.trust = ['Gratis, sin registro', '3 resúmenes gratis al día', 'Ahorra hor
 T.en.trust = ['Free, no sign-up', '3 free summaries a day', 'Save hours of video', 'Key ideas with the exact minute', 'Videos, websites, PDFs and text', 'Ask the video anything'];
 T.es.ph = 'Pega aquí un enlace de YouTube o de una web (o varios, uno por línea), o cualquier texto: transcripción, artículo, notas…';
 T.en.ph = 'Paste a YouTube or website link here (or several, one per line), or any text: transcript, article, notes…';
+Object.assign(T.es, { nIdeas: 'Lo importante', nAsk: 'Lo que no cuenta', nWatch: 'Ojo con (sesgos y huecos)', nNota: 'Nota del artículo', nWait: 'Calculando la nota del artículo…', nCrit: {rigor: 'Rigor', info: 'Informa', balance: 'Equilibrio', originality: 'Exclusiva', clarity: 'Claridad'}, nType: {news: 'Noticia', opinion: 'Opinión'} });
+Object.assign(T.en, { nIdeas: 'What matters', nAsk: 'What it does not tell you', nWatch: 'Watch out (bias and gaps)', nNota: 'Article score', nWait: 'Scoring the article…', nCrit: {rigor: 'Rigor', info: 'Informative', balance: 'Balance', originality: 'Originality', clarity: 'Clarity'}, nType: {news: 'News', opinion: 'Opinion'} });
+T.es.ph = 'Pega aquí un enlace de YouTube o de una web, o copia y pega cualquier texto: un artículo de prensa, una transcripción, notas… Te lo resumimos y le ponemos nota.';
+T.en.ph = 'Paste a YouTube or website link here, or copy and paste any text: a news article, a transcript, notes… We summarize it and score it.';
 T.es.e_only_youtube = T.es.e_url_failed; T.en.e_only_youtube = T.en.e_url_failed;
-T.es.faq = T.es.faq.concat([['¿Puedo resumir webs y PDFs?', 'Sí. Pega el enlace de un artículo o sube un PDF y lo resumimos igual que un vídeo.'], ['¿Y si alguien ya resumió ese vídeo?', 'Te lo damos al instante, sin esperar y sin gastar tu resumen del día.'], ['¿Se puede instalar como app?', 'Sí. En Android te sale el botón "Instalar"; en iPhone, Compartir → "Añadir a pantalla de inicio".']]);
-T.en.faq = T.en.faq.concat([['Can I summarize websites and PDFs?', 'Yes. Paste an article link or upload a PDF and we summarize it just like a video.'], ['What if someone already summarized that video?', 'You get it instantly, with no wait and without using your daily summary.'], ['Can I install it as an app?', 'Yes. On Android you get an "Install" button; on iPhone, Share → "Add to Home Screen".']]);
+T.es.faq = T.es.faq.concat([['¿Sirve para noticias y artículos de prensa?', 'Sí. Copia el artículo entero y pégalo (o pega su enlace). Te damos lo importante, lo que no cuenta, los posibles sesgos y una nota de 0 a 100 en rigor, información, equilibrio, exclusiva y claridad.'], ['¿Puedo resumir webs y PDFs?', 'Sí. Pega el enlace de un artículo o sube un PDF y lo resumimos igual que un vídeo.'], ['¿Y si alguien ya resumió ese vídeo?', 'Te lo damos al instante, sin esperar y sin gastar tu resumen del día.'], ['¿Se puede instalar como app?', 'Sí. En Android te sale el botón "Instalar"; en iPhone, Compartir → "Añadir a pantalla de inicio".']]);
+T.en.faq = T.en.faq.concat([['Does it work for news articles?', 'Yes. Copy the whole article and paste it (or paste its link). You get what matters, what it leaves out, possible bias and a 0-100 score for rigor, information, balance, originality and clarity.'], ['Can I summarize websites and PDFs?', 'Yes. Paste an article link or upload a PDF and we summarize it just like a video.'], ['What if someone already summarized that video?', 'You get it instantly, with no wait and without using your daily summary.'], ['Can I install it as an app?', 'Yes. On Android you get an "Install" button; on iPhone, Share → "Add to Home Screen".']]);
 
 const $ = s => document.querySelector(s);
 const store = {
@@ -1111,7 +1122,7 @@ async function hydrate(d, n){
     const j = await (await fetch('/api/s/' + encodeURIComponent(d.id), {cache: 'no-store'})).json();
     if (!current || current.id !== d.id || j.error) return;
     let changed = false;
-    for (const k of ['score', 'ranking', 'article', 'mine']) if (j[k] !== undefined && JSON.stringify(j[k]) !== JSON.stringify(d[k])) { d[k] = j[k]; changed = true; }
+    for (const k of ['score', 'score_parts', 'ranking', 'article', 'mine']) if (j[k] !== undefined && JSON.stringify(j[k]) !== JSON.stringify(d[k])) { d[k] = j[k]; changed = true; }
     if (changed) { const y = window.scrollY; renderResult(d); window.scrollTo(0, y); }
     if ((d.score == null || !d.article) && n < 3) setTimeout(() => hydrate(d, n + 1), [8000, 20000, 45000][n]);
   } catch {}
@@ -1135,7 +1146,11 @@ function renderResult(d){
   const web = d.source_url && !vid ? d.source_url : null;
   let host = ''; try { host = web ? new URL(web).hostname.replace(/^www\./, '') : ''; } catch {}
   const di = dayIndex(d);
-  const sc = r.actionability >= 8 ? 'hi' : r.actionability <= 4 ? 'lo' : '';
+  const news = r.source_type === 'news' || r.source_type === 'opinion';
+  const sp = d.score_parts && d.score_parts.kind === 'news' ? d.score_parts : null;
+  const fmt1 = n => Number(n).toFixed(1).replace('.', lang === 'es' ? ',' : '.');
+  const ncol = n => n >= 80 ? '#15803d' : n >= 65 ? '#65a30d' : n >= 50 ? '#d97706' : '#b91c1c';
+  const sc = (news && d.score != null) ? (d.score >= 70 ? 'hi' : d.score < 50 ? 'lo' : '') : r.actionability >= 8 ? 'hi' : r.actionability <= 4 ? 'lo' : '';
   const date = d.created_at ? new Date(d.created_at).toLocaleDateString(loc(), {day:'numeric', month:'short', year:'numeric'}) : '';
   const fav = isFav(id);
   const rated = store.get('lv_rate_' + id, 0);
@@ -1151,9 +1166,9 @@ function renderResult(d){
       ${vid ? `<a href="${esc(d.source_url)}" target="_blank" rel="noopener"><img class="rthumb" src="https://i.ytimg.com/vi/${vid}/mqdefault.jpg" alt=""></a>` : ''}
       <div class="rtitle" style="flex:1;min-width:0">
         <h2>${esc(d.title || r.title)}</h2>
-        <div class="rmeta">${vid ? `<a href="${esc(d.source_url)}" target="_blank" rel="noopener">▶ YouTube</a>` : web ? `<a href="${esc(web)}" target="_blank" rel="noopener">🌐 ${esc(host)}</a>` : ''}${d.author && !web ? `<span>${esc(t('byAuthor')(d.author))}</span>` : ''}<span>${esc(date)}</span><span>${esc((d._showTr ? d._tr.lang : d.lang || 'es').toUpperCase())}</span></div>
+        <div class="rmeta">${vid ? `<a href="${esc(d.source_url)}" target="_blank" rel="noopener">▶ YouTube</a>` : web ? `<a href="${esc(web)}" target="_blank" rel="noopener">🌐 ${esc(host)}</a>` : ''}${d.author && !web ? `<span>${esc(t('byAuthor')(d.author))}</span>` : ''}<span>${esc(date)}</span><span>${esc((d._showTr ? d._tr.lang : d.lang || 'es').toUpperCase())}</span>${news ? `<span>📰 ${esc(t('nType')[r.source_type])}</span>` : ''}</div>
       </div>
-      ${d.score != null ? `<a class="score ${sc}" href="${esc(d.ranking || '/' + lang + '/ranking')}" style="text-decoration:none" title="Ranking"><b>${Number(d.score).toFixed(1).replace('.', lang === 'es' ? ',' : '.')}</b><span>/100 🏆</span></a>` : `<div class="score ${sc}"><b>${r.actionability}/10</b><span>${t('useful')}</span></div>`}
+      ${news ? (d.score != null ? `<a class="score ${sc}" href="#s-nota" style="text-decoration:none" title="${t('nNota')}"><b>${fmt1(d.score)}</b><span>/100 📰</span></a>` : `<a class="score" href="#s-nota" style="text-decoration:none" title="${t('nNota')}"><b>…</b><span>/100 📰</span></a>`) : d.score != null ? `<a class="score ${sc}" href="${esc(d.ranking || '/' + lang + '/ranking')}" style="text-decoration:none" title="Ranking"><b>${Number(d.score).toFixed(1).replace('.', lang === 'es' ? ',' : '.')}</b><span>/100 🏆</span></a>` : `<div class="score ${sc}"><b>${r.actionability}/10</b><span>${t('useful')}</span></div>`}
     </div>
     ${d.truncated ? `<div class="note">ℹ️ ${t('truncated')}</div>` : ''}
     ${typeof d.cost_usd === 'number' ? `<div class="costnote">💶 ${t('thisCost')('$' + d.cost_usd.toFixed(4))}</div>` : ''}
@@ -1174,7 +1189,11 @@ function renderResult(d){
       <a href="#s-ideas">${t('jIdeas')}</a>${r.habits.length ? `<a href="#s-habits">${t('jHabits')}</a>` : ''}<a href="#s-summary">${t('jSummary')}</a><a href="#s-chat">${t('tAsk')}</a>
     </nav>
 
-    <section class="blk" id="s-ideas"><h3>💡 ${t('ideas')}</h3>
+    ${news ? `<section class="blk" id="s-nota"><div class="ntop"><div class="score ${sc}"><b>${d.score != null ? fmt1(d.score) : '…'}</b><span>/100</span></div><div><h3 style="margin:0 0 4px">📰 ${t('nNota')}</h3>${sp && sp.verdict ? `<div>${esc(sp.verdict)}</div>` : d.score == null ? `<div class="hint">${t('nWait')}</div>` : ''}</div></div>
+      ${sp ? `<div class="nbars">${Object.keys(t('nCrit')).map(k => { const v = Number(sp[k]) || 0; return `<div class="nbar"><span>${t('nCrit')[k]}</span><i><b style="width:${v * 5}%;background:${ncol(v * 5)}"></b></i><span>${fmt1(v)}</span></div>`; }).join('')}</div>` : ''}
+    </section>` : ''}
+
+    <section class="blk" id="s-ideas"><h3>💡 ${news ? t('nIdeas') : t('ideas')}</h3>
       <ol class="ideas">${r.key_ideas.map((k, i) => `<li class="${hl[i] ? 'hl' : ''}"><button class="star ${hl[i] ? 'on' : ''}" type="button" data-hl="${i}" aria-label="★">${hl[i] ? '★' : '☆'}</button><b>${esc(k.idea)} ${tsBtn(k.at)}</b><span>${esc(k.why_it_matters)}</span></li>`).join('')}</ol>
     </section>
 
@@ -1192,9 +1211,9 @@ function renderResult(d){
     </div>` : ''}
 
     <div class="grid2">
-      ${r.questions.length ? `<section class="blk"><h3>🤔 ${t('questions')}</h3><ul class="plain">${r.questions.map(q => `<li>${esc(q)}</li>`).join('')}</ul></section>` : ''}
+      ${r.questions.length ? `<section class="blk"><h3>🤔 ${news ? t('nAsk') : t('questions')}</h3><ul class="plain">${r.questions.map(q => `<li>${esc(q)}</li>`).join('')}</ul></section>` : ''}
       ${r.quotes.length ? `<section class="blk"><h3>❝ ${t('quotes')}</h3>${r.quotes.map(q => `<p class="quote">${esc(q)}</p>`).join('')}</section>` : ''}
-      ${r.watch_out.length ? `<section class="blk"><h3>⚠️ ${t('watch')}</h3><ul class="plain">${r.watch_out.map(q => `<li>${esc(q)}</li>`).join('')}</ul></section>` : ''}
+      ${r.watch_out.length ? `<section class="blk"><h3>⚠️ ${news ? t('nWatch') : t('watch')}</h3><ul class="plain">${r.watch_out.map(q => `<li>${esc(q)}</li>`).join('')}</ul></section>` : ''}
     </div>
 
     <div class="verdict"><b>${t('verdict')}</b>${esc(r.verdict)}</div>
