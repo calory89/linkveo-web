@@ -1977,7 +1977,7 @@ function anthropic(env, payload) {
   });
 }
 
-function clean(r) {
+function cleanBase(r) {
   const arr = (x) => (Array.isArray(x) ? x : []);
   const s = (x) => String(x == null ? "" : x).replace(/—/g, ",");
   return {
@@ -1989,9 +1989,16 @@ function clean(r) {
     watch_out: arr(r.watch_out).map(s).slice(0, 4),
     glossary: arr(r.glossary).map((g) => ({ term: s(g.term), meaning: s(g.meaning) })).filter((g) => g.term).slice(0, 8),
     resources: arr(r.resources).map((x) => ({ name: s(x.name), kind: ["book", "tool", "person", "website", "other"].includes(x.kind) ? x.kind : "other" })).filter((x) => x.name).slice(0, 8),
+    source_type: ["news", "opinion"].includes(r.source_type) ? r.source_type : "other",
     actionability: Math.max(1, Math.min(10, Number(r.actionability) || 5)),
     verdict: s(r.verdict),
   };
+  // noticias: sin hábitos aunque el modelo los ponga
+}
+function clean(r) {
+  const o = cleanBase(r);
+  if (o.source_type !== "other") o.habits = [];
+  return o;
 }
 
 // ---------- YouTube ----------
