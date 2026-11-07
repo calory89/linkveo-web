@@ -876,19 +876,27 @@ function cleanPasted(s) {
     .replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim();
 }
 
+const LANG_ES = new Set(["el", "la", "los", "las", "que", "de", "y", "en", "un", "una", "por", "para", "con", "es", "se", "su", "lo", "del", "al", "como", "pero", "más", "tu", "no", "si", "hay"]);
+const LANG_EN = new Set(["the", "and", "of", "to", "in", "is", "that", "for", "with", "it", "on", "you", "your", "as", "but", "are", "this", "be", "by", "or", "how", "what", "why", "only", "got", "my", "i"]);
 async function inspo(env, lang) {
   const rows = (await env.DB.prepare(
-    "SELECT id, title, lang, source_url, result_json FROM summaries WHERE source_url IS NOT NULL ORDER BY created_at DESC LIMIT 80"
-  ).all()).results || [];
+    "SELECT id, title, lang, source_url, result_json FROM summaries WHERE source_url IS NOT NULL AND lang = ? ORDER BY created_at DESC LIMIT 120"
+  ).bind(lang).all()).results || [];
   const tot = await env.DB.prepare("SELECT COUNT(*) n FROM summaries").first();
   const items = [], recent = [];
+  // Todo en el idioma de la web: frase, idea y título. El título de la fila es el original del vídeo
+  // (a menudo en otro idioma), así que se usa el título que escribió la IA en el idioma del resumen.
+  const okLang = (t) => { const w = String(t || "").toLowerCase().match(/[a-záéíóúñü]+/g) || [];
+    let es = 0, en = 0;
+    for (const x of w) { if (LANG_ES.has(x)) es++; if (LANG_EN.has(x)) en++; }
+    return lang === "es" ? en <= es : es <= en; };
   for (const r of rows) {
     let j; try { j = JSON.parse(r.result_json); } catch { continue; }
+    const title = okLang(j.title) && j.title ? j.title : okLang(r.title) ? r.title : "";
     const vid = (r.source_url.match(/youtube\.com\/watch\?v=([A-Za-z0-9_-]{11})/) || [])[1];
-    if (recent.length < 6 && r.lang === lang && vid && !recent.some((x) => x.vid === vid)) recent.push({ id: r.id, title: r.title, vid, tldr: j.tldr });
-    if (r.lang !== lang) continue;
-    for (const q of (j.quotes || []).slice(0, 2)) if (q.length < 180) items.push({ t: q, k: "q", title: r.title, id: r.id });
-    for (const k of (j.key_ideas || []).slice(0, 2)) if (k.idea && k.idea.length < 160) items.push({ t: k.idea, k: "i", title: r.title, id: r.id });
+    if (recent.length < 6 && vid && title && okLang(j.tldr) && !recent.some((x) => x.vid === vid)) recent.push({ id: r.id, title, vid, tldr: j.tldr });
+    for (const q of (j.quotes || []).slice(0, 2)) if (q.length < 180 && okLang(q)) items.push({ t: q, k: "q", title, id: r.id });
+    for (const k of (j.key_ideas || []).slice(0, 2)) if (k.idea && k.idea.length < 160 && okLang(k.idea)) items.push({ t: k.idea, k: "i", title, id: r.id });
     if (items.length > 60) break;
   }
   return json({ items, recent, total: tot.n }, 200, { "cache-control": "public, max-age=300" });
