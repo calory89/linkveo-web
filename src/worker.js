@@ -2388,10 +2388,11 @@ async function chLoad(env, jid) {
 async function chSave(env, job) {
   await env.DB.prepare("INSERT OR REPLACE INTO extras (k, created_at, json) VALUES (?, ?, ?)").bind(chKey(job.id), job.created_at, JSON.stringify(job)).run();
 }
+const chClean = (x) => String(x || "").replace(/\s*\[\d{1,2}\]/g, "").replace(/\s{2,}/g, " ");
 function chPublic(job) {
   const done = job.videos.filter((v) => v.st !== "wait").length;
   return { id: job.id, cid: job.cid, url: job.ref, lang: job.lang, title: job.title, avatar: job.avatar, desc: job.desc, created_at: job.created_at,
-    total: job.videos.length, done, finished: done === job.videos.length && !!job.best && !job.videos.some((v) => v.st === "ok" && v.score100 == null && !v.noscore), best: job.best || null, take: job.take || "", videos: job.videos };
+    total: job.videos.length, done, finished: done === job.videos.length && !!job.best && !job.videos.some((v) => v.st === "ok" && v.score100 == null && !v.noscore), best: job.best ? { ...job.best, why: chClean(job.best.why) } : null, take: chClean(job.take), videos: job.videos };
 }
 
 async function chCreate(req, env, admin, id, b) {
@@ -2509,7 +2510,7 @@ async function chVerdict(env, job) {
   const system = `You analyze the latest videos of one YouTube channel for a busy reader. Write everything in ${L}, plain and direct, no hype, no em dashes.
 For EACH video given (use its [index] as i): "summary" = 2-3 sentences with the concrete substance (who, the main argument, the most useful takeaway); "tag" = 1-3 word topic label.
 The best video is already decided by the official score: it is [${BEST}]. "best" = that index. "why" = 2-3 sentences on why it beats the rest, concrete and consistent with its score. "take" = 2-3 sentences on what this channel is about lately and who should watch it.
-Only use what is in the summaries. Never invent facts.`;
+Only use what is in the summaries. Never invent facts. Never mention the bracketed indexes in the text; refer to videos by guest or topic.`;
   for (const model of MODELS_USER) {
     const payload = { model, max_tokens: 5000, system, messages: [{ role: "user", content: `Channel: ${job.title}\n\n${list}` }] };
     if (/-5-5$/.test(model)) { payload.output_config = { format: { type: "json_schema", schema: CH_SCHEMA } }; if (model === "claude-haiku-5-5") payload.thinking = { type: "disabled" }; }
