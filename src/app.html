@@ -1088,7 +1088,7 @@ async function startInspo(){
   const put = () => {
     const it = items[k++ % items.length];
     $('#iq').classList.add('fade'); $('#isrc').classList.add('fade');
-    setTimeout(() => { $('#iq').textContent = '“' + it.t + '”'; $('#isrc').textContent = ((t('kinds') || {})[it.k] ? t('kinds')[it.k] + ' · ' : '') + (it.title || ''); $('#iq').classList.remove('fade'); $('#isrc').classList.remove('fade'); }, 350);
+    setTimeout(() => { $('#iq').textContent = '“' + it.t + '”'; $('#isrc').textContent = [(t('kinds') || {})[it.k], it.title].filter(Boolean).join(' · '); $('#iq').classList.remove('fade'); $('#isrc').classList.remove('fade'); }, 350);
   };
   box.classList.remove('hidden'); put();
   inspoTimer = setInterval(() => { if (!busy) { clearInterval(inspoTimer); return; } put(); }, 6000);
