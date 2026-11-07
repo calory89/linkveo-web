@@ -473,6 +473,34 @@ body.reading .rtools{position:sticky;top:0;background:var(--bg);padding:8px 0;z-
   .result{display:block!important}
 }
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+/* canal de YouTube (v17.0) */
+#channel{max-width:860px;margin:0 auto;padding:18px 16px 90px}
+.chhead{display:flex;gap:14px;align-items:center;margin:4px 0 14px}
+.chhead img{width:64px;height:64px;border-radius:50%;object-fit:cover;background:var(--chip);flex:none}
+.chhead h1{font:700 clamp(21px,4.5vw,30px)/1.15 Georgia,serif;margin:0 0 4px}
+.chhead p{margin:0;color:var(--muted);font-size:14px}
+.chtake{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 14px;font-size:15px;line-height:1.55}
+.chprog{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 14px;box-shadow:var(--shadow)}
+.chprog b{display:block;margin-bottom:8px}.chprog .lbar{margin:0}.chprog small{display:block;color:var(--muted);margin-top:8px}
+.chbest{background:var(--brand-soft);border:2px solid var(--brand);border-radius:var(--r);padding:16px;margin:0 0 18px;display:grid;grid-template-columns:200px 1fr;gap:16px}
+.chbest .k{font:700 12px/1 system-ui;letter-spacing:.06em;text-transform:uppercase;color:var(--good);margin-bottom:6px}
+.chbest h2{font:700 20px/1.25 Georgia,serif;margin:0 0 8px}.chbest p{margin:0 0 10px;line-height:1.55}
+.chbest img,.chv img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;background:var(--chip);display:block}
+.chlist{display:grid;gap:12px;padding:0;margin:0;list-style:none;counter-reset:ch}
+.chv{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;display:grid;grid-template-columns:168px 1fr;gap:14px;box-shadow:var(--shadow)}
+.chv.isbest{border-color:var(--brand)}
+.chv h3{font:650 16px/1.3 system-ui,sans-serif;margin:0 0 4px}
+.chv .chm{color:var(--muted);font-size:13px;margin:0 0 8px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+.chv .sc{font-weight:700;color:var(--ink);background:var(--accent-soft);border-radius:999px;padding:1px 8px}
+.chv .tg{background:var(--chip);border-radius:999px;padding:1px 8px}
+.chv p{margin:0 0 8px;line-height:1.5;font-size:15px}
+.chv ul{margin:0 0 8px;padding-left:18px;font-size:14px;color:var(--muted)}
+.chacts{display:flex;flex-wrap:wrap;gap:8px}.chacts .btn{padding:8px 12px;font-size:14px;min-height:0}
+.chv .wait{color:var(--muted);font-size:14px;display:flex;align-items:center;gap:8px}
+.chv .wait i{width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--brand);border-radius:50%;animation:chspin 1s linear infinite}
+@keyframes chspin{to{transform:rotate(360deg)}}
+.chtools{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+@media (max-width:640px){.chbest{grid-template-columns:1fr}.chv{grid-template-columns:1fr;gap:10px}.chv img{max-height:200px}}
 </style>
 </head>
 <body>
@@ -493,6 +521,9 @@ body.reading .rtools{position:sticky;top:0;background:var(--bg);padding:8px 0;z-
       </div>
     </div>
   </header>
+
+  <!-- CANAL -->
+  <main id="channel" class="hidden" aria-live="polite"></main>
 
   <!-- HOME -->
   <main id="home">
@@ -643,6 +674,12 @@ const T = {
     focus: 'Quiero mejorar en:',
     f_all: '✨ Todo', f_personal: '🌱 Personal', f_professional: '💼 Profesional', f_health: '💪 Salud', f_money: '💰 Dinero', f_relationships: '❤️ Relaciones',
     go: 'Resumir', kbd: 'Ctrl / ⌘ + Enter',
+    chLabel: '📺 Canal: analizamos sus últimos 20 vídeos', chGo: 'Analizar canal', chMaking: 'Leyendo el canal…',
+    chProg: (d, n) => `Resumiendo los vídeos: ${d} de ${n}`, chProgD: 'Puedes dejar esta página abierta: se resume solo y al final te decimos cuál merece más la pena.', chVerdict: 'Eligiendo el mejor vídeo…',
+    chHead: (n) => `Sus ${n} últimos vídeos, resumidos`, chBest: '🏆 El que más merece la pena', chFull: 'Resumen completo', chYt: 'Ver en YouTube', chOpen: 'Abrir canal',
+    chWait: 'En cola…', chFail: 'No hemos podido leer este vídeo (sin subtítulos).', chBusy: 'Hoy hay mucha demanda: este vídeo se resume más tarde.', chDesc: 'Resumen a partir de la descripción (sin subtítulos)',
+    chScore: (n) => `${n}/10`, chShare: 'Compartir', chCopied: 'Enlace copiado', chAnother: 'Analizar otro canal', chMix: 'Plan con los mejores',
+    e_bad_channel: 'Ese enlace no parece un canal de YouTube. Prueba con algo como https://www.youtube.com/@20VC', e_channel_not_found: 'No encontramos ese canal en YouTube. Revisa el enlace.', e_channel_empty: 'Ese canal no tiene vídeos públicos que podamos leer.',
     helpT: '¿Sin subtítulos o falla el enlace? Pega la transcripción',
     help: ['Abre el vídeo en YouTube (mejor en el ordenador).', 'Debajo del vídeo, abre la descripción y pulsa "Mostrar transcripción".', 'Selecciona todo el texto de la transcripción, cópialo y pégalo aquí.'],
     chars: n => n.toLocaleString('es-ES') + ' caracteres',
@@ -711,6 +748,12 @@ const T = {
     paste: 'Paste', example: 'Try an example', clear: 'Clear',
     focus: 'I want to improve in:',
     f_all: '✨ Everything', f_personal: '🌱 Personal', f_professional: '💼 Career', f_health: '💪 Health', f_money: '💰 Money', f_relationships: '❤️ Relationships',
+    chLabel: '📺 Channel: we analyze its latest 20 videos', chGo: 'Analyze channel', chMaking: 'Reading the channel…',
+    chProg: (d, n) => `Summarizing the videos: ${d} of ${n}`, chProgD: 'Keep this page open: it summarizes on its own and at the end tells you which one is most worth watching.', chVerdict: 'Picking the best video…',
+    chHead: (n) => `Its latest ${n} videos, summarized`, chBest: '🏆 The one most worth watching', chFull: 'Full summary', chYt: 'Watch on YouTube', chOpen: 'Open channel',
+    chWait: 'Queued…', chFail: 'We could not read this video (no captions).', chBusy: 'Very busy today: this video will be summarized later.', chDesc: 'Summary from the description (no captions)',
+    chScore: (n) => `${n}/10`, chShare: 'Share', chCopied: 'Link copied', chAnother: 'Analyze another channel', chMix: 'Plan with the best ones',
+    e_bad_channel: 'That link does not look like a YouTube channel. Try something like https://www.youtube.com/@20VC', e_channel_not_found: 'We could not find that channel on YouTube. Check the link.', e_channel_empty: 'That channel has no public videos we can read.',
     go: 'Summarize', kbd: 'Ctrl / ⌘ + Enter',
     helpT: 'No captions or the link fails? Paste the transcript',
     help: ['Open the video on YouTube (easier on a computer).', 'Under the video, open the description and tap "Show transcript".', 'Select all the transcript text, copy it and paste it here.'],
@@ -931,6 +974,7 @@ function updateInput(){
   const v = $('#input').value.trim();
   const links = v && onlyLinks(v) ? allLinks(v) : [];
   const id = v.length < 300 ? ytId(v) : null;
+  if (!id && chRef(v)) { $('#count').textContent = t('chLabel'); $('#clear').classList.remove('hidden'); $('#preview').classList.remove('show'); metaFor = null; pvCached = null; setGoLabel(t('chGo')); return; }
   const isWeb = !id && links.length === 1;
   $('#count').textContent = !v ? '' : links.length > 1 ? t('multi')(links.length) : id ? t('link') : isWeb ? t('web') : t('chars')(v.length);
   $('#clear').classList.toggle('hidden', !v);
@@ -983,6 +1027,7 @@ async function go(){
   hideErr();
   const input = $('#input').value.trim();
   if (!input) { showErr('empty'); $('#input').focus(); return; }
+  if (!ytId(input) && chRef(input)) return startChannel(input);
   const links = onlyLinks(input) ? allLinks(input) : [];
   const queue = links.length > 1 ? links.slice(0, 10) : [input];
   loading(true);
@@ -2324,8 +2369,67 @@ function bindShareToggle(d){
   b.onclick = async () => { const on = !b.classList.contains('on'); const j = await post('/api/share', {id: d.id, shared: on}); if (j.ok) { d.mine = {shared: on}; b.classList.toggle('on', on); b.textContent = on ? t('shOn') : t('shOff'); toast(on ? t('shToastOn') : t('shToastOff')); } };
 }
 
+// ---------- canal de YouTube (v17.0): sus 20 últimos vídeos resumidos y el mejor ----------
+const chRef = s => { s = String(s || '').trim(); return s.length < 300 && (/^(?:https?:\/\/)?(?:www\.|m\.)?youtube\.com\/(?:@[^\/?#\s]{2,60}|channel\/UC[\w-]{22}|c\/[^\/?#\s]{2,60}|user\/[^\/?#\s]{2,60})/i.test(s) || /^@[\w.\-]{2,40}$/.test(s)); };
+async function startChannel(input){
+  loading(true); $('#lqueue').textContent = t('chMaking');
+  try {
+    const r = await fetch('/api/channel', {method: 'POST', headers: hdrs(), body: JSON.stringify({input, lang})});
+    const j = await r.json();
+    if (j.error) { if (j.error === 'limit' && me) { me.remaining = 0; me.reset_at = j.reset_at || me.reset_at; } showErr(j.error, j); return; }
+    if (me && !me.admin && typeof j.remaining === 'number') me.remaining = j.remaining;
+    ev('summary');
+    nav('/canal/' + j.id);
+  } catch { showErr('generic'); }
+  finally { loading(false); $('#lqueue').textContent = ''; }
+}
+let chRun = null;
+function chCard(v, i, best){
+  const img = `https://i.ytimg.com/vi/${esc(v.vid)}/mqdefault.jpg`, yt = `https://www.youtube.com/watch?v=${esc(v.vid)}`;
+  const meta = [v.views, v.ago, v.dur].filter(Boolean).map(esc).join(' · ');
+  let body;
+  if (v.st === 'ok') body = `<p class="chm">${v.score ? `<span class="sc">${esc(t('chScore')(v.score))}</span>` : ''}${v.tag ? `<span class="tg">${esc(v.tag)}</span>` : ''}<span>${meta}</span></p>
+    <p>${esc(v.sum || v.tldr || '')}</p>${!v.sum && v.ideas && v.ideas.length ? `<ul>${v.ideas.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+    ${v.desc ? `<p class="chm">${esc(t('chDesc'))}</p>` : ''}
+    <div class="chacts"><a class="btn" href="/s/${esc(v.sid)}" data-nav>📄 ${esc(t('chFull'))}</a><a class="btn ghost" href="${yt}" target="_blank" rel="noopener">▶ ${esc(t('chYt'))}</a></div>`;
+  else if (v.st === 'wait') body = `<p class="chm">${meta}</p><div class="wait"><i></i>${esc(t('chWait'))}</div>`;
+  else body = `<p class="chm">${meta}</p><p class="chm">${esc(t(v.st === 'busy' ? 'chBusy' : 'chFail'))}</p><div class="chacts"><a class="btn ghost" href="${yt}" target="_blank" rel="noopener">▶ ${esc(t('chYt'))}</a></div>`;
+  return `<li class="chv${best ? ' isbest' : ''}" id="chv${i}"><a href="${v.st === 'ok' ? '/s/' + esc(v.sid) : yt}" ${v.st === 'ok' ? 'data-nav' : 'target="_blank" rel="noopener"'}><img src="${img}" alt="" loading="lazy"></a><div><h3>${best ? '🏆 ' : ''}${esc(v.title)}</h3>${body}</div></li>`;
+}
+function drawChannel(c){
+  const el = $('#channel'); const n = c.total || c.videos.length;
+  const bi = c.best && c.best.i >= 0 ? c.best.i : -1, b = bi >= 0 ? c.videos[bi] : null;
+  document.title = c.title + ' · ' + t('chHead')(n);
+  const okIds = c.videos.filter(v => v.st === 'ok' && v.sid).sort((a, b) => (b.score || 0) - (a.score || 0)).slice(0, 5).map(v => v.sid);
+  el.innerHTML = `<div class="chhead">${c.avatar ? `<img src="${esc(c.avatar)}" alt="">` : ''}<div><h1>${esc(c.title)}</h1><p>${esc(t('chHead')(n))}</p></div></div>
+  ${c.finished ? '' : `<div class="chprog"><b>${esc(c.done >= n ? t('chVerdict') : t('chProg')(c.done, n))}</b><div class="lbar"><i style="width:${Math.round(100 * Math.max(.04, c.done / Math.max(1, n)))}%"></i></div><small>${esc(t('chProgD'))}</small></div>`}
+  ${c.take ? `<div class="chtake">${esc(c.take)}</div>` : ''}
+  ${b ? `<div class="chbest"><a href="/s/${esc(b.sid)}" data-nav><img src="https://i.ytimg.com/vi/${esc(b.vid)}/hqdefault.jpg" alt=""></a><div><div class="k">${esc(t('chBest'))}</div><h2>${esc(b.title)}</h2><p>${esc(c.best.why || b.sum || b.tldr || '')}</p><div class="chacts"><a class="btn" href="/s/${esc(b.sid)}" data-nav>📄 ${esc(t('chFull'))}</a><a class="btn ghost" href="https://www.youtube.com/watch?v=${esc(b.vid)}" target="_blank" rel="noopener">▶ ${esc(t('chYt'))}</a></div></div></div>` : ''}
+  ${c.finished ? `<div class="chtools"><button class="btn ghost" type="button" id="chShare">🔗 ${esc(t('chShare'))}</button>${okIds.length > 1 ? `<a class="btn ghost" href="/plan?ids=${okIds.join(',')}" data-nav>🧩 ${esc(t('chMix'))}</a>` : ''}<a class="btn ghost" href="${esc(c.url)}" target="_blank" rel="noopener">📺 ${esc(t('chOpen'))}</a><a class="btn ghost" href="/youtube" data-nav>＋ ${esc(t('chAnother'))}</a></div>` : ''}
+  <ol class="chlist">${c.videos.map((v, i) => chCard(v, i, i === bi)).join('')}</ol>`;
+  const sh = $('#chShare');
+  if (sh) sh.onclick = async () => { const u = location.origin + '/canal/' + c.id; try { if (navigator.share) await navigator.share({title: document.title, url: u}); else { await navigator.clipboard.writeText(u); toast(t('chCopied')); } } catch {} };
+}
+async function renderChannel(id){
+  showView('channel'); current = null;
+  const el = $('#channel'); const run = chRun = {};
+  el.innerHTML = `<div class="chprog"><b>${esc(t('chMaking'))}</b><div class="lbar"><i style="width:6%"></i></div></div>`;
+  let c;
+  try { const r = await fetch('/api/channel/' + id, {cache: 'no-store'}); if (!r.ok) throw 0; c = await r.json(); }
+  catch { history.replaceState(null, '', '/youtube'); showView('home'); showErr('generic'); $('#errMsg').textContent = t('notfound'); return; }
+  drawChannel(c);
+  for (let k = 0; k < 40 && !c.finished && chRun === run && location.pathname === '/canal/' + id; k++) {
+    try {
+      const r = await fetch('/api/channel/' + id + '/step', {method: 'POST', headers: hdrs()});
+      const j = JSON.parse((await r.text()).trim());
+      if (j && j.videos) c = j; else await new Promise(x => setTimeout(x, 4000));
+    } catch { await new Promise(x => setTimeout(x, 5000)); }
+    if (chRun === run && location.pathname === '/canal/' + id) drawChannel(c);
+  }
+}
+
 // ---------- router ----------
-const VIEWS = ['home', 'admin', 'today', 'explore', 'friends', 'profile'];
+const VIEWS = ['home', 'admin', 'today', 'explore', 'friends', 'profile', 'channel'];
 function showView(v){
   VIEWS.forEach(x => $('#' + x).classList.toggle('hidden', x !== v));
   if (v !== 'result') $('#result').classList.remove('show');
@@ -2346,6 +2450,7 @@ async function route(){
   const im = p.match(/^\/i\/([A-Za-z0-9_.]{3,20})$/); if (im) return landInvite(im[1].toLowerCase());
   const pm = p.match(/^\/@([A-Za-z0-9_.]{3,20})$/); if (pm) return renderProfile(pm[1].toLowerCase());
   if (p === '/amigos') return renderFriends();
+  const chm = p.match(/^\/canal\/([A-Za-z0-9]{6,20})$/); if (chm) return renderChannel(chm[1]);
   if (p.startsWith('/s/')) {
     const id = p.slice(3);
     showView('result');

@@ -13,6 +13,8 @@
 //   POST /api/rate, /api/ev   valoración útil sí/no y eventos de uso (retención)
 //   GET  /s/:id               página de un resumen con título/descripción reales
 //   GET  /embed/:id           tarjeta embebible de un resumen
+//   POST /api/channel         analiza los 20 últimos vídeos de un canal (ver "Canales de YouTube" al final)
+//   GET  /canal/:id           página del análisis de un canal
 //
 // Bindings: DB (D1), PROXY_URL, PROXY_SECRET, ADMIN_KEY, IP_SALT,
 //           DAILY_LIMIT (por usuario), GLOBAL_DAILY_CAP (tope de gasto)
@@ -69,7 +71,7 @@ export default {
 };
 
 const LD_HOST = "linkedeo.com";
-const LD_PATHS = /^\/(?:youtube\/?$|s\/|@|i\/|embed\/|amigos\/?$|explorar\/?$|ranking\/?$|share\/?$|(?:es|en)(?:\/|$))/;
+const LD_PATHS = /^\/(?:youtube\/?$|s\/|canal\/|@|i\/|embed\/|amigos\/?$|explorar\/?$|ranking\/?$|share\/?$|(?:es|en)(?:\/|$))/;
 
 async function ldFetch(req, env, ctx, url) {
   const p = url.pathname;
@@ -157,6 +159,8 @@ async function route(req, env, ctx, url) {
       }
       const sp = url.pathname.match(/^\/(?:@|i\/)([A-Za-z0-9_.]{3,20})$/);
       if (sp) return socialPage(req, env, url.pathname.startsWith("/i/") ? "i" : "u", sp[1].toLowerCase());
+      const cm = url.pathname.match(/^\/canal\/([A-Za-z0-9]{6,20})$/);
+      if (cm) return channelPage(req, env, cm[1]);
       const sm = url.pathname.match(/^\/s\/([A-Za-z0-9]{6,20})$/);
       if (sm) return sharedPage(req, env, sm[1]);
       const am = url.pathname.match(/^\/(es|en)\/(resumen|summary)\/([a-z0-9-]{1,90})$/);
@@ -276,6 +280,7 @@ function page(req, html = HTML) {
 async function api(req, env, url, ctx) {
   const p = url.pathname;
   const admin = isAdmin(req, env);
+  if (p.startsWith("/api/channel")) { const r = await chApi(req, env, url, ctx, admin); if (r) return r; }
   if (["/api/handle", "/api/signup", "/api/login", "/api/logout", "/api/account", "/api/follow", "/api/share", "/api/feed", "/api/token", "/api/verify", "/api/email-login", "/api/resend"].includes(p) || p.startsWith("/api/u/")) return social(req, env, url, ctx, admin);
 
   // Antes de resumir: ¿ya lo tenemos? ¿tiene subtítulos? (para avisar en la vista previa)
@@ -2282,3 +2287,306 @@ const ICON180_PNG = __ICON180_PNG__;
 const ICON192_PNG = __ICON192_PNG__;
 const EBC_JPG = __EBC_JPG__;
 const ICON512_PNG = __ICON512_PNG__;
+
+// ---------- Canales de YouTube (v17.0): analiza los 20 últimos vídeos de un canal ----------
+// POST /api/channel {input, lang}      crea el análisis (cuenta 1 resumen del día; repetido en 24 h, gratis)
+// GET  /api/channel/:id                estado (público, para compartir)
+// POST /api/channel/:id/step           resume los siguientes vídeos (streaming con latidos) y al final elige el mejor
+const CH_MAX = 20, CH_PAR = 4, CH_DAY_CAP = 40, CH_VID_CAP = 600;
+const UA_DESK = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130 Safari/537.36";
+const YT_HDRS = { "user-agent": UA_DESK, "accept-language": "en-US,en;q=0.9", cookie: "CONSENT=YES+1; SOCS=CAI" };
+
+function ytChannelRef(s) {
+  s = String(s || "").trim();
+  if (s.length > 300 || youtubeId(s)) return null;
+  const m = s.match(/^(?:https?:\/\/)?(?:www\.|m\.)?youtube\.com\/(@[^\/?#\s]{2,60}|channel\/UC[\w-]{22}|c\/[^\/?#\s]{2,60}|user\/[^\/?#\s]{2,60})/i);
+  if (m) return "https://www.youtube.com/" + m[1];
+  const h = s.match(/^@([\w.\-]{2,40})$/);
+  return h ? "https://www.youtube.com/@" + h[1] : null;
+}
+
+async function ytInner(path, body) {
+  const r = await fetch("https://www.youtube.com/youtubei/v1/" + path + "?prettyPrint=false", {
+    method: "POST", headers: { ...YT_HDRS, "content-type": "application/json" },
+    body: JSON.stringify({ context: { client: { clientName: "WEB", clientVersion: "2.20251101.01.00", hl: "en", gl: "US" } }, ...body }),
+  });
+  if (!r.ok) throw new Error("yt " + path + " " + r.status);
+  return r.json();
+}
+
+async function ytChannelId(ref) {
+  const m = ref.match(/\/channel\/(UC[\w-]{22})/); if (m) return m[1];
+  try { const j = await ytInner("navigation/resolve_url", { url: ref }); const id = j?.endpoint?.browseEndpoint?.browseId; if (/^UC[\w-]{22}$/.test(id || "")) return id; } catch {}
+  try {
+    const h = await (await fetch(ref, { headers: YT_HDRS })).text();
+    const x = h.match(/"externalId":"(UC[\w-]{22})"/) || h.match(/<link rel="canonical" href="https:\/\/www\.youtube\.com\/channel\/(UC[\w-]{22})"/) || h.match(/"channelId":"(UC[\w-]{22})"/);
+    if (x) return x[1];
+  } catch {}
+  return null;
+}
+
+// Recorre la respuesta de YouTube y saca los vídeos (formato clásico y el nuevo "lockup")
+function ytWalkVideos(o, out, seen) {
+  if (!o || typeof o !== "object" || out.length >= CH_MAX) return;
+  if (Array.isArray(o)) { for (const x of o) ytWalkVideos(x, out, seen); return; }
+  const v = o.videoRenderer || o.gridVideoRenderer;
+  if (v && v.videoId && !seen.has(v.videoId)) {
+    seen.add(v.videoId);
+    const txt = (x) => x ? (x.simpleText || (x.runs || []).map((r) => r.text).join("")) : "";
+    out.push({ vid: v.videoId, title: txt(v.title), views: txt(v.viewCountText), ago: txt(v.publishedTimeText), dur: txt(v.lengthText) || (v.thumbnailOverlays || []).map((t) => txt(t.thumbnailOverlayTimeStatusRenderer?.text)).find(Boolean) || "" });
+    return;
+  }
+  const l = o.lockupViewModel;
+  if (l && l.contentId && /VIDEO/.test(l.contentType || "VIDEO") && /^[\w-]{11}$/.test(l.contentId) && !seen.has(l.contentId)) {
+    seen.add(l.contentId);
+    const md = l.metadata?.lockupMetadataViewModel || {};
+    const parts = (md.metadata?.contentMetadataViewModel?.metadataRows || []).flatMap((r) => (r.metadataParts || []).map((p) => p.text?.content || "")).filter(Boolean);
+    const dur = JSON.stringify(l.contentImage || {}).match(/"text":"(\d{1,2}(?::\d{2}){1,2})"/);
+    out.push({ vid: l.contentId, title: md.title?.content || "", views: parts.find((p) => /view/i.test(p)) || "", ago: parts.find((p) => /ago/i.test(p)) || "", dur: dur ? dur[1] : "" });
+    return;
+  }
+  for (const k in o) ytWalkVideos(o[k], out, seen);
+}
+
+async function ytChannelVideos(cid) {
+  const out = [], seen = new Set();
+  let title = "", avatar = "", desc = "";
+  try {
+    const j = await ytInner("browse", { browseId: cid, params: "EgZ2aWRlb3PyBgQKAjoA" });
+    const md = j?.metadata?.channelMetadataRenderer || {};
+    title = md.title || ""; desc = md.description || ""; avatar = (md.avatar?.thumbnails || []).slice(-1)[0]?.url || "";
+    ytWalkVideos(j?.contents, out, seen);
+  } catch {}
+  if (out.length < 5) { // respaldo: página del canal
+    try {
+      const h = await (await fetch("https://www.youtube.com/channel/" + cid + "/videos?hl=en", { headers: YT_HDRS })).text();
+      const m = h.match(/var ytInitialData = (\{.*?\});<\/script>/s);
+      if (m) { const j = JSON.parse(m[1]); const md = j?.metadata?.channelMetadataRenderer || {}; title = title || md.title || ""; desc = desc || md.description || ""; avatar = avatar || (md.avatar?.thumbnails || []).slice(-1)[0]?.url || ""; ytWalkVideos(j?.contents, out, seen); }
+    } catch {}
+  }
+  if (out.length < 5) { // último respaldo: RSS (15 últimos)
+    try {
+      const x = await (await fetch("https://www.youtube.com/feeds/videos.xml?channel_id=" + cid)).text();
+      title = title || tidy(((x.match(/<title>([^<]*)<\/title>/) || [])[1] || "").replace(/&amp;/g, "&"));
+      for (const e of x.split("<entry>").slice(1)) {
+        const vid = (e.match(/<yt:videoId>([\w-]{11})</) || [])[1]; if (!vid || seen.has(vid)) continue; seen.add(vid);
+        const vw = (e.match(/views="(\d+)"/) || [])[1];
+        out.push({ vid, title: tidy(((e.match(/<title>([^<]*)<\/title>/) || [])[1] || "").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'")), views: vw ? Number(vw).toLocaleString("en-US") + " views" : "", ago: ((e.match(/<published>([^<]{10})/) || [])[1] || ""), dur: "" });
+        if (out.length >= CH_MAX) break;
+      }
+    } catch {}
+  }
+  return { title, avatar, desc: desc.slice(0, 400), videos: out.slice(0, CH_MAX) };
+}
+
+const chKey = (jid) => "ch:" + jid;
+async function chLoad(env, jid) {
+  if (!okId(jid)) return null;
+  const r = await env.DB.prepare("SELECT json FROM extras WHERE k = ?").bind(chKey(jid)).first();
+  try { return r ? JSON.parse(r.json) : null; } catch { return null; }
+}
+async function chSave(env, job) {
+  await env.DB.prepare("INSERT OR REPLACE INTO extras (k, created_at, json) VALUES (?, ?, ?)").bind(chKey(job.id), job.created_at, JSON.stringify(job)).run();
+}
+function chPublic(job) {
+  const done = job.videos.filter((v) => v.st !== "wait").length;
+  return { id: job.id, cid: job.cid, url: job.ref, lang: job.lang, title: job.title, avatar: job.avatar, desc: job.desc, created_at: job.created_at,
+    total: job.videos.length, done, finished: done === job.videos.length && !!job.best, best: job.best || null, take: job.take || "", videos: job.videos };
+}
+
+async function chCreate(req, env, admin, id, b) {
+  const ref = ytChannelRef(b.input);
+  if (!ref) return { error: "bad_channel" };
+  const lang = b.lang === "en" ? "en" : "es";
+  const cid = await ytChannelId(ref);
+  if (!cid) return { error: "channel_not_found" };
+  const prev = await env.DB.prepare("SELECT json FROM extras WHERE k = ? AND created_at > ?").bind("chk:" + cid + "|" + lang, new Date(Date.now() - 864e5).toISOString()).first();
+  if (prev && !(admin && b.fresh) && await chLoad(env, prev.json)) return { id: prev.json, cached: true };
+  const list = await ytChannelVideos(cid);
+  if (!list.videos.length) return { error: "channel_empty" };
+  const day = today();
+  if (!admin) {
+    const limit = limitFor(env, id);
+    if ((await usedToday(env, id)) >= limit) return { error: "limit", limit, reset_at: resetAt() };
+    if ((await usedKey(env, day, "ch_all")) >= CH_DAY_CAP) return { error: "busy" };
+    await bump(env, day, id, 1);
+  }
+  await bumpKey(env, day, "ch_all", 1);
+  const job = { id: randomId(10), cid, ref: "https://www.youtube.com/channel/" + cid, lang, title: list.title || ref.split("/").pop(), avatar: list.avatar, desc: list.desc,
+    created_at: new Date().toISOString(), videos: list.videos.map((v) => ({ ...v, st: "wait" })), best: null };
+  await chSave(env, job);
+  await env.DB.prepare("INSERT OR REPLACE INTO extras (k, created_at, json) VALUES (?, ?, ?)").bind("chk:" + cid + "|" + lang, job.created_at, job.id).run();
+  const remaining = admin ? null : Math.max(0, limitFor(env, id) - (await usedToday(env, id)));
+  return { id: job.id, remaining };
+}
+
+// Descripción del vídeo (respaldo cuando no hay subtítulos)
+async function ytDescription(vid) {
+  for (const c of YT_CLIENTS.slice(0, 2)) {
+    try {
+      const r = await fetch("https://www.youtube.com/youtubei/v1/player?prettyPrint=false", { method: "POST", headers: { "content-type": "application/json", "user-agent": c.ua },
+        body: JSON.stringify({ context: { client: c.client }, videoId: vid, contentCheckOk: true, racyCheckOk: true }) });
+      const d = (await r.json())?.videoDetails?.shortDescription;
+      if (d) return String(d);
+    } catch {}
+  }
+  return "";
+}
+
+async function chOne(env, job, v) {
+  const src = "https://www.youtube.com/watch?v=" + v.vid;
+  const take = (row, desc) => {
+    let r; try { r = JSON.parse(row.result_json); } catch { r = {}; }
+    v.sid = row.id; v.tldr = r.tldr || ""; v.act = r.actionability || null; v.slang = row.lang; v.st = "ok"; if (desc) v.desc = true;
+    v.ideas = (r.key_ideas || []).slice(0, 3).map((k) => k.idea).filter(Boolean);
+    v.ctx = [r.tldr, r.summary, (r.key_ideas || []).slice(0, 6).map((k) => "- " + k.idea).join("\n")].filter(Boolean).join("\n").slice(0, 1400);
+  };
+  const have = await env.DB.prepare("SELECT id, lang, result_json FROM summaries WHERE source_url = ? AND COALESCE(opts, 'normal|normal') IN ('normal|normal', 'short|normal') ORDER BY (COALESCE(opts, 'normal|normal') = 'normal|normal') DESC, (lang = ?) DESC, is_admin DESC, created_at DESC LIMIT 1").bind(src, job.lang).first();
+  if (have) return take(have);
+  const day = today();
+  if ((await usedKey(env, day, "ch_vid")) >= CH_VID_CAP) { v.st = "busy"; return; }
+  await bumpKey(env, day, "ch_vid", 1);
+  const cid = { ip: "channel", device: "ch" + job.id, fresh: false, user: null };
+  let lang = job.lang, vlang = false;
+  try { const vl = await videoLang(env, v.vid); if (vl) { lang = vl; vlang = true; } } catch {}
+  let res;
+  try {
+    res = await summarizeWork(env, false, cid, null, { input: src, lang, vlang, focus: "all", len: "normal", lvl: "normal", opts: "normal|normal", goals: "", vid0: v.vid, url0: null,
+      key: { source: src }, day, limit: 99, resume: true, jobBase: "ch" + (await sha(job.id + v.vid)).slice(0, 26), cheap: false });
+  } catch (e) { res = { error: "server", detail: String(e && e.message || e).slice(0, 200) }; }
+  if (res && res.id && !res.error) {
+    const row = await env.DB.prepare("SELECT id, lang, result_json FROM summaries WHERE id = ?").bind(res.id).first();
+    if (row) return take(row);
+  }
+  // Sin subtítulos: resumen más corto a partir de la descripción del vídeo (se avisa en la tarjeta)
+  if (res && res.error === "no_transcript") {
+    const d = await ytDescription(v.vid);
+    if (d.length >= 300) {
+      try {
+        const out = await callClaude(env, { content: "(No transcript available. This is the video's own description; summarize only what it says.)\n\n" + d.slice(0, 20000), lang: job.lang, focus: "all", admin: false, title: v.title, truncated: false, len: "short", lvl: "normal", goals: "" }, null);
+        const sid = randomId(10);
+        await env.DB.prepare("INSERT INTO summaries (id, created_at, lang, focus, source_url, title, input_chars, result_json, is_admin, ip_hash, device, model, in_tokens, out_tokens, cost_usd, ms, source_text, author, input_hash, opts) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)")
+          .bind(sid, new Date().toISOString(), job.lang, "all", src, v.title || out.result.title, d.length, JSON.stringify(out.result), 0, "channel", "ch" + job.id, out.model, out.tin, out.tout, out.cost, 0, d, job.title, null, "short|normal").run();
+        return take({ id: sid, lang: job.lang, result_json: JSON.stringify(out.result) }, true);
+      } catch {}
+    }
+  }
+  v.st = "fail"; v.err = (res && res.error) || "server";
+}
+
+const CH_SCHEMA = {
+  type: "object", additionalProperties: false, required: ["best", "why", "take", "items"],
+  properties: {
+    best: { type: "integer" }, why: { type: "string" }, take: { type: "string" },
+    items: { type: "array", items: { type: "object", additionalProperties: false, required: ["i", "summary", "score", "tag"],
+      properties: { i: { type: "integer" }, summary: { type: "string" }, score: { type: "integer" }, tag: { type: "string" } } } },
+  },
+};
+
+async function chVerdict(env, job) {
+  const ok = job.videos.map((v, i) => ({ v, i })).filter((x) => x.v.st === "ok");
+  if (!ok.length) return { best: null, why: "", take: "" };
+  const L = job.lang === "en" ? "English" : "Spanish (Spain)";
+  const list = ok.map(({ v, i }) => `### [${i}] ${v.title}\n${[v.views, v.ago, v.dur].filter(Boolean).join(" · ")}${v.desc ? " · (summary from description only, no transcript)" : ""}\nActionability (1-10): ${v.act || "?"}\n${v.ctx}`).join("\n\n");
+  const system = `You analyze the latest videos of one YouTube channel for a busy reader. Write everything in ${L}, plain and direct, no hype, no em dashes.
+For EACH video given (use its [index] as i): "summary" = 2-3 sentences with the concrete substance (who, the main argument, the most useful takeaway); "score" = 1-10 for how worth watching it is (depth, originality, usefulness; views are only a weak hint); "tag" = 1-3 word topic label.
+"best" = index of the single most worth-watching video. "why" = 2-3 sentences on why it beats the rest, concrete. "take" = 2-3 sentences on what this channel is about lately and who should watch it.
+Only use what is in the summaries. Never invent facts.`;
+  for (const model of MODELS_USER) {
+    const payload = { model, max_tokens: 5000, system, messages: [{ role: "user", content: `Channel: ${job.title}\n\n${list}` }] };
+    if (/-5-5$/.test(model)) { payload.output_config = { format: { type: "json_schema", schema: CH_SCHEMA } }; if (model === "claude-haiku-5-5") payload.thinking = { type: "disabled" }; }
+    else { payload.tools = [{ name: "deliver", description: "Deliver the result", input_schema: CH_SCHEMA }]; payload.tool_choice = { type: "tool", name: "deliver" }; }
+    try {
+      const r = await anthropic(env, payload);
+      if (!r.ok) continue;
+      const j = await r.json();
+      let d = null;
+      if (payload.output_config) { try { d = JSON.parse((j.content || []).filter((c) => c.type === "text").map((c) => c.text).join("")); } catch {} }
+      else d = ((j.content || []).find((c) => c.type === "tool_use") || {}).input || null;
+      if (!d || !Array.isArray(d.items)) continue;
+      const s = (x) => String(x || "").replace(/—/g, ",");
+      for (const it of d.items) { const v = job.videos[it.i]; if (v && v.st === "ok") { v.sum = s(it.summary); v.score = Math.max(1, Math.min(10, Number(it.score) || 5)); v.tag = s(it.tag).slice(0, 30); } }
+      const best = job.videos[d.best] && job.videos[d.best].st === "ok" ? d.best : ok.sort((a, b) => (b.v.score || 0) - (a.v.score || 0))[0].i;
+      return { best, why: s(d.why), take: s(d.take) };
+    } catch {}
+  }
+  const top = ok.sort((a, b) => (b.v.act || 0) - (a.v.act || 0))[0];
+  return { best: top.i, why: "", take: "" };
+}
+
+async function chStep(env, jid) {
+  const job = await chLoad(env, jid);
+  if (!job) return { error: "not_found" };
+  const lockK = "chl:" + jid;
+  const lock = await env.DB.prepare("SELECT created_at FROM extras WHERE k = ?").bind(lockK).first();
+  if (lock && Date.now() - new Date(lock.created_at).getTime() < 5 * 60000) { await new Promise((r) => setTimeout(r, 6000)); return chPublic((await chLoad(env, jid)) || job); }
+  const ts = new Date().toISOString();
+  await env.DB.prepare("INSERT OR REPLACE INTO extras (k, created_at, json) VALUES (?, ?, '{}')").bind(lockK, ts).run();
+  try {
+    const pend = job.videos.filter((v) => v.st === "wait").slice(0, CH_PAR);
+    if (pend.length) { await Promise.all(pend.map((v) => chOne(env, job, v).catch(() => { v.st = "fail"; }))); await chSave(env, job); }
+    if (!job.videos.some((v) => v.st === "wait") && !job.best) {
+      const r = await chVerdict(env, job);
+      job.best = r.best == null ? null : { i: r.best, why: r.why }; job.take = r.take;
+      if (!job.best) job.best = { i: -1, why: "" };
+      for (const v of job.videos) delete v.ctx;
+      await chSave(env, job);
+    }
+    return chPublic(job);
+  } finally { await env.DB.prepare("DELETE FROM extras WHERE k = ? AND created_at = ?").bind(lockK, ts).run().catch(() => {}); }
+}
+
+async function chApi(req, env, url, ctx, admin) {
+  const p = url.pathname;
+  if (p === "/api/channel" && req.method === "POST") {
+    const id = await identity(req, env);
+    let b; try { b = await req.json(); } catch { return json({ error: "bad_json" }, 400); }
+    let r; try { r = await chCreate(req, env, admin, id, b); } catch (e) { r = { error: "server", detail: String(e && e.message || e).slice(0, 200) }; }
+    if (r.error && !["bad_channel", "limit"].includes(r.error)) await logFail(env, "channel:" + r.error, String(b.input || "").slice(0, 200), r.detail || "", id);
+    return withDevice(req, json(r, r.error === "bad_channel" ? 400 : 200), id);
+  }
+  const m = p.match(/^\/api\/channel\/([A-Za-z0-9]{6,20})(\/step)?$/);
+  if (!m) return null;
+  if (!m[2] && req.method === "GET") {
+    const job = await chLoad(env, m[1]);
+    if (!job) return json({ error: "not_found" }, 404);
+    const pub = chPublic(job); for (const v of pub.videos) delete v.ctx;
+    return json(pub, 200, { "cache-control": pub.finished ? "public, max-age=300" : "no-store" });
+  }
+  if (m[2] && req.method === "POST") {
+    const { readable, writable } = new TransformStream();
+    const w = writable.getWriter(), enc = new TextEncoder();
+    const beat = setInterval(() => { w.write(enc.encode(" ")).catch(() => {}); }, 8000);
+    const work = (async () => {
+      let res; try { res = await chStep(env, m[1]); } catch (e) { res = { error: "server", detail: String(e && e.message || e).slice(0, 200) }; }
+      if (res && res.videos) res.videos = res.videos.map(({ ctx, ...v }) => v);
+      clearInterval(beat);
+      try { await w.write(enc.encode(JSON.stringify(res))); await w.close(); } catch {}
+    })();
+    if (ctx) ctx.waitUntil(work);
+    return new Response(readable, { headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
+  }
+  return json({ error: "method" }, 405);
+}
+
+// Página de un análisis de canal: título y descripción reales para compartir
+async function channelPage(req, env, jid) {
+  let html = HTML;
+  try {
+    const job = await chLoad(env, jid);
+    if (job) {
+      const en = job.lang === "en";
+      const t = escAttr((en ? "The latest " + job.videos.length + " videos of " : "Los " + job.videos.length + " últimos vídeos de ") + job.title + (en ? ", summarized" : ", resumidos") + " · Linkveo");
+      const b = job.best && job.best.i >= 0 ? job.videos[job.best.i] : null;
+      const d = escAttr(((en ? "Summary of each video and the best one: " : "Resumen de cada vídeo y el mejor: ") + (b ? b.title : "")).slice(0, 200));
+      html = html.replace(/<title>[^<]*<\/title>/, `<title>${t}</title>`)
+        .replace(/<meta name="description" content="[^"]*">/, `<meta name="description" content="${d}">`)
+        .replace(/<meta property="og:title" content="[^"]*">/, `<meta property="og:title" content="${t}">`)
+        .replace(/<meta property="og:description" content="[^"]*">/, `<meta property="og:description" content="${d}">`)
+        .replace(/<meta property="og:url" content="[^"]*">/, `<meta property="og:url" content="https://linkveo.com/canal/${jid}">`)
+        .replace(/<link rel="canonical" href="https:\/\/linkveo\.com\/youtube">/, `<link rel="canonical" href="https://linkveo.com/canal/${jid}">`);
+      if (b) html = html.replace(/<meta property="og:image" content="[^"]*">/, `<meta property="og:image" content="https://i.ytimg.com/vi/${b.vid}/hqdefault.jpg">`);
+    }
+  } catch {}
+  return page(req, html);
+}
