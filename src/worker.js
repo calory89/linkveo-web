@@ -2391,7 +2391,7 @@ async function chSave(env, job) {
 function chPublic(job) {
   const done = job.videos.filter((v) => v.st !== "wait").length;
   return { id: job.id, cid: job.cid, url: job.ref, lang: job.lang, title: job.title, avatar: job.avatar, desc: job.desc, created_at: job.created_at,
-    total: job.videos.length, done, finished: done === job.videos.length && !!job.best, best: job.best || null, take: job.take || "", videos: job.videos };
+    total: job.videos.length, done, finished: done === job.videos.length && !!job.best && !job.videos.some((v) => v.st === "ok" && v.score100 == null && !v.noscore), best: job.best || null, take: job.take || "", videos: job.videos };
 }
 
 async function chCreate(req, env, admin, id, b) {
@@ -2433,6 +2433,22 @@ async function ytDescription(vid) {
   return "";
 }
 
+// Nota oficial del vídeo (la misma que sale dentro del resumen): 5 criterios de 0 a 20, total 0-100; en el canal se muestra /10 con un decimal
+async function chScore(env, job, v) {
+  if (!v.sid) return;
+  const src = "https://www.youtube.com/watch?v=" + v.vid;
+  const get = () => env.DB.prepare("SELECT score, score_json FROM summaries WHERE id = ? AND score IS NOT NULL UNION ALL SELECT score, score_json FROM summaries WHERE source_url = ? AND score IS NOT NULL LIMIT 1").bind(v.sid, src).first();
+  let r = await get();
+  if (!r) { try { await scoreSummary(env, v.sid); } catch {} r = await get(); }
+  if (!r) return;
+  let sj = {}; try { sj = JSON.parse(r.score_json || "{}"); } catch {}
+  const C = critFor(sj), L = job.lang === "en" ? "en" : "es";
+  v.score100 = Math.round(Number(r.score) * 10) / 10;
+  v.score = Math.round(Number(r.score)) / 10;
+  v.parts = Object.keys(C).filter((k) => sj[k] != null).map((k) => [C[k][L], Math.round(Number(sj[k]) * 5) / 10]);
+  v.why = String(sj.verdict || "").replace(/—/g, ",");
+}
+
 async function chOne(env, job, v) {
   const src = "https://www.youtube.com/watch?v=" + v.vid;
   const take = (row, desc) => {
@@ -2442,7 +2458,7 @@ async function chOne(env, job, v) {
     v.ctx = [r.tldr, r.summary, (r.key_ideas || []).slice(0, 6).map((k) => "- " + k.idea).join("\n")].filter(Boolean).join("\n").slice(0, 1400);
   };
   const have = await env.DB.prepare("SELECT id, lang, result_json FROM summaries WHERE source_url = ? AND COALESCE(opts, 'normal|normal') IN ('normal|normal', 'short|normal') ORDER BY (COALESCE(opts, 'normal|normal') = 'normal|normal') DESC, (lang = ?) DESC, is_admin DESC, created_at DESC LIMIT 1").bind(src, job.lang).first();
-  if (have) return take(have);
+  if (have) { take(have); return chScore(env, job, v); }
   const day = today();
   if ((await usedKey(env, day, "ch_vid")) >= CH_VID_CAP) { v.st = "busy"; return; }
   await bumpKey(env, day, "ch_vid", 1);
@@ -2456,7 +2472,7 @@ async function chOne(env, job, v) {
   } catch (e) { res = { error: "server", detail: String(e && e.message || e).slice(0, 200) }; }
   if (res && res.id && !res.error) {
     const row = await env.DB.prepare("SELECT id, lang, result_json FROM summaries WHERE id = ?").bind(res.id).first();
-    if (row) return take(row);
+    if (row) { take(row); return chScore(env, job, v); }
   }
   // Sin subtítulos: resumen más corto a partir de la descripción del vídeo (se avisa en la tarjeta)
   if (res && res.error === "no_transcript") {
@@ -2467,7 +2483,8 @@ async function chOne(env, job, v) {
         const sid = randomId(10);
         await env.DB.prepare("INSERT INTO summaries (id, created_at, lang, focus, source_url, title, input_chars, result_json, is_admin, ip_hash, device, model, in_tokens, out_tokens, cost_usd, ms, source_text, author, input_hash, opts) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)")
           .bind(sid, new Date().toISOString(), job.lang, "all", src, v.title || out.result.title, d.length, JSON.stringify(out.result), 0, "channel", "ch" + job.id, out.model, out.tin, out.tout, out.cost, 0, d, job.title, null, "short|normal").run();
-        return take({ id: sid, lang: job.lang, result_json: JSON.stringify(out.result) }, true);
+        take({ id: sid, lang: job.lang, result_json: JSON.stringify(out.result) }, true);
+        return chScore(env, job, v);
       } catch {}
     }
   }
@@ -2478,8 +2495,8 @@ const CH_SCHEMA = {
   type: "object", additionalProperties: false, required: ["best", "why", "take", "items"],
   properties: {
     best: { type: "integer" }, why: { type: "string" }, take: { type: "string" },
-    items: { type: "array", items: { type: "object", additionalProperties: false, required: ["i", "summary", "score", "tag"],
-      properties: { i: { type: "integer" }, summary: { type: "string" }, score: { type: "integer" }, tag: { type: "string" } } } },
+    items: { type: "array", items: { type: "object", additionalProperties: false, required: ["i", "summary", "tag"],
+      properties: { i: { type: "integer" }, summary: { type: "string" }, tag: { type: "string" } } } },
   },
 };
 
@@ -2487,10 +2504,11 @@ async function chVerdict(env, job) {
   const ok = job.videos.map((v, i) => ({ v, i })).filter((x) => x.v.st === "ok");
   if (!ok.length) return { best: null, why: "", take: "" };
   const L = job.lang === "en" ? "English" : "Spanish (Spain)";
-  const list = ok.map(({ v, i }) => `### [${i}] ${v.title}\n${[v.views, v.ago, v.dur].filter(Boolean).join(" · ")}${v.desc ? " · (summary from description only, no transcript)" : ""}\nActionability (1-10): ${v.act || "?"}\n${v.ctx}`).join("\n\n");
+  const BEST = chBestIndex(job);
+  const list = ok.map(({ v, i }) => `### [${i}] ${v.title}\n${[v.views, v.ago, v.dur].filter(Boolean).join(" · ")}${v.desc ? " · (summary from description only, no transcript)" : ""}\nOfficial score (0-10, from 5 criteria): ${v.score != null ? v.score : "?"}\n${v.ctx || [v.tldr, v.sum, (v.ideas || []).map((x) => "- " + x).join("\n")].filter(Boolean).join("\n")}`).join("\n\n");
   const system = `You analyze the latest videos of one YouTube channel for a busy reader. Write everything in ${L}, plain and direct, no hype, no em dashes.
-For EACH video given (use its [index] as i): "summary" = 2-3 sentences with the concrete substance (who, the main argument, the most useful takeaway); "score" = 1-10 for how worth watching it is (depth, originality, usefulness; views are only a weak hint); "tag" = 1-3 word topic label.
-"best" = index of the single most worth-watching video. "why" = 2-3 sentences on why it beats the rest, concrete. "take" = 2-3 sentences on what this channel is about lately and who should watch it.
+For EACH video given (use its [index] as i): "summary" = 2-3 sentences with the concrete substance (who, the main argument, the most useful takeaway); "tag" = 1-3 word topic label.
+The best video is already decided by the official score: it is [${BEST}]. "best" = that index. "why" = 2-3 sentences on why it beats the rest, concrete and consistent with its score. "take" = 2-3 sentences on what this channel is about lately and who should watch it.
 Only use what is in the summaries. Never invent facts.`;
   for (const model of MODELS_USER) {
     const payload = { model, max_tokens: 5000, system, messages: [{ role: "user", content: `Channel: ${job.title}\n\n${list}` }] };
@@ -2505,13 +2523,17 @@ Only use what is in the summaries. Never invent facts.`;
       else d = ((j.content || []).find((c) => c.type === "tool_use") || {}).input || null;
       if (!d || !Array.isArray(d.items)) continue;
       const s = (x) => String(x || "").replace(/—/g, ",");
-      for (const it of d.items) { const v = job.videos[it.i]; if (v && v.st === "ok") { v.sum = s(it.summary); v.score = Math.max(1, Math.min(10, Number(it.score) || 5)); v.tag = s(it.tag).slice(0, 30); } }
-      const best = job.videos[d.best] && job.videos[d.best].st === "ok" ? d.best : ok.sort((a, b) => (b.v.score || 0) - (a.v.score || 0))[0].i;
-      return { best, why: s(d.why), take: s(d.take) };
+      for (const it of d.items) { const v = job.videos[it.i]; if (v && v.st === "ok") { v.sum = s(it.summary); v.tag = s(it.tag).slice(0, 30); } }
+      return { best: BEST, why: s(d.why), take: s(d.take) };
     } catch {}
   }
-  const top = ok.sort((a, b) => (b.v.act || 0) - (a.v.act || 0))[0];
-  return { best: top.i, why: "", take: "" };
+  return { best: BEST, why: "", take: "" };
+}
+// El mejor = la nota oficial más alta (desempate: aplicable y luego vistas)
+function chBestIndex(job) {
+  let bi = -1, bs = -1;
+  job.videos.forEach((v, i) => { if (v.st !== "ok") return; const s = (v.score100 != null ? v.score100 : (v.act || 0) * 10) + (v.act || 0) / 1000; if (s > bs) { bs = s; bi = i; } });
+  return bi;
 }
 
 async function chStep(env, jid) {
@@ -2523,6 +2545,9 @@ async function chStep(env, jid) {
   const ts = new Date().toISOString();
   await env.DB.prepare("INSERT OR REPLACE INTO extras (k, created_at, json) VALUES (?, ?, '{}')").bind(lockK, ts).run();
   try {
+    // análisis hechos antes de la nota oficial: se puntúan ahora y se vuelve a elegir el mejor
+    const unscored = job.videos.filter((v) => v.st === "ok" && v.score100 == null && !v.noscore).slice(0, 8);
+    if (unscored.length) { await Promise.all(unscored.map(async (v) => { await chScore(env, job, v).catch(() => {}); if (v.score100 == null) v.noscore = true; })); job.best = null; await chSave(env, job); }
     const pend = job.videos.filter((v) => v.st === "wait").slice(0, CH_PAR);
     if (pend.length) { await Promise.all(pend.map((v) => chOne(env, job, v).catch(() => { v.st = "fail"; }))); await chSave(env, job); }
     if (!job.videos.some((v) => v.st === "wait") && !job.best) {

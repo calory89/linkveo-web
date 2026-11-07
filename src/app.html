@@ -492,6 +492,7 @@ body.reading .rtools{position:sticky;top:0;background:var(--bg);padding:8px 0;z-
 .chv h3{font:650 16px/1.3 system-ui,sans-serif;margin:0 0 4px}
 .chv .chm{color:var(--muted);font-size:13px;margin:0 0 8px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
 .chv .sc{font-weight:700;color:var(--ink);background:var(--accent-soft);border-radius:999px;padding:1px 8px}
+.chcrit span{white-space:nowrap}.chcrit b{color:var(--ink)}
 .chv .tg{background:var(--chip);border-radius:999px;padding:1px 8px}
 .chv p{margin:0 0 8px;line-height:1.5;font-size:15px}
 .chv ul{margin:0 0 8px;padding-left:18px;font-size:14px;color:var(--muted)}
@@ -888,7 +889,9 @@ T.es.trust = ['Gratis, sin registro', '3 resúmenes gratis al día', 'Ahorra hor
 T.en.trust = ['Free, no sign-up', '3 free summaries a day', 'Save hours of video', 'Key ideas with the exact minute', 'Videos, websites, PDFs and text', 'Ask the video anything'];
 T.es.ph = 'Pega aquí un enlace de YouTube o de una web (o varios, uno por línea), o cualquier texto: transcripción, artículo, notas…';
 T.en.ph = 'Paste a YouTube or website link here (or several, one per line), or any text: transcript, article, notes…';
+Object.assign(T.es, { rNota: 'Nota del vídeo', rWait: 'Calculando la nota…', rCrit: {actionability: 'Aplicable', depth: 'Profundidad', originality: 'Originalidad', evidence: 'Evidencia', clarity: 'Claridad'}, rHow: 'Media de 5 criterios, cada uno de 0 a 10.' });
 Object.assign(T.es, { nIdeas: 'Lo importante', nAsk: 'Lo que no cuenta', nWatch: 'Ojo con (sesgos y huecos)', nNota: 'Nota del artículo', nWait: 'Calculando la nota del artículo…', nCrit: {rigor: 'Rigor', info: 'Informa', balance: 'Equilibrio', originality: 'Exclusiva', clarity: 'Claridad'}, nType: {news: 'Noticia', opinion: 'Opinión'} });
+Object.assign(T.en, { rNota: 'Video score', rWait: 'Scoring…', rCrit: {actionability: 'Actionable', depth: 'Depth', originality: 'Originality', evidence: 'Evidence', clarity: 'Clarity'}, rHow: 'Average of 5 criteria, each from 0 to 10.' });
 Object.assign(T.en, { nIdeas: 'What matters', nAsk: 'What it does not tell you', nWatch: 'Watch out (bias and gaps)', nNota: 'Article score', nWait: 'Scoring the article…', nCrit: {rigor: 'Rigor', info: 'Informative', balance: 'Balance', originality: 'Originality', clarity: 'Clarity'}, nType: {news: 'News', opinion: 'Opinion'} });
 T.es.ph = 'Pega aquí un enlace de YouTube o de una web, o copia y pega cualquier texto: un artículo de prensa, una transcripción, notas… Te lo resumimos y le ponemos nota.';
 T.en.ph = 'Paste a YouTube or website link here, or copy and paste any text: a news article, a transcript, notes… We summarize it and score it.';
@@ -1193,9 +1196,11 @@ function renderResult(d){
   const di = dayIndex(d);
   const news = r.source_type === 'news' || r.source_type === 'opinion';
   const sp = d.score_parts && d.score_parts.kind === 'news' ? d.score_parts : null;
+  const rp = d.score_parts && d.score_parts.kind !== 'news' ? d.score_parts : null;
   const fmt1 = n => Number(n).toFixed(1).replace('.', lang === 'es' ? ',' : '.');
+  const fmt10 = n => fmt1(Math.round(Number(n)) / 10);
   const ncol = n => n >= 80 ? '#15803d' : n >= 65 ? '#65a30d' : n >= 50 ? '#d97706' : '#b91c1c';
-  const sc = (news && d.score != null) ? (d.score >= 70 ? 'hi' : d.score < 50 ? 'lo' : '') : r.actionability >= 8 ? 'hi' : r.actionability <= 4 ? 'lo' : '';
+  const sc = d.score != null ? (d.score >= 70 ? 'hi' : d.score < 50 ? 'lo' : '') : r.actionability >= 8 ? 'hi' : r.actionability <= 4 ? 'lo' : '';
   const date = d.created_at ? new Date(d.created_at).toLocaleDateString(loc(), {day:'numeric', month:'short', year:'numeric'}) : '';
   const fav = isFav(id);
   const rated = store.get('lv_rate_' + id, 0);
@@ -1213,7 +1218,7 @@ function renderResult(d){
         <h2>${esc(d.title || r.title)}</h2>
         <div class="rmeta">${vid ? `<a href="${esc(d.source_url)}" target="_blank" rel="noopener">▶ YouTube</a>` : web ? `<a href="${esc(web)}" target="_blank" rel="noopener">🌐 ${esc(host)}</a>` : ''}${d.author && !web ? `<span>${esc(t('byAuthor')(d.author))}</span>` : ''}<span>${esc(date)}</span><span>${esc((d._showTr ? d._tr.lang : d.lang || 'es').toUpperCase())}</span>${news ? `<span>📰 ${esc(t('nType')[r.source_type])}</span>` : ''}</div>
       </div>
-      ${news ? (d.score != null ? `<a class="score ${sc}" href="#s-nota" style="text-decoration:none" title="${t('nNota')}"><b>${fmt1(d.score)}</b><span>/100 📰</span></a>` : `<a class="score" href="#s-nota" style="text-decoration:none" title="${t('nNota')}"><b>…</b><span>/100 📰</span></a>`) : d.score != null ? `<a class="score ${sc}" href="${esc(d.ranking || '/' + lang + '/ranking')}" style="text-decoration:none" title="Ranking"><b>${Number(d.score).toFixed(1).replace('.', lang === 'es' ? ',' : '.')}</b><span>/100 🏆</span></a>` : `<div class="score ${sc}"><b>${r.actionability}/10</b><span>${t('useful')}</span></div>`}
+      ${news ? (d.score != null ? `<a class="score ${sc}" href="#s-nota" style="text-decoration:none" title="${t('nNota')}"><b>${fmt10(d.score)}</b><span>/10 📰</span></a>` : `<a class="score" href="#s-nota" style="text-decoration:none" title="${t('nNota')}"><b>…</b><span>/10 📰</span></a>`) : d.score != null ? `<a class="score ${sc}" href="#s-nota" style="text-decoration:none" title="${t('rNota')}"><b>${fmt10(d.score)}</b><span>/10 🏆</span></a>` : `<div class="score ${sc}"><b>${r.actionability}/10</b><span>${t('useful')}</span></div>`}
     </div>
     ${d.truncated ? `<div class="note">ℹ️ ${t('truncated')}</div>` : ''}
     ${typeof d.cost_usd === 'number' ? `<div class="costnote">💶 ${t('thisCost')('$' + d.cost_usd.toFixed(4))}</div>` : ''}
@@ -1234,9 +1239,11 @@ function renderResult(d){
       <a href="#s-ideas">${t('jIdeas')}</a>${r.habits.length ? `<a href="#s-habits">${t('jHabits')}</a>` : ''}<a href="#s-summary">${t('jSummary')}</a><a href="#s-chat">${t('tAsk')}</a>
     </nav>
 
-    ${news ? `<section class="blk" id="s-nota"><div class="ntop"><div class="score ${sc}"><b>${d.score != null ? fmt1(d.score) : '…'}</b><span>/100</span></div><div><h3 style="margin:0 0 4px">📰 ${t('nNota')}</h3>${sp && sp.verdict ? `<div>${esc(sp.verdict)}</div>` : d.score == null ? `<div class="hint">${t('nWait')}</div>` : ''}</div></div>
-      ${sp ? `<div class="nbars">${Object.keys(t('nCrit')).map(k => { const v = Number(sp[k]) || 0; return `<div class="nbar"><span>${t('nCrit')[k]}</span><i><b style="width:${v * 5}%;background:${ncol(v * 5)}"></b></i><span>${fmt1(v)}</span></div>`; }).join('')}</div>` : ''}
-    </section>` : ''}
+    ${news ? `<section class="blk" id="s-nota"><div class="ntop"><div class="score ${sc}"><b>${d.score != null ? fmt10(d.score) : '…'}</b><span>/10</span></div><div><h3 style="margin:0 0 4px">📰 ${t('nNota')}</h3>${sp && sp.verdict ? `<div>${esc(sp.verdict)}</div>` : d.score == null ? `<div class="hint">${t('nWait')}</div>` : ''}</div></div>
+      ${sp ? `<div class="nbars">${Object.keys(t('nCrit')).map(k => { const v = Number(sp[k]) || 0; return `<div class="nbar"><span>${t('nCrit')[k]}</span><i><b style="width:${v * 5}%;background:${ncol(v * 5)}"></b></i><span>${fmt1(v / 2)}</span></div>`; }).join('')}</div>` : ''}
+    </section>` : `<section class="blk" id="s-nota"><div class="ntop"><div class="score ${sc}"><b>${d.score != null ? fmt10(d.score) : '…'}</b><span>/10</span></div><div><h3 style="margin:0 0 4px">🏆 ${t('rNota')}</h3>${rp && rp.verdict ? `<div>${esc(rp.verdict)}</div>` : d.score == null ? `<div class="hint">${t('rWait')}</div>` : ''}<div class="hint" style="margin-top:4px">${t('rHow')}${d.ranking ? ` <a href="${esc(d.ranking)}">Ranking →</a>` : ''}</div></div></div>
+      ${rp ? `<div class="nbars">${Object.keys(t('rCrit')).map(k => { const v = Number(rp[k]) || 0; return `<div class="nbar"><span>${t('rCrit')[k]}</span><i><b style="width:${v * 5}%;background:${ncol(v * 5)}"></b></i><span>${fmt1(v / 2)}</span></div>`; }).join('')}</div>` : ''}
+    </section>`}
 
     <section class="blk" id="s-ideas"><h3>💡 ${news ? t('nIdeas') : t('ideas')}</h3>
       <ol class="ideas">${r.key_ideas.map((k, i) => `<li class="${hl[i] ? 'hl' : ''}"><button class="star ${hl[i] ? 'on' : ''}" type="button" data-hl="${i}" aria-label="★">${hl[i] ? '★' : '☆'}</button><b>${esc(k.idea)} ${tsBtn(k.at)}</b><span>${esc(k.why_it_matters)}</span></li>`).join('')}</ol>
@@ -2388,8 +2395,8 @@ function chCard(v, i, best){
   const img = `https://i.ytimg.com/vi/${esc(v.vid)}/mqdefault.jpg`, yt = `https://www.youtube.com/watch?v=${esc(v.vid)}`;
   const meta = [v.views, v.ago, v.dur].filter(Boolean).map(esc).join(' · ');
   let body;
-  if (v.st === 'ok') body = `<p class="chm">${v.score ? `<span class="sc">${esc(t('chScore')(v.score))}</span>` : ''}${v.tag ? `<span class="tg">${esc(v.tag)}</span>` : ''}<span>${meta}</span></p>
-    <p>${esc(v.sum || v.tldr || '')}</p>${!v.sum && v.ideas && v.ideas.length ? `<ul>${v.ideas.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+  if (v.st === 'ok') body = `<p class="chm">${v.score != null ? `<span class="sc">${esc(t('chScore')(String(Number(v.score).toFixed(1)).replace('.', lang === 'es' ? ',' : '.')))}</span>` : ''}${v.tag ? `<span class="tg">${esc(v.tag)}</span>` : ''}<span>${meta}</span></p>
+    <p>${esc(v.sum || v.tldr || '')}</p>${v.parts ? `<p class="chm chcrit">${v.parts.map(([k, x]) => `<span>${esc(k)} <b>${String(Number(x).toFixed(1)).replace('.', lang === 'es' ? ',' : '.')}</b></span>`).join('')}</p>${v.why ? `<p class="chm">${esc(v.why)}</p>` : ''}` : ''}${!v.sum && v.ideas && v.ideas.length ? `<ul>${v.ideas.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
     ${v.desc ? `<p class="chm">${esc(t('chDesc'))}</p>` : ''}
     <div class="chacts"><a class="btn" href="/s/${esc(v.sid)}" data-nav>📄 ${esc(t('chFull'))}</a><a class="btn ghost" href="${yt}" target="_blank" rel="noopener">▶ ${esc(t('chYt'))}</a></div>`;
   else if (v.st === 'wait') body = `<p class="chm">${meta}</p><div class="wait"><i></i>${esc(t('chWait'))}</div>`;
