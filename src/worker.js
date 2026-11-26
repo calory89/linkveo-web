@@ -165,6 +165,7 @@ async function gFonts(p) {
   return new Response(r.body, { headers: { "content-type": "font/woff2", "cache-control": "public, max-age=31536000, immutable", "access-control-allow-origin": "*" } });
 }
 
+const LD_JS_MEMO = {};
 async function ldFetch(req, env, ctx, url) {
   const p = url.pathname;
   if (p.length > 1 && p.endsWith("/") && req.method === "GET" && !p.startsWith("/api/")) return Response.redirect("https://" + LD_HOST + p.replace(/\/+$/, "") + url.search, 301);
@@ -192,6 +193,7 @@ async function ldFetch(req, env, ctx, url) {
   }
   if (res.status === 404 && !/^\/(?:s|canal|api)\//.test(p)) res = notFoundPage(/^\/en\//.test(p) || !/^es/i.test(req.headers.get("accept-language") || "es") ? "en" : "es");
   const ct = res.headers.get("content-type") || "";
+  if (p === "/ld.js" && LD_JS_MEMO.t) { const h0 = new Headers(res.headers); h0.delete("content-length"); return new Response(LD_JS_MEMO.t, { status: res.status, headers: h0 }); }
   if (!/text\/html|xml|manifest/.test(ct) && !(p === "/ld.js" && /javascript/.test(ct))) return res;
   let t = await res.text();
   if (p === "/" && res.status === 200) {
@@ -210,6 +212,7 @@ async function ldFetch(req, env, ctx, url) {
     .replace(/(?<!@)linkveo\.com/g, LD_HOST)
     .replace(/(?<![@\w-])Linkveo/g, "Linkedeo").replace(/(?<![@\w./-])linkveo(?![\w-])/g, "linkedeo")
     .replaceAll("@@LV@@", "https://linkveo.com");
+  if (p === "/ld.js" && res.status === 200) LD_JS_MEMO.t = t;
   const h = new Headers(res.headers); h.delete("content-length");
   return new Response(t, { status: res.status, headers: h });
 }
@@ -444,6 +447,8 @@ function page(req, html = HTML) {
     "permissions-policy": "camera=(self), microphone=(self), geolocation=(self), payment=(), usb=(), bluetooth=(), serial=(), browsing-topics=()",
     "cross-origin-opener-policy": "same-origin-allow-popups",
     "x-lv-build": "__VER__",
+    "content-security-policy": "base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'; upgrade-insecure-requests",
+    "vary": "Accept-Language, Cookie", "content-language": /<html lang="en">/.test(html.slice(0, 200)) ? "en" : "es",
   };
   const res = new Response(html, { headers });
   return withDevice(req, res);
@@ -1933,7 +1938,8 @@ list.forEach(function(x){x.checked=!!st[x.dataset.k];x.closest('li').classList.t
 
 const htmlRes = (html, status = 200, cache = "public, max-age=600") => new Response(html, { status, headers: { "content-type": "text/html; charset=utf-8", "cache-control": cache, "x-content-type-options": "nosniff",
   "referrer-policy": "strict-origin-when-cross-origin", "strict-transport-security": "max-age=31536000; includeSubDomains", "x-frame-options": "SAMEORIGIN",
-  "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=(), browsing-topics=()", "cross-origin-opener-policy": "same-origin-allow-popups" } });
+  "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=(), browsing-topics=()", "cross-origin-opener-policy": "same-origin-allow-popups",
+  "content-security-policy": "base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'; upgrade-insecure-requests", "content-language": /<html lang="en"/.test(html.slice(0, 120)) ? "en" : "es" } });
 
 async function articlePage(env, lang, slug, ctx) {
   const row = await env.DB.prepare("SELECT id, lang, title, source_url, author, result_json, article_json, slug, topic, created_at, score, score_json, rank_cat FROM summaries WHERE slug = ?").bind(slug).first();
@@ -2502,7 +2508,7 @@ function randomId(n) {
 function json(o, status = 200, extra = {}) {
   return new Response(JSON.stringify(o), {
     status,
-    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", ...extra },
+    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex", ...extra },
   });
 }
 function text(s) { return new Response(s, { headers: { "content-type": "text/plain; charset=utf-8" } }); }
