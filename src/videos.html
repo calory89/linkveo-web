@@ -2692,7 +2692,7 @@ async function recPicker(){
     const add = (src) => { const s = document.createElement('script'); s.async = true; s.src = src; document.head.appendChild(s); };
     if (!document.querySelector('script[src*="googletagmanager.com/gtag"]')) {
       window.dataLayer = window.dataLayer || []; window.gtag = window.gtag || function(){ dataLayer.push(arguments); };
-      gtag('js', new Date()); gtag('config', 'G-FJKJE77K4V', {anonymize_ip: true}); add('https://www.googletagmanager.com/gtag/js?id=G-FJKJE77K4V');
+      gtag('js', new Date()); gtag('config', 'G-FJKJE77K4V', {anonymize_ip: true}); gtag('config', 'G-QNXRGSM9V5', {anonymize_ip: true}); add('https://www.googletagmanager.com/gtag/js?id=G-FJKJE77K4V'); // las dos propiedades de GA que antes metían la zona (analytics-all) y Zaraz
     }
     if (!window.clarity) {
       window.clarity = function(){ (window.clarity.q = window.clarity.q || []).push(arguments); };
