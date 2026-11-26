@@ -1,5 +1,5 @@
 // Auditoría Lighthouse de las páginas clave (v18.0). Uso: CHROME_PATH=/usr/bin/google-chrome node scripts/audit.mjs [base]
-// Necesita lighthouse instalado (npm i --no-save lighthouse@12). Escribe la tabla en docs/auditoria.md y la saca por pantalla.
+// Necesita lighthouse instalado (npm i --no-save lighthouse@12) o LH_BIN=/ruta/a/lighthouse. Escribe la tabla en docs/auditoria.md y la saca por pantalla.
 // Pasa dos veces por página: tal cual (lo que ve el usuario) y sin analítica de terceros (lo que depende del código).
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
@@ -11,7 +11,7 @@ const run = (u, noTp) => {
   const out = `/tmp/lvaudit/${Buffer.from(u + noTp).toString("hex").slice(-40)}.json`;
   const args = [u, "--quiet", "--output=json", `--output-path=${out}`, "--chrome-flags=--headless=new --no-sandbox"];
   if (noTp) block.forEach((b) => args.push(`--blocked-url-patterns=${b}`));
-  try { execFileSync("npx", ["--no-install", "lighthouse", ...args], { stdio: "ignore", timeout: 150000 }); } catch {}
+  try { if (process.env.LH_BIN) execFileSync(process.env.LH_BIN, args, { stdio: "ignore", timeout: 150000 }); else execFileSync("npx", ["--no-install", "lighthouse", ...args], { stdio: "ignore", timeout: 150000 }); } catch {}
   if (!existsSync(out)) return null;
   const d = JSON.parse(readFileSync(out, "utf8")), c = d.categories, a = d.audits;
   const s = (k) => (c[k] && c[k].score != null ? Math.round(c[k].score * 100) : "-");

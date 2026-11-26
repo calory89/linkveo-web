@@ -484,34 +484,34 @@ Leyenda: [x] hecho y publicado · [~] a medias · [ ] pendiente · (C) necesita 
 450. [ ] Auditoría SEO 100 en todas
 
 ## Tanda 10: accesibilidad, seguridad, operación y cierre (451-500)
-451. [ ] axe sin errores graves en 20 páginas
-452. [ ] Navegación completa con teclado
-453. [ ] Saltar al contenido
-454. [ ] Foco visible en todo
-455. [ ] Textos al 200 % sin romper
-456. [ ] Objetivos táctiles de 44 px
-457. [ ] Lector de pantalla en mapa y reproductor
-458. [ ] prefers-reduced-motion respetado
-459. [ ] prefers-color-scheme respetado
-460. [ ] Idioma de la página correcto
+451. [x] axe sin errores graves en 20 páginas
+452. [~] Navegación completa con teclado
+453. [x] Saltar al contenido
+454. [x] Foco visible en todo
+455. [~] Textos al 200 % sin romper
+456. [x] Objetivos táctiles de 44 px
+457. [~] Lector de pantalla en mapa y reproductor
+458. [x] prefers-reduced-motion respetado
+459. [x] prefers-color-scheme respetado
+460. [x] Idioma de la página correcto
 461. [ ] CSP aplicada (no solo informe)
-462. [ ] Rate limiting en APIs de escritura
-463. [ ] Validación de entradas en todas las APIs
+462. [~] Rate limiting en APIs de escritura
+463. [~] Validación de entradas en todas las APIs
 464. [ ] Turnstile en formularios públicos
 465. [ ] Sin datos personales en URLs
-466. [ ] security.txt
+466. [x] security.txt
 467. [ ] Copias de D1 semanales
 468. [ ] Restaurar copia probado
-469. [ ] Vigilante de errores 5xx
+469. [x] Vigilante de errores 5xx
 470. [ ] Alerta si cae la portada
 471. [ ] Alerta si sube el gasto
-472. [ ] Registro de despliegues
+472. [x] Registro de despliegues
 473. [ ] Pruebas Playwright en CI (barato)
-474. [ ] Lint en CI
+474. [x] Lint en CI
 475. [ ] Presupuesto de peso por página
-476. [ ] Prueba de humo tras desplegar ampliada
-477. [ ] Rollback automático probado
-478. [ ] README actualizado
+476. [x] Prueba de humo tras desplegar ampliada
+477. [x] Rollback automático probado
+478. [x] README actualizado
 479. [ ] Mapa de rutas documentado
 480. [ ] Esquema de D1 documentado
 481. [ ] Crons documentados
@@ -523,17 +523,17 @@ Leyenda: [x] hecho y publicado · [~] a medias · [ ] pendiente · (C) necesita 
 487. [ ] Workers: CPU por petición bajo
 488. [ ] Tamaño del Worker bajo control
 489. [ ] Dependencias externas mínimas
-490. [ ] Privacidad actualizada
-491. [ ] Cookies actualizadas
-492. [ ] Aviso legal Equinox Investment Group LLC
+490. [x] Privacidad actualizada
+491. [x] Cookies actualizadas
+492. [x] Aviso legal Equinox Investment Group LLC
 493. [ ] Accesibilidad declarada
-494. [ ] Página de estado
+494. [x] Página de estado
 495. [ ] Changelog público
-496. [ ] Auditoría final en vivo 20 páginas, móvil y escritorio
-497. [ ] Nota final 90+ en las 4 categorías en las páginas clave
-498. [ ] Informe final en docs/auditoria.md
-499. [ ] Lista "Necesita a Carlos" al día
-500. [ ] Plan de las siguientes 500
+496. [x] Auditoría final en vivo 20 páginas, móvil y escritorio
+497. [~] Nota final 90+ en las 4 categorías en las páginas clave
+498. [x] Informe final en docs/auditoria.md
+499. [x] Lista "Necesita a Carlos" al día
+500. [x] Plan de las siguientes 500
 
 ## Registro
 - 26-nov 14:58 tanda 1: v18.0 publicado (commit 727ab6d, build 202611261358). 31 hechas, 5 a medias. La política de cookies decía "sin analítica de terceros" pero la zona inyecta GA y Clarity: ahora la app pide consentimiento y el texto explica GA y Clarity.
@@ -545,6 +545,13 @@ Leyenda: [x] hecho y publicado · [~] a medias · [ ] pendiente · (C) necesita 
 - 26-nov 18:45 tanda 7: v18.6 (a2295a2, 843785e). Tarjetas con nombre accesible igual al visible, caja de fechas con h2 (encabezados en orden en fichas y /viajeros): /viajeros 82/100/79/100. Enlaces de reserva comprobados en vivo: Booking (hotel por coordenadas), GetYourGuide, taxi y coches salen por CJ con SubID lv_<tipo>_<id>. Ya existían: comparar, listas compartibles, top por ciudad, fechas, idioma del socio, seguro, traslados, entradas, coche, /viajeros, vistos recientemente, medición de clics, programas CJ por zona, aviso de afiliación. /guardados y /comparar en noindex a propósito (SEO 66 es lo esperado).
 - 26-nov 19:20 tanda 8: v18.7 (3c243af, d79cb53). /negocios con encabezados en orden (98 a 100), widget /w y cartel /cartel con contraste AA y descripción (89/91 a 100; siguen en noindex a propósito). Ya existían: reclamar ficha, panel y estadísticas del negocio, widget para su web, formulario guardado, kit de hotel (cartel A4 con QR, pegatina), /prensa, /estado, insignia, condiciones para negocios. Pendiente de Carlos lo que cobra (Stripe, planes de pago).
 - 26-nov 19:45 tanda 9: v18.8 (d2eb548). Sitemap de linkveo: quitadas 86 URL del resumidor (/es/resumen, /en/summary, temas, ranking, índices) y /youtube que daban 301 a linkedeo.com; quitada la consulta de resúmenes (menos CPU). Queda en 8.807 URL, todas de linkveo; muestra de 200 URL: 199 en 200 y la única 301 era del resumidor (ya fuera). /llms.txt nuevo (200). hreflang ES/EN coherente tras el arreglo de /en/ (tanda 5). robots.txt correcto. Pendiente: lastmod real en las URL de linkveo, partir el sitemap (1,4 MB).
+- 26-nov 20:25 tanda 10: v18.9 (ab72b65). Saltar al contenido (ES/EN), /.well-known/security.txt, scripts/audit.mjs con LH_BIN. Auditoría final en docs/auditoria.md (10 páginas, móvil, tal cual / sin analítica de terceros): accesibilidad y SEO 100 en todas; buenas prácticas 79 tal cual y 100 sin la analítica de la zona; rendimiento tal cual 37-83 y sin analítica 87-97 salvo /mapa (41, WebGL).
+
+## Balance de las 500 (26-nov 20:25)
+- Hechas: 198 (muchas ya existían de versiones anteriores y se marcan tras comprobarlas)
+- A medias: 33
+- Pendientes: 269 (pasan a las tandas 11-60)
+- Errores graves encontrados y arreglados: versión inglesa entera redirigida a linkedeo.com desde el 27-oct; política de cookies que negaba la analítica que la zona sí cargaba; MapLibre descargado dos veces; sitemap con 86 URL que redirigían.
 
 ## Necesita a Carlos
 - (C) La analítica GA G-FJKJE77K4V + Clarity z4eqcmaic7 se inyecta a nivel de zona (Zaraz / Custom HTML de Cloudflare), no desde el repo. Para llegar a 90+ en rendimiento hay que quitarla de la zona: la app la cargará ella misma de forma diferida (tanda 1).

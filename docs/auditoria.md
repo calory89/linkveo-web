@@ -1,0 +1,16 @@
+# Auditorías Lighthouse móvil de linkveo.com
+
+## 2026-11-26 19:06 UTC
+
+| Página | Tal cual (rend / acc / bp / seo) | Sin analítica de terceros |
+|---|---|---|
+| / | 75 / 96 / 79 / 100 · LCP 1.8 s · TBT 1,350 ms | 95 / 100 / 100 / 100 · LCP 2.8 s · TBT 100 ms |
+| /mapa | 37 / 100 / 79 / 100 · LCP 11.0 s · TBT 6,030 ms | 41 / 100 / 100 / 100 · LCP 6.6 s · TBT 3,570 ms |
+| /sitios | 83 / 100 / 79 / 100 · LCP 1.2 s · TBT 670 ms | 89 / 100 / 100 / 100 · LCP 3.6 s · TBT 130 ms |
+| /sitios/malaga/hoteles | 79 / 100 / 79 / 100 · LCP 1.1 s · TBT 930 ms | 89 / 100 / 100 / 100 · LCP 3.5 s · TBT 150 ms |
+| /sitios/madrid | 56 / 100 / 79 / 100 · LCP 9.3 s · TBT 770 ms | 87 / 100 / 100 / 100 · LCP 3.9 s · TBT 50 ms |
+| /viajeros | 83 / 100 / 79 / 100 · LCP 1.9 s · TBT 650 ms | 97 / 100 / 100 / 100 · LCP 2.5 s · TBT 20 ms |
+| /gana | 57 / 100 / 79 / 100 · LCP 6.7 s · TBT 820 ms | 90 / 100 / 100 / 100 · LCP 3.6 s · TBT 120 ms |
+| /negocios | 65 / 100 / 79 / 100 · LCP 4.4 s · TBT 800 ms | 95 / 100 / 100 / 100 · LCP 2.7 s · TBT 20 ms |
+| /ayuda | 56 / 100 / 79 / 100 · LCP 7.8 s · TBT 840 ms | 90 / 100 / 100 / 100 · LCP 3.6 s · TBT 30 ms |
+| /pais | 58 / 100 / 79 / 100 · LCP 8.1 s · TBT 710 ms | 90 / 100 / 100 / 100 · LCP 3.5 s · TBT 20 ms |
