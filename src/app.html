@@ -1085,6 +1085,7 @@ async function go(){
   if (busy) return;
   hideErr();
   const input = $('#input').value.trim();
+  if (navigator.onLine === false) { toast(lang === 'es' ? 'Sin conexión a internet. Revisa la red y vuelve a probar.' : 'No internet connection. Check your network and try again.'); return; }
   if (!input) { showErr('empty'); const ta = $('#input'); ta.focus(); ta.classList.remove('shake'); void ta.offsetWidth; ta.classList.add('shake'); ta.setAttribute('aria-invalid', 'true'); setTimeout(() => ta.removeAttribute('aria-invalid'), 2500); return; }
   if (!ytId(input) && chRef(input)) return startChannel(input);
   const links = onlyLinks(input) ? allLinks(input) : [];
@@ -2670,6 +2671,8 @@ $('#lq').addEventListener('input', e => { libQ = e.target.value; renderHist(); }
 $('#lsort').addEventListener('change', e => { store.set('lv_lsort', e.target.value); renderHist(); });
 $('#libExport').addEventListener('click', exportLib);
 $('#undoBtn').addEventListener('click', () => { if (undoFn) undoFn(); undoFn = null; $('#undo').classList.remove('show'); });
+addEventListener('offline', () => toast(lang === 'es' ? '📡 Sin conexión: tu biblioteca sigue disponible' : '📡 Offline: your library is still available'));
+addEventListener('online', () => toast(lang === 'es' ? '✅ Conexión recuperada' : '✅ Back online'));
 window.addEventListener('appinstalled', () => { toast(t('installed')); ev('install'); });
 document.addEventListener('dragover', e => { if ($('#home') && !$('#home').classList.contains('hidden')) { e.preventDefault(); $('#input').classList.add('drop'); } });
 document.addEventListener('dragleave', e => { if (!e.relatedTarget) $('#input').classList.remove('drop'); });

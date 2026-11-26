@@ -120,6 +120,7 @@ async function gFonts(p) {
 
 async function ldFetch(req, env, ctx, url) {
   const p = url.pathname;
+  if (p.length > 1 && p.endsWith("/") && req.method === "GET" && !p.startsWith("/api/")) return Response.redirect("https://" + LD_HOST + p.replace(/\/+$/, "") + url.search, 301);
   if (/^\/youtube\/?$/.test(p)) return Response.redirect("https://" + LD_HOST + "/" + url.search, 301);
   if (p !== "/" && (lvIsPath(p) || /^\/(?:go|goh|e|w|cartel|media)\//.test(p) || (p.startsWith("/en/") && lvIsPath(p.slice(3))) || /^\/(?:baja|sitemap-videos\.xml|og-videos\.png)$/.test(p))) return Response.redirect("https://linkveo.com" + p + url.search, 301);
   if (p === "/robots.txt") return text("User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /admin\nDisallow: /hoy\nDisallow: /login\nDisallow: /verify\nDisallow: /share\nDisallow: /plan\nDisallow: /mix\nDisallow: /embed/\nSitemap: https://" + LD_HOST + "/sitemap.xml\n");
@@ -1808,13 +1809,13 @@ footer{padding:40px 0 60px;color:var(--muted);font-size:14px;text-align:center}f
 
 const LOGO_SVG = `<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#14532d"/><path d="M21 17.5v29a2 2 0 0 0 3 1.7l23-14.5a2 2 0 0 0 0-3.4L24 15.8a2 2 0 0 0-3 1.7z" fill="#fde68a"/><path d="M50 8l1.9 5.1L57 15l-5.1 1.9L50 22l-1.9-5.1L43 15l5.1-1.9z" fill="#86efac"/></svg>`;
 
-function seoShell({ lang, title, desc, canonical, alternates = [], jsonld = [], body, image, noindex }) {
+function seoShell({ lang, title, desc, canonical, alternates = [], jsonld = [], body, image, noindex, og = "website", meta = "" }) {
   const alt = alternates.map((a) => `<link rel="alternate" hreflang="${a.lang}" href="https://linkveo.com${a.url}">`).join("") + (alternates.length > 1 ? `<link rel="alternate" hreflang="x-default" href="https://linkveo.com${(alternates.find((a) => a.lang === "en") || alternates[0]).url}">` : "");
   return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${escAttr(title)}</title><meta name="description" content="${escAttr(desc)}">
 <link rel="canonical" href="https://linkveo.com${canonical}">${alt}
 ${noindex ? '<meta name="robots" content="noindex,follow">' : '<meta name="robots" content="index,follow,max-image-preview:large">'}
-<meta property="og:type" content="article"><meta property="og:title" content="${escAttr(title)}"><meta property="og:description" content="${escAttr(desc)}">
+<meta property="og:type" content="${og}">${meta}<meta property="og:title" content="${escAttr(title)}"><meta property="og:description" content="${escAttr(desc)}">
 <meta property="og:url" content="https://linkveo.com${canonical}"><meta property="og:image" content="${escAttr(image || "https://linkveo.com/og.png")}"><meta property="og:site_name" content="Linkveo"><meta property="og:image:alt" content="${escAttr(title)}">
 <meta property="og:locale" content="${lang === "es" ? "es_ES" : "en_US"}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${escAttr(title)}"><meta name="twitter:description" content="${escAttr(desc)}"><meta name="theme-color" content="#f7f4ee" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#12110f" media="(prefers-color-scheme: dark)"><meta name="format-detection" content="telephone=no">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest">
@@ -1908,7 +1909,8 @@ ${rel ? `<h2>${T.related} ${escAttr(tp[lang][1].toLowerCase())}</h2><div class="
       { "@type": "ListItem", position: 3, name: tp[lang][1], item: "https://linkveo.com" + topicUrl(lang, row.topic) },
       { "@type": "ListItem", position: 4, name: stripMd(a.h1) } ] },
   ];
-  const html = seoShell({ lang, title: stripMd(a.seo_title) + " | Linkveo", desc: stripMd(a.meta_description), canonical, alternates, jsonld, body, image: img })
+  const html = seoShell({ lang, title: stripMd(a.seo_title) + " | Linkveo", desc: stripMd(a.meta_description), canonical, alternates, jsonld, body, image: img, og: "article",
+    meta: `<meta property="article:published_time" content="${date.toISOString()}"><meta property="article:modified_time" content="${date.toISOString()}"><meta property="article:section" content="${escAttr(tp[lang][1])}">${row.author ? `<meta name="author" content="${escAttr(row.author)}">` : ""}` })
     .replace("<body>", `<body data-sid="${row.id}">`);
   return htmlRes(html);
 }
