@@ -23,7 +23,7 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Linkveo","url":"https://linkveo.com/youtube","applicationCategory":"EducationalApplication","operatingSystem":"Any","inLanguage":["es","en"],"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"description":"Pega un vídeo de YouTube o un texto y llévate sus mejores ideas en menos de 1 minuto. Ahorra horas y aprende más rápido."}</script>
 <meta name="color-scheme" content="light dark">
 <link rel="alternate" type="application/rss+xml" title="RSS" href="/feed.xml">
-<link rel="preload" href="/lib/gf-a.css" as="style"><link rel="stylesheet" href="/lib/gf-a.css" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="/lib/gf-a.css"></noscript>
+<link rel="preload" href="/lib/gf/s/inter/v20/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/lib/gf/s/fraunces/v38/6NU78FyLNQOQZAnv9bYEvDiIdE9Ea92uemAk_WBq8U_9v0c2Wa0KxC9TeA.woff2" as="font" type="font/woff2" crossorigin><style>@font-face{font-family:'Inter';font-style:normal;font-weight:400 800;font-display:optional;src:url(/lib/gf/s/inter/v20/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7.woff2) format('woff2')}@font-face{font-family:'Fraunces';font-style:normal;font-weight:500 700;font-display:optional;src:url(/lib/gf/s/fraunces/v38/6NU78FyLNQOQZAnv9bYEvDiIdE9Ea92uemAk_WBq8U_9v0c2Wa0KxC9TeA.woff2) format('woff2')}</style>
 <link rel="preconnect" href="https://i.ytimg.com">
 <style>
 :root{
@@ -537,7 +537,7 @@ body.reading .rtools{position:sticky;top:0;background:var(--bg);padding:8px 0;z-
       <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#14532d"/><path d="M21 17.5v29a2 2 0 0 0 3 1.7l23-14.5a2 2 0 0 0 0-3.4L24 15.8a2 2 0 0 0-3 1.7z" fill="#fde68a"/><path d="M50 8l1.9 5.1L57 15l-5.1 1.9L50 22l-1.9-5.1L43 15l5.1-1.9z" fill="#86efac"/></svg>
       linkveo
     </a>
-    <nav class="topnav" aria-label="Menú"><a href="/" style="font-weight:700">🎬 <span data-i18n="navFilm"></span></a><a href="/ranking" data-tab="rank">🏆 Ranking</a><a href="/amigos" data-nav data-tab="friends">👥 <span data-i18n="navFriends"></span></a><a href="/explorar" data-nav data-tab="explore">🔎 <span data-i18n="navExplore"></span></a></nav>
+    <nav class="topnav" aria-label="Menú"><a href="/" style="font-weight:700">🎬 <span data-i18n="navFilm"><!--ssr:film-->Graba y gana<!--/ssr--></span></a><a href="/ranking" data-tab="rank">🏆 Ranking</a><a href="/amigos" data-nav data-tab="friends">👥 <span data-i18n="navFriends"><!--ssr:fr-->Amigos<!--/ssr--></span></a><a href="/explorar" data-nav data-tab="explore">🔎 <span data-i18n="navExplore"><!--ssr:ex-->Explorar<!--/ssr--></span></a></nav>
     <div class="hright">
       <span class="pill" id="quota" aria-live="polite"></span>
       <button class="acct" id="acct" type="button"></button>
@@ -557,14 +557,14 @@ body.reading .rtools{position:sticky;top:0;background:var(--bg);padding:8px 0;z-
     <div class="invbanner hidden" id="invBanner"></div>
     <div class="invbanner vb hidden" id="verBanner"></div>
     <div class="hero">
-      <h1 data-i18n-html="h1"></h1>
-      <p class="sub" data-i18n="sub"></p>
-      <div class="trust" id="trust"></div>
-      <p class="hint count-pill" id="made" style="margin:8px 0 0;font-weight:600"></p>
+      <h1 data-i18n-html="h1"><!--ssr:h1-->Pega un vídeo.<br><em>Quédate con lo mejor.</em><!--/ssr--></h1>
+      <p class="sub" data-i18n="sub"><!--ssr:sub-->Linkveo resume cualquier vídeo de YouTube o texto largo en sus mejores ideas en menos de 1 minuto. Ahorra horas, aprende más rápido y quédate solo con lo que de verdad importa para crecer en lo personal y lo profesional.<!--/ssr--></p>
+      <div class="trust" id="trust"><!--ssr:trust--><span>Gratis, sin registro</span><span>3 resúmenes gratis al día</span><span>Ahorra horas de vídeo</span><span>Ideas clave con su minuto exacto</span><span>Pregúntale al vídeo</span><span>Español e inglés</span><!--/ssr--></div>
+      <p class="hint count-pill" id="made" style="margin:8px 0 0;font-weight:600;min-height:25px"></p>
     </div>
 
     <div class="card">
-      <div class="flabel"><label for="input" data-i18n="flabel"></label><small id="limitNote"></small></div>
+      <div class="flabel"><label for="input" data-i18n="flabel"><!--ssr:flabel-->Enlace de YouTube o texto<!--/ssr--></label><small id="limitNote"></small></div>
       <textarea id="input" data-i18n-ph="ph" spellcheck="false" autocomplete="off"></textarea>
       <div class="tools">
         <button class="tbtn" id="paste" type="button">📋 <span data-i18n="paste"></span></button>
@@ -585,7 +585,7 @@ body.reading .rtools{position:sticky;top:0;background:var(--bg);padding:8px 0;z-
       </details>
       <div class="gorow">
         <span class="kbd" data-i18n="kbd"></span>
-        <button class="btn" id="go" type="button"><span data-i18n="go"></span> →</button>
+        <button class="btn" id="go" type="button"><span data-i18n="go"><!--ssr:go-->Resumir<!--/ssr--></span> →</button>
       </div>
       <details class="help" id="help"><summary data-i18n="helpT"></summary><ol id="helpSteps"></ol></details>
       <div class="err" id="err" role="alert"><div id="errMsg"></div><div class="eact" id="errAct"></div></div>
@@ -951,6 +951,7 @@ const t = k => T[lang][k];
 // ---------- idioma ----------
 function applyLang(){
   document.documentElement.lang = lang;
+  try { document.cookie = 'lv_lang=' + lang + '; Path=/; Max-Age=31536000; SameSite=Lax; Secure'; } catch (e) {}
   document.querySelectorAll('[data-i18n]').forEach(el => { const v = t(el.dataset.i18n); if (typeof v === 'string') el.textContent = v; });
   document.querySelectorAll('[data-i18n-html]').forEach(el => { el.innerHTML = t(el.dataset.i18nHtml); });
   document.querySelectorAll('[data-i18n-ph]').forEach(el => { el.placeholder = t(el.dataset.i18nPh); });

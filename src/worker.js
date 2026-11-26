@@ -321,7 +321,18 @@ function escAttr(s) {
   return String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 }
 
+const SSR_EN = { h1: "Paste a video.<br><em>Keep the best of it.</em>", sub: "Linkveo summarizes any YouTube video or long text into its best ideas in under 1 minute. Save hours, learn faster and keep only what really matters to grow personally and professionally.",
+  trust: ["Free, no sign-up", "3 free summaries a day", "Save hours of video", "Key ideas with the exact minute", "Ask the video anything", "English and Spanish"].map((x) => "<span>" + x + "</span>").join(""),
+  flabel: "YouTube link or text", go: "Summarize", film: "Film &amp; earn", fr: "Friends", ex: "Explore" };
+function ssrLang(req, html) {
+  const ck = cookie(req, "lv_lang");
+  const en = ck ? ck === "en" : !/^es/i.test(req.headers.get("accept-language") || "es");
+  if (!en) return html;
+  return html.replace(/<!--ssr:(\w+)-->[\s\S]*?<!--\/ssr-->/g, (m, k) => SSR_EN[k] != null ? SSR_EN[k] : m).replace('<html lang="es">', '<html lang="en">');
+}
+
 function page(req, html = HTML) {
+  html = ssrLang(req, html);
   const headers = {
     "content-type": "text/html; charset=utf-8",
     "cache-control": "no-cache",
@@ -1770,7 +1781,7 @@ ${noindex ? '<meta name="robots" content="noindex,follow">' : '<meta name="robot
 <meta property="og:url" content="https://linkveo.com${canonical}"><meta property="og:image" content="${escAttr(image || "https://linkveo.com/og.png")}"><meta property="og:site_name" content="Linkveo">
 <meta property="og:locale" content="${lang === "es" ? "es_ES" : "en_US"}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${escAttr(title)}"><meta name="twitter:description" content="${escAttr(desc)}"><meta name="theme-color" content="#14532d">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest">
-<link rel="preload" href="/lib/gf-s.css" as="style"><link rel="stylesheet" href="/lib/gf-s.css" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="/lib/gf-s.css"></noscript>
+<link rel="preload" href="/lib/gf/s/inter/v20/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/lib/gf/s/fraunces/v38/6NU78FyLNQOQZAnv9bYEvDiIdE9Ea92uemAk_WBq8U_9v0c2Wa0KxC9TeA.woff2" as="font" type="font/woff2" crossorigin><style>@font-face{font-family:'Inter';font-style:normal;font-weight:400 800;font-display:optional;src:url(/lib/gf/s/inter/v20/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7.woff2) format('woff2')}@font-face{font-family:'Fraunces';font-style:normal;font-weight:500 700;font-display:optional;src:url(/lib/gf/s/fraunces/v38/6NU78FyLNQOQZAnv9bYEvDiIdE9Ea92uemAk_WBq8U_9v0c2Wa0KxC9TeA.woff2) format('woff2')}</style>
 <link rel="alternate" type="application/rss+xml" title="RSS" href="https://linkveo.com${lang === "en" ? "/en" : ""}/feed.xml"><meta name="color-scheme" content="light dark">
 ${jsonld.map((x) => `<script type="application/ld+json">${JSON.stringify(x).replace(/</g, "\\u003c")}</script>`).join("")}
 <style>${SEO_CSS}</style></head><body><a class="skip" href="#main">${lang === "es" ? "Saltar al contenido" : "Skip to content"}</a><div id="bar"></div><div class="wrap">
