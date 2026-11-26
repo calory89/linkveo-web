@@ -21,9 +21,10 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Linkveo","url":"https://linkveo.com/youtube","applicationCategory":"EducationalApplication","operatingSystem":"Any","inLanguage":["es","en"],"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"description":"Pega un vídeo de YouTube o un texto y llévate sus mejores ideas en menos de 1 minuto. Ahorra horas y aprende más rápido."}</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<meta name="color-scheme" content="light dark">
+<link rel="alternate" type="application/rss+xml" title="RSS" href="/feed.xml">
+<link rel="preload" href="/lib/gf-a.css" as="style"><link rel="stylesheet" href="/lib/gf-a.css" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="/lib/gf-a.css"></noscript>
+<link rel="preconnect" href="https://i.ytimg.com">
 <style>
 :root{
   --bg:#f7f4ee; --card:#ffffff; --ink:#1c1917; --muted:#6b645c; --line:#e7e1d6; --soft:#faf8f3;
@@ -239,12 +240,17 @@ section.blk h3{font-size:13px;text-transform:uppercase;letter-spacing:.08em;colo
 .hcard b{display:block;font-weight:600;line-height:1.3}
 .hcard small{color:var(--muted);font-size:12px}
 .hcard .hp{flex:none;font-size:12px;font-weight:700;color:var(--good)}
-.how{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:26px 0}
-.how div{padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
-.how b{display:block;font-family:Fraunces,serif;font-size:18px;margin-bottom:4px}
+.howsec{margin:26px 0}
+.how{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0;padding:0;list-style:none}
+.how li{padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--card);transition:border-color .15s}
+.how li:hover{border-color:var(--brand)}
+.how h3{display:block;font-family:Fraunces,serif;font-size:18px;margin:0 0 4px;font-weight:700}
+.sech{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 10px;font-weight:700}
 .how span{color:var(--muted);font-size:14px}
 footer{padding:30px 0 40px;color:var(--muted);font-size:13px;text-align:center}
 footer p{margin:4px 0}
+html[lang=en] .only-es,html[lang=es] .only-en{display:none}
+.flinks a{text-underline-offset:3px}
 .admin-box input{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--soft);color:var(--ink);font:inherit;margin:8px 0}
 .hint{font-size:13px;color:var(--muted)}
 table{width:100%;border-collapse:collapse;font-size:14px}
@@ -308,6 +314,8 @@ td,th{text-align:left;padding:8px 6px;border-top:1px solid var(--line);vertical-
 .invbanner.vb{background:var(--brand-soft);color:var(--ink)}.vbb{display:flex;gap:6px;align-items:center}.x2{border:0;background:none;cursor:pointer;font-size:16px;color:var(--muted)}
 @media(min-width:700px){.sheet{align-items:center}.sheet .box{border-radius:22px}}
 #quota{max-width:220px;flex-shrink:0}
+@media(min-width:561px) and (max-width:1180px){.topnav a{padding:7px 7px;font-size:13.5px}#quota{max-width:120px}}
+@media(min-width:861px){header{flex-wrap:nowrap}.wrap{max-width:1040px}main#home>*,main#channel,#loading2,#result,#admin,#today,#friends,#profile,footer{max-width:820px;margin-left:auto;margin-right:auto}main#home>.recent,#explore{max-width:1040px;margin-left:auto;margin-right:auto}}
 @media(max-width:560px){#theme{display:none}.acct:not(.in){padding:0;width:34px}.acct:not(.in) span{font-size:0}.acct:not(.in) span:before{content:"👤";font-size:16px}#quota{max-width:110px;flex-shrink:1}}
 .ebc{display:block;margin-top:14px;padding:20px 20px 18px;border-radius:16px;text-decoration:none;color:#fff;background:linear-gradient(90deg,rgba(10,30,40,.88),rgba(10,30,40,.55) 70%,rgba(10,30,40,.25)),url(/ebc.jpg) center/cover #0f3a4a;box-shadow:0 8px 24px rgba(0,0,0,.12);transition:transform .2s}
 .ebc:hover{transform:translateY(-2px)}
@@ -319,11 +327,14 @@ td,th{text-align:left;padding:8px 6px;border-top:1px solid var(--line);vertical-
 .lbar i{display:block;height:100%;width:0;background:var(--brand);transition:width 1s linear}
 .count-pill{display:inline-block;font-weight:700;color:var(--ink)}
 .recent{margin:28px 0 6px}
-.recent h3,.faq h3{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 10px}
+.recent h2,.faq h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 10px}
 .rgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.rcard{display:block;text-decoration:none;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+.rcard{display:flex;flex-direction:column;text-decoration:none;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card);transition:transform .15s,box-shadow .15s,border-color .15s}
+.rcard:hover{transform:translateY(-2px);box-shadow:var(--shadow);border-color:var(--brand)}
+@media (prefers-reduced-motion:reduce){.rcard,.rcard:hover{transition:none;transform:none}}
 .rcard img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:var(--chip)}
-.rcard b{display:block;font-size:14px;line-height:1.3;padding:10px 12px 4px}
+.rcard img{height:auto}
+.rcard b{font-size:14px;line-height:1.3;padding:10px 12px 4px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .rcard span{font-size:12px;line-height:1.4;color:var(--muted);margin:0 12px 12px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .faq{margin:28px 0 6px}
 .faq details{border-top:1px solid var(--line);padding:12px 0}
@@ -511,7 +522,7 @@ body.reading .rtools{position:sticky;top:0;background:var(--bg);padding:8px 0;z-
       <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#14532d"/><path d="M21 17.5v29a2 2 0 0 0 3 1.7l23-14.5a2 2 0 0 0 0-3.4L24 15.8a2 2 0 0 0-3 1.7z" fill="#fde68a"/><path d="M50 8l1.9 5.1L57 15l-5.1 1.9L50 22l-1.9-5.1L43 15l5.1-1.9z" fill="#86efac"/></svg>
       linkveo
     </a>
-    <nav class="topnav" aria-label="Menú"><a href="/" style="font-weight:700">🎬 Graba y gana</a><a href="/ranking" data-tab="rank">🏆 Ranking</a><a href="/amigos" data-nav data-tab="friends">👥 <span data-i18n="navFriends"></span></a><a href="/explorar" data-nav data-tab="explore">🔎 <span data-i18n="navExplore"></span></a></nav>
+    <nav class="topnav" aria-label="Menú"><a href="/" style="font-weight:700">🎬 <span data-i18n="navFilm"></span></a><a href="/ranking" data-tab="rank">🏆 Ranking</a><a href="/amigos" data-nav data-tab="friends">👥 <span data-i18n="navFriends"></span></a><a href="/explorar" data-nav data-tab="explore">🔎 <span data-i18n="navExplore"></span></a></nav>
     <div class="hright">
       <span class="pill" id="quota" aria-live="polite"></span>
       <button class="acct" id="acct" type="button"></button>
@@ -587,15 +598,16 @@ body.reading .rtools{position:sticky;top:0;background:var(--bg);padding:8px 0;z-
       <button class="lbtn hidden" id="libInstall" type="button" style="margin-top:10px;width:100%">⬇ <span data-i18n="install"></span></button>
     </section>
 
-    <div class="how">
-      <div><b data-i18n="h1t"></b><span data-i18n="h1d"></span></div>
-      <div><b data-i18n="h2t"></b><span data-i18n="h2d"></span></div>
-      <div><b data-i18n="h3t"></b><span data-i18n="h3d"></span></div>
-    </div>
+    <section class="howsec" aria-labelledby="howT"><h2 class="sech" id="howT" data-i18n="howT"></h2>
+    <ol class="how">
+      <li><h3 data-i18n="h1t"></h3><span data-i18n="h1d"></span></li>
+      <li><h3 data-i18n="h2t"></h3><span data-i18n="h2d"></span></li>
+      <li><h3 data-i18n="h3t"></h3><span data-i18n="h3d"></span></li>
+    </ol></section>
 
-    <section class="recent hidden" id="recent"><h3 data-i18n="recentT"></h3><div class="rgrid" id="rgrid"></div></section>
+    <section class="recent hidden" id="recent"><h2 class="sech" data-i18n="recentT"></h2><div class="rgrid" id="rgrid"></div></section>
 
-    <section class="faq" id="faq"><h3 data-i18n="faqT"></h3><div id="faqList"></div></section>
+    <section class="faq" id="faq"><h2 class="sech" data-i18n="faqT"></h2><div id="faqList"></div></section>
   </main>
 
   <!-- RESULT -->
@@ -646,7 +658,7 @@ body.reading .rtools{position:sticky;top:0;background:var(--bg);padding:8px 0;z-
   <footer>
     <p data-i18n="foot"></p>
     <p data-i18n="privacy"></p>
-    <p><a href="/explorar" data-nav data-i18n="navExplore"></a> · <a href="/ranking">🏆 Ranking</a> · <a href="/es/resumenes">Resúmenes</a> · <a href="/en/summaries">Summaries</a></p>
+    <p class="flinks"><a href="/explorar" data-nav data-i18n="navExplore"></a> · <a href="/ranking">🏆 Ranking</a> · <a class="only-es" href="/es/resumenes">Todos los resúmenes</a><a class="only-en" href="/en/summaries">All summaries</a> · <a class="only-es" href="/feed.xml">RSS</a><a class="only-en" href="/en/feed.xml">RSS</a></p>
     <p id="adminLink" class="hidden"><a href="/admin" data-nav>admin</a></p>
   </footer>
 </div>
@@ -1145,7 +1157,7 @@ async function renderRecent(){
   const d = await getInspo();
   const rec = (d.recent || []).slice(0, 6);
   $('#recent').classList.toggle('hidden', !rec.length);
-  $('#rgrid').innerHTML = rec.map(x => `<a class="rcard" href="/s/${esc(x.id)}" data-nav>${x.vid ? `<img loading="lazy" src="https://i.ytimg.com/vi/${esc(x.vid)}/mqdefault.jpg" alt="">` : ''}<b>${esc(x.title)}</b><span>${esc(x.tldr || '')}</span></a>`).join('');
+  $('#rgrid').innerHTML = rec.map(x => `<a class="rcard" href="/s/${esc(x.id)}" data-nav>${x.vid ? `<img loading="lazy" decoding="async" width="320" height="180" src="https://i.ytimg.com/vi_webp/${esc(x.vid)}/mqdefault.webp" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/${esc(x.vid)}/mqdefault.jpg'" alt="">` : ''}<b>${esc(x.title)}</b><span>${esc(x.tldr || '')}</span></a>`).join('');
   const m = $('#made'); if (m) m.textContent = d.total >= 50 ? t('made')(d.total) : '';
 }
 function renderFaq(){
@@ -1909,7 +1921,7 @@ async function renderExplore(){
     let j; try { j = await (await fetch(`/api/explore?lang=${lang}&sort=${xSort}&q=${encodeURIComponent(xQ)}`)).json(); } catch { j = {items: []}; }
     let items = j.items || [];
     if (!items.length && xSort === 'week' && !xQ) { try { items = (await (await fetch(`/api/explore?lang=${lang}&sort=top`)).json()).items || []; } catch {} }
-    $('#xgrid').innerHTML = items.length ? items.map(x => `<a class="rcard" href="/s/${esc(x.id)}" data-nav>${x.vid ? `<img loading="lazy" src="https://i.ytimg.com/vi/${esc(x.vid)}/mqdefault.jpg" alt="">` : ''}<b>${esc(x.title)}</b><span>${esc(x.tldr || '')}</span><div class="xmeta">${x.author ? `<span>${esc(x.author)}</span>` : ''}${x.lv != null ? `<span class="xsc">🏆 ${Number(x.lv).toFixed(1).replace('.', lang === 'es' ? ',' : '.')}</span>` : `<span>⭐ ${x.score || '-'}/10</span>`}${x.views ? `<span>👁 ${x.views}</span>` : ''}${x.likes ? `<span>👍 ${x.likes}</span>` : ''}</div></a>`).join('') : `<p class="hint">${t('xNone')}</p>`;
+    $('#xgrid').innerHTML = items.length ? items.map(x => `<a class="rcard" href="/s/${esc(x.id)}" data-nav>${x.vid ? `<img loading="lazy" decoding="async" width="320" height="180" src="https://i.ytimg.com/vi_webp/${esc(x.vid)}/mqdefault.webp" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/${esc(x.vid)}/mqdefault.jpg'" alt="">` : ''}<b>${esc(x.title)}</b><span>${esc(x.tldr || '')}</span><div class="xmeta">${x.author ? `<span>${esc(x.author)}</span>` : ''}${x.lv != null ? `<span class="xsc">🏆 ${Number(x.lv).toFixed(1).replace('.', lang === 'es' ? ',' : '.')}</span>` : `<span>⭐ ${x.score || '-'}/10</span>`}${x.views ? `<span>👁 ${x.views}</span>` : ''}${x.likes ? `<span>👍 ${x.likes}</span>` : ''}</div></a>`).join('') : `<p class="hint">${t('xNone')}</p>`;
   };
   loadX();
 }
@@ -2056,7 +2068,7 @@ async function diag(){
 
 // ---------- social: perfiles, amigos, feed, invitaciones ----------
 Object.assign(T.es, {
-  navFriends: 'Amigos', acctIn: 'Crear perfil', proTag: 'PRO',
+  navFriends: 'Amigos', navFilm: 'Graba y gana', howT: 'Cómo funciona', acctIn: 'Crear perfil', proTag: 'PRO',
   suT: 'Crea tu perfil gratis', suD: 'Sigue a tus amigos, mira qué vídeos resumen y aprende con ellos. Sin contraseña.',
   suInvPro: h => '🎁 Te invita @' + h + ': entras con <b>Linkveo PRO gratis de por vida</b>, 10 resúmenes al día.',
   suInv: h => '👋 Te invita @' + h + '. Os seguiréis automáticamente.',
@@ -2090,7 +2102,7 @@ Object.assign(T.es, {
   emOk: '✓ Confirmado', emNo: 'Sin confirmar',
 });
 Object.assign(T.en, {
-  navFriends: 'Friends', acctIn: 'Create profile', proTag: 'PRO',
+  navFriends: 'Friends', navFilm: 'Film & earn', howT: 'How it works', acctIn: 'Create profile', proTag: 'PRO',
   suT: 'Create your free profile', suD: 'Follow your friends, see which videos they summarize and learn with them. No password.',
   suInvPro: h => '🎁 @' + h + ' invites you: you get <b>Linkveo PRO free for life</b>, 10 summaries a day.',
   suInv: h => '👋 @' + h + ' invites you. You will follow each other automatically.',
@@ -2289,7 +2301,7 @@ function feedCard(x, solo){
   const s = x.score != null ? `<span class="fscore">${Number(x.score).toFixed(1).replace('.', lang === 'es' ? ',' : '.')}</span>` : '';
   return `<article class="fitem">
     ${solo ? `<div class="fhead"><span class="fago">${esc(agoTxt(x.at))}</span></div>` : `<div class="fhead">${userLink(x.by)}<span class="fago">${t('resumed')} · ${esc(agoTxt(x.at))}</span></div>`}
-    <a class="fbody" href="/s/${esc(x.id)}" data-nav>${x.vid ? `<span class="fthumb"><img loading="lazy" src="https://i.ytimg.com/vi/${esc(x.vid)}/mqdefault.jpg" alt="">${s}</span>` : ''}
+    <a class="fbody" href="/s/${esc(x.id)}" data-nav>${x.vid ? `<span class="fthumb"><img loading="lazy" decoding="async" width="320" height="180" src="https://i.ytimg.com/vi_webp/${esc(x.vid)}/mqdefault.webp" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/${esc(x.vid)}/mqdefault.jpg'" alt="">${s}</span>` : ''}
       <span class="ftxt"><b>${esc(x.title)}</b>${x.author ? `<small>${esc(x.author)}</small>` : ''}<span>${esc(x.tldr)}</span></span></a>
     ${x.private ? `<span class="fpriv">${t('pfPrivate')}</span>` : ''}</article>`;
 }

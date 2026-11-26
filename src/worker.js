@@ -73,16 +73,65 @@ export default {
 const LD_HOST = "linkedeo.com";
 const LD_PATHS = /^\/(?:youtube\/?$|s\/|canal\/|@|i\/|embed\/|amigos\/?$|explorar\/?$|ranking\/?$|share\/?$|(?:es|en)(?:\/|$))/;
 
+// rutas propias de linkedeo que van al sitemap (el resto son de linkveo y redirigen allí)
+const LD_KEEP = /^\/(?:explorar|(?:es|en)\/(?:resumen|summary|temas|topics|ranking|resumenes|summaries)(?:\/[a-z0-9-]+)?)$/;
+
+async function ldFeed(env, lang) {
+  const rows = (await env.DB.prepare("SELECT title, slug, created_at, result_json FROM summaries WHERE slug IS NOT NULL AND lang = ? ORDER BY created_at DESC LIMIT 50").bind(lang).all()).results || [];
+  const x = (s) => String(s || "").replace(/[<>&'"]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", "'": "&apos;", '"': "&quot;" }[c]));
+  const items = rows.map((r) => { let d = ""; try { d = JSON.parse(r.result_json).tldr || ""; } catch {} const u = "https://" + LD_HOST + artUrl(lang, r.slug);
+    return `<item><title>${x(r.title)}</title><link>${u}</link><guid isPermaLink="true">${u}</guid><pubDate>${new Date(r.created_at).toUTCString()}</pubDate><description>${x(d)}</description></item>`; }).join("");
+  const en = lang === "en";
+  return new Response(`<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>Linkedeo · ${en ? "YouTube video summaries" : "Resúmenes de vídeos de YouTube"}</title><link>https://${LD_HOST}${indexUrl(lang)}</link><atom:link href="https://${LD_HOST}${en ? "/en" : ""}/feed.xml" rel="self" type="application/rss+xml"/><description>${en ? "The best ideas of the most useful YouTube videos, summarized and scored." : "Las mejores ideas de los vídeos de YouTube más útiles, resumidas y puntuadas."}</description><language>${lang}</language>${items}</channel></rss>`,
+    { headers: { "content-type": "application/rss+xml; charset=utf-8", "cache-control": "public, max-age=1800", "x-content-type-options": "nosniff" } });
+}
+
+function ldManifest(req) {
+  const en = !/^es/i.test(req.headers.get("accept-language") || "es");
+  return new Response(JSON.stringify({
+    id: "/", name: en ? "Linkedeo · YouTube summaries" : "Linkedeo · resúmenes de YouTube", short_name: "Linkedeo", lang: en ? "en" : "es",
+    start_url: "/?src=app", scope: "/", display: "standalone", background_color: "#f7f4ee", theme_color: "#14532d", categories: ["education", "productivity"],
+    description: en ? "Paste a YouTube video and keep its best ideas in under 1 minute." : "Pega un vídeo de YouTube y quédate con sus mejores ideas en menos de 1 minuto.",
+    shortcuts: [{ name: en ? "New summary" : "Nuevo resumen", url: "/?src=shortcut" }, { name: en ? "My library" : "Mi biblioteca", url: "/#lib" }, { name: en ? "Explore" : "Explorar", url: "/explorar" }, { name: "Ranking", url: en ? "/en/ranking" : "/es/ranking" }],
+    share_target: { action: "/share", method: "GET", params: { title: "title", text: "text", url: "url" } },
+    icons: [{ src: "/icon-192.png", sizes: "192x192", type: "image/png" }, { src: "/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any maskable" }],
+  }), { headers: { "content-type": "application/manifest+json", "cache-control": "public, max-age=86400" } });
+}
+
+// Fuentes de Google servidas desde el propio dominio: sin terceros, sin bloquear el pintado y con caché de 1 año
+const GF = {
+  "/lib/gf-a.css": "https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600;700&display=swap",
+  "/lib/gf-s.css": "https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;600;700;800&display=swap",
+};
+async function gFonts(p) {
+  const ua = { "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36" };
+  if (GF[p]) {
+    const r = await fetch(GF[p], { headers: ua, cf: { cacheTtl: 604800, cacheEverything: true } }).catch(() => null);
+    if (!r || !r.ok) return new Response("", { status: 503, headers: { "content-type": "text/css" } });
+    const css = (await r.text()).replace(/https:\/\/fonts\.gstatic\.com\//g, "/lib/gf/");
+    return new Response(css, { headers: { "content-type": "text/css; charset=utf-8", "cache-control": "public, max-age=604800", "x-content-type-options": "nosniff" } });
+  }
+  const m = p.match(/^\/lib\/gf\/(s\/[a-z0-9]+\/v\d+\/[A-Za-z0-9_-]+\.woff2)$/);
+  if (!m) return new Response("bad", { status: 400 });
+  const r = await fetch("https://fonts.gstatic.com/" + m[1], { cf: { cacheTtl: 31536000, cacheEverything: true } }).catch(() => null);
+  if (!r || !r.ok) return new Response("", { status: 404 });
+  return new Response(r.body, { headers: { "content-type": "font/woff2", "cache-control": "public, max-age=31536000, immutable", "access-control-allow-origin": "*" } });
+}
+
 async function ldFetch(req, env, ctx, url) {
   const p = url.pathname;
   if (/^\/youtube\/?$/.test(p)) return Response.redirect("https://" + LD_HOST + "/" + url.search, 301);
-  if (p !== "/" && (lvIsPath(p) || /^\/(?:go|goh|e)\//.test(p))) return Response.redirect("https://linkveo.com" + p + url.search, 301);
-  if (p === "/robots.txt") return text("User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: https://" + LD_HOST + "/sitemap.xml\n");
+  if (p !== "/" && (lvIsPath(p) || /^\/(?:go|goh|e|w|cartel|media)\//.test(p) || (p.startsWith("/en/") && lvIsPath(p.slice(3))) || /^\/(?:baja|qr\.svg|sitemap-videos\.xml|og-videos\.png)$/.test(p))) return Response.redirect("https://linkveo.com" + p + url.search, 301);
+  if (p === "/robots.txt") return text("User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /admin\nDisallow: /hoy\nDisallow: /login\nDisallow: /verify\nDisallow: /share\nDisallow: /plan\nDisallow: /mix\nDisallow: /embed/\nSitemap: https://" + LD_HOST + "/sitemap.xml\n");
+  if (p === "/feed.xml" || p === "/en/feed.xml") return ldFeed(env, p.startsWith("/en/") ? "en" : "es");
+  if (p === "/manifest.webmanifest") return ldManifest(req);
+  if (p === "/lib/gf-a.css" || p === "/lib/gf-s.css" || p.startsWith("/lib/gf/")) return gFonts(p);
   const res = p === "/" ? page(req) : await route(req, env, ctx, url);
   const ct = res.headers.get("content-type") || "";
   if (!/text\/html|xml|manifest/.test(ct)) return res;
   let t = await res.text();
-  if (p === "/sitemap.xml") t = t.replace(/<url><loc>https:\/\/linkveo\.com(\/[^<]*)<\/loc>.*?<\/url>/g, (m, q) => (q !== "/" && lvIsPath(q)) || q === "/" ? "" : m);
+  if (p === "/sitemap.xml") t = t.replace(/<url><loc>https:\/\/linkveo\.com(\/[^<]*)<\/loc>.*?<\/url>/g, (m, q) => LD_KEEP.test(q) ? m : "")
+    .replace("<urlset", "<!-- linkedeo --><urlset").replace(/(<urlset[^>]*>)/, '$1<url><loc>https://linkveo.com/</loc><changefreq>daily</changefreq><priority>1.0</priority></url>');
   t = t.replace(/href="\/"([^>]*>\s*🎬)/g, 'href="@@LV@@/"$1')
     .replace(/https:\/\/linkveo\.com\/youtube/g, "https://" + LD_HOST + "/")
     .replace(/href="\/youtube"/g, 'href="/"')
@@ -142,6 +191,7 @@ async function route(req, env, ctx, url) {
         if (!up || !up.ok) return Response.redirect("https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl." + ml[1], 302);
         return new Response(up.body, { headers: { "content-type": ml[1] === "js" ? "application/javascript; charset=utf-8" : "text/css; charset=utf-8", "cache-control": "public, max-age=31536000, immutable", "access-control-allow-origin": "*", "x-content-type-options": "nosniff" } });
       } }
+      if (url.pathname === "/lib/gf-a.css" || url.pathname === "/lib/gf-s.css" || url.pathname.startsWith("/lib/gf/")) return await gFonts(url.pathname);
       if (url.pathname === "/app.css") return new Response(LV_CSS, { headers: { "content-type": "text/css; charset=utf-8", "cache-control": url.searchParams.get("v") ? "public, max-age=31536000, immutable" : "no-cache", "x-content-type-options": "nosniff" } });
       if (url.pathname === "/app.js") return new Response(LV_JS, { headers: { "content-type": "application/javascript; charset=utf-8", "cache-control": url.searchParams.get("v") ? "public, max-age=31536000, immutable" : "no-cache", "x-content-type-options": "nosniff" } });
       if (url.pathname === "/sw.js") {
@@ -213,10 +263,16 @@ self.addEventListener("fetch", (e) => {
 });`;
 
 // Página de un resumen compartido: título y descripción reales para WhatsApp, X, Google...
+function notFoundApp(req, html) {
+  const r = page(req, html.replace('<meta charset="utf-8">', '<meta charset="utf-8"><meta name="robots" content="noindex">'));
+  return new Response(r.body, { status: 404, headers: r.headers });
+}
+
 async function sharedPage(req, env, sid) {
-  let html = HTML;
+  let html = HTML, found = true;
   try {
     const row = await env.DB.prepare("SELECT title, result_json, source_url, slug, lang FROM summaries WHERE id = ?").bind(sid).first();
+    if (!row) found = false;
     if (row) {
       if (row.slug) html = html.replace(/<link rel="canonical" href="[^"]*">/, `<link rel="canonical" href="https://linkveo.com${artUrl(row.lang === "en" ? "en" : "es", row.slug)}">`);
       const r = JSON.parse(row.result_json);
@@ -238,6 +294,7 @@ async function sharedPage(req, env, sid) {
         .replace(/<link rel="canonical" href="https:\/\/linkveo\.com\/youtube">/, `<link rel="canonical" href="https://linkveo.com/s/${sid}">`);
     }
   } catch {}
+  if (!found) return notFoundApp(req, html);
   return page(req, html);
 }
 
@@ -1702,11 +1759,11 @@ ${noindex ? '<meta name="robots" content="noindex,follow">' : '<meta name="robot
 <meta property="og:url" content="https://linkveo.com${canonical}"><meta property="og:image" content="${escAttr(image || "https://linkveo.com/og.png")}"><meta property="og:site_name" content="Linkveo">
 <meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#14532d">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="preload" href="/lib/gf-s.css" as="style"><link rel="stylesheet" href="/lib/gf-s.css" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="/lib/gf-s.css"></noscript>
+<link rel="alternate" type="application/rss+xml" title="RSS" href="https://linkveo.com${lang === "en" ? "/en" : ""}/feed.xml"><meta name="color-scheme" content="light dark">
 ${jsonld.map((x) => `<script type="application/ld+json">${JSON.stringify(x).replace(/</g, "\\u003c")}</script>`).join("")}
 <style>${SEO_CSS}</style></head><body><div id="bar"></div><div class="wrap">
-<header><a class="logo" href="/youtube">${LOGO_SVG} linkveo</a><nav class="top"><a href="${rankUrl(lang)}">🏆 Ranking</a><a href="${indexUrl(lang)}">📚 ${SEO_TXT[lang].all}</a><a href="/explorar">🔎 Explorar</a><a href="/">🎬 ${lang === "es" ? "Graba y gana" : "Film & earn"}</a><a href="/youtube">＋ ${lang === "es" ? "Resumir un vídeo" : "Summarize a video"}</a></nav></header>
+<header><a class="logo" href="/youtube">${LOGO_SVG} linkveo</a><nav class="top"><a href="${rankUrl(lang)}">🏆 Ranking</a><a href="${indexUrl(lang)}">📚 ${SEO_TXT[lang].all}</a><a href="/explorar">🔎 ${lang === "es" ? "Explorar" : "Explore"}</a><a href="/youtube" class="ncta">＋ ${lang === "es" ? "Resumir un vídeo" : "Summarize a video"}</a><a href="/">🎬 ${lang === "es" ? "Graba y gana" : "Film & earn"}</a></nav></header>
 ${body}
 <footer><p><a href="/youtube">Linkveo</a> · ${lang === "es" ? "Resúmenes de vídeos como si fueran libros" : "Videos summarized like books"} · <a href="${indexUrl(lang)}">${SEO_TXT[lang].all}</a> · <a href="${indexUrl(lang === "es" ? "en" : "es")}">${lang === "es" ? "English" : "Español"}</a></p></footer>
 </div>
@@ -2597,9 +2654,10 @@ async function chApi(req, env, url, ctx, admin) {
 
 // Página de un análisis de canal: título y descripción reales para compartir
 async function channelPage(req, env, jid) {
-  let html = HTML;
+  let html = HTML, found = true;
   try {
     const job = await chLoad(env, jid);
+    if (!job) found = false;
     if (job) {
       const en = job.lang === "en";
       const t = escAttr((en ? "The latest " + job.videos.length + " videos of " : "Los " + job.videos.length + " últimos vídeos de ") + job.title + (en ? ", summarized" : ", resumidos") + " · Linkveo");
@@ -2614,5 +2672,6 @@ async function channelPage(req, env, jid) {
       if (b) html = html.replace(/<meta property="og:image" content="[^"]*">/, `<meta property="og:image" content="https://i.ytimg.com/vi/${b.vid}/hqdefault.jpg">`);
     }
   } catch {}
+  if (!found) return notFoundApp(req, html);
   return page(req, html);
 }
