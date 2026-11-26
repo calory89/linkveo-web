@@ -224,24 +224,24 @@ Leyenda: [x] hecho y publicado · [~] a medias · [ ] pendiente · (C) necesita 
 200. [ ] Auditoría portada 95+
 
 ## Tanda 5: vídeo y reproductor (201-250)
-201. [ ] Reproductor vertical a pantalla completa
-202. [ ] Póster del vídeo antes de cargar
-203. [ ] Precarga del siguiente vídeo
-204. [ ] Deslizar para el siguiente
-205. [ ] Sonido recordado
+201. [x] Reproductor vertical a pantalla completa
+202. [x] Póster del vídeo antes de cargar
+203. [~] Precarga del siguiente vídeo
+204. [x] Deslizar para el siguiente
+205. [x] Sonido recordado
 206. [ ] Subtítulos si existen
-207. [ ] Barra de progreso tocable
-208. [ ] Velocidad 1x/1,5x/2x
-209. [ ] Botón Reservar dentro del vídeo
+207. [x] Barra de progreso tocable
+208. [x] Velocidad 1x/1,5x/2x
+209. [x] Botón Reservar dentro del vídeo
 210. [ ] Información del sitio en una hoja
-211. [ ] Compartir en un toque
-212. [ ] Guardar
-213. [ ] Reportar
+211. [x] Compartir en un toque
+212. [x] Guardar
+213. [x] Reportar
 214. [ ] Contador de vistas real
 215. [ ] VideoObject JSON-LD con miniatura
-216. [ ] Sitemap de vídeos actualizado
-217. [ ] Página /v/<id> con texto y ficha
-218. [ ] Vídeos en R2 con caché larga
+216. [x] Sitemap de vídeos actualizado
+217. [x] Página /v/<id> con texto y ficha
+218. [x] Vídeos en R2 con caché larga
 219. [ ] Range requests correctos
 220. [ ] Formato y peso optimizados
 221. [ ] Miniaturas generadas
@@ -250,16 +250,16 @@ Leyenda: [x] hecho y publicado · [~] a medias · [ ] pendiente · (C) necesita 
 224. [ ] Seguir creador
 225. [ ] Me gusta
 226. [ ] Comentarios moderados (o preguntas)
-227. [ ] Teclado en escritorio
+227. [x] Teclado en escritorio
 228. [ ] Picture-in-picture
 229. [ ] Pausa al salir de pantalla
 230. [ ] Ahorro de datos
 231. [ ] Calidad adaptativa
 232. [ ] Error de vídeo con reintento
-233. [ ] Accesibilidad de controles
+233. [~] Accesibilidad de controles
 234. [ ] Descripción textual del vídeo
-235. [ ] Insertar vídeo (embed)
-236. [ ] Stories por ciudad
+235. [x] Insertar vídeo (embed)
+236. [x] Stories por ciudad
 237. [ ] Feed "para ti"
 238. [ ] Feed por ciudad
 239. [ ] Feed por categoría
@@ -432,7 +432,7 @@ Leyenda: [x] hecho y publicado · [~] a medias · [ ] pendiente · (C) necesita 
 400. [ ] Auditoría /negocios 90+
 
 ## Tanda 9: SEO e internacional (401-450)
-401. [ ] hreflang completo en todas las páginas públicas
+401. [~] hreflang completo en todas las páginas públicas
 402. [ ] /en/ con textos nativos
 403. [ ] Títulos únicos en EN
 404. [ ] Sitemap índice dividido (<50.000 URLs, <10 MB)
@@ -540,7 +540,9 @@ Leyenda: [x] hecho y publicado · [~] a medias · [ ] pendiente · (C) necesita 
 - 26-nov 15:40 tanda 2: v18.1 (0d138bb, e74ce2c). Mapa oscuro, zoom mínimo, bienvenida sin tapar el primer pintado, Escape cierra ficha/lista, lista accesible; 10 puntos del mapa ya existían (clusters, buscar al mover, recientes, compartir vista, ubicación, ruta, caché de zona, leyenda, sin conexión, abierto ahora). Lighthouse móvil en vivo: accesibilidad 100 en /, /mapa y Málaga; SEO 92 por el enlace del aviso de cookies, corregido. Rendimiento (67 / 36 / 53) y buenas prácticas (79) siguen limitados por la analítica de la zona: ver Necesita a Carlos.
 - 26-nov 16:15 tanda 3: v18.2 (d9bf8b9). Nuevo: mapa de la ficha bajo demanda (antes un iframe de OpenStreetMap en cada ficha), WhatsApp, preguntas frecuentes con datos reales (dónde está, horario, vídeos, cómo reservar), tarjetas 'qué hacer' con el diseño nuevo. 21 puntos ya existían en la ficha y la ciudad (galería, vídeo destacado, fechas, botón fijo, cerca, horario con hoy, servicios, guardar, grabar, ganancia, reclamar, migas, JSON-LD, top con foto, barrios, ciudades cercanas). Comprobado en vivo en /hotel/w512088970.
 - 26-nov 16:55 tanda 4: v18.3 (c1df3e8, b9896e3). Calculadora con valores de partida realistas (5 reservas x 120 €) y aviso de que no es una previsión (antes arrancaba en 200 €/mes), ranking vacío con botón para ser el primero, miniaturas de Wikimedia desde linkveo.com/wm/ (sin cookies de terceros, caché 30 días). Ya existían: pasos, FAQ, CTA final, pie, tema oscuro, cabecera fija, barra inferior, esqueletos, toasts, 404 con buscador, selector de idioma, movimiento reducido. Hoy hay 0 vídeos y 0 creadores (api/lv/stats), así que el muro de vídeos y las cifras de prueba social se ocultan solas. Lighthouse móvil en vivo: portada 79/100/79/100 (antes 70/92/79/100), Málaga hoteles 60/100/75/100 (antes 51/96/79/100); lo que falta en buenas prácticas es Clarity doble de la zona.
+- 26-nov 17:35 tanda 5: v18.4 (07c7fde). ERROR GRAVE ARREGLADO: desde el 27-oct (commit c43781d, paso del resumidor a linkedeo.com) TODA la versión inglesa de linkveo (/en/, /en/mapa, /en/hotel/…, /en/sitios/…, /en/v/…) daba 301 a linkedeo.com, mientras los hreflang y el sitemap seguían anunciándola. Ahora solo van a linkedeo las rutas del resumidor (/en/resumen, /en/summary, temas, ranking, resúmenes); /en lleva a /en/ y el hreflang de portada apunta a /en/. Comprobado en vivo: /en/, /en/mapa, /en/hotel y Málaga en inglés dan 200 y se pintan en inglés; /en/v/<id inexistente> da 404 útil. IndexNow de las 2.327 URL /en/ rechazado de momento (SiteVerificationNotCompleted): reintentar. Del reproductor ya existían: vertical, póster, deslizar, sonido recordado, progreso, velocidad, Reservar, compartir, guardar, reportar, /v con ficha, R2, teclado, embed /e/, stories. Hoy hay 0 vídeos publicados.
 
 ## Necesita a Carlos
 - (C) La analítica GA G-FJKJE77K4V + Clarity z4eqcmaic7 se inyecta a nivel de zona (Zaraz / Custom HTML de Cloudflare), no desde el repo. Para llegar a 90+ en rendimiento hay que quitarla de la zona: la app la cargará ella misma de forma diferida (tanda 1).
 - (C) Quitar de la zona linkveo.com la inyección de GA G-FJKJE77K4V y Clarity z4eqcmaic7 (Zaraz o Custom HTML): Zaraz → desactivar en linkveo.com, o regla de configuración "Disable Zaraz". La app ya carga GA y Clarity wqn50nb6kp ella sola tras "Aceptar". Su Chrome no tiene sesión de Cloudflare abierta, por eso no se ha hecho.
+- (C) Search Console (rrppspain@gmail.com): pedir indexación de https://linkveo.com/en/ y reenviar el sitemap; las URL /en/ estuvieron un mes redirigiendo a linkedeo.com.
