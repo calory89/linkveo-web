@@ -205,7 +205,7 @@ async function ldFetch(req, env, ctx, url) {
     if (cards) t = t.replace('<section class="recent hidden" id="recent">', '<section class="recent" id="recent">').replace('<div class="rgrid" id="rgrid"></div>', '<div class="rgrid" id="rgrid">' + cards + "</div>");
   }
   if (p === "/sitemap.xml") t = t.replace(/<url><loc>https:\/\/linkveo\.com(\/[^<]*)<\/loc>.*?<\/url>/g, (m, q) => LD_KEEP.test(q) ? m : "")
-    .replace("<urlset", "<!-- linkedeo --><urlset").replace(/(<urlset[^>]*>)/, '$1<url><loc>https://linkveo.com/</loc><changefreq>daily</changefreq><priority>1.0</priority></url>');
+    .replace("<urlset", "<!-- linkedeo --><urlset").replace(/(<urlset[^>]*>)/, '$1<url><loc>https://linkveo.com/</loc><changefreq>daily</changefreq><priority>1.0</priority><xhtml:link rel="alternate" hreflang="es" href="https://linkveo.com/"/><xhtml:link rel="alternate" hreflang="en" href="https://linkveo.com/?lang=en"/></url><url><loc>https://linkveo.com/?lang=en</loc><changefreq>daily</changefreq><priority>0.9</priority><xhtml:link rel="alternate" hreflang="es" href="https://linkveo.com/"/><xhtml:link rel="alternate" hreflang="en" href="https://linkveo.com/?lang=en"/></url>');
   t = t.replace(/href="\/"([^>]*>\s*🎬)/g, 'href="@@LV@@/"$1')
     .replace(/https:\/\/linkveo\.com\/youtube/g, "https://" + LD_HOST + "/")
     .replace(/href="\/youtube"/g, 'href="/"')
