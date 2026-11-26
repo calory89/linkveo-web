@@ -9,7 +9,7 @@ Regla en cada una: publicar, comprobar en vivo (móvil y escritorio, ES y EN), s
 ## A. Medir (sin datos no hay unicornio)
 U1. [x] Dashboard interno /admin/kpis: visitas, altas, vídeos, clics de reserva, ingresos estimados CJ, embudo por día y semana, por ciudad y fuente (UTM)
 U2. [x] Eventos del embudo completos: ver mapa → abrir ficha → grabar → subir → aprobado → primera reserva; tabla en D1
-U3. [ ] North Star visible: "vídeos que generan al menos 1 clic de reserva" por semana
+U3. [x] North Star visible: "vídeos que generan al menos 1 clic de reserva" por semana
 U4. [ ] Alertas automáticas a Carlos (email semanal ya existe): añadir caídas de tráfico, picos de error y primer vídeo de cada ciudad
 
 ## B. CRM interno
@@ -75,3 +75,4 @@ U50. [ ] Revisión final: auditoría de todo, informe a Carlos y siguiente plan
 ## Registro
 - 26-nov 22:10 U1 (v19.3, ab92e16 + b): dashboard de KPIs arriba de /moderar (título Panel interno), solo con la clave de administración (API /api/lv/admin/kpis, 401 sin clave). Visitantes únicos, clics de reserva, altas, vídeos, comisiones CJ, negocios interesados, sitios y ciudades, North Star aproximada; semana contra semana con ▲▼; gráfico de 30 días con puntos de días con clics de reserva; embudo de 7 días con conversión por paso; eventos de la semana. Probado en vivo con datos simulados (sin errores); los datos reales los ve Carlos al entrar con su clave.
 - 26-nov 22:45 U2 (v19.4, 954f422): visita diaria por dispositivo con origen (utm_source/medium/campaign, buscador = organic, redes = social, otras webs = referral, directo) en la tabla nueva lv_src (se crea sola); place_open al abrir una ficha y place_card al tocar un pin; el panel cuenta visitantes reales, añade vídeos aprobados y reservas confirmadas por CJ al embudo y una tabla "De dónde vienen". Comprobado en D1: en los primeros minutos 31 visitas con origen y 16 fichas abiertas (hoy 642 aperturas del mapa). Fila de prueba borrada.
+- 26-nov 23:15 U3 (v19.5, d6590ed): tabla lv_clicks (se crea sola) con cada clic de reserva fechado: /go/<vídeo> y /goh/<sitio>?to=<destino>, sin robots. Panel: ⭐ North Star = vídeos con al menos 1 clic de reserva esta semana (vs la anterior), clics a socios por destino (book, tours, taxi, coche…), top 10 vídeos y top 10 sitios por clics en 30 días. Probado en vivo con un clic a /goh/w512088970?to=tours (guardado y borrado después).
