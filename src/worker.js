@@ -96,6 +96,23 @@ async function ldTop(env, lang) {
   LD_RECENT[k] = { at: Date.now(), html }; return html;
 }
 
+async function ldSitemap(env) {
+  const H = "https://" + LD_HOST, day = new Date().toISOString().slice(0, 10);
+  const rows = (await env.DB.prepare("SELECT lang, slug, created_at, source_url FROM summaries WHERE slug IS NOT NULL AND article_json IS NOT NULL ORDER BY created_at DESC LIMIT 20000").all()).results || [];
+  const tc = (await env.DB.prepare("SELECT lang, topic, COUNT(*) n FROM summaries WHERE slug IS NOT NULL GROUP BY lang, topic").all()).results || [];
+  const bySrc = {}; rows.forEach((r) => { (bySrc[r.source_url] = bySrc[r.source_url] || []).push(r); });
+  const alt = (r) => (bySrc[r.source_url] || []).length > 1 ? bySrc[r.source_url].map((x) => `<xhtml:link rel="alternate" hreflang="${x.lang}" href="${H}${artUrl(x.lang, x.slug)}"/>`).join("") : "";
+  const homeAlt = `<xhtml:link rel="alternate" hreflang="es" href="${H}/"/><xhtml:link rel="alternate" hreflang="en" href="${H}/?lang=en"/><xhtml:link rel="alternate" hreflang="x-default" href="${H}/"/>`;
+  const u = [`<url><loc>${H}/</loc><lastmod>${day}</lastmod><changefreq>daily</changefreq><priority>1.0</priority>${homeAlt}</url>`, `<url><loc>${H}/?lang=en</loc><lastmod>${day}</lastmod><changefreq>daily</changefreq><priority>0.9</priority>${homeAlt}</url>`,
+    `<url><loc>${H}/explorar</loc><changefreq>daily</changefreq></url>`]
+    .concat(["es", "en"].map((l) => `<url><loc>${H}${indexUrl(l)}</loc><lastmod>${day}</lastmod><changefreq>daily</changefreq><xhtml:link rel="alternate" hreflang="es" href="${H}${indexUrl("es")}"/><xhtml:link rel="alternate" hreflang="en" href="${H}${indexUrl("en")}"/></url>`))
+    .concat(["es", "en"].flatMap((l) => [null, "biz", "grow"].map((c) => `<url><loc>${H}${rankUrl(l, c)}</loc><lastmod>${day}</lastmod><changefreq>daily</changefreq></url>`)))
+    .concat(tc.filter((x) => x.n >= 2 && TOPICS[x.topic] && (x.lang === "es" || x.lang === "en")).map((x) => `<url><loc>${H}${topicUrl(x.lang, x.topic)}</loc><changefreq>weekly</changefreq></url>`))
+    .concat(rows.map((r) => { const v = youtubeId(r.source_url || ""); return `<url><loc>${H}${artUrl(r.lang, r.slug)}</loc><lastmod>${String(r.created_at).slice(0, 10)}</lastmod>${alt(r)}${v ? `<image:image><image:loc>https://i.ytimg.com/vi/${v}/hqdefault.jpg</image:loc></image:image>` : ""}</url>`; }));
+  return new Response('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">' + u.join("") + "</urlset>",
+    { headers: { "content-type": "application/xml; charset=utf-8", "cache-control": "public, max-age=3600", "x-robots-tag": "noindex" } });
+}
+
 async function ldFeed(env, lang) {
   const rows = (await env.DB.prepare("SELECT title, slug, created_at, result_json, topic, author, source_url FROM summaries WHERE slug IS NOT NULL AND lang = ? ORDER BY created_at DESC LIMIT 50").bind(lang).all()).results || [];
   const x = (s) => String(s || "").replace(/[<>&'"]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", "'": "&apos;", '"': "&quot;" }[c]));
@@ -181,6 +198,7 @@ async function ldFetch(req, env, ctx, url) {
   if (p === "/robots.txt") return text("User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /admin\nDisallow: /hoy\nDisallow: /login\nDisallow: /verify\nDisallow: /share\nDisallow: /plan\nDisallow: /mix\nDisallow: /embed/\n# Guía para asistentes de IA: https://" + LD_HOST + "/llms.txt\nSitemap: https://" + LD_HOST + "/sitemap.xml\n");
   { const v = p === "/watch" ? url.searchParams.get("v") : (p.match(/^\/(?:shorts|live)\/([A-Za-z0-9_-]{11})$/) || [])[1];
     if (v && /^[A-Za-z0-9_-]{11}$/.test(v)) return Response.redirect("https://" + LD_HOST + "/share?url=" + encodeURIComponent("https://www.youtube.com/watch?v=" + v), 302); }
+  if (p === "/sitemap.xml") return ldSitemap(env);
   if (p === "/feed.xml" || p === "/en/feed.xml") return ldFeed(env, p.startsWith("/en/") ? "en" : "es");
   if (p === "/manifest.webmanifest") return ldManifest(req);
   if (p === "/llms.txt") return ldLlms(env);
