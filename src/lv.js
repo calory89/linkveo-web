@@ -1335,9 +1335,22 @@ async function lvAdminWeekly(env) {
   const vids = await q("SELECT COUNT(*) n, SUM(created_at >= strftime('%Y-%m-%dT%H:%M:%S', 'now', '-7 day')) w FROM lv_videos WHERE status = 'live'");
   const cj = await q("SELECT COUNT(*) n, ROUND(COALESCE(SUM(comm_usd), 0), 2) c FROM lv_cj WHERE posted_at >= date('now', '-7 day')");
   const pics = await q("SELECT COUNT(*) n FROM lv_hotels WHERE json_extract(ex, '$.img') IS NOT NULL AND id IN (SELECT id FROM lv_hotels WHERE ex LIKE '%img%')");
-  const rows = [["Visitantes únicos", vis.n || 0], ["Abren el mapa", E2("lv_map_open")], ["Abren grabar", E2("lv_rec_open") + E2("lv_rec_picker")], ["Altas nuevas", users.w || 0], ["Usuarios en total", users.n || 0], ["Vídeos nuevos publicados", vids.w || 0], ["Vídeos publicados en total", vids.n || 0], ["Clics a reservar y socios", sumP(/book|extra_|todo_click|go_/)], ["Comisiones CJ (7 días)", `${cj.n || 0} · ${cj.c || 0} USD`], ["Fichas con foto", pics.n || 0]];
-  if (!env.PROXY_SECRET) return { rows };
-  await lvMail(env, ADMIN_MAIL, `Linkveo · tu semana (${vis.n || 0} visitantes, ${users.w || 0} altas, ${vids.w || 0} vídeos)`, `<div style="font-family:Arial,sans-serif;font-size:15px;color:#222;max-width:520px"><h2 style="margin:0 0 12px">Tu semana en Linkveo</h2><table style="border-collapse:collapse;width:100%">${rows.map(([k, v]) => `<tr><td style="padding:6px 0;border-bottom:1px solid #eee">${k}</td><td style="padding:6px 0;border-bottom:1px solid #eee;text-align:right"><b>${v}</b></td></tr>`).join("")}</table><p style="margin-top:14px"><a href="https://linkveo.com/moderar">Abrir el panel de administración</a> · <a href="https://linkveo.com/estado">Estado</a></p></div>`, true).catch(() => {});
+  // U4 (v19.6): semana contra semana, North Star, clics a socios (lv_clicks), orígenes (lv_src) y alertas de caídas de más del 30 %
+  const visP = await q("SELECT COUNT(DISTINCT device) n FROM events WHERE day >= date('now', '-14 day') AND day < date('now', '-7 day')");
+  const usersP = await q("SELECT COUNT(*) n FROM users WHERE created_at >= datetime('now', '-14 day') AND created_at < datetime('now', '-7 day')");
+  const clk = await q("SELECT COUNT(*) n, COUNT(DISTINCT device) d, COUNT(DISTINCT CASE WHEN kind = 'go' THEN video_id END) ns FROM lv_clicks WHERE day >= date('now', '-7 day')");
+  const clkP = await q("SELECT COUNT(*) n, COUNT(DISTINCT CASE WHEN kind = 'go' THEN video_id END) ns FROM lv_clicks WHERE day >= date('now', '-14 day') AND day < date('now', '-7 day')");
+  const errs = await q("SELECT COUNT(*) n FROM fails WHERE kind = 'js' AND created_at >= datetime('now', '-7 day') AND detail NOT LIKE '%Headless%' AND detail NOT LIKE 'Script error%'");
+  const errsP = await q("SELECT COUNT(*) n FROM fails WHERE kind = 'js' AND created_at >= datetime('now', '-14 day') AND created_at < datetime('now', '-7 day') AND detail NOT LIKE '%Headless%' AND detail NOT LIKE 'Script error%'");
+  const srcs = (await env.DB.prepare("SELECT src, COUNT(*) n FROM lv_src WHERE day >= date('now', '-7 day') GROUP BY src ORDER BY n DESC LIMIT 5").all().catch(() => ({ results: [] }))).results || [];
+  const vs = (a, b) => { a = a || 0; b = b || 0; if (!b) return a ? " (nuevo)" : ""; const d = Math.round((a - b) * 100 / b); return ` (${d >= 0 ? "+" : ""}${d} %)`; };
+  const alerts = [];
+  const drop = (lbl, a, b) => { if ((b || 0) >= 10 && (a || 0) < b * 0.7) alerts.push(`${lbl} cae un ${Math.round(100 - (a || 0) * 100 / b)} % (${a || 0} frente a ${b})`); };
+  drop("Visitantes", vis.n, visP.n); drop("Clics a socios", clk.n, clkP.n); drop("Altas", users.w, usersP.n);
+  if ((errs.n || 0) >= 20 && (errs.n || 0) > (errsP.n || 0) * 2) alerts.push(`Errores de JavaScript: ${errs.n} esta semana frente a ${errsP.n || 0} la anterior`);
+  const rows = [["⭐ North Star: vídeos con al menos 1 clic de reserva", (clk.ns || 0) + vs(clk.ns, clkP.ns)], ["Visitantes únicos", (vis.n || 0) + vs(vis.n, visP.n)], ["Abren el mapa", E2("lv_map_open")], ["Abren una ficha", E2("lv_place_open") + E2("lv_place_card")], ["Abren grabar", E2("lv_rec_open") + E2("lv_rec_picker")], ["Altas nuevas", (users.w || 0) + vs(users.w, usersP.n)], ["Usuarios en total", users.n || 0], ["Vídeos nuevos publicados", vids.w || 0], ["Vídeos publicados en total", vids.n || 0], ["Clics a socios", `${clk.n || 0} de ${clk.d || 0} personas${vs(clk.n, clkP.n)}`], ["Comisiones CJ (7 días)", `${cj.n || 0} · ${cj.c || 0} USD`], ["Fichas con foto", pics.n || 0], ["De dónde vienen", srcs.map((x) => `${x.src} ${x.n}`).join(" · ") || "-"], ["Errores de JavaScript", (errs.n || 0) + vs(errs.n, errsP.n)]];
+  if (!env.PROXY_SECRET) return { rows, alerts };
+  await lvMail(env, ADMIN_MAIL, `Linkveo · tu semana (${vis.n || 0} visitantes${vs(vis.n, visP.n)}, ${clk.ns || 0} vídeos con reservas${alerts.length ? ", ⚠️ " + alerts.length + " alertas" : ""})`, `<div style="font-family:Arial,sans-serif;font-size:15px;color:#222;max-width:520px"><h2 style="margin:0 0 12px">Tu semana en Linkveo</h2>${alerts.length ? `<div style="background:#fff3f3;border:1px solid #f3c2c2;border-radius:8px;padding:10px 12px;margin:0 0 12px"><b>⚠️ Alertas</b><ul style="margin:6px 0 0;padding-left:18px">${alerts.map((a) => `<li>${a}</li>`).join("")}</ul></div>` : ""}<table style="border-collapse:collapse;width:100%">${rows.map(([k, v]) => `<tr><td style="padding:6px 0;border-bottom:1px solid #eee">${k}</td><td style="padding:6px 0;border-bottom:1px solid #eee;text-align:right"><b>${v}</b></td></tr>`).join("")}</table><p style="margin-top:14px"><a href="https://linkveo.com/moderar">Abrir el panel de administración</a> · <a href="https://linkveo.com/estado">Estado</a></p></div>`, true).catch(() => {});
   return { rows, mailed: true };
 }
 // Vigilante (v16.7): cada hora mira que CJ responde, que las fotos avanzan y que no falta ningún secreto; avisa por email como mucho una vez al día por problema
@@ -1354,6 +1367,19 @@ async function lvWatchdog(env) {
   if (!env.PROXY_SECRET || !env.PROXY_URL) issues.push(["proxy", "Falta PROXY_SECRET o PROXY_URL: no salen emails ni textos de IA."]);
   const ph = await env.DB.prepare("SELECT created_at FROM extras WHERE k = 'photo:cursor'").first().catch(() => null);
   if (ph && Date.now() - Date.parse(ph.created_at) > 6 * 3600e3) issues.push(["photos", `Las fotos de Wikipedia llevan paradas desde ${ph.created_at}.`]);
+  // U4 (v19.6): pico de errores JS en la última hora y caída fuerte de visitantes de ayer frente a la media de la semana
+  const eh = await env.DB.prepare("SELECT COUNT(*) n FROM fails WHERE kind = 'js' AND created_at >= datetime('now', '-1 hour') AND detail NOT LIKE '%Headless%' AND detail NOT LIKE 'Script error%'").first().catch(() => null);
+  if (eh && eh.n >= 25) issues.push(["jserr", `Pico de errores de JavaScript: ${eh.n} en la última hora. Mira /moderar o la tabla fails.`]);
+  const vy = await env.DB.prepare("SELECT (SELECT COUNT(DISTINCT device) FROM events WHERE day = date('now', '-1 day')) y, (SELECT COUNT(DISTINCT device || day) / 7.0 FROM events WHERE day >= date('now', '-8 day') AND day < date('now', '-1 day')) a").first().catch(() => null);
+  if (vy && vy.a >= 30 && vy.y < vy.a * 0.5) issues.push(["traffic", `Visitantes de ayer: ${vy.y}, la mitad o menos que la media diaria de la semana (${Math.round(vy.a)}).`]);
+  // primer vídeo publicado en una ciudad: aviso una sola vez por ciudad (marca en extras first:<ciudad>)
+  const fc = (await env.DB.prepare("SELECT h.city, MIN(v.created_at) t, COUNT(*) n FROM lv_videos v JOIN lv_hotels h ON h.id = v.hotel_id WHERE v.status = 'live' AND h.city IS NOT NULL AND h.city != '' GROUP BY h.city HAVING MIN(v.created_at) >= strftime('%Y-%m-%dT%H:%M:%S', 'now', '-1 day')").all().catch(() => ({ results: [] }))).results || [];
+  for (const c of fc) {
+    const mk = "first:" + String(c.city).toLowerCase().slice(0, 60);
+    if (await env.DB.prepare("SELECT 1 FROM extras WHERE k = ?").bind(mk).first().catch(() => 1)) continue;
+    if (env.PROXY_SECRET) await lvMail(env, ADMIN_MAIL, `Linkveo · primer vídeo en ${c.city} 🎉`, `<p>Ya hay vídeo publicado en <b>${c.city}</b> (${c.n} en total). Buen momento para avisar a los negocios de la zona y moverlo en redes.</p><p><a href="https://linkveo.com/moderar">Abrir el panel</a></p>`, true).catch(() => {});
+    await env.DB.prepare("INSERT OR REPLACE INTO extras (k, created_at, json) VALUES (?, ?, '{}')").bind(mk, new Date().toISOString()).run().catch(() => {});
+  }
   const prev = await env.DB.prepare("SELECT json FROM extras WHERE k = 'watch:sent'").first().catch(() => null);
   let sent = {}; try { sent = prev ? JSON.parse(prev.json) : {}; } catch {}
   const now = Date.now(), fresh = issues.filter(([k]) => !sent[k] || now - sent[k] > 24 * 3600e3);
