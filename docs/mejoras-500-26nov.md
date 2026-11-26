@@ -276,54 +276,54 @@ Leyenda: [x] hecho y publicado · [~] a medias · [ ] pendiente · (C) necesita 
 250. [ ] Auditoría /v 90+
 
 ## Tanda 6: creadores (251-300)
-251. [ ] Grabar: guion por categoría visible
-252. [ ] Grabar: comprobación de GPS clara
+251. [x] Grabar: guion por categoría visible
+252. [x] Grabar: comprobación de GPS clara
 253. [ ] Grabar: subida en segundo plano con progreso
-254. [ ] Grabar: reintento de subida
+254. [x] Grabar: reintento de subida
 255. [ ] Grabar: compresión en el móvil
 256. [ ] Grabar: duración mínima y máxima
 257. [ ] Grabar: consejos de luz y estabilidad
-258. [ ] Grabar: vista previa antes de enviar
+258. [x] Grabar: vista previa antes de enviar
 259. [ ] Grabar: título y nota del creador
 260. [ ] Grabar: varios clips
-261. [ ] Panel: ganancias claras
-262. [ ] Panel: pagos y mínimo
-263. [ ] Panel: vídeos y estado
-264. [ ] Panel: misiones cercanas
-265. [ ] Panel: retos semanales
-266. [ ] Panel: logros
-267. [ ] Panel: ranking por ciudad
-268. [ ] Panel: enlace de invitación
+261. [x] Panel: ganancias claras
+262. [x] Panel: pagos y mínimo
+263. [x] Panel: vídeos y estado
+264. [x] Panel: misiones cercanas
+265. [x] Panel: retos semanales
+266. [x] Panel: logros
+267. [x] Panel: ranking por ciudad
+268. [x] Panel: enlace de invitación
 269. [ ] Panel: estadísticas por vídeo
 270. [ ] Panel: exportar CSV
-271. [ ] Perfil público con bio y redes
+271. [x] Perfil público con bio y redes
 272. [ ] Perfil con mapa de vídeos
 273. [ ] Perfil con estadísticas públicas
-274. [ ] Página /gana más clara
-275. [ ] Calculadora de ganancias
-276. [ ] FAQ de pagos
+274. [x] Página /gana más clara
+275. [~] Calculadora de ganancias
+276. [x] FAQ de pagos
 277. [ ] Condiciones para creadores
-278. [ ] Emails de bienvenida
+278. [x] Emails de bienvenida
 279. [ ] Email al aprobar vídeo
 280. [ ] Email de ganancia
 281. [ ] Avisos push de misiones cerca
-282. [ ] Entrar con enlace mágico
+282. [x] Entrar con enlace mágico
 283. [ ] Entrar con Google (C)
 284. [ ] Cuenta: borrar cuenta
-285. [ ] Cuenta: exportar datos
+285. [x] Cuenta: exportar datos
 286. [ ] Moderación más rápida
 287. [ ] Rechazos con motivo
-288. [ ] Nivel de creador
-289. [ ] Insignias
-290. [ ] Pasaporte de ciudades
+288. [x] Nivel de creador
+289. [x] Insignias
+290. [x] Pasaporte de ciudades
 291. [ ] Misiones con bonus
 292. [ ] Misiones por temporada
 293. [ ] Creadores destacados
-294. [ ] Página /gana/<ciudad> con misiones reales
-295. [ ] Guía para grabar bien
+294. [x] Página /gana/<ciudad> con misiones reales
+295. [~] Guía para grabar bien
 296. [ ] Ejemplos de vídeos buenos
-297. [ ] Kit para compartir el perfil
-298. [ ] QR del perfil
+297. [x] Kit para compartir el perfil
+298. [x] QR del perfil
 299. [ ] Referidos con recompensa
 300. [ ] Auditoría panel y grabar sin errores
 
@@ -439,7 +439,7 @@ Leyenda: [x] hecho y publicado · [~] a medias · [ ] pendiente · (C) necesita 
 405. [ ] Sitemap con lastmod real
 406. [ ] Sitemap de imágenes
 407. [ ] Sitemap de vídeos
-408. [ ] IndexNow al publicar
+408. [x] IndexNow al publicar
 409. [ ] robots.txt revisado
 410. [ ] Canonical en todas
 411. [ ] 301 de barras finales
@@ -541,6 +541,7 @@ Leyenda: [x] hecho y publicado · [~] a medias · [ ] pendiente · (C) necesita 
 - 26-nov 16:15 tanda 3: v18.2 (d9bf8b9). Nuevo: mapa de la ficha bajo demanda (antes un iframe de OpenStreetMap en cada ficha), WhatsApp, preguntas frecuentes con datos reales (dónde está, horario, vídeos, cómo reservar), tarjetas 'qué hacer' con el diseño nuevo. 21 puntos ya existían en la ficha y la ciudad (galería, vídeo destacado, fechas, botón fijo, cerca, horario con hoy, servicios, guardar, grabar, ganancia, reclamar, migas, JSON-LD, top con foto, barrios, ciudades cercanas). Comprobado en vivo en /hotel/w512088970.
 - 26-nov 16:55 tanda 4: v18.3 (c1df3e8, b9896e3). Calculadora con valores de partida realistas (5 reservas x 120 €) y aviso de que no es una previsión (antes arrancaba en 200 €/mes), ranking vacío con botón para ser el primero, miniaturas de Wikimedia desde linkveo.com/wm/ (sin cookies de terceros, caché 30 días). Ya existían: pasos, FAQ, CTA final, pie, tema oscuro, cabecera fija, barra inferior, esqueletos, toasts, 404 con buscador, selector de idioma, movimiento reducido. Hoy hay 0 vídeos y 0 creadores (api/lv/stats), así que el muro de vídeos y las cifras de prueba social se ocultan solas. Lighthouse móvil en vivo: portada 79/100/79/100 (antes 70/92/79/100), Málaga hoteles 60/100/75/100 (antes 51/96/79/100); lo que falta en buenas prácticas es Clarity doble de la zona.
 - 26-nov 17:35 tanda 5: v18.4 (07c7fde). ERROR GRAVE ARREGLADO: desde el 27-oct (commit c43781d, paso del resumidor a linkedeo.com) TODA la versión inglesa de linkveo (/en/, /en/mapa, /en/hotel/…, /en/sitios/…, /en/v/…) daba 301 a linkedeo.com, mientras los hreflang y el sitemap seguían anunciándola. Ahora solo van a linkedeo las rutas del resumidor (/en/resumen, /en/summary, temas, ranking, resúmenes); /en lleva a /en/ y el hreflang de portada apunta a /en/. Comprobado en vivo: /en/, /en/mapa, /en/hotel y Málaga en inglés dan 200 y se pintan en inglés; /en/v/<id inexistente> da 404 útil. IndexNow de las 2.327 URL /en/ rechazado de momento (SiteVerificationNotCompleted): reintentar. Del reproductor ya existían: vertical, póster, deslizar, sonido recordado, progreso, velocidad, Reservar, compartir, guardar, reportar, /v con ficha, R2, teclado, embed /e/, stories. Hoy hay 0 vídeos publicados.
+- 26-nov 18:10 tanda 6: v18.5 (9ef1711, 107978b). /gana/<ciudad>: botón al mapa de esa ciudad (antes solo 'cerca de mí', que te sacaba de la ciudad), ejemplo de ganancias honesto, misiones sin foto con el diseño nuevo, etiqueta de misión legible, encabezados en orden: accesibilidad 94 a 100. IndexNow aceptado (api.indexnow.org 200, Bing 200, Yandex 202) con las 2.328 URL /en/. Del lado creador ya existían (versiones v11-v16): guion por categoría, GPS ±m, reintento y borrador de subida, vista previa, panel con ganado/estimado, pago mínimo, vídeos y estado, misiones cerca, objetivo semanal, logros, pasaporte, ranking, invitación, perfil público con redes, FAQ de pagos, emails de bienvenida, acceso por email sin contraseña, exportar datos, kit para compartir y QR.
 
 ## Necesita a Carlos
 - (C) La analítica GA G-FJKJE77K4V + Clarity z4eqcmaic7 se inyecta a nivel de zona (Zaraz / Custom HTML de Cloudflare), no desde el repo. Para llegar a 90+ en rendimiento hay que quitarla de la zona: la app la cargará ella misma de forma diferida (tanda 1).
