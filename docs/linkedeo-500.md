@@ -119,5 +119,57 @@ Leyenda: [x] hecho y publicado · (C) necesita a Carlos
 99. [x] Feed con ttl, imagen y fecha de última actualización
 100. [x] Feed validable (atom:self, guid permanente)
 
+## Tanda 3: accesibilidad, compartir, datos estructurados y detalles (101-150)
+101. [x] Ranking: miniaturas sin recortar ni deformar
+102. [x] Explorar: autor sin sangría rara
+103. [x] Notas del ranking y artículos con colores de contraste AA (antes verde lima y naranja ilegibles)
+104. [x] Notas legibles en modo oscuro
+105. [x] Barras de criterios más visibles en modo oscuro
+106. [x] Colores de nota AA también en la app
+107. [x] Pie: "Registro opcional" (antes decía "Sin registro" junto al botón Crear perfil)
+108. [x] Lo mismo en inglés
+109. [x] Artículos: enlace # a cada sección para compartirla
+110. [x] El # aparece al pasar el ratón o con el teclado
+111. [x] Compartir nativo del móvil en artículos
+112. [x] Compartir por Telegram
+113. [x] Compartir por email
+114. [x] Resumen: fuera el botón "Preguntar" repetido (ya estaba en la barra de secciones)
+115. [x] Resumen: acceso directo a la nota en la barra de secciones
+116. [x] Barra de secciones con etiqueta accesible
+117. [x] Temas: lista de resúmenes en JSON-LD
+118. [x] Temas: migas en JSON-LD
+119. [x] Índice: lista de resúmenes en JSON-LD
+120. [x] Índice: migas en JSON-LD
+121. [x] Índice: solo temas con resúmenes (antes chips a páginas vacías sin indexar)
+122. [x] Índice: número de resúmenes por tema más discreto
+123. [x] Ventanas: el foco va al primer campo o al botón cerrar
+124. [x] Ventanas: al cerrar, el foco vuelve al botón que las abrió
+125. [x] Ventanas: botón Cerrar traducido
+126. [x] Ventanas: título enlazado (aria-labelledby)
+127. [x] Ventanas: la página de fondo no se desplaza
+128. [x] Ventanas: el scroll no se escapa a la página
+129. [x] QR propio servido por la web (antes se mandaba la URL a api.qrserver.com)
+130. [x] El QR acepta enlaces de linkedeo
+131. [x] /explorar con título propio (antes el de la portada)
+132. [x] /explorar con descripción propia
+133. [x] /explorar con canonical propio (antes apuntaba a la portada)
+134. [x] Amigos, Hoy, login, plan y demás pantallas de app con noindex
+135. [x] El HTML en inglés conserva las marcas para poder personalizar cada ruta
+136. [x] Fecha de los artículos con <time datetime>
+137. [x] Explorar: pestañas con aria-pressed
+138. [x] Caja de texto que crece sola al pegar textos largos (hasta 360 px)
+139. [x] Recientes con enlace "Ver todos →" a Explorar
+140. [x] El contador de resúmenes lleva a Explorar
+141. [x] theme-color claro y oscuro en artículos
+142. [x] Sin autoenlace de números como teléfonos en iOS (portada)
+143. [x] Lo mismo en artículos
+144. [x] App instalada en iOS con su nombre y pantalla completa
+145. [x] Icono PNG 192 para navegadores sin SVG
+146. [x] Título completo al pasar el ratón en tarjetas recortadas (recientes)
+147. [x] Lo mismo en Explorar
+148. [x] Banner de Eco Beach City marcado como patrocinado (rel sponsored)
+149. [x] Enlaces externos de recursos con nofollow
+150. [x] Comprobado en vivo: portada, explorar, ranking, artículo, 404 y feed en móvil y escritorio
+
 ## Necesita a Carlos
 - (C) Zaraz de la zona linkedeo.com carga 2 Google Analytics (G-H5TGZJ1KNG y G-FJKJE77K4V) y Clarity en el primer pintado: es lo que más baja el rendimiento móvil. Dejar uno solo y cargarlo tras consentimiento (desde la sesión no se puede tocar Zaraz).
