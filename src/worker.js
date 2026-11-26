@@ -1901,6 +1901,9 @@ h2.lbl{font:700 13px/1.4 Inter,system-ui,sans-serif;text-transform:uppercase;let
 .anc{color:var(--muted);text-decoration:none;font-size:.7em;opacity:0;transition:opacity .15s;margin-left:4px}h2:hover .anc,.anc:focus{opacity:1}
 .toc ol{margin:0;padding-left:20px}.toc li{margin:4px 0}.toc a{text-decoration:none;font-weight:600}.toc a:hover{color:var(--brand)}
 .nextr{display:block;text-decoration:none}.nextr small{display:block;color:var(--brand);font-weight:700;font-size:13px;margin-bottom:4px}.nextr b{font:700 19px/1.3 Fraunces,Georgia,serif}.nextr:hover{border-color:var(--brand)}
+.rk a.t:focus-visible,.tabs2 a:focus-visible,.share a:focus-visible,.share button:focus-visible,.qf button:focus-visible,.qf input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.share a:hover,.share button:hover{border-color:var(--brand);color:var(--brand)}
+.share a,.share button{min-height:40px;display:inline-flex;align-items:center}.chips a{min-height:36px;display:inline-flex;align-items:center}.tabs2 a{min-height:40px;display:inline-flex;align-items:center}
 .kcopy{margin-top:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;font:600 13px Inter,system-ui,sans-serif;cursor:pointer}
 .toc a.on{color:var(--brand);text-decoration:underline}
 .keys{background:var(--brand-soft);border:0}.keys ul{margin:0;padding-left:20px}.keys li{margin:8px 0}
