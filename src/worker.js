@@ -448,7 +448,7 @@ function ssrLang(req, html) {
 }
 
 function page(req, html = HTML) {
-  html = ssrLang(req, html);
+  html = ssrLang(req, html).replace("© 2026 Equinox", "© " + new Date().getFullYear() + " Equinox");
   if (!/^\/(?:youtube)?$/.test(new URL(req.url).pathname)) html = html.replace(/<!--hl-->[\s\S]*?<!--\/hl-->/, "");
   const headers = {
     "content-type": "text/html; charset=utf-8",
@@ -1933,7 +1933,7 @@ ${jsonld.map((x) => `<script type="application/ld+json">${JSON.stringify(x).repl
 <style>${SEO_CSS}</style></head><body><a class="skip" href="#main">${lang === "es" ? "Saltar al contenido" : "Skip to content"}</a><div id="bar"></div><div class="wrap">
 <header><a class="logo" href="/youtube" aria-label="Linkveo, ${lang === "es" ? "inicio" : "home"}">${LOGO_SVG} linkveo</a><nav class="top" aria-label="${lang === "es" ? "Menú" : "Menu"}"><a href="${rankUrl(lang)}">🏆 Ranking</a><a href="${indexUrl(lang)}">📚 ${SEO_TXT[lang].all}</a><a href="/explorar">🔎 ${lang === "es" ? "Explorar" : "Explore"}</a><a href="/youtube" class="ncta">＋ ${lang === "es" ? "Resumir un vídeo" : "Summarize a video"}</a><a href="/">🎬 ${lang === "es" ? "Graba y gana" : "Film & earn"}</a></nav></header>
 <main id="main">${body}</main>
-<footer><p class="flegal" style="order:9"><a href="https://linkveo.com/privacidad">${lang === "es" ? "Privacidad" : "Privacy"}</a> · <a href="https://linkveo.com/cookies">Cookies</a> · © 2026 Equinox Investment Group LLC</p><p><a href="/youtube">Linkveo</a> · ${lang === "es" ? "Resúmenes de vídeos como si fueran libros" : "Videos summarized like books"}</p><p><a href="${indexUrl(lang)}">${SEO_TXT[lang].all}</a> · <a href="${rankUrl(lang)}">Ranking</a> · <a href="/explorar">${lang === "es" ? "Explorar" : "Explore"}</a> · <a href="${lang === "en" ? "/en" : ""}/feed.xml">RSS</a> · <a href="${indexUrl(lang === "es" ? "en" : "es")}" hreflang="${lang === "es" ? "en" : "es"}">${lang === "es" ? "English" : "Español"}</a></p></footer>
+<footer><p class="flegal" style="order:9"><a href="https://linkveo.com/privacidad">${lang === "es" ? "Privacidad" : "Privacy"}</a> · <a href="https://linkveo.com/cookies">Cookies</a> · © ${new Date().getFullYear()} Equinox Investment Group LLC</p><p><a href="/youtube">Linkveo</a> · ${lang === "es" ? "Resúmenes de vídeos como si fueran libros" : "Videos summarized like books"}</p><p><a href="${indexUrl(lang)}">${SEO_TXT[lang].all}</a> · <a href="${rankUrl(lang)}">Ranking</a> · <a href="/explorar">${lang === "es" ? "Explorar" : "Explore"}</a> · <a href="${lang === "en" ? "/en" : ""}/feed.xml">RSS</a> · <a href="${indexUrl(lang === "es" ? "en" : "es")}" hreflang="${lang === "es" ? "en" : "es"}">${lang === "es" ? "English" : "Español"}</a></p></footer>
 </div>
 <button id="top" type="button" aria-label="${lang === "es" ? "Volver arriba" : "Back to top"}">↑</button>
 <script>(function(){var tl=document.querySelectorAll('.toc a[href^="#"]');if(tl.length&&'IntersectionObserver' in window){var io=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){tl.forEach(function(a){a.classList.toggle('on',a.getAttribute('href')==='#'+en.target.id)})}})},{rootMargin:'0px 0px -70% 0px'});tl.forEach(function(a){var t=document.getElementById(a.getAttribute('href').slice(1));if(t)io.observe(t)})}})();
