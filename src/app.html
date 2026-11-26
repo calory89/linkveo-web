@@ -356,7 +356,8 @@ td,th{text-align:left;padding:8px 6px;border-top:1px solid var(--line);vertical-
 .recent h2,.faq h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 10px}
 .rgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 .rcard{display:flex;flex-direction:column;text-decoration:none;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card);transition:transform .15s,box-shadow .15s,border-color .15s}
-.rcard{position:relative}.rsc{position:absolute;top:8px;left:8px;z-index:1;background:rgba(17,17,17,.78);color:#fff;font:700 12px/1 Inter,system-ui,sans-serif;font-style:normal;padding:5px 8px;border-radius:8px}
+.rcard{position:relative}.rcard:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.blk,.result .tldr{overflow-wrap:break-word}.rsc{position:absolute;top:8px;left:8px;z-index:1;background:rgba(17,17,17,.78);color:#fff;font:700 12px/1 Inter,system-ui,sans-serif;font-style:normal;padding:5px 8px;border-radius:8px}
 .rcard:hover{transform:translateY(-2px);box-shadow:var(--shadow);border-color:var(--brand)}
 @media (prefers-reduced-motion:reduce){.rcard,.rcard:hover{transition:none;transform:none}}
 .rcard img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:var(--chip)}
@@ -381,6 +382,7 @@ td,th{text-align:left;padding:8px 6px;border-top:1px solid var(--line);vertical-
 .bnav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:none;grid-template-columns:repeat(5,1fr);background:var(--card);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -6px 20px rgba(0,0,0,.05)}
 .bnav a,.bnav button{display:flex;flex-direction:column;align-items:center;gap:3px;font:600 11px/1.1 Inter,system-ui,sans-serif;color:var(--muted);text-decoration:none;border:0;background:none;padding:4px 0;cursor:pointer}
 .bnav .on{color:var(--brand)}
+body.kb .bnav{display:none!important}
 .bnav a:focus-visible,.bnav button:focus-visible{outline-offset:-2px}
 
 .bnav i{font-style:normal;font-size:20px;line-height:1}
@@ -2690,6 +2692,7 @@ $('#undoBtn').addEventListener('click', () => { if (undoFn) undoFn(); undoFn = n
 addEventListener('offline', () => toast(lang === 'es' ? '📡 Sin conexión: tu biblioteca sigue disponible' : '📡 Offline: your library is still available'));
 addEventListener('online', () => toast(lang === 'es' ? '✅ Conexión recuperada' : '✅ Back online'));
 document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-keys]')) keysHelp(); });
+if (matchMedia('(pointer:coarse)').matches) { document.addEventListener('focusin', e => { if (e.target.matches && e.target.matches('textarea,input:not([type=checkbox]):not([type=radio]):not([type=range])')) document.body.classList.add('kb'); }); document.addEventListener('focusout', () => setTimeout(() => { if (!document.activeElement || !document.activeElement.matches('textarea,input')) document.body.classList.remove('kb'); }, 80)); }
 window.addEventListener('appinstalled', () => { toast(t('installed')); ev('install'); });
 document.addEventListener('dragover', e => { if ($('#home') && !$('#home').classList.contains('hidden')) { e.preventDefault(); $('#input').classList.add('drop'); } });
 document.addEventListener('dragleave', e => { if (!e.relatedTarget) $('#input').classList.remove('drop'); });

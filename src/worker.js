@@ -150,7 +150,7 @@ async function ldFetch(req, env, ctx, url) {
   if (p.length > 1 && p.endsWith("/") && req.method === "GET" && !p.startsWith("/api/")) return Response.redirect("https://" + LD_HOST + p.replace(/\/+$/, "") + url.search, 301);
   if (/^\/youtube\/?$/.test(p)) return Response.redirect("https://" + LD_HOST + "/" + url.search, 301);
   if (p !== "/" && (lvIsPath(p) || /^\/(?:go|goh|e|w|cartel|media)\//.test(p) || (p.startsWith("/en/") && lvIsPath(p.slice(3))) || /^\/(?:baja|sitemap-videos\.xml|og-videos\.png)$/.test(p))) return Response.redirect("https://linkveo.com" + p + url.search, 301);
-  if (p === "/robots.txt") return text("User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /admin\nDisallow: /hoy\nDisallow: /login\nDisallow: /verify\nDisallow: /share\nDisallow: /plan\nDisallow: /mix\nDisallow: /embed/\nSitemap: https://" + LD_HOST + "/sitemap.xml\n");
+  if (p === "/robots.txt") return text("User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /admin\nDisallow: /hoy\nDisallow: /login\nDisallow: /verify\nDisallow: /share\nDisallow: /plan\nDisallow: /mix\nDisallow: /embed/\n# Guía para asistentes de IA: https://" + LD_HOST + "/llms.txt\nSitemap: https://" + LD_HOST + "/sitemap.xml\n");
   { const v = p === "/watch" ? url.searchParams.get("v") : (p.match(/^\/(?:shorts|live)\/([A-Za-z0-9_-]{11})$/) || [])[1];
     if (v && /^[A-Za-z0-9_-]{11}$/.test(v)) return Response.redirect("https://" + LD_HOST + "/share?url=" + encodeURIComponent("https://www.youtube.com/watch?v=" + v), 302); }
   if (p === "/feed.xml" || p === "/en/feed.xml") return ldFeed(env, p.startsWith("/en/") ? "en" : "es");
@@ -1819,6 +1819,7 @@ h2.lbl{font:700 13px/1.4 Inter,system-ui,sans-serif;text-transform:uppercase;let
 .kcopy{margin-top:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;font:600 13px Inter,system-ui,sans-serif;cursor:pointer}
 .toc a.on{color:var(--brand);text-decoration:underline}
 .keys{background:var(--brand-soft);border:0}.keys ul{margin:0;padding-left:20px}.keys li{margin:8px 0}
+article a,.box a{text-underline-offset:3px}article p,article li,.box li{overflow-wrap:break-word}
 article p{margin:0 0 16px}article ul,article ol{margin:0 0 16px;padding-left:22px}article li{margin:6px 0}
 blockquote{margin:28px 0;padding:6px 0 6px 20px;border-left:4px solid var(--accent);font:600 23px/1.4 Fraunces,Georgia,serif}
 .ts{border:0;background:var(--brand-soft);color:var(--brand);border-radius:999px;padding:2px 9px;font:700 12px Inter,sans-serif;cursor:pointer;vertical-align:middle;margin-left:4px}
