@@ -261,6 +261,8 @@ async function route(req, env, ctx, url) {
       if (url.pathname === "/robots.txt") {
         return text("User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /admin\nDisallow: /go/\nDisallow: /goh/\nDisallow: /panel\nDisallow: /moderar\nSitemap: https://linkveo.com/sitemap.xml\nSitemap: https://linkveo.com/sitemap-videos.xml\n");
       }
+      // aviso de vulnerabilidades (v18.9, RFC 9116)
+      if (url.pathname === "/.well-known/security.txt" || url.pathname === "/security.txt") return new Response("Contact: mailto:hola@linkveo.com\nContact: https://linkveo.com/ayuda\nExpires: 2027-11-26T00:00:00.000Z\nPreferred-Languages: es, en\nCanonical: https://linkveo.com/.well-known/security.txt\nPolicy: https://linkveo.com/privacidad\n", { headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "public, max-age=86400" } });
       // guía para asistentes de IA (v18.8)
       if (url.pathname === "/llms.txt") return new Response(`# Linkveo
 
