@@ -87,6 +87,32 @@ async function ldFeed(env, lang) {
     { headers: { "content-type": "application/rss+xml; charset=utf-8", "cache-control": "public, max-age=1800", "x-content-type-options": "nosniff" } });
 }
 
+async function ldLlms(env) {
+  const top = (await env.DB.prepare("SELECT lang, slug, title, score FROM summaries WHERE slug IS NOT NULL AND score IS NOT NULL ORDER BY score DESC LIMIT 30").all()).results || [];
+  const last = (await env.DB.prepare("SELECT lang, slug, title FROM summaries WHERE slug IS NOT NULL ORDER BY created_at DESC LIMIT 30").all()).results || [];
+  const L = (r) => `- [${String(r.title).replace(/[\[\]\n]/g, " ")}](https://${LD_HOST}${artUrl(r.lang, r.slug)})${r.score != null ? ` (${(r.score / 10).toFixed(1)}/10)` : ""}`;
+  const t = `# Linkedeo
+
+> Linkedeo summarizes YouTube videos and long texts into their best ideas in under a minute, in Spanish and English, and scores each video from 0 to 10 for usefulness (actionable, depth, originality, evidence, clarity).
+
+## Main pages
+- [Home: summarize a video](https://${LD_HOST}/)
+- [All summaries (Spanish)](https://${LD_HOST}/es/resumenes)
+- [All summaries (English)](https://${LD_HOST}/en/summaries)
+- [Ranking of the most useful YouTube videos (Spanish)](https://${LD_HOST}/es/ranking)
+- [Ranking (English)](https://${LD_HOST}/en/ranking)
+- [Explore](https://${LD_HOST}/explorar)
+- [RSS](https://${LD_HOST}/feed.xml)
+
+## Top rated summaries
+${top.map(L).join("\n")}
+
+## Latest summaries
+${last.map(L).join("\n")}
+`;
+  return new Response(t, { headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "public, max-age=3600" } });
+}
+
 function ldManifest(req) {
   const en = !/^es/i.test(req.headers.get("accept-language") || "es");
   return new Response(JSON.stringify({
@@ -129,6 +155,7 @@ async function ldFetch(req, env, ctx, url) {
     if (v && /^[A-Za-z0-9_-]{11}$/.test(v)) return Response.redirect("https://" + LD_HOST + "/share?url=" + encodeURIComponent("https://www.youtube.com/watch?v=" + v), 302); }
   if (p === "/feed.xml" || p === "/en/feed.xml") return ldFeed(env, p.startsWith("/en/") ? "en" : "es");
   if (p === "/manifest.webmanifest") return ldManifest(req);
+  if (p === "/llms.txt") return ldLlms(env);
   if (p === "/lib/gf-a.css" || p === "/lib/gf-s.css" || p.startsWith("/lib/gf/")) return gFonts(p);
   let res = p === "/" ? page(req) : await route(req, env, ctx, url);
   if (/^\/(?:explorar|amigos|hoy|login|verify|plan|mix|admin|share)\/?$/.test(p) && res.status === 200) {
@@ -1728,6 +1755,8 @@ async function makeArticle(env, sid, force) {
   const cost = Math.round(costOf(model, j.usage) * 1e5) / 1e5;
   await env.DB.prepare("UPDATE summaries SET article_json = ?, slug = ?, topic = ?, cost_usd = COALESCE(cost_usd, 0) + ? WHERE id = ?")
     .bind(JSON.stringify(a), slug, a.topic, cost, row.id).run();
+  await fetch("https://api.indexnow.org/indexnow", { method: "POST", headers: { "content-type": "application/json" }, signal: AbortSignal.timeout(3000),
+    body: JSON.stringify({ host: LD_HOST, key: INDEXNOW_KEY, keyLocation: `https://${LD_HOST}/${INDEXNOW_KEY}.txt`, urlList: [`https://${LD_HOST}${artUrl(lang, slug)}`, `https://${LD_HOST}${indexUrl(lang)}`] }) }).catch(() => {});
   return { ok: true, slug, url: artUrl(lang, slug), cost };
 }
 
