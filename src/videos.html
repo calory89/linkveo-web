@@ -2255,8 +2255,8 @@ async function renderList(){
 function renderBiz(){
   setView(`<section class="hero"><div class="wrap hgrid" style="align-items:start">
     <div><div class="eyebrow">${t('nBiz')}</div><h1>${t('bH')}</h1><p class="lead">${t('bP')}</p>
-      <div class="steps" style="grid-template-columns:1fr;gap:10px;margin-top:22px">${[['🎬', 'b1'], ['🤝', 'b2'], ['🆓', 'b3']].map(([e, k]) => `<div class="card ben"><span class="e">${e}</span><h3>${t(k + 'h')}</h3><p>${t(k + 'p')}</p></div>`).join('')}</div></div>
-    <form class="card" id="bf" style="padding:24px"><h3 style="font-size:24px;margin-bottom:14px">${t('bForm')}</h3>
+      <div class="steps" style="grid-template-columns:1fr;gap:10px;margin-top:22px">${[['🎬', 'b1'], ['🤝', 'b2'], ['🆓', 'b3']].map(([e, k]) => `<div class="card ben"><span class="e">${e}</span><h2 style="font-size:18px;margin:0 0 4px">${t(k + 'h')}</h2><p>${t(k + 'p')}</p></div>`).join('')}</div></div>
+    <form class="card" id="bf" style="padding:24px"><h2 style="font-size:24px;margin-bottom:14px">${t('bForm')}</h2>
       <label class="field"><span>${t('bHotel')}</span><input id="bh" required maxlength="120"></label>
       <label class="field"><span>${t('bCityF')}</span><input id="bc" maxlength="80"></label>
       <label class="field"><span>${t('fName')}</span><input id="bn" maxlength="80" autocomplete="name"></label>
