@@ -195,6 +195,8 @@ async function ldFetch(req, env, ctx, url) {
   if (!/text\/html|xml|manifest/.test(ct) && !(p === "/ld.js" && /javascript/.test(ct))) return res;
   let t = await res.text();
   if (p === "/" && res.status === 200) {
+    { const m = t.match(/<!--ssr:faq--><script type="application\/ld\+json">([\s\S]*?)<\/script>/); if (m) { try { const f = JSON.parse(m[1].replace(/<\\\//g, "</"));
+      t = t.replace('<div id="faqList"></div>', '<div id="faqList">' + f.mainEntity.map((q) => `<details><summary>${escAttr(q.name)}</summary><p>${escAttr(q.acceptedAnswer.text)}</p></details>`).join("") + "</div>"); } catch {} } }
     const en = /<html lang="en">/.test(t), cards = await ldRecent(env, en ? "en" : "es").catch(() => "");
     const top = await ldTop(env, en ? "en" : "es").catch(() => "");
     if (top) t = t.replace("<!--ldtop-->", top);
@@ -406,6 +408,20 @@ const SSR_EN = { h1: "Paste a video.<br><em>Keep the best of it.</em>", sub: "Li
   faq: '<script type="application/ld+json">' + "{\"@context\":\"https://schema.org\",\"@type\":\"FAQPage\",\"mainEntity\":[{\"@type\":\"Question\",\"name\":\"Is it free?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Yes. You get 3 free summaries a day, no sign-up. And if someone already summarized that video, you get it instantly without using any.\"}},{\"@type\":\"Question\",\"name\":\"Which videos work?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Any YouTube video with captions (auto captions too). If it has none, paste the transcript or any text: articles, podcast notes, your own notes.\"}},{\"@type\":\"Question\",\"name\":\"How long does it take?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Usually under 1 minute. If someone already summarized that video, instantly. We read all the content and pull out the best, not a generic summary.\"}},{\"@type\":\"Question\",\"name\":\"What do you do with my data?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"No sign-up. We store the summary so you can share it by link. Your checkboxes and history stay in your browser.\"}},{\"@type\":\"Question\",\"name\":\"Is there a shortcut to summarize the video I am watching?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Yes: in the video address, replace youtube.com with linkedeo.com (for example linkedeo.com/watch?v=...) and the summary opens. You can also share the video from the YouTube app to Linkedeo once installed.\"}},{\"@type\":\"Question\",\"name\":\"Does it work for news articles?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Yes. Copy the whole article and paste it (or paste its link). You get what matters, what it leaves out, possible bias and a 0-100 score for rigor, information, balance, originality and clarity.\"}},{\"@type\":\"Question\",\"name\":\"Can I summarize websites and PDFs?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Yes. Paste an article link or upload a PDF and we summarize it just like a video.\"}},{\"@type\":\"Question\",\"name\":\"What if someone already summarized that video?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"You get it instantly, with no wait and without using your daily summary.\"}},{\"@type\":\"Question\",\"name\":\"Can I install it as an app?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Yes. On Android you get an \\\"Install\\\" button; on iPhone, Share \u2192 \\\"Add to Home Screen\\\".\"}}]}" + "</script>",
   title: '<title>Linkveo · Summarize any YouTube video in 1 minute</title>\n<meta name="description" content="Paste a YouTube video or any text and Linkveo gives you its best ideas in under 1 minute. Save hours and learn faster. 3 free summaries a day, in English and Spanish.">\n<meta property="og:locale" content="en_US">',
   pre: '<link rel="preload" href="/api/inspo?lang=en" as="fetch" crossorigin="anonymous">',
+  i_paste: "Paste",
+  i_example: "Try an example",
+  i_focus: "I want to improve in:",
+  i_recentT: "Recent summaries",
+  i_faqT: "FAQ",
+  i_howT: "How it works",
+  i_h1t: "1. Paste",
+  i_h1d: "A YouTube link or the text of any video, podcast or article.",
+  i_h2t: "2. Choose",
+  i_h2d: "What you want to improve: personal, career, health, money or relationships.",
+  i_h3t: "3. Learn",
+  i_h3d: "The best ideas with the exact minute in the video, habits, quotes and a chat to ask the video anything.",
+  i_fileBtn: "PDF or file",
+  i_optsT: "⚙️ Summary options",
   flabel: "YouTube link or text", go: "Summarize", film: "Film &amp; earn", fr: "Friends", ex: "Explore" };
 function ssrLang(req, html) {
   const ck = cookie(req, "lv_lang");

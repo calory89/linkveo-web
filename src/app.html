@@ -614,19 +614,19 @@ body.reading .rtools{position:sticky;top:0;background:var(--bg);padding:8px 0;z-
       <div class="flabel"><label for="input" data-i18n="flabel"><!--ssr:flabel-->Enlace de YouTube o texto<!--/ssr--></label><small id="limitNote"></small></div>
       <textarea id="input" data-i18n-ph="ph" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" aria-describedby="limitNote"></textarea>
       <div class="tools">
-        <button class="tbtn" id="paste" type="button">📋 <span data-i18n="paste"></span></button>
-        <button class="tbtn" id="example" type="button">🎲 <span data-i18n="example"></span></button>
-        <button class="tbtn" id="file" type="button">📄 <span data-i18n="fileBtn"></span></button>
+        <button class="tbtn" id="paste" type="button">📋 <span data-i18n="paste"><!--ssr:i_paste-->Pegar<!--/ssr--></span></button>
+        <button class="tbtn" id="example" type="button">🎲 <span data-i18n="example"><!--ssr:i_example-->Probar un ejemplo<!--/ssr--></span></button>
+        <button class="tbtn" id="file" type="button">📄 <span data-i18n="fileBtn"><!--ssr:i_fileBtn-->PDF o archivo<!--/ssr--></span></button>
         <input type="file" id="fileIn" accept=".pdf,.txt,.md,.srt,.vtt,text/plain,application/pdf" hidden>
         <button class="tbtn hidden" id="clear" type="button">✕ <span data-i18n="clear"></span></button>
         <span class="count" id="count"></span>
       </div>
       <div class="preview" id="preview"><img id="pvImg" alt=""><div><b id="pvTitle"></b><span id="pvSub"></span><div id="pvBadge"></div></div></div>
       <div class="row">
-        <span class="label" id="focusL" data-i18n="focus"></span>
+        <span class="label" id="focusL" data-i18n="focus"><!--ssr:i_focus-->Quiero mejorar en:<!--/ssr--></span>
         <div class="chips" id="chips" role="group" aria-labelledby="focusL"></div>
       </div>
-      <details class="opts" id="opts"><summary data-i18n="optsT"></summary>
+      <details class="opts" id="opts"><summary data-i18n="optsT"><!--ssr:i_optsT-->⚙️ Opciones del resumen<!--/ssr--></summary>
         <div class="optrow"><span class="label" data-i18n="lenT"></span><div class="chips" id="lenChips" role="group"></div></div>
         <div class="optrow"><span class="label" data-i18n="lvlT"></span><div class="chips" id="lvlChips" role="group"></div></div>
       </details>
@@ -661,17 +661,17 @@ body.reading .rtools{position:sticky;top:0;background:var(--bg);padding:8px 0;z-
       <button class="lbtn hidden" id="libInstall" type="button" style="margin-top:10px;width:100%">⬇ <span data-i18n="install"></span></button>
     </section>
 
-    <section class="howsec" aria-labelledby="howT"><h2 class="sech" id="howT" data-i18n="howT"></h2>
+    <section class="howsec" aria-labelledby="howT"><h2 class="sech" id="howT" data-i18n="howT"><!--ssr:i_howT-->Cómo funciona<!--/ssr--></h2>
     <ol class="how">
-      <li><h3 data-i18n="h1t"></h3><span data-i18n="h1d"></span></li>
-      <li><h3 data-i18n="h2t"></h3><span data-i18n="h2d"></span></li>
-      <li><h3 data-i18n="h3t"></h3><span data-i18n="h3d"></span></li>
+      <li><h3 data-i18n="h1t"><!--ssr:i_h1t-->1. Pega<!--/ssr--></h3><span data-i18n="h1d"><!--ssr:i_h1d-->Un enlace de YouTube o el texto de cualquier vídeo, podcast o artículo.<!--/ssr--></span></li>
+      <li><h3 data-i18n="h2t"><!--ssr:i_h2t-->2. Elige<!--/ssr--></h3><span data-i18n="h2d"><!--ssr:i_h2d-->En qué quieres mejorar: personal, profesional, salud, dinero o relaciones.<!--/ssr--></span></li>
+      <li><h3 data-i18n="h3t"><!--ssr:i_h3t-->3. Aprende<!--/ssr--></h3><span data-i18n="h3d"><!--ssr:i_h3d-->Las mejores ideas con el minuto exacto del vídeo, hábitos, frases y un chat para preguntarle al vídeo.<!--/ssr--></span></li>
     </ol></section>
 
-    <section class="recent hidden" id="recent"><div class="sechrow"><h2 class="sech" data-i18n="recentT"></h2><a href="/explorar" data-nav class="seeall"><span class="only-es">Ver todos →</span><span class="only-en">See all →</span></a></div><div class="rgrid" id="rgrid"></div></section>
+    <section class="recent hidden" id="recent"><div class="sechrow"><h2 class="sech" data-i18n="recentT"><!--ssr:i_recentT-->Resúmenes recientes<!--/ssr--></h2><a href="/explorar" data-nav class="seeall"><span class="only-es">Ver todos →</span><span class="only-en">See all →</span></a></div><div class="rgrid" id="rgrid"></div></section>
 
     <!--ldtop-->
-    <section class="faq" id="faq"><h2 class="sech" data-i18n="faqT"></h2><div id="faqList"></div></section>
+    <section class="faq" id="faq"><h2 class="sech" data-i18n="faqT"><!--ssr:i_faqT-->Preguntas frecuentes<!--/ssr--></h2><div id="faqList"></div></section>
   </main>
 
   <!-- RESULT -->

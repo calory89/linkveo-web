@@ -17,7 +17,7 @@ lvShell = lvShell.slice(0, cA) + '<link rel="stylesheet" href="/app.css?v=__VER_
 const lA = html.lastIndexOf("\n<script>\n(() => {"), lB = html.lastIndexOf("</script>");
 if (lA < 0 || lB < lA) throw new Error("app.html: no encuentro el script principal");
 const ldJs = html.slice(lA + 10, lB);
-const htmlShell = html.slice(0, lA) + '\n<script src="/ld.js?v=__VER__" defer></script>\n' + html.slice(lB + 9);
+const htmlShell = (html.slice(0, lA) + html.slice(lB + 9)).replace("</head>", '<script src="/ld.js?v=__VER__" defer></script>\n</head>');
 if (!js.includes("__LD_JS__")) throw new Error("missing __LD_JS__ placeholder");
 if (!js.includes("__HTML__")) throw new Error("missing __HTML__ placeholder");
 const png = (name) => {
