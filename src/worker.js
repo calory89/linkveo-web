@@ -126,7 +126,8 @@ async function ldFetch(req, env, ctx, url) {
   if (p === "/feed.xml" || p === "/en/feed.xml") return ldFeed(env, p.startsWith("/en/") ? "en" : "es");
   if (p === "/manifest.webmanifest") return ldManifest(req);
   if (p === "/lib/gf-a.css" || p === "/lib/gf-s.css" || p.startsWith("/lib/gf/")) return gFonts(p);
-  const res = p === "/" ? page(req) : await route(req, env, ctx, url);
+  let res = p === "/" ? page(req) : await route(req, env, ctx, url);
+  if (res.status === 404 && !/^\/(?:s|canal|api)\//.test(p)) res = notFoundPage(/^\/en\//.test(p) || !/^es/i.test(req.headers.get("accept-language") || "es") ? "en" : "es");
   const ct = res.headers.get("content-type") || "";
   if (!/text\/html|xml|manifest/.test(ct)) return res;
   let t = await res.text();
@@ -301,8 +302,8 @@ async function sharedPage(req, env, sid) {
 }
 
 async function embedPage(env, sid, theme) {
-  const row = await env.DB.prepare("SELECT id, title, result_json, source_url FROM summaries WHERE id = ?").bind(sid).first();
-  if (!row) return new Response("Not found", { status: 404 });
+  const row = await env.DB.prepare("SELECT id, title, result_json, source_url, lang FROM summaries WHERE id = ?").bind(sid).first();
+  if (!row) return new Response("Not found", { status: 404, headers: { "x-robots-tag": "noindex" } });
   const r = JSON.parse(row.result_json);
   const dark = theme === "dark";
   const e = escAttr;
@@ -312,8 +313,8 @@ async function embedPage(env, sid, theme) {
 h1{font:700 18px/1.25 Georgia,serif;margin:0 0 6px}p{margin:0 0 10px;color:${dark ? "#a8a097" : "#6b645c"}}
 ol{margin:0 0 12px;padding-left:20px}li{margin-bottom:4px}a{color:#15803d;font-weight:600;text-decoration:none}</style></head>
 <body><div class="c"><h1>${e(row.title)}</h1><p>${e(r.tldr)}</p><ol>${(r.key_ideas || []).slice(0, 3).map((a) => `<li>${e(a.idea)}</li>`).join("")}</ol>
-<a href="https://linkveo.com/s/${row.id}" target="_blank" rel="noopener">Ver el resumen completo en Linkveo →</a></div></body></html>`;
-  return new Response(html, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=3600" } });
+<a href="https://linkveo.com/s/${row.id}" target="_blank" rel="noopener">${/^en/.test(row.lang || "") ? "Read the full summary on Linkveo →" : "Ver el resumen completo en Linkveo →"}</a></div></body></html>`;
+  return new Response(html, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=3600", "x-robots-tag": "noindex" } });
 }
 
 function escAttr(s) {
@@ -983,8 +984,8 @@ const RANK_CATS = {
     des: "Vídeos sobre montar y hacer crecer un negocio, vender, marketing y dinero, ordenados por su nota Linkveo de utilidad real.",
     den: "Videos about starting and growing a business, sales, marketing and money, ranked by their Linkveo usefulness score." },
   grow: { es: ["desarrollo-personal-y-profesional", "Desarrollo personal y profesional", "Los vídeos de desarrollo personal y profesional más útiles"], en: ["personal-and-professional-growth", "Personal and professional growth", "The most useful personal and professional growth videos"],
-    des: "Hábitos, productividad, mentalidad, carrera y aprendizaje: los vídeos que más te ayudan a mejorar, con nota de 0 a 100.",
-    den: "Habits, productivity, mindset, career and learning: the videos that help you improve the most, scored from 0 to 100." },
+    des: "Hábitos, productividad, mentalidad, carrera y aprendizaje: los vídeos que más te ayudan a mejorar, con nota de 0 a 10.",
+    den: "Habits, productivity, mindset, career and learning: the videos that help you improve the most, scored from 0 to 10." },
 };
 const RANK_CRIT = {
   actionability: { es: "Aplicable", en: "Actionable", d: "Can the viewer apply it this week with concrete steps?" },
@@ -1089,6 +1090,7 @@ async function afterCreate(env, sid) {
 }
 
 const fmtScore = (n, lang) => (Math.round(Number(n) * 10) / 10).toFixed(1).replace(".", lang === "es" ? "," : ".");
+const fmt10 = (n, lang) => fmtScore(Number(n) / 10, lang); // la nota se guarda 0-100 y se muestra /10 con un decimal en todas partes
 const rankUrl = (lang, cat) => `/${lang}/ranking` + (cat ? "/" + RANK_CATS[cat][lang][0] : "");
 const scoreColor = (n) => n >= 80 ? "#15803d" : n >= 65 ? "#65a30d" : n >= 50 ? "#d97706" : "#b91c1c";
 
@@ -1113,7 +1115,7 @@ const RANK_CSS = `.rk{list-style:none;padding:0;margin:0;counter-reset:r}
 
 function scoreBars(sj, lang) {
   const C = critFor(sj);
-  return `<div class="bars">${Object.keys(C).map((k) => { const v = Number(sj[k]) || 0; return `<div class="bar"><span>${C[k][lang]}</span><i><b style="width:${v * 5}%;background:${scoreColor(v * 5)}"></b></i><span>${fmtScore(v, lang)}</span></div>`; }).join("")}</div>`;
+  return `<div class="bars">${Object.keys(C).map((k) => { const v = Number(sj[k]) || 0; return `<div class="bar"><span>${C[k][lang]}</span><i><b style="width:${v * 5}%;background:${scoreColor(v * 5)}"></b></i><span>${fmtScore(v / 2, lang)}</span></div>`; }).join("")}</div>`;
 }
 
 async function rankRows(env, lang, cat, limit) {
@@ -1128,7 +1130,7 @@ function rankList(rows, lang) {
     const href = r.slug ? artUrl(lang, r.slug) : "/s/" + r.id;
     return `<li><span class="n">${i + 1}</span>${v ? `<a href="${href}"><img loading="lazy" src="https://i.ytimg.com/vi/${v}/mqdefault.jpg" alt=""></a>` : "<span></span>"}
 <div class="info"><a class="t" href="${href}">${escAttr(r.title)}</a>${r.author ? `<div class="ch">${escAttr(r.author)}</div>` : ""}${sj.verdict ? `<div class="v">${escAttr(sj.verdict)}</div>` : ""}</div>
-<div class="sc" style="border-color:${scoreColor(r.score)}"><b style="color:${scoreColor(r.score)}">${fmtScore(r.score, lang)}</b><span>/100</span></div></li>`;
+<div class="sc" style="border-color:${scoreColor(r.score)}"><b style="color:${scoreColor(r.score)}">${fmt10(r.score, lang)}</b><span>/10</span></div></li>`;
   }).join("")}</ol>`;
 }
 
@@ -1138,8 +1140,8 @@ async function rankingPage(env, lang, cslug) {
   const T = SEO_TXT[lang];
   const es = lang === "es";
   const method = es
-    ? "La nota Linkveo (0-100) suma cinco criterios de 0 a 20: <b>aplicable</b> (puedes usarlo esta semana), <b>profundidad</b>, <b>originalidad</b>, <b>evidencia</b> (datos, ejemplos, experiencia) y <b>claridad</b>. La pone una IA con los mismos criterios estrictos para todos los vídeos, a partir del contenido completo, no de las visitas. Un vídeo normal ronda 50-70; más de 80 es excepcional."
-    : "The Linkveo score (0-100) adds up five criteria from 0 to 20: <b>actionable</b> (you can use it this week), <b>depth</b>, <b>originality</b>, <b>evidence</b> (data, examples, experience) and <b>clarity</b>. An AI applies the same strict rubric to every video, based on the full content, not on views. A typical video lands around 50-70; above 80 is exceptional.";
+    ? "La nota Linkveo (de 0 a 10, con un decimal) combina cinco criterios, cada uno de 0 a 10: <b>aplicable</b> (puedes usarlo esta semana), <b>profundidad</b>, <b>originalidad</b>, <b>evidencia</b> (datos, ejemplos, experiencia) y <b>claridad</b>. La pone una IA con los mismos criterios estrictos para todos los vídeos, a partir del contenido completo, no de las visitas. Un vídeo normal ronda 5-7; más de 8 es excepcional."
+    : "The Linkveo score (0 to 10, one decimal) combines five criteria, each from 0 to 10: <b>actionable</b> (you can use it this week), <b>depth</b>, <b>originality</b>, <b>evidence</b> (data, examples, experience) and <b>clarity</b>. An AI applies the same strict rubric to every video, based on the full content, not on views. A typical video lands around 5-7; above 8 is exceptional.";
   const tabs = `<div class="tabs2"><a href="${rankUrl(lang)}" class="${cat ? "" : "on"}">🏆 ${es ? "Todos" : "All"}</a>${Object.keys(RANK_CATS).map((k) => `<a href="${rankUrl(lang, k)}" class="${k === cat ? "on" : ""}">${RANK_CATS[k][lang][1]}</a>`).join("")}</div>`;
   let body, title, desc, items = [];
   if (cat) {
@@ -1156,7 +1158,7 @@ ${rows.length ? rankList(rows, lang) : `<p>${es ? "Pronto habrá vídeos en este
     const [a, b] = await Promise.all([rankRows(env, lang, "biz", 10), rankRows(env, lang, "grow", 10)]);
     items = a.concat(b);
     title = es ? `Ranking de los vídeos más útiles de YouTube (${new Date().getFullYear()})` : `Ranking of the most useful YouTube videos (${new Date().getFullYear()})`;
-    desc = es ? "Los vídeos de emprendimiento y de desarrollo personal y profesional que más te ayudan de verdad, con nota de 0 a 100 y sus mejores ideas resumidas." : "The entrepreneurship and personal and professional growth videos that truly help the most, scored from 0 to 100 with their best ideas summarized.";
+    desc = es ? "Los vídeos de emprendimiento y de desarrollo personal y profesional que más te ayudan de verdad, con nota de 0 a 10 y sus mejores ideas resumidas." : "The entrepreneurship and personal and professional growth videos that truly help the most, scored from 0 to 10 with their best ideas summarized.";
     body = `<div class="crumbs"><a href="/youtube">${T.home}</a> › Ranking</div><h1>${escAttr(title)}</h1><p class="lead">${escAttr(desc)}</p>${tabs}
 <h2>💼 ${RANK_CATS.biz[lang][1]}</h2>${a.length ? rankList(a, lang) : ""}<p><a href="${rankUrl(lang, "biz")}">${es ? "Ver el ranking completo" : "See the full ranking"} →</a></p>
 <h2>🌱 ${RANK_CATS.grow[lang][1]}</h2>${b.length ? rankList(b, lang) : ""}<p><a href="${rankUrl(lang, "grow")}">${es ? "Ver el ranking completo" : "See the full ranking"} →</a></p>
@@ -1714,6 +1716,11 @@ const SEO_CSS = `:root{--bg:#f7f4ee;--card:#fff;--ink:#1c1917;--muted:#6b645c;--
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
 a{color:inherit}.wrap{max-width:760px;margin:0 auto;padding:0 18px}
 #bar{position:fixed;top:0;left:0;height:3px;background:var(--brand);width:0;z-index:20}
+.skip{position:absolute;left:-9999px;top:8px;z-index:30;background:var(--brand);color:#fff;padding:8px 14px;border-radius:10px;font-weight:700;text-decoration:none}.skip:focus{left:8px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}::selection{background:var(--accent-soft)}
+nav.top a.ncta{background:var(--brand);color:#fff}nav.top a.ncta:hover{background:var(--brand);color:#fff;filter:brightness(1.1)}
+@media (prefers-color-scheme:dark){nav.top a.ncta{color:#0b2414}}
+@media(max-width:620px){nav.top{-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent);padding-right:24px}}
 header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 0}
 .logo{display:flex;align-items:center;gap:9px;font:700 21px Fraunces,Georgia,serif;text-decoration:none}.logo svg{width:28px;height:28px}
 nav.top{display:flex;gap:4px;flex-wrap:wrap}@media(max-width:620px){header{flex-wrap:wrap;row-gap:4px}nav.top{width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -6px}nav.top a{white-space:nowrap;padding:6px 8px}}nav.top a{font-size:14px;font-weight:600;text-decoration:none;padding:6px 10px;border-radius:10px;color:var(--muted)}nav.top a:hover{background:var(--line);color:var(--ink)}
@@ -1761,15 +1768,15 @@ function seoShell({ lang, title, desc, canonical, alternates = [], jsonld = [], 
 ${noindex ? '<meta name="robots" content="noindex,follow">' : '<meta name="robots" content="index,follow,max-image-preview:large">'}
 <meta property="og:type" content="article"><meta property="og:title" content="${escAttr(title)}"><meta property="og:description" content="${escAttr(desc)}">
 <meta property="og:url" content="https://linkveo.com${canonical}"><meta property="og:image" content="${escAttr(image || "https://linkveo.com/og.png")}"><meta property="og:site_name" content="Linkveo">
-<meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#14532d">
+<meta property="og:locale" content="${lang === "es" ? "es_ES" : "en_US"}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${escAttr(title)}"><meta name="twitter:description" content="${escAttr(desc)}"><meta name="theme-color" content="#14532d">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest">
 <link rel="preload" href="/lib/gf-s.css" as="style"><link rel="stylesheet" href="/lib/gf-s.css" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="/lib/gf-s.css"></noscript>
 <link rel="alternate" type="application/rss+xml" title="RSS" href="https://linkveo.com${lang === "en" ? "/en" : ""}/feed.xml"><meta name="color-scheme" content="light dark">
 ${jsonld.map((x) => `<script type="application/ld+json">${JSON.stringify(x).replace(/</g, "\\u003c")}</script>`).join("")}
-<style>${SEO_CSS}</style></head><body><div id="bar"></div><div class="wrap">
+<style>${SEO_CSS}</style></head><body><a class="skip" href="#main">${lang === "es" ? "Saltar al contenido" : "Skip to content"}</a><div id="bar"></div><div class="wrap">
 <header><a class="logo" href="/youtube">${LOGO_SVG} linkveo</a><nav class="top"><a href="${rankUrl(lang)}">🏆 Ranking</a><a href="${indexUrl(lang)}">📚 ${SEO_TXT[lang].all}</a><a href="/explorar">🔎 ${lang === "es" ? "Explorar" : "Explore"}</a><a href="/youtube" class="ncta">＋ ${lang === "es" ? "Resumir un vídeo" : "Summarize a video"}</a><a href="/">🎬 ${lang === "es" ? "Graba y gana" : "Film & earn"}</a></nav></header>
-${body}
-<footer><p><a href="/youtube">Linkveo</a> · ${lang === "es" ? "Resúmenes de vídeos como si fueran libros" : "Videos summarized like books"} · <a href="${indexUrl(lang)}">${SEO_TXT[lang].all}</a> · <a href="${indexUrl(lang === "es" ? "en" : "es")}">${lang === "es" ? "English" : "Español"}</a></p></footer>
+<main id="main">${body}</main>
+<footer><p><a href="/youtube">Linkveo</a> · ${lang === "es" ? "Resúmenes de vídeos como si fueran libros" : "Videos summarized like books"}</p><p><a href="${indexUrl(lang)}">${SEO_TXT[lang].all}</a> · <a href="${rankUrl(lang)}">Ranking</a> · <a href="/explorar">${lang === "es" ? "Explorar" : "Explore"}</a> · <a href="${lang === "en" ? "/en" : ""}/feed.xml">RSS</a> · <a href="${indexUrl(lang === "es" ? "en" : "es")}" hreflang="${lang === "es" ? "en" : "es"}">${lang === "es" ? "English" : "Español"}</a></p></footer>
 </div>
 <script>(function(){var b=document.getElementById('bar');addEventListener('scroll',function(){var h=document.documentElement;b.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%'},{passive:true});
 document.addEventListener('click',function(e){var t=e.target.closest('[data-t]');if(t){var v=document.getElementById('vid');if(!v)return;var s=t.dataset.t.split(':').reduce(function(a,b){return a*60+(+b)},0);v.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+v.dataset.v+'?autoplay=1&start='+s+'" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen title="YouTube"></iframe>';v.scrollIntoView({behavior:'smooth',block:'center'});}
@@ -1805,7 +1812,7 @@ async function articlePage(env, lang, slug, ctx) {
     try { sj = JSON.parse(row.score_json || "{}"); } catch { sj = {}; }
     if (row.rank_cat !== "other") pos = ((await env.DB.prepare("SELECT COUNT(DISTINCT source_url) n FROM summaries WHERE score > ? AND rank_cat = ? AND lang = ? AND source_url IS NOT NULL AND source_url != ?").bind(row.score, row.rank_cat, lang, row.source_url).first()) || {}).n + 1;
     const es = lang === "es";
-    scoreBox = `<style>${RANK_CSS}</style><div class="box" id="nota"><div style="display:flex;gap:16px;align-items:center"><div class="sc" style="min-width:92px;border-color:${scoreColor(row.score)}"><b style="color:${scoreColor(row.score)}">${fmtScore(row.score, lang)}</b><span>/100</span></div><div><h3 style="margin:0 0 4px">${sj.kind === "news" ? "📰 " + (es ? "Nota del artículo" : "Article score") : "🏆 " + (es ? "Nota Linkveo de utilidad" : "Linkveo usefulness score")}</h3>${pos ? `<p style="margin:0">${es ? "Puesto" : "Rank"} <b>#${pos}</b> ${es ? "en el ranking de" : "in the ranking of"} <a href="${rankUrl(lang, row.rank_cat)}">${RANK_CATS[row.rank_cat][lang][1].toLowerCase()}</a></p>` : ""}${sj.verdict ? `<p class="method" style="margin:4px 0 0">${escAttr(sj.verdict)}</p>` : ""}</div></div>${scoreBars(sj, lang)}</div>`;
+    scoreBox = `<style>${RANK_CSS}</style><div class="box" id="nota"><div style="display:flex;gap:16px;align-items:center"><div class="sc" style="min-width:92px;border-color:${scoreColor(row.score)}"><b style="color:${scoreColor(row.score)}">${fmt10(row.score, lang)}</b><span>/10</span></div><div><h3 style="margin:0 0 4px">${sj.kind === "news" ? "📰 " + (es ? "Nota del artículo" : "Article score") : "🏆 " + (es ? "Nota Linkveo de utilidad" : "Linkveo usefulness score")}</h3>${pos ? `<p style="margin:0">${es ? "Puesto" : "Rank"} <b>#${pos}</b> ${es ? "en el ranking de" : "in the ranking of"} <a href="${rankUrl(lang, row.rank_cat)}">${RANK_CATS[row.rank_cat][lang][1].toLowerCase()}</a></p>` : ""}${sj.verdict ? `<p class="method" style="margin:4px 0 0">${escAttr(sj.verdict)}</p>` : ""}</div></div>${scoreBars(sj, lang)}</div>`;
   }
   const alternates = [{ lang, url: artUrl(lang, row.slug) }].concat((sibs.results || []).map((s) => ({ lang: s.lang, url: artUrl(s.lang, s.slug) })));
   const canonical = artUrl(lang, row.slug);
@@ -1815,7 +1822,7 @@ async function articlePage(env, lang, slug, ctx) {
   const body = `
 <div class="crumbs"><a href="/youtube">${T.home}</a> › <a href="${indexUrl(lang)}">${T.all}</a> › <a href="${topicUrl(lang, row.topic)}">${tp[lang][1]}</a></div>
 <h1>${escAttr(stripMd(a.h1))}</h1>
-<div class="meta">${row.score != null ? `<a class="pill" href="#nota" style="text-decoration:none">🏆 ${fmtScore(row.score, lang)}/100</a>` : `<span class="pill">${r.actionability}/10 ${T.score}</span>`}<span>${mins} ${T.read}</span>${row.author ? `<span>${T.by} <b>${escAttr(row.author)}</b></span>` : ""}<span>${T.updated} ${dateTxt}</span>${other ? `<a href="${artUrl(other.lang, other.slug)}" hreflang="${other.lang}">🌐 ${T.other}</a>` : ""}</div>
+<div class="meta">${row.score != null ? `<a class="pill" href="#nota" style="text-decoration:none">🏆 ${fmt10(row.score, lang)}/10</a>` : `<span class="pill">${r.actionability}/10 ${T.score}</span>`}<span>${mins} ${T.read}</span>${row.author ? `<span>${T.by} <b>${escAttr(row.author)}</b></span>` : ""}<span>${T.updated} ${dateTxt}</span>${other ? `<a href="${artUrl(other.lang, other.slug)}" hreflang="${other.lang}">🌐 ${T.other}</a>` : ""}</div>
 ${vid ? `<div class="video" id="vid" data-v="${vid}"><button class="play" type="button" style="background-image:url(https://i.ytimg.com/vi/${vid}/hqdefault.jpg)"><span>▶ ${T.watch}</span></button></div>` : `<p class="meta">${T.src}: <a href="${escAttr(row.source_url)}" rel="nofollow noopener" target="_blank">${escAttr(row.author || row.source_url)}</a></p>`}
 <p class="lead">${mdInline(a.lead, vid)}</p>
 <div class="box keys"><h3>⚡ ${T.key}</h3><ul>${a.takeaways.map((x) => `<li>${mdInline(x, vid)}</li>`).join("")}</ul></div>
