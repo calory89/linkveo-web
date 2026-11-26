@@ -763,7 +763,7 @@ const T = {
     when: 'Cuándo:', truncated: 'El vídeo era muy largo: el resumen cubre aproximadamente la primera parte.',
     tomorrow: ' (mañana)',
     hist: 'Tus resúmenes', foot: 'Linkveo · resúmenes con IA para mejorar cada día',
-    privacy: 'Sin registro. Tus casillas y tu historial se guardan solo en este navegador.',
+    privacy: 'Registro opcional. Sin perfil, tus casillas y tu historial se guardan solo en este navegador.',
     h1t: '1. Pega', h1d: 'Un enlace de YouTube o el texto de cualquier vídeo, podcast o artículo.',
     h2t: '2. Elige', h2d: 'En qué quieres mejorar: personal, profesional, salud, dinero o relaciones.',
     h3t: '3. Aprende', h3d: 'Las mejores ideas con el minuto exacto del vídeo, hábitos, frases y un chat para preguntarle al vídeo.',
@@ -838,7 +838,7 @@ const T = {
     when: 'When:', truncated: 'The video was very long: the summary covers roughly the first part.',
     tomorrow: ' (tomorrow)',
     hist: 'Your summaries', foot: 'Linkveo · AI summaries to get better every day',
-    privacy: 'No sign-up. Your checkboxes and history are stored only in this browser.',
+    privacy: 'Sign-up is optional. Without a profile, your checkboxes and history stay only in this browser.',
     h1t: '1. Paste', h1d: 'A YouTube link or the text of any video, podcast or article.',
     h2t: '2. Choose', h2d: 'What you want to improve: personal, career, health, money or relationships.',
     h3t: '3. Learn', h3d: 'The best ideas with the exact minute in the video, habits, quotes and a chat to ask the video anything.',
@@ -1236,7 +1236,7 @@ function renderResult(d){
   const rp = d.score_parts && d.score_parts.kind !== 'news' ? d.score_parts : null;
   const fmt1 = n => Number(n).toFixed(1).replace('.', lang === 'es' ? ',' : '.');
   const fmt10 = n => fmt1(Math.round(Number(n)) / 10);
-  const ncol = n => n >= 80 ? '#15803d' : n >= 65 ? '#65a30d' : n >= 50 ? '#d97706' : '#b91c1c';
+  const ncol = n => n >= 80 ? '#15803d' : n >= 65 ? '#4d7c0f' : n >= 50 ? '#b45309' : '#b91c1c';
   const sc = d.score != null ? (d.score >= 70 ? 'hi' : d.score < 50 ? 'lo' : '') : r.actionability >= 8 ? 'hi' : r.actionability <= 4 ? 'lo' : '';
   const date = d.created_at ? new Date(d.created_at).toLocaleDateString(loc(), {day:'numeric', month:'short', year:'numeric'}) : '';
   const fav = isFav(id);
@@ -1263,7 +1263,6 @@ function renderResult(d){
     ${d.article ? `<a class="artlink" href="${esc(d.article)}">📖 ${t('readArticle')} →</a>` : ''}
     <div class="rtools">
       <button type="button" id="tListen">${speaking ? t('tStop') : t('tListen')}</button>
-      <button type="button" data-goto="s-chat">${t('tAsk')}</button>
       <button type="button" id="tQuiz">${t('tQuiz')}</button>
       <button type="button" id="tTr" class="nr">${d._showTr ? t('tOrig') : t('tTr')(other)}</button>
       <button type="button" id="tFav" class="${fav ? 'on' : ''}">${fav ? t('tFaved') : t('tFav')}</button>
@@ -1272,8 +1271,8 @@ function renderResult(d){
       <button type="button" id="tSize" class="nr" aria-label="${t('setFs')}">${t('tSize')}</button>
       ${shareToggle(d)}
     </div>
-    <nav class="jump">
-      <a href="#s-ideas">${t('jIdeas')}</a>${r.habits.length ? `<a href="#s-habits">${t('jHabits')}</a>` : ''}<a href="#s-summary">${t('jSummary')}</a><a href="#s-chat">${t('tAsk')}</a>
+    <nav class="jump" aria-label="${lang === 'es' ? 'Ir a' : 'Jump to'}">
+      <a href="#s-nota">🏆 ${lang === 'es' ? 'Nota' : 'Score'}</a><a href="#s-ideas">${t('jIdeas')}</a>${r.habits.length ? `<a href="#s-habits">${t('jHabits')}</a>` : ''}<a href="#s-summary">${t('jSummary')}</a><a href="#s-chat">${t('tAsk')}</a>
     </nav>
 
     ${news ? `<section class="blk" id="s-nota"><div class="ntop"><div class="score ${sc}"><b>${d.score != null ? fmt10(d.score) : '…'}</b><span>/10</span></div><div><h3 style="margin:0 0 4px">📰 ${t('nNota')}</h3>${sp && sp.verdict ? `<div>${esc(sp.verdict)}</div>` : d.score == null ? `<div class="hint">${t('nWait')}</div>` : ''}</div></div>
