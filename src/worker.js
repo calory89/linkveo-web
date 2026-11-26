@@ -1780,7 +1780,7 @@ details{border-top:1px solid var(--line);padding:12px 0}details summary{cursor:p
 @media (prefers-color-scheme:dark){.cta{background:#14532d}}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.card{display:block;text-decoration:none;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
 .card img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:var(--line)}.card b{display:block;padding:10px 12px 4px;font-size:15px;line-height:1.3}.card span{display:block;padding:0 12px 12px;font-size:13px;color:var(--muted);line-height:1.45}
-.card{transition:border-color .15s,transform .15s}.card:hover{border-color:var(--brand);transform:translateY(-2px)}.card img{height:auto}
+.card{position:relative;transition:border-color .15s,transform .15s}.cs{position:absolute;top:8px;left:8px;z-index:1;background:rgba(17,17,17,.78);color:#fff;font:700 12px/1 Inter,system-ui,sans-serif;font-style:normal;padding:5px 8px;border-radius:8px}.card:hover{border-color:var(--brand);transform:translateY(-2px)}.card img{height:auto}
 .chips a:hover{border-color:var(--brand);color:var(--brand)}
 #top{position:fixed;right:16px;bottom:18px;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:18px;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s;box-shadow:0 4px 14px rgba(0,0,0,.08)}#top.on{opacity:1;pointer-events:auto}
 @media (prefers-reduced-motion:reduce){.card,.card:hover{transition:none;transform:none}html{scroll-behavior:auto}}
@@ -1842,7 +1842,7 @@ async function articlePage(env, lang, slug, ctx) {
   const dateTxt = date.toLocaleDateString(lang === "es" ? "es-ES" : "en-GB", { day: "numeric", month: "long", year: "numeric" });
   const [sibs, related] = await Promise.all([
     env.DB.prepare("SELECT lang, slug FROM summaries WHERE source_url = ? AND slug IS NOT NULL AND lang != ? LIMIT 3").bind(row.source_url, lang).all(),
-    env.DB.prepare("SELECT title, slug, source_url, article_json FROM summaries WHERE topic = ? AND lang = ? AND slug IS NOT NULL AND id != ? ORDER BY COALESCE(views,0) + COALESCE(likes,0) * 5 DESC, created_at DESC LIMIT 6").bind(row.topic, lang, row.id).all(),
+    env.DB.prepare("SELECT title, slug, source_url, article_json, score FROM summaries WHERE topic = ? AND lang = ? AND slug IS NOT NULL AND id != ? ORDER BY COALESCE(views,0) + COALESCE(likes,0) * 5 DESC, created_at DESC LIMIT 6").bind(row.topic, lang, row.id).all(),
   ]);
   let scoreBox = "", pos = null, sj = null;
   if (row.score != null) {
@@ -1854,7 +1854,7 @@ async function articlePage(env, lang, slug, ctx) {
   const alternates = [{ lang, url: artUrl(lang, row.slug) }].concat((sibs.results || []).map((s) => ({ lang: s.lang, url: artUrl(s.lang, s.slug) })));
   const canonical = artUrl(lang, row.slug);
   const ids = a.sections.map((s, i) => "s" + (i + 1) + "-" + slugify(s.h2).slice(0, 40));
-  const rel = (related.results || []).map((x) => { let d = ""; try { d = stripMd(JSON.parse(x.article_json).lead).slice(0, 120); } catch {} const v = youtubeId(x.source_url || ""); return `<a class="card" href="${artUrl(lang, x.slug)}">${v ? `<img loading="lazy" decoding="async" width="320" height="180" src="https://i.ytimg.com/vi/${v}/mqdefault.jpg" alt="">` : ""}<b>${escAttr(x.title)}</b><span>${escAttr(d)}…</span></a>`; }).join("");
+  const rel = (related.results || []).map((x) => { let d = ""; try { d = stripMd(JSON.parse(x.article_json).lead).slice(0, 120); } catch {} const v = youtubeId(x.source_url || ""); return `<a class="card" href="${artUrl(lang, x.slug)}">${x.score != null ? `<i class="cs" aria-label="${fmt10(x.score, lang)}/10">🏆 ${fmt10(x.score, lang)}</i>` : ""}${v ? `<img loading="lazy" decoding="async" width="320" height="180" src="https://i.ytimg.com/vi/${v}/mqdefault.jpg" alt="">` : ""}<b>${escAttr(x.title)}</b><span>${escAttr(d)}…</span></a>`; }).join("");
   const other = (sibs.results || [])[0];
   const body = `
 <div class="crumbs"><a href="/youtube">${T.home}</a> › <a href="${indexUrl(lang)}">${T.all}</a> › <a href="${topicUrl(lang, row.topic)}">${tp[lang][1]}</a></div>
@@ -1895,8 +1895,8 @@ ${rel ? `<h2>${T.related} ${escAttr(tp[lang][1].toLowerCase())}</h2><div class="
 }
 
 async function listCards(env, lang, where, args, limit = 60) {
-  const rows = (await env.DB.prepare(`SELECT title, slug, source_url, article_json, topic FROM summaries WHERE slug IS NOT NULL AND lang = ? ${where} ORDER BY created_at DESC LIMIT ${limit}`).bind(lang, ...args).all()).results || [];
-  return rows.map((x) => { let d = ""; try { d = stripMd(JSON.parse(x.article_json).lead).slice(0, 130); } catch {} const v = youtubeId(x.source_url || ""); return `<a class="card" href="${artUrl(lang, x.slug)}">${v ? `<img loading="lazy" decoding="async" width="320" height="180" src="https://i.ytimg.com/vi/${v}/mqdefault.jpg" alt="">` : ""}<b>${escAttr(x.title)}</b><span>${escAttr(d)}…</span></a>`; });
+  const rows = (await env.DB.prepare(`SELECT title, slug, source_url, article_json, topic, score FROM summaries WHERE slug IS NOT NULL AND lang = ? ${where} ORDER BY created_at DESC LIMIT ${limit}`).bind(lang, ...args).all()).results || [];
+  return rows.map((x) => { let d = ""; try { d = stripMd(JSON.parse(x.article_json).lead).slice(0, 130); } catch {} const v = youtubeId(x.source_url || ""); return `<a class="card" href="${artUrl(lang, x.slug)}">${x.score != null ? `<i class="cs" aria-label="${fmt10(x.score, lang)}/10">🏆 ${fmt10(x.score, lang)}</i>` : ""}${v ? `<img loading="lazy" decoding="async" width="320" height="180" src="https://i.ytimg.com/vi/${v}/mqdefault.jpg" alt="">` : ""}<b>${escAttr(x.title)}</b><span>${escAttr(d)}…</span></a>`; });
 }
 
 async function topicPage(env, lang, tslug) {
@@ -1909,7 +1909,7 @@ async function topicPage(env, lang, tslug) {
   const body = `<div class="crumbs"><a href="/youtube">${T.home}</a> › <a href="${indexUrl(lang)}">${T.all}</a> › ${tp[lang][1]}</div>
 <h1>${escAttr(title)}</h1><p class="lead">${escAttr(lang === "es" ? tp.ies : tp.ien)}</p>
 ${cards.length ? `<div class="grid">${cards.join("")}</div>` : `<p>${lang === "es" ? "Pronto habrá resúmenes aquí." : "Summaries coming soon."}</p>`}
-<h2>${T.topics}</h2><div class="chips">${chips}</div>
+<h2>${T.topics}</h2><div class="chips">${chips}<a href="${rankUrl(lang)}">🏆 Ranking</a></div>
 <div class="box cta" style="margin-top:28px"><h3>${T.make}</h3><p>${T.makeD}</p><a href="/youtube">${T.makeB}</a></div>`;
   const alt = [{ lang: "es", url: topicUrl("es", k) }, { lang: "en", url: topicUrl("en", k) }];
   return htmlRes(seoShell({ lang, title: title + " | Linkveo", desc: lang === "es" ? tp.ies : tp.ien, canonical: topicUrl(lang, k), alternates: alt, body, noindex: cards.length < 2,
