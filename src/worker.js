@@ -121,7 +121,11 @@ async function ldLlms(env) {
 - [Ranking of the most useful YouTube videos (Spanish)](https://${LD_HOST}/es/ranking)
 - [Ranking (English)](https://${LD_HOST}/en/ranking)
 - [Explore](https://${LD_HOST}/explorar)
-- [RSS](https://${LD_HOST}/feed.xml)
+- [RSS (Spanish)](https://${LD_HOST}/feed.xml)
+- [RSS (English)](https://${LD_HOST}/en/feed.xml)
+
+## Topics
+${TOPIC_KEYS.map((k) => `- [${TOPICS[k].en[1]}](https://${LD_HOST}${topicUrl("en", k)}) · [${TOPICS[k].es[1]}](https://${LD_HOST}${topicUrl("es", k)})`).join("\n")}
 
 ## Top rated summaries
 ${top.map(L).join("\n")}
@@ -189,6 +193,7 @@ async function ldFetch(req, env, ctx, url) {
       .replace('<link rel="canonical" href="https://linkveo.com/youtube">', '<link rel="canonical" href="https://linkedeo.com/explorar">')
       .replace(/<meta property="og:title" content="[^"]*">/, `<meta property="og:title" content="${en ? "Explore the best YouTube video summaries" : "Explora los mejores resúmenes de vídeos de YouTube"} · Linkedeo">`)
       .replace(/<meta property="og:url" content="[^"]*">/, '<meta property="og:url" content="https://linkedeo.com/explorar">')
+      .replace('<section id="explore" class="hidden"></section>', `<section id="explore" class="hidden"></section><noscript><section style="max-width:820px;margin:0 auto"><h1>${en ? "Explore summaries" : "Explorar resúmenes"}</h1><ul>${((await env.DB.prepare("SELECT title, slug, lang FROM summaries WHERE slug IS NOT NULL ORDER BY score IS NULL, score DESC LIMIT 40").all()).results || []).map((r) => `<li><a href="${artUrl(r.lang, r.slug)}">${escAttr(r.title)}</a></li>`).join("")}</ul></section></noscript>`)
       .replace(/<meta property="og:description" content="[^"]*">/, `<meta property="og:description" content="${en ? "The most useful summaries, scored from 0 to 10." : "Los resúmenes más útiles, con nota de 0 a 10."}">`);
     else h = h.replace('<meta charset="utf-8">', '<meta charset="utf-8"><meta name="robots" content="noindex,follow">');
     const hh = new Headers(res.headers); hh.delete("content-length");
