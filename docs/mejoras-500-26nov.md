@@ -29,7 +29,7 @@ Leyenda: [x] hecho y publicado · [~] a medias · [ ] pendiente · (C) necesita 
 11. [x] Fuentes Google sin bloquear el render (media=print + onload) en la app de vídeos
 12. [x] font-display: swap verificado en todas las fuentes
 13. [ ] Precarga de la fuente del titular (Inter Tight 800) en portada
-14. [ ] Altura reservada para el hero (sin saltos de diseño)
+14. [x] Altura reservada para el hero (sin saltos de diseño)
 15. [x] Tarjetas sin foto: degradado de marca con inicial y categoría en vez de emoji gigante
 16. [x] Fotos de tarjetas con width/height y aspect-ratio fijos
 17. [x] loading=lazy y decoding=async en todas las fotos bajo el pliegue
@@ -56,7 +56,7 @@ Leyenda: [x] hecho y publicado · [~] a medias · [ ] pendiente · (C) necesita 
 38. [ ] Mapa: lista de sitios pintada en el HTML antes que el mapa
 39. [ ] Mapa: centro por defecto en la última ciudad vista o España, no por IP de centro de datos
 40. [ ] Mapa: no aplicar "Abierto ahora" por defecto si deja la vista vacía
-41. [ ] Mapa: bienvenida solo una vez y no tapando el mapa en la primera visita desde Google
+41. [x] Mapa: bienvenida solo una vez y no tapando el mapa en la primera visita desde Google
 42. [x] Página de ciudad: texto largo plegado en móvil con "Leer más"
 43. [x] Página de ciudad: botón "Ver en el mapa" junto al titular, no perdido a la derecha
 44. [ ] Página de ciudad: chips de categoría en una sola fila desplazable en móvil
@@ -64,50 +64,50 @@ Leyenda: [x] hecho y publicado · [~] a medias · [ ] pendiente · (C) necesita 
 46. [ ] DOM de /sitios/<ciudad> por debajo de 800 nodos
 47. [x] Script de auditoría Lighthouse en el repo (scripts/audit.mjs) con notas por página
 48. [~] Nota de auditoría guardada en docs/auditoria.md tras cada tanda
-49. [ ] Rayas largas y textos con restos en inglés revisados en ES
+49. [x] Rayas largas y textos con restos en inglés revisados en ES
 50. [x] Versión visible en /api/lv/status (commit y hora del build)
 
 ## Tanda 2: mapa (51-100)
 51. [ ] Mapa en modo lista por defecto en móvil cuando no hay ubicación
 52. [ ] Botón flotante "Lista / Mapa" grande en móvil
-53. [ ] Agrupación de pines (clusters) con número
+53. [x] Agrupación de pines (clusters) con número
 54. [ ] Pines con foto miniatura cuando hay vídeo
 55. [ ] Hoja inferior arrastrable con 3 alturas en móvil
-56. [ ] Buscar en esta zona al mover el mapa
+56. [x] Buscar en esta zona al mover el mapa
 57. [ ] Buscador con sugerencias de ciudades y sitios mientras escribes
-58. [ ] Historial de búsquedas recientes
+58. [x] Historial de búsquedas recientes
 59. [ ] Filtro por precio aproximado
 60. [ ] Filtro por estrellas
 61. [ ] Filtro "con vídeo" / "misión"
 62. [ ] Contador de resultados en cada filtro antes de pulsar
 63. [ ] Quitar todos los filtros con un toque
-64. [ ] URL con filtros compartible
-65. [ ] Mapa oscuro con el tema oscuro
+64. [x] URL con filtros compartible
+65. [x] Mapa oscuro con el tema oscuro
 66. [ ] Teselas con caché de borde 30 días
 67. [ ] Atribución del mapa compacta
-68. [ ] Botón "Mi ubicación" con estado (buscando, sin permiso)
+68. [x] Botón "Mi ubicación" con estado (buscando, sin permiso)
 69. [ ] Mensaje claro si se niega la ubicación, con buscador
-70. [ ] Rutas a pie entre sitios guardados
+70. [x] Rutas a pie entre sitios guardados
 71. [ ] Distancia a pie en cada tarjeta
 72. [ ] Pines seleccionados resaltados en la lista
 73. [ ] Desplazar la lista al pin pulsado
-74. [ ] Teclado: flechas para moverse entre sitios
-75. [ ] Lector de pantalla: lista accesible alternativa al mapa
+74. [~] Teclado: flechas para moverse entre sitios
+75. [~] Lector de pantalla: lista accesible alternativa al mapa
 76. [ ] Rendimiento: capa GeoJSON en vez de marcadores DOM
 77. [ ] Rendimiento: máximo 300 pines a la vez
-78. [ ] Rendimiento: datos de zona comprimidos y cacheados
+78. [x] Rendimiento: datos de zona comprimidos y cacheados
 79. [ ] Precarga de la zona de la ciudad elegida
 80. [ ] Ciudades destacadas al abrir sin ubicación
 81. [ ] Chips de categoría con iconos SVG uniformes
-82. [ ] Leyenda de colores de pines plegable
+82. [x] Leyenda de colores de pines plegable
 83. [ ] Vista previa de vídeo al mantener pulsado un pin
 84. [ ] Compartir sitio desde el mapa
 85. [ ] Guardar sitio desde el mapa
 86. [ ] Estado vacío útil (sugerir ciudad cercana con sitios)
 87. [ ] Indicador de carga sin bloquear
 88. [ ] Reintento automático si falla la zona
-89. [ ] Modo sin conexión: última zona vista
-90. [ ] Zoom mínimo y máximo razonables
+89. [x] Modo sin conexión: última zona vista
+90. [x] Zoom mínimo y máximo razonables
 91. [ ] Gestos: doble toque para acercar
 92. [ ] Brújula oculta hasta girar
 93. [ ] Mapa a pantalla completa en escritorio con lista lateral fija
@@ -115,7 +115,7 @@ Leyenda: [x] hecho y publicado · [~] a medias · [ ] pendiente · (C) necesita 
 95. [ ] Ordenar por distancia, nota, precio
 96. [ ] Misiones con ganancia estimada en el pin
 97. [ ] Capa "más buscados"
-98. [ ] Sitios abiertos ahora con hora de cierre
+98. [x] Sitios abiertos ahora con hora de cierre
 99. [ ] Mapa en /en/ con nombres en inglés
 100. [ ] Auditoría /mapa 90+
 
@@ -537,6 +537,7 @@ Leyenda: [x] hecho y publicado · [~] a medias · [ ] pendiente · (C) necesita 
 
 ## Registro
 - 26-nov 14:58 tanda 1: v18.0 publicado (commit 727ab6d, build 202611261358). 31 hechas, 5 a medias. La política de cookies decía "sin analítica de terceros" pero la zona inyecta GA y Clarity: ahora la app pide consentimiento y el texto explica GA y Clarity.
+- 26-nov 15:40 tanda 2: v18.1 (0d138bb, e74ce2c). Mapa oscuro, zoom mínimo, bienvenida sin tapar el primer pintado, Escape cierra ficha/lista, lista accesible; 10 puntos del mapa ya existían (clusters, buscar al mover, recientes, compartir vista, ubicación, ruta, caché de zona, leyenda, sin conexión, abierto ahora). Lighthouse móvil en vivo: accesibilidad 100 en /, /mapa y Málaga; SEO 92 por el enlace del aviso de cookies, corregido. Rendimiento (67 / 36 / 53) y buenas prácticas (79) siguen limitados por la analítica de la zona: ver Necesita a Carlos.
 
 ## Necesita a Carlos
 - (C) La analítica GA G-FJKJE77K4V + Clarity z4eqcmaic7 se inyecta a nivel de zona (Zaraz / Custom HTML de Cloudflare), no desde el repo. Para llegar a 90+ en rendimiento hay que quitarla de la zona: la app la cargará ella misma de forma diferida (tanda 1).
