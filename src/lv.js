@@ -1285,7 +1285,7 @@ async function lvPageBuild(req, env, url, enPx, ctx) {
   // versiones de idioma: /x (español) y /en/x (inglés) enlazadas con hreflang en las páginas públicas
   if (/^\/($|sitios|cadena|cerca|hotel\/|v\/|c\/|viajeros|negocios|como-ganamos|creadores)/.test(P)) {
     const base = "https://linkveo.com" + (P === "/" ? "" : P.replace(/\/$/, ""));
-    const enU = "https://linkveo.com/en" + (P === "/" ? "" : P.replace(/\/$/, ""));
+    const enU = "https://linkveo.com/en" + (P === "/" ? "/" : P.replace(/\/$/, ""));
     html = html.replace("</head>", `<link rel="alternate" hreflang="es" href="${base || "https://linkveo.com/"}"><link rel="alternate" hreflang="en" href="${enU}"><link rel="alternate" hreflang="x-default" href="${base || "https://linkveo.com/"}"></head>`);
     if (enPx) html = html.replace(/(<link rel="canonical" href=")[^"]*"/, `$1${enU}"`).replace(/(<meta property="og:url" content=")[^"]*"/, `$1${enU}"`).replace(/<html lang="[a-z]+"/, '<html lang="en"');
   }

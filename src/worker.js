@@ -71,7 +71,8 @@ export default {
 };
 
 const LD_HOST = "linkedeo.com";
-const LD_PATHS = /^\/(?:youtube\/?$|s\/|canal\/|@|i\/|embed\/|amigos\/?$|explorar\/?$|ranking\/?$|share\/?$|(?:es|en)(?:\/|$))/;
+// v18.4: solo las rutas del resumidor bajo /es/ y /en/; antes (?:es|en)(?:\/|$) mandaba TODA la versión inglesa de linkveo (/en/mapa, /en/hotel/…) a linkedeo.com
+const LD_PATHS = /^\/(?:youtube\/?$|s\/|canal\/|@|i\/|embed\/|amigos\/?$|explorar\/?$|ranking\/?$|share\/?$|es\/?$|(?:es|en)\/(?:resumen|summary|temas|topics|ranking|resumenes|summaries)(?:\/|$))/;
 
 // rutas propias de linkedeo que van al sitemap (el resto son de linkveo y redirigen allí)
 const LD_KEEP = /^\/(?:explorar|(?:es|en)\/(?:resumen|summary|temas|topics|ranking|resumenes|summaries)(?:\/[a-z0-9-]+)?)$/;
@@ -246,7 +247,8 @@ async function route(req, env, ctx, url) {
       const rk = url.pathname.match(/^\/(es|en)\/ranking(?:\/([a-z0-9-]{1,60}))?\/?$/);
       if (rk) return rankingPage(env, rk[1], rk[2]);
       if (url.pathname === "/es/resumenes" || url.pathname === "/en/summaries") return indexPage(env, url.pathname.slice(1, 3));
-      if (url.pathname === "/es" || url.pathname === "/en") return Response.redirect(url.origin + indexUrl(url.pathname.slice(1)), 301);
+      if (url.pathname === "/en") return Response.redirect(url.origin + "/en/", 301); // portada inglesa de linkveo (v18.4)
+      if (url.pathname === "/es") return Response.redirect(url.origin + indexUrl("es"), 301);
       const em = url.pathname.match(/^\/embed\/([A-Za-z0-9]{6,20})$/);
       if (em) return embedPage(env, em[1], url.searchParams.get("theme"));
       // rutas del resumidor de YouTube; el resto de direcciones que no existen dan la página 404 de Linkveo (antes salía el resumidor con 200)
