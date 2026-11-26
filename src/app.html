@@ -624,7 +624,7 @@ body.reading .rtools{position:sticky;top:0;background:var(--bg);padding:8px 0;z-
       <div class="preview" id="preview"><img id="pvImg" alt=""><div><b id="pvTitle"></b><span id="pvSub"></span><div id="pvBadge"></div></div></div>
       <div class="row">
         <span class="label" id="focusL" data-i18n="focus"><!--ssr:i_focus-->Quiero mejorar en:<!--/ssr--></span>
-        <div class="chips" id="chips" role="group" aria-labelledby="focusL"></div>
+        <div class="chips" id="chips" role="group" aria-labelledby="focusL"><!--ssr:chips--><button class="chip" type="button" data-f="all" aria-pressed="true">✨ Todo</button><button class="chip" type="button" data-f="personal" aria-pressed="false">🌱 Personal</button><button class="chip" type="button" data-f="professional" aria-pressed="false">💼 Profesional</button><button class="chip" type="button" data-f="health" aria-pressed="false">💪 Salud</button><button class="chip" type="button" data-f="money" aria-pressed="false">💰 Dinero</button><button class="chip" type="button" data-f="relationships" aria-pressed="false">❤️ Relaciones</button><!--/ssr--></div>
       </div>
       <details class="opts" id="opts"><summary data-i18n="optsT"><!--ssr:i_optsT-->⚙️ Opciones del resumen<!--/ssr--></summary>
         <div class="optrow"><span class="label" data-i18n="lenT"></span><div class="chips" id="lenChips" role="group"></div></div>
@@ -1022,7 +1022,7 @@ function applyLang(){
 
 function renderChips(){
   const keys = ['all','personal','professional','health','money','relationships'];
-  $('#chips').innerHTML = keys.map(k => `<button class="chip" type="button" data-f="${k}" aria-pressed="${k===focus}">${t('f_'+k)}</button>`).join('');
+  { const h = keys.map(k => `<button class="chip" type="button" data-f="${k}" aria-pressed="${k===focus}">${t('f_'+k)}</button>`).join(''); if ($('#chips').innerHTML.replace(/<!--[^>]*-->/g, '') !== h) $('#chips').innerHTML = h; }
   const len = store.get('lv_len', 'normal'), lvl = store.get('lv_lvl', 'normal');
   $('#lenChips').innerHTML = ['short','normal','deep'].map(k => `<button class="chip" type="button" data-len="${k}" aria-pressed="${k===len}">${t('len_'+k)}</button>`).join('');
   $('#lvlChips').innerHTML = ['easy','normal','expert'].map(k => `<button class="chip" type="button" data-lvl="${k}" aria-pressed="${k===lvl}">${t('lvl_'+k)}</button>`).join('');

@@ -422,6 +422,7 @@ const SSR_EN = { h1: "Paste a video.<br><em>Keep the best of it.</em>", sub: "Li
   i_h3d: "The best ideas with the exact minute in the video, habits, quotes and a chat to ask the video anything.",
   i_fileBtn: "PDF or file",
   i_optsT: "⚙️ Summary options",
+  chips: "<button class=\"chip\" type=\"button\" data-f=\"all\" aria-pressed=\"true\">✨ Everything</button><button class=\"chip\" type=\"button\" data-f=\"personal\" aria-pressed=\"false\">🌱 Personal</button><button class=\"chip\" type=\"button\" data-f=\"professional\" aria-pressed=\"false\">💼 Career</button><button class=\"chip\" type=\"button\" data-f=\"health\" aria-pressed=\"false\">💪 Health</button><button class=\"chip\" type=\"button\" data-f=\"money\" aria-pressed=\"false\">💰 Money</button><button class=\"chip\" type=\"button\" data-f=\"relationships\" aria-pressed=\"false\">❤️ Relationships</button>",
   flabel: "YouTube link or text", go: "Summarize", film: "Film &amp; earn", fr: "Friends", ex: "Explore" };
 function ssrLang(req, html) {
   const ck = cookie(req, "lv_lang");
