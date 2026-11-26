@@ -97,10 +97,10 @@ async function ldTop(env, lang) {
 }
 
 async function ldFeed(env, lang) {
-  const rows = (await env.DB.prepare("SELECT title, slug, created_at, result_json, topic, author FROM summaries WHERE slug IS NOT NULL AND lang = ? ORDER BY created_at DESC LIMIT 50").bind(lang).all()).results || [];
+  const rows = (await env.DB.prepare("SELECT title, slug, created_at, result_json, topic, author, source_url FROM summaries WHERE slug IS NOT NULL AND lang = ? ORDER BY created_at DESC LIMIT 50").bind(lang).all()).results || [];
   const x = (s) => String(s || "").replace(/[<>&'"]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", "'": "&apos;", '"': "&quot;" }[c]));
   const items = rows.map((r) => { let d = ""; try { d = JSON.parse(r.result_json).tldr || ""; } catch {} const u = "https://" + LD_HOST + artUrl(lang, r.slug);
-    return `<item><title>${x(r.title)}</title><link>${u}</link><guid isPermaLink="true">${u}</guid><pubDate>${new Date(r.created_at).toUTCString()}</pubDate>${TOPICS[r.topic] ? `<category>${x(TOPICS[r.topic][lang][1])}</category>` : ""}${r.author ? `<dc:creator>${x(r.author)}</dc:creator>` : ""}<description>${x(d)}</description></item>`; }).join("");
+    return `<item><title>${x(r.title)}</title><link>${u}</link><guid isPermaLink="true">${u}</guid><pubDate>${new Date(r.created_at).toUTCString()}</pubDate>${TOPICS[r.topic] ? `<category>${x(TOPICS[r.topic][lang][1])}</category>` : ""}${r.author ? `<dc:creator>${x(r.author)}</dc:creator>` : ""}${youtubeId(r.source_url || "") ? `<enclosure url="https://i.ytimg.com/vi/${youtubeId(r.source_url)}/hqdefault.jpg" type="image/jpeg" length="0"/>` : ""}<description>${x(d)}</description></item>`; }).join("");
   const en = lang === "en";
   return new Response(`<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/"><channel><title>Linkedeo · ${en ? "YouTube video summaries" : "Resúmenes de vídeos de YouTube"}</title><link>https://${LD_HOST}${indexUrl(lang)}</link><atom:link href="https://${LD_HOST}${en ? "/en" : ""}/feed.xml" rel="self" type="application/rss+xml"/><description>${en ? "The best ideas of the most useful YouTube videos, summarized and scored." : "Las mejores ideas de los vídeos de YouTube más útiles, resumidas y puntuadas."}</description><language>${lang}</language><ttl>60</ttl><image><url>https://${LD_HOST}/icon-192.png</url><title>Linkedeo</title><link>https://${LD_HOST}/</link></image>${rows[0] ? `<lastBuildDate>${new Date(rows[0].created_at).toUTCString()}</lastBuildDate>` : ""}${items}</channel></rss>`,
     { headers: { "content-type": "application/rss+xml; charset=utf-8", "cache-control": "public, max-age=1800", "x-content-type-options": "nosniff" } });
@@ -113,6 +113,9 @@ async function ldLlms(env) {
   const t = `# Linkedeo
 
 > Linkedeo summarizes YouTube videos and long texts into their best ideas in under a minute, in Spanish and English, and scores each video from 0 to 10 for usefulness (actionable, depth, originality, evidence, clarity).
+
+## How videos are scored
+Each video gets a 0-10 score (one decimal) from five criteria: actionable (usable this week), depth, originality, evidence (data, examples, experience) and clarity. The same strict rubric applies to every video, based on its full content, not on views. A typical video lands around 5-7; above 8 is exceptional.
 
 ## Main pages
 - [Home: summarize a video](https://${LD_HOST}/)
