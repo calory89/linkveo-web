@@ -1859,7 +1859,7 @@ async function articlePage(env, lang, slug, ctx) {
   const body = `
 <div class="crumbs"><a href="/youtube">${T.home}</a> › <a href="${indexUrl(lang)}">${T.all}</a> › <a href="${topicUrl(lang, row.topic)}">${tp[lang][1]}</a></div>
 <h1>${escAttr(stripMd(a.h1))}</h1>
-<div class="meta">${row.score != null ? `<a class="pill" href="#nota" style="text-decoration:none">🏆 ${fmt10(row.score, lang)}/10</a>` : `<span class="pill">${r.actionability}/10 ${T.score}</span>`}<span>${mins} ${T.read}</span>${row.author ? `<span>${T.by} <b>${escAttr(row.author)}</b></span>` : ""}<span>${T.updated} ${dateTxt}</span>${other ? `<a href="${artUrl(other.lang, other.slug)}" hreflang="${other.lang}">🌐 ${T.other}</a>` : ""}</div>
+<div class="meta">${row.score != null ? `<a class="pill" href="#nota" style="text-decoration:none">🏆 ${fmt10(row.score, lang)}/10</a>` : `<span class="pill">${r.actionability}/10 ${T.score}</span>`}<span>${mins} ${T.read}</span>${row.author ? `<span>${T.by} <b>${escAttr(row.author)}</b></span>` : ""}<span>${T.updated} <time datetime="${date.toISOString().slice(0, 10)}">${dateTxt}</time></span>${other ? `<a href="${artUrl(other.lang, other.slug)}" hreflang="${other.lang}">🌐 ${T.other}</a>` : ""}</div>
 ${vid ? `<div class="video" id="vid" data-v="${vid}"><button class="play" type="button" style="background-image:url(https://i.ytimg.com/vi/${vid}/hqdefault.jpg)"><span>▶ ${T.watch}</span></button></div>` : `<p class="meta">${T.src}: <a href="${escAttr(row.source_url)}" rel="nofollow noopener" target="_blank">${escAttr(row.author || row.source_url)}</a></p>`}
 <p class="lead">${mdInline(a.lead, vid)}</p>
 <div class="box keys"><h3>⚡ ${T.key}</h3><ul>${a.takeaways.map((x) => `<li>${mdInline(x, vid)}</li>`).join("")}</ul></div>

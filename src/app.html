@@ -253,6 +253,7 @@ html.noscroll,html.noscroll body{overflow:hidden}
 .how li{padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--card);transition:border-color .15s}
 .how li:hover{border-color:var(--brand)}
 .how h3{display:block;font-family:Fraunces,serif;font-size:18px;margin:0 0 4px;font-weight:700}
+.sechrow{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.seeall{font-size:13px;font-weight:700;color:var(--brand);text-decoration:none}.seeall:hover{text-decoration:underline}
 .sech{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 10px;font-weight:700}
 .how span{color:var(--muted);font-size:14px}
 footer{padding:30px 0 40px;color:var(--muted);font-size:13px;text-align:center}
@@ -628,7 +629,7 @@ body.reading .rtools{position:sticky;top:0;background:var(--bg);padding:8px 0;z-
       <li><h3 data-i18n="h3t"></h3><span data-i18n="h3d"></span></li>
     </ol></section>
 
-    <section class="recent hidden" id="recent"><h2 class="sech" data-i18n="recentT"></h2><div class="rgrid" id="rgrid"></div></section>
+    <section class="recent hidden" id="recent"><div class="sechrow"><h2 class="sech" data-i18n="recentT"></h2><a href="/explorar" data-nav class="seeall"><span class="only-es">Ver todos →</span><span class="only-en">See all →</span></a></div><div class="rgrid" id="rgrid"></div></section>
 
     <section class="faq" id="faq"><h2 class="sech" data-i18n="faqT"></h2><div id="faqList"></div></section>
   </main>
@@ -1185,7 +1186,7 @@ async function renderRecent(){
   const rec = (d.recent || []).slice(0, 6);
   $('#recent').classList.toggle('hidden', !rec.length);
   $('#rgrid').innerHTML = rec.map(x => `<a class="rcard" href="/s/${esc(x.id)}" data-nav>${x.vid ? `<img loading="lazy" decoding="async" width="320" height="180" src="https://i.ytimg.com/vi/${esc(x.vid)}/mqdefault.jpg" alt="">` : ''}<b>${esc(x.title)}</b><span>${esc(x.tldr || '')}</span></a>`).join('');
-  const m = $('#made'); if (m) m.textContent = d.total >= 50 ? t('made')(d.total) : '';
+  const m = $('#made'); if (m) { m.textContent = d.total >= 50 ? t('made')(d.total) : ''; m.style.cursor = 'pointer'; m.title = t('navExplore'); m.onclick = () => nav('/explorar'); }
 }
 function renderFaq(){
   $('#faqList').innerHTML = t('faq').map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('');
@@ -1950,7 +1951,7 @@ async function renderExplore(){
   el.innerHTML = `<h2 class="today-h">🔎 ${t('exploreT')}</h2><p class="hint" style="margin:0 0 12px">${t('exploreD')}</p>
     <a class="artlink" href="/${lang}/ranking">🏆 ${lang === 'es' ? 'Ranking: los vídeos más útiles de emprendimiento y desarrollo personal' : 'Ranking: the most useful entrepreneurship and growth videos'} →</a>
     <div class="lsearch"><input id="xq" type="search" enterkeyhint="search" autocomplete="off" aria-label="${t('xSearch')}" placeholder="${t('xSearch')}" value="${esc(xQ)}"></div>
-    <div class="ltags">${[['week', t('xWeek')], ['top', t('xTop')], ['new', t('xNew')]].map(([k, l]) => `<button type="button" data-xs="${k}" class="${k === xSort ? 'on' : ''}">${l}</button>`).join('')}</div>
+    <div class="ltags">${[['week', t('xWeek')], ['top', t('xTop')], ['new', t('xNew')]].map(([k, l]) => `<button type="button" data-xs="${k}" class="${k === xSort ? 'on' : ''}" aria-pressed="${k === xSort}">${l}</button>`).join('')}</div>
     <div class="xgrid" id="xgrid">${'<div class="skel" style="height:190px"></div>'.repeat(6)}</div>`;
   el.querySelectorAll('[data-xs]').forEach(b => b.onclick = () => { xSort = b.dataset.xs; renderExplore(); });
   let tm = null; $('#xq').oninput = e => { clearTimeout(tm); tm = setTimeout(() => { xQ = e.target.value; loadX(); }, 350); };
@@ -2582,7 +2583,7 @@ document.addEventListener('click', e => {
 });
 window.addEventListener('popstate', route);
 $('#go').addEventListener('click', go);
-$('#input').addEventListener('input', () => { updateInput(); if (lastErr && lastErr.code !== 'limit') hideErr(); });
+$('#input').addEventListener('input', () => { updateInput(); if (lastErr && lastErr.code !== 'limit') hideErr(); const ta = $('#input'); if (ta.value.length > 120) { ta.style.height = 'auto'; ta.style.height = Math.min(360, ta.scrollHeight + 2) + 'px'; } else ta.style.height = ''; });
 $('#input').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); go(); } });
 if (!(navigator.clipboard && navigator.clipboard.readText)) $('#paste').classList.add('hidden');
 $('#paste').addEventListener('click', async () => {
