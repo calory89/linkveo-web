@@ -77,6 +77,15 @@ const LD_PATHS = /^\/(?:youtube\/?$|s\/|canal\/|@|i\/|embed\/|amigos\/?$|explora
 // rutas propias de linkedeo que van al sitemap (el resto son de linkveo y redirigen allí)
 const LD_KEEP = /^\/(?:explorar|(?:es|en)\/(?:resumen|summary|temas|topics|ranking|resumenes|summaries)(?:\/[a-z0-9-]+)?)$/;
 
+const LD_RECENT = {}; // caché de 5 minutos por idioma
+async function ldRecent(env, lang) {
+  const c = LD_RECENT[lang]; if (c && Date.now() - c.at < 300000) return c.html;
+  const rows = (await env.DB.prepare("SELECT title, slug, source_url, score, result_json FROM summaries WHERE slug IS NOT NULL AND lang = ? AND source_url LIKE '%youtu%' ORDER BY created_at DESC LIMIT 6").bind(lang).all()).results || [];
+  const html = rows.map((r) => { const v = youtubeId(r.source_url || ""); let d = ""; try { d = JSON.parse(r.result_json).tldr || ""; } catch {}
+    return `<a class="rcard" href="${artUrl(lang, r.slug)}">${r.score != null ? `<i class="rsc">🏆 ${fmt10(r.score, lang)}</i>` : ""}${v ? `<img loading="lazy" decoding="async" width="320" height="180" src="https://i.ytimg.com/vi/${v}/mqdefault.jpg" alt="">` : ""}<b title="${escAttr(r.title)}">${escAttr(r.title)}</b><span>${escAttr(d)}</span></a>`; }).join("");
+  LD_RECENT[lang] = { at: Date.now(), html }; return html;
+}
+
 async function ldFeed(env, lang) {
   const rows = (await env.DB.prepare("SELECT title, slug, created_at, result_json FROM summaries WHERE slug IS NOT NULL AND lang = ? ORDER BY created_at DESC LIMIT 50").bind(lang).all()).results || [];
   const x = (s) => String(s || "").replace(/[<>&'"]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", "'": "&apos;", '"': "&quot;" }[c]));
@@ -173,6 +182,10 @@ async function ldFetch(req, env, ctx, url) {
   const ct = res.headers.get("content-type") || "";
   if (!/text\/html|xml|manifest/.test(ct)) return res;
   let t = await res.text();
+  if (p === "/" && res.status === 200) {
+    const en = /<html lang="en">/.test(t), cards = await ldRecent(env, en ? "en" : "es").catch(() => "");
+    if (cards) t = t.replace('<section class="recent hidden" id="recent">', '<section class="recent" id="recent">').replace('<div class="rgrid" id="rgrid"></div>', '<div class="rgrid" id="rgrid">' + cards + "</div>");
+  }
   if (p === "/sitemap.xml") t = t.replace(/<url><loc>https:\/\/linkveo\.com(\/[^<]*)<\/loc>.*?<\/url>/g, (m, q) => LD_KEEP.test(q) ? m : "")
     .replace("<urlset", "<!-- linkedeo --><urlset").replace(/(<urlset[^>]*>)/, '$1<url><loc>https://linkveo.com/</loc><changefreq>daily</changefreq><priority>1.0</priority></url>');
   t = t.replace(/href="\/"([^>]*>\s*🎬)/g, 'href="@@LV@@/"$1')
