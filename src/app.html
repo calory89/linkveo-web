@@ -2005,8 +2005,11 @@ async function renderExplore(){
     <div class="xgrid" id="xgrid">${'<div class="skel" style="height:190px"></div>'.repeat(6)}</div>`;
   el.querySelectorAll('[data-xs]').forEach(b => b.onclick = () => { xSort = b.dataset.xs; renderExplore(); });
   let tm = null; $('#xq').oninput = e => { clearTimeout(tm); tm = setTimeout(() => { xQ = e.target.value; loadX(); }, 350); };
-  $('#xq').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); clearTimeout(tm); xQ = e.target.value; loadX(); e.target.blur(); } };
+  $('#xq').addEventListener('search', e => { if (!e.target.value && xQ) { xQ = ''; loadX(); } });
+  $('#xq').onkeydown = e => { if (e.key === 'Escape' && e.target.value) { e.stopPropagation(); e.target.value = ''; xQ = ''; loadX(); return; } if (e.key === 'Enter') { e.preventDefault(); clearTimeout(tm); xQ = e.target.value; loadX(); e.target.blur(); } };
   const loadX = async () => {
+    document.title = (xQ ? '«' + xQ + '» · ' : '') + t('exploreT') + ' · Linkveo';
+    $('#xgrid').setAttribute('aria-busy', 'true');
     let j; try { j = await (await fetch(`/api/explore?lang=${lang}&sort=${xSort}&q=${encodeURIComponent(xQ)}`)).json(); } catch { j = {items: []}; }
     let items = j.items || [];
     { const u = new URLSearchParams(); if (xQ) u.set('q', xQ); if (xSort !== 'week') u.set('sort', xSort); const qs = u.toString(); if (location.pathname === '/explorar') history.replaceState(null, '', '/explorar' + (qs ? '?' + qs : '')); }
@@ -2014,6 +2017,7 @@ async function renderExplore(){
     if (!items.length && xSort === 'week' && !xQ) { try { items = (await (await fetch(`/api/explore?lang=${lang}&sort=top`)).json()).items || []; } catch {} }
     $('#xgrid').innerHTML = items.length ? items.map(x => `<a class="rcard" href="/s/${esc(x.id)}" data-nav>${x.vid ? `<img loading="lazy" decoding="async" width="320" height="180" src="https://i.ytimg.com/vi/${esc(x.vid)}/mqdefault.jpg" alt="">` : ''}<b title="${esc(x.title)}">${esc(x.title)}</b><span>${esc(x.tldr || '')}</span><div class="xmeta">${x.author ? `<span>${esc(x.author)}</span>` : ''}${x.lv != null ? `<span class="xsc" title="${t('rNota')}">🏆 ${(Number(x.lv) / 10).toFixed(1).replace('.', lang === 'es' ? ',' : '.')}<small>/10</small></span>` : `<span>⭐ ${x.score || '-'}/10</span>`}${x.at ? `<span>${relDay(x.at)}</span>` : ''}${x.lang && x.lang !== lang ? `<span title="${x.lang === 'es' ? 'Español' : 'English'}">🌐 ${x.lang.toUpperCase()}</span>` : ''}${x.views ? `<span>👁 ${x.views}</span>` : ''}${x.likes ? `<span>👍 ${x.likes}</span>` : ''}</div></a>`).join('') : `<div class="xnone"><p class="hint">${t('xNone')}</p><a class="btn" href="/" data-nav>＋ ${lang === 'es' ? 'Resume tú ese vídeo gratis' : 'Summarize that video for free'}</a></div>`;
     { const nEl = $('#xcount'); if (nEl) nEl.textContent = xQ && items.length ? (lang === 'es' ? items.length + ' resultados' : items.length + ' results') : ''; }
+    $('#xgrid').removeAttribute('aria-busy');
     { const g = $('#xgrid'), old = $('#xmore'); if (old) old.remove(); g.classList.toggle('clip', items.length > 12);
       if (items.length > 12) { const b = document.createElement('button'); b.type = 'button'; b.id = 'xmore'; b.className = 'lmore'; b.textContent = (lang === 'es' ? 'Ver más' : 'Show more') + ' (' + (items.length - 12) + ')';
         b.onclick = () => { g.classList.remove('clip'); b.remove(); const n = g.children[12]; if (n) n.focus(); }; g.after(b); } }
