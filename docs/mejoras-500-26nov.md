@@ -173,51 +173,51 @@ Leyenda: [x] hecho y publicado · [~] a medias · [ ] pendiente · (C) necesita 
 
 ## Tanda 4: portada, marca y diseño (151-200)
 151. [ ] Hero con móvil de ejemplo reproduciendo un vídeo real
-152. [ ] Titular rotativo con altura fija
-153. [ ] Prueba social: vídeos grabados, creadores, ciudades
+152. [x] Titular rotativo con altura fija
+153. [~] Prueba social: vídeos grabados, creadores, ciudades
 154. [ ] Muro de vídeos reales en portada
-155. [ ] Cómo funciona en 3 pasos con ilustraciones
-156. [ ] Ganancias de ejemplo con cálculo claro
+155. [x] Cómo funciona en 3 pasos con ilustraciones
+156. [x] Ganancias de ejemplo con cálculo claro
 157. [ ] Sección viajeros: ver antes de reservar
 158. [ ] Sección negocios
-159. [ ] Ciudades destacadas con fotos
-160. [ ] Preguntas frecuentes
-161. [ ] CTA final
-162. [ ] Pie con enlaces útiles y legales
-163. [ ] Paleta revisada con contraste AA
+159. [x] Ciudades destacadas con fotos
+160. [x] Preguntas frecuentes
+161. [x] CTA final
+162. [x] Pie con enlaces útiles y legales
+163. [~] Paleta revisada con contraste AA
 164. [ ] Tipografía con escala consistente
 165. [ ] Espaciado en múltiplos de 4
 166. [ ] Radios y sombras unificados
 167. [ ] Botones primario, secundario y fantasma coherentes
 168. [ ] Iconos SVG propios en vez de emojis en navegación
 169. [ ] Estados hover, foco y pulsado en todos los botones
-170. [ ] Microanimaciones suaves con prefers-reduced-motion
-171. [ ] Tema oscuro revisado página a página
-172. [ ] Cabecera fija compacta al bajar
+170. [x] Microanimaciones suaves con prefers-reduced-motion
+171. [x] Tema oscuro revisado página a página
+172. [x] Cabecera fija compacta al bajar
 173. [ ] Menú móvil con iconos y textos grandes
-174. [ ] Barra inferior de app en móvil
+174. [x] Barra inferior de app en móvil
 175. [ ] Logo SVG nítido
-176. [ ] Favicon SVG
+176. [x] Favicon SVG
 177. [ ] Imagen OG renovada
-178. [ ] Esqueletos de carga con la forma real
-179. [ ] Toasts con diseño unificado
+178. [x] Esqueletos de carga con la forma real
+179. [x] Toasts con diseño unificado
 180. [ ] Modales accesibles con foco atrapado
 181. [ ] Formularios con validación en línea
 182. [ ] Estados vacíos ilustrados
-183. [ ] Página 404 útil con buscador
+183. [x] Página 404 útil con buscador
 184. [ ] Página de error 500 amable
 185. [ ] Páginas legales con buena tipografía
 186. [ ] /ayuda con buscador
 187. [ ] /prensa con kit de prensa
 188. [ ] Sobre nosotros
 189. [ ] Contacto con formulario
-190. [ ] Selector de idioma claro
+190. [x] Selector de idioma claro
 191. [ ] Moneda según país
 192. [ ] Unidades km/mi según país
 193. [ ] Fechas en formato local
-194. [ ] Textos revisados (tono cercano, sin relleno)
+194. [~] Textos revisados (tono cercano, sin relleno)
 195. [ ] Consistencia de nombres (Sitio, Misión, Creador)
-196. [ ] Imágenes con formato moderno
+196. [~] Imágenes con formato moderno
 197. [ ] CSS crítico en línea en portada
 198. [ ] app.css dividida por páginas
 199. [ ] Sin estilos sin usar >30 %
@@ -539,6 +539,7 @@ Leyenda: [x] hecho y publicado · [~] a medias · [ ] pendiente · (C) necesita 
 - 26-nov 14:58 tanda 1: v18.0 publicado (commit 727ab6d, build 202611261358). 31 hechas, 5 a medias. La política de cookies decía "sin analítica de terceros" pero la zona inyecta GA y Clarity: ahora la app pide consentimiento y el texto explica GA y Clarity.
 - 26-nov 15:40 tanda 2: v18.1 (0d138bb, e74ce2c). Mapa oscuro, zoom mínimo, bienvenida sin tapar el primer pintado, Escape cierra ficha/lista, lista accesible; 10 puntos del mapa ya existían (clusters, buscar al mover, recientes, compartir vista, ubicación, ruta, caché de zona, leyenda, sin conexión, abierto ahora). Lighthouse móvil en vivo: accesibilidad 100 en /, /mapa y Málaga; SEO 92 por el enlace del aviso de cookies, corregido. Rendimiento (67 / 36 / 53) y buenas prácticas (79) siguen limitados por la analítica de la zona: ver Necesita a Carlos.
 - 26-nov 16:15 tanda 3: v18.2 (d9bf8b9). Nuevo: mapa de la ficha bajo demanda (antes un iframe de OpenStreetMap en cada ficha), WhatsApp, preguntas frecuentes con datos reales (dónde está, horario, vídeos, cómo reservar), tarjetas 'qué hacer' con el diseño nuevo. 21 puntos ya existían en la ficha y la ciudad (galería, vídeo destacado, fechas, botón fijo, cerca, horario con hoy, servicios, guardar, grabar, ganancia, reclamar, migas, JSON-LD, top con foto, barrios, ciudades cercanas). Comprobado en vivo en /hotel/w512088970.
+- 26-nov 16:55 tanda 4: v18.3 (c1df3e8, b9896e3). Calculadora con valores de partida realistas (5 reservas x 120 €) y aviso de que no es una previsión (antes arrancaba en 200 €/mes), ranking vacío con botón para ser el primero, miniaturas de Wikimedia desde linkveo.com/wm/ (sin cookies de terceros, caché 30 días). Ya existían: pasos, FAQ, CTA final, pie, tema oscuro, cabecera fija, barra inferior, esqueletos, toasts, 404 con buscador, selector de idioma, movimiento reducido. Hoy hay 0 vídeos y 0 creadores (api/lv/stats), así que el muro de vídeos y las cifras de prueba social se ocultan solas. Lighthouse móvil en vivo: portada 79/100/79/100 (antes 70/92/79/100), Málaga hoteles 60/100/75/100 (antes 51/96/79/100); lo que falta en buenas prácticas es Clarity doble de la zona.
 
 ## Necesita a Carlos
 - (C) La analítica GA G-FJKJE77K4V + Clarity z4eqcmaic7 se inyecta a nivel de zona (Zaraz / Custom HTML de Cloudflare), no desde el repo. Para llegar a 90+ en rendimiento hay que quitarla de la zona: la app la cargará ella misma de forma diferida (tanda 1).
