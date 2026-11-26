@@ -380,44 +380,44 @@ Leyenda: [x] hecho y publicado · [~] a medias · [ ] pendiente · (C) necesita 
 350. [x] Auditoría /viajeros 90+
 
 ## Tanda 8: negocios y captación (351-400)
-351. [ ] /negocios con propuesta clara
-352. [ ] Precios para negocios
-353. [ ] Reclamar ficha en 2 pasos
+351. [x] /negocios con propuesta clara
+352. [~] Precios para negocios
+353. [x] Reclamar ficha en 2 pasos
 354. [ ] Verificación por email del dominio
-355. [ ] Panel del negocio
-356. [ ] Estadísticas del negocio
+355. [x] Panel del negocio
+356. [x] Estadísticas del negocio
 357. [ ] Encargar vídeo
-358. [ ] Insertar vídeo en su web
-359. [ ] Widget de reseñas en vídeo
+358. [x] Insertar vídeo en su web
+359. [x] Widget de reseñas en vídeo
 360. [ ] Casos de éxito
-361. [ ] Formulario de contacto guardado
+361. [x] Formulario de contacto guardado
 362. [ ] Email de seguimiento
 363. [ ] Página por tipo de negocio
 364. [ ] Página por cadena
-365. [ ] Kit para hoteles
-366. [ ] Presentación descargable
+365. [x] Kit para hoteles
+366. [~] Presentación descargable
 367. [ ] Captación de creadores por ciudad
 368. [ ] Programa de embajadores
 369. [ ] Alianzas con escuelas
 370. [ ] Captación por TikTok/Instagram
-371. [ ] Página de prensa
+371. [x] Página de prensa
 372. [ ] Notas de prensa
 373. [ ] Datos abiertos de ciudades
 374. [ ] Informe trimestral
-375. [ ] Página "Linkveo en números"
+375. [x] Página "Linkveo en números"
 376. [ ] Testimonios reales
 377. [ ] Botón de WhatsApp sin teléfono personal
-378. [ ] Chat de ayuda con IA
+378. [~] Chat de ayuda con IA
 379. [ ] Lead magnet: guía para hoteles
 380. [ ] Emails automáticos a negocios reclamados
 381. [ ] Recordatorio de ficha incompleta
-382. [ ] Insignia "Grabado en Linkveo"
-383. [ ] QR para el mostrador
-384. [ ] Pegatina descargable
+382. [x] Insignia "Grabado en Linkveo"
+383. [x] QR para el mostrador
+384. [x] Pegatina descargable
 385. [ ] Integración con Google Business (C)
 386. [ ] Feed para OTAs
 387. [ ] API pública de solo lectura
-388. [ ] Términos para negocios
+388. [x] Términos para negocios
 389. [ ] Facturación (C)
 390. [ ] Stripe (C)
 391. [ ] Plan gratis y plan pro
@@ -429,7 +429,7 @@ Leyenda: [x] hecho y publicado · [~] a medias · [ ] pendiente · (C) necesita 
 397. [ ] Landing para restaurantes
 398. [ ] Landing para museos
 399. [ ] Landing para excursiones
-400. [ ] Auditoría /negocios 90+
+400. [x] Auditoría /negocios 90+
 
 ## Tanda 9: SEO e internacional (401-450)
 401. [~] hreflang completo en todas las páginas públicas
@@ -543,6 +543,7 @@ Leyenda: [x] hecho y publicado · [~] a medias · [ ] pendiente · (C) necesita 
 - 26-nov 17:35 tanda 5: v18.4 (07c7fde). ERROR GRAVE ARREGLADO: desde el 27-oct (commit c43781d, paso del resumidor a linkedeo.com) TODA la versión inglesa de linkveo (/en/, /en/mapa, /en/hotel/…, /en/sitios/…, /en/v/…) daba 301 a linkedeo.com, mientras los hreflang y el sitemap seguían anunciándola. Ahora solo van a linkedeo las rutas del resumidor (/en/resumen, /en/summary, temas, ranking, resúmenes); /en lleva a /en/ y el hreflang de portada apunta a /en/. Comprobado en vivo: /en/, /en/mapa, /en/hotel y Málaga en inglés dan 200 y se pintan en inglés; /en/v/<id inexistente> da 404 útil. IndexNow de las 2.327 URL /en/ rechazado de momento (SiteVerificationNotCompleted): reintentar. Del reproductor ya existían: vertical, póster, deslizar, sonido recordado, progreso, velocidad, Reservar, compartir, guardar, reportar, /v con ficha, R2, teclado, embed /e/, stories. Hoy hay 0 vídeos publicados.
 - 26-nov 18:10 tanda 6: v18.5 (9ef1711, 107978b). /gana/<ciudad>: botón al mapa de esa ciudad (antes solo 'cerca de mí', que te sacaba de la ciudad), ejemplo de ganancias honesto, misiones sin foto con el diseño nuevo, etiqueta de misión legible, encabezados en orden: accesibilidad 94 a 100. IndexNow aceptado (api.indexnow.org 200, Bing 200, Yandex 202) con las 2.328 URL /en/. Del lado creador ya existían (versiones v11-v16): guion por categoría, GPS ±m, reintento y borrador de subida, vista previa, panel con ganado/estimado, pago mínimo, vídeos y estado, misiones cerca, objetivo semanal, logros, pasaporte, ranking, invitación, perfil público con redes, FAQ de pagos, emails de bienvenida, acceso por email sin contraseña, exportar datos, kit para compartir y QR.
 - 26-nov 18:45 tanda 7: v18.6 (a2295a2, 843785e). Tarjetas con nombre accesible igual al visible, caja de fechas con h2 (encabezados en orden en fichas y /viajeros): /viajeros 82/100/79/100. Enlaces de reserva comprobados en vivo: Booking (hotel por coordenadas), GetYourGuide, taxi y coches salen por CJ con SubID lv_<tipo>_<id>. Ya existían: comparar, listas compartibles, top por ciudad, fechas, idioma del socio, seguro, traslados, entradas, coche, /viajeros, vistos recientemente, medición de clics, programas CJ por zona, aviso de afiliación. /guardados y /comparar en noindex a propósito (SEO 66 es lo esperado).
+- 26-nov 19:20 tanda 8: v18.7 (3c243af, d79cb53). /negocios con encabezados en orden (98 a 100), widget /w y cartel /cartel con contraste AA y descripción (89/91 a 100; siguen en noindex a propósito). Ya existían: reclamar ficha, panel y estadísticas del negocio, widget para su web, formulario guardado, kit de hotel (cartel A4 con QR, pegatina), /prensa, /estado, insignia, condiciones para negocios. Pendiente de Carlos lo que cobra (Stripe, planes de pago).
 
 ## Necesita a Carlos
 - (C) La analítica GA G-FJKJE77K4V + Clarity z4eqcmaic7 se inyecta a nivel de zona (Zaraz / Custom HTML de Cloudflare), no desde el repo. Para llegar a 90+ en rendimiento hay que quitarla de la zona: la app la cargará ella misma de forma diferida (tanda 1).
