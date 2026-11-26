@@ -1180,7 +1180,7 @@ async function rankingPage(env, lang, cslug) {
     body = `<div class="crumbs"><a href="/youtube">${T.home}</a> › <a href="${rankUrl(lang)}">Ranking</a> › ${RANK_CATS[cat][lang][1]}</div>
 <h1>${escAttr(title)}</h1><p class="lead">${escAttr(desc)}</p>${tabs}
 ${rows.length ? rankList(rows, lang) : `<p>${es ? "Pronto habrá vídeos en este ranking." : "Videos coming soon."}</p>`}
-<div class="box"><h2 class="lbl">📐 ${es ? "Cómo puntuamos" : "How we score"}</h2><p class="method" style="margin:0">${method}</p></div>
+<div class="box" id="metodo"><h2 class="lbl">📐 ${es ? "Cómo puntuamos" : "How we score"}</h2><p class="method" style="margin:0">${method}</p></div>
 <div class="box cta"><h2 class="lbl">${es ? "¿Tienes un vídeo mejor?" : "Got a better video?"}</h2><p>${es ? "Pégalo en Linkveo: lo resumimos, le ponemos nota y, si es bueno, entra en el ranking." : "Paste it into Linkveo: we summarize it, score it and, if it is good, it enters the ranking."}</p><a href="/youtube">${es ? "Puntuar un vídeo gratis" : "Score a video for free"}</a></div>`;
   } else {
     const [a, b] = await Promise.all([rankRows(env, lang, "biz", 10), rankRows(env, lang, "grow", 10)]);
@@ -1190,7 +1190,7 @@ ${rows.length ? rankList(rows, lang) : `<p>${es ? "Pronto habrá vídeos en este
     body = `<div class="crumbs"><a href="/youtube">${T.home}</a> › Ranking</div><h1>${escAttr(title)}</h1><p class="lead">${escAttr(desc)}</p>${tabs}
 <h2>💼 ${RANK_CATS.biz[lang][1]}</h2>${a.length ? rankList(a, lang) : ""}<p><a href="${rankUrl(lang, "biz")}">${es ? "Ver el ranking completo" : "See the full ranking"} →</a></p>
 <h2>🌱 ${RANK_CATS.grow[lang][1]}</h2>${b.length ? rankList(b, lang) : ""}<p><a href="${rankUrl(lang, "grow")}">${es ? "Ver el ranking completo" : "See the full ranking"} →</a></p>
-<div class="box"><h2 class="lbl">📐 ${es ? "Cómo puntuamos" : "How we score"}</h2><p class="method" style="margin:0">${method}</p></div>
+<div class="box" id="metodo"><h2 class="lbl">📐 ${es ? "Cómo puntuamos" : "How we score"}</h2><p class="method" style="margin:0">${method}</p></div>
 <div class="box cta"><h2 class="lbl">${es ? "Puntúa cualquier vídeo" : "Score any video"}</h2><p>${es ? "Pega un enlace de YouTube y en 1-2 minutos tienes su nota y sus mejores ideas." : "Paste a YouTube link and in 1-2 minutes get its score and best ideas."}</p><a href="/youtube">${T.makeB}</a></div>`;
   }
   const canonical = rankUrl(lang, cat);

@@ -2625,7 +2625,11 @@ $('#akey').addEventListener('keydown', e => { if (e.key === 'Enter') $('#asave')
 $('#alogout').addEventListener('click', () => { store.del('lv_admin'); loadMe(); loadAdmin(); });
 $('#dgo').addEventListener('click', diag);
 
-function applyTheme(){ const th = store.get('lv_theme', ''); if (th) document.documentElement.dataset.theme = th; else delete document.documentElement.dataset.theme; }
+function applyTheme(){ const th = store.get('lv_theme', ''); if (th) document.documentElement.dataset.theme = th; else delete document.documentElement.dataset.theme;
+  const dark = th ? th === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  document.querySelectorAll('meta[name=theme-color]').forEach(m => { if (th) { m.content = dark ? '#12110f' : '#f7f4ee'; m.removeAttribute('media'); } });
+  document.documentElement.style.colorScheme = th ? th : '';
+  const b = $('#theme'); if (b) b.setAttribute('aria-pressed', String(dark)); }
 $('#theme').addEventListener('click', () => {
   const dark = document.documentElement.dataset.theme ? document.documentElement.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
   store.set('lv_theme', dark ? 'light' : 'dark'); applyTheme();
