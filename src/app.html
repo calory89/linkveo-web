@@ -154,7 +154,7 @@ details.help li{margin-bottom:4px}
 .rtop{margin-bottom:14px}
 .rhead{display:flex;gap:14px;align-items:flex-start}
 .rthumb{width:132px;aspect-ratio:16/9;object-fit:cover;border-radius:10px;flex:none;background:var(--chip);display:block}
-.rhead h2{font-family:Fraunces,Georgia,serif;font-size:28px;line-height:1.15;margin:0 0 6px;letter-spacing:-.01em;overflow-wrap:anywhere}
+.rhead h2,.rhead h1.rh{font-family:Fraunces,Georgia,serif;font-size:28px;line-height:1.15;margin:0 0 6px;letter-spacing:-.01em;overflow-wrap:anywhere}
 .rmeta{font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 10px}
 .rmeta a{color:var(--brand);font-weight:600;text-decoration:none}
 .score{flex:none;min-width:84px;text-align:center;border-radius:14px;padding:8px 10px;background:var(--chip)}
@@ -528,7 +528,7 @@ body.reading .rtools{position:sticky;top:0;background:var(--bg);padding:8px 0;z-
   .lthumb{width:72px}
   .lstats b{font-size:19px}
   .theme{width:30px;height:30px}
-  .rhead h2{font-size:22px}
+  .rhead h2,.rhead h1.rh{font-size:22px}
   .tldr{font-size:18px}
   .pill{font-size:12px;padding:5px 8px;max-width:150px}
   .todo li{flex-wrap:wrap}
@@ -679,10 +679,10 @@ body.reading .rtools{position:sticky;top:0;background:var(--bg);padding:8px 0;z-
 
   <!-- RESULT -->
   <div class="loading card" id="loading2"><ul class="steps"><li class="on"><i></i><span data-i18n="opening"></span></li></ul></div>
-  <article class="result card" id="result"></article>
+  <article class="result card" id="result" role="main"></article>
 
   <!-- ADMIN -->
-  <section id="admin" class="hidden">
+  <section id="admin" class="hidden" role="main">
     <div class="card admin-box">
       <h2 style="font-family:Fraunces,serif;margin:0 0 6px">Admin</h2>
       <div id="adminLogin">
@@ -715,10 +715,10 @@ body.reading .rtools{position:sticky;top:0;background:var(--bg);padding:8px 0;z-
     </div>
   </section>
 
-  <section id="today" class="hidden"></section>
-  <section id="explore" class="hidden"></section>
-  <section id="friends" class="hidden"></section>
-  <section id="profile" class="hidden"></section>
+  <section id="today" class="hidden" role="main"></section>
+  <section id="explore" class="hidden" role="main"></section>
+  <section id="friends" class="hidden" role="main"></section>
+  <section id="profile" class="hidden" role="main"></section>
 
   <div class="sheet" id="sheet" role="dialog" aria-modal="true"><div class="box" id="sheetBox"></div></div>
 
@@ -1303,9 +1303,9 @@ function renderResult(d){
   el.innerHTML = `
     <div class="rtop"><a class="btn ghost" href="/youtube" data-nav>← ${t('again')}</a></div>
     <div class="rhead">
-      ${vid ? `<a href="${esc(d.source_url)}" target="_blank" rel="noopener"><img class="rthumb" src="https://i.ytimg.com/vi/${vid}/mqdefault.jpg" alt=""></a>` : ''}
+      ${vid ? `<a href="${esc(d.source_url)}" target="_blank" rel="noopener" aria-label="${lang === 'es' ? 'Ver el vídeo en YouTube' : 'Watch the video on YouTube'}"><img class="rthumb" src="https://i.ytimg.com/vi/${vid}/mqdefault.jpg" alt=""></a>` : ''}
       <div class="rtitle" style="flex:1;min-width:0">
-        <h2>${esc(d.title || r.title)}</h2>
+        <h1 class="rh">${esc(d.title || r.title)}</h1>
         <div class="rmeta">${vid ? `<a href="${esc(d.source_url)}" target="_blank" rel="noopener">▶ YouTube</a>` : web ? `<a href="${esc(web)}" target="_blank" rel="noopener">🌐 ${esc(host)}</a>` : ''}${d.author && !web ? `<span>${esc(t('byAuthor')(d.author))}</span>` : ''}<span>${esc(date)}</span><span>${esc((d._showTr ? d._tr.lang : d.lang || 'es').toUpperCase())}</span>${news ? `<span>📰 ${esc(t('nType')[r.source_type])}</span>` : ''}</div>
       </div>
       ${news ? (d.score != null ? `<a class="score ${sc}" href="#s-nota" style="text-decoration:none" title="${t('nNota')}"><b>${fmt10(d.score)}</b><span>/10 📰</span></a>` : `<a class="score" href="#s-nota" style="text-decoration:none" title="${t('nNota')}"><b>…</b><span>/10 📰</span></a>`) : d.score != null ? `<a class="score ${sc}" href="#s-nota" style="text-decoration:none" title="${t('rNota')}"><b>${fmt10(d.score)}</b><span>/10 🏆</span></a>` : `<div class="score ${sc}"><b>${r.actionability}/10</b><span>${t('useful')}</span></div>`}
@@ -1321,7 +1321,7 @@ function renderResult(d){
       <button type="button" id="tFav" class="${fav ? 'on' : ''}">${fav ? t('tFaved') : t('tFav')}</button>
       <button type="button" id="tStory" class="nr">${t('tStory')}</button>
       <button type="button" id="tRead">${t('tRead')}</button>
-      <button type="button" id="tSize" class="nr" aria-label="${t('setFs')}">${t('tSize')}</button>
+      <button type="button" id="tSize" class="nr" aria-label="${t('tSize')} ${t('setFs')}" title="${t('setFs')}">${t('tSize')}</button>
       ${shareToggle(d)}
     </div>
     <nav class="jump" aria-label="${lang === 'es' ? 'Ir a' : 'Jump to'}">
@@ -1937,7 +1937,7 @@ async function renderToday(){
   const p = points(), lv = level(p), st = streak(), wk = weekDone(), goal = store.get('lv_wgoal', 10);
   const now = new Date();
   const hello0 = now.toLocaleDateString(loc(), {weekday: 'long', day: 'numeric', month: 'long'}); const hello = hello0.charAt(0).toUpperCase() + hello0.slice(1);
-  el.innerHTML = `<h2 class="today-h">${t('todayT')}</h2><p class="hint" style="margin:0">${esc(hello)}</p>
+  el.innerHTML = `<h1 class="today-h">${t('todayT')}</h1><p class="hint" style="margin:0">${esc(hello)}</p>
     <div class="kpis"><div><b>${p}</b><span>${t('kPoints')}</span></div><div><b>${lv.n} · ${esc(lv.name)}</b><span>${t('kLevel')}</span></div><div><b>${st}🔥</b><span>${t('kStreak')}</span></div><div><b>${wk}</b><span>${t('kWeek')}</span></div></div>
     <div class="tbox"><h3>${t('weekGoal')} <button class="lbtn" type="button" id="wgoal">${t('weekOf')(wk, goal)} · ${t('weekTap')}</button></h3><div class="wgoal"><span class="progress"><i style="width:${Math.min(100, wk / goal * 100)}%"></i></span><b>${Math.min(100, Math.round(wk / goal * 100))}%</b></div></div>
     <div id="tdActs" class="tbox"><h3>⚡ ${t('todayActs')}</h3><div class="skel" style="height:120px"></div></div>
@@ -2006,7 +2006,7 @@ async function renderExplore(){
   showView('explore');
   document.title = t('exploreT') + ' · Linkveo';
   const el = $('#explore');
-  el.innerHTML = `<h2 class="today-h">🔎 ${t('exploreT')}</h2><p class="hint" style="margin:0 0 12px">${t('exploreD')}</p>
+  el.innerHTML = `<h1 class="today-h">🔎 ${t('exploreT')}</h1><p class="hint" style="margin:0 0 12px">${t('exploreD')}</p>
     <a class="artlink" href="/${lang}/ranking">🏆 ${lang === 'es' ? 'Ranking: los vídeos más útiles de emprendimiento y desarrollo personal' : 'Ranking: the most useful entrepreneurship and growth videos'} →</a>
     <div class="lsearch"><input id="xq" type="search" enterkeyhint="search" autocomplete="off" aria-label="${t('xSearch')}" placeholder="${t('xSearch')}" value="${esc(xQ)}"></div>
     <div class="ltags">${[['week', t('xWeek')], ['top', t('xTop')], ['new', t('xNew')]].map(([k, l]) => `<button type="button" data-xs="${k}" class="${k === xSort ? 'on' : ''}" aria-pressed="${k === xSort}">${l}</button>`).join('')}</div>
@@ -2435,10 +2435,10 @@ async function renderFriends(){
   showView('friends'); current = null;
   document.title = t('navFriends') + ' · Linkveo';
   const el = $('#friends');
-  el.innerHTML = `<h2 class="today-h">${t('frT')}</h2><p class="hint" style="margin:0 0 12px">${t('frD')}</p><div class="skel" style="height:140px"></div>`;
+  el.innerHTML = `<h1 class="today-h">${t('frT')}</h1><p class="hint" style="margin:0 0 12px">${t('frD')}</p><div class="skel" style="height:140px"></div>`;
   let j; try { j = await (await fetch('/api/feed', {headers: hdrs()})).json(); } catch { j = {items: [], suggest: []}; }
   const u = me && me.user;
-  el.innerHTML = `<h2 class="today-h">${t('frT')}</h2><p class="hint" style="margin:0 0 12px">${t('frD')}</p>
+  el.innerHTML = `<h1 class="today-h">${t('frT')}</h1><p class="hint" style="margin:0 0 12px">${t('frD')}</p>
     ${u ? inviteBox() : `<div class="invbox"><b>${t('frJoinT')}</b><p>${t('frJoinD')}</p><button class="btn" type="button" id="frJoin" style="width:100%;justify-content:center">✨ ${t('suT')}</button></div>`}
     <div class="feed" id="feed">${(j.items || []).map(feedCard).join('') || (u ? `<p class="hint">${t('frEmpty')}</p>` : '')}</div>
     ${(j.items || []).length >= 30 ? `<button class="btn ghost" type="button" id="feedMore" style="width:100%;justify-content:center">${t('more2')}</button>` : ''}
