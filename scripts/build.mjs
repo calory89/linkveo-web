@@ -13,13 +13,20 @@ const cA = lvShell.indexOf("<style>"), cB = lvShell.indexOf("</style>");
 if (cA < 0 || cB < cA) throw new Error("videos.html: no encuentro los estilos");
 const lvCss = lvShell.slice(cA + 7, cB);
 lvShell = lvShell.slice(0, cA) + '<link rel="stylesheet" href="/app.css?v=__VER__">' + lvShell.slice(cB + 8);
+// linkedeo (v18 ld): el script principal de app.html sale a /ld.js?v=<versión> con caché de 1 año (el HTML baja ~150 KB y las visitas repetidas no lo vuelven a bajar)
+const lA = html.lastIndexOf("\n<script>\n(() => {"), lB = html.lastIndexOf("</script>");
+if (lA < 0 || lB < lA) throw new Error("app.html: no encuentro el script principal");
+const ldJs = html.slice(lA + 10, lB);
+const htmlShell = html.slice(0, lA) + '\n<script src="/ld.js?v=__VER__" defer></script>\n' + html.slice(lB + 9);
+if (!js.includes("__LD_JS__")) throw new Error("missing __LD_JS__ placeholder");
 if (!js.includes("__HTML__")) throw new Error("missing __HTML__ placeholder");
 const png = (name) => {
   const u = new URL(`../assets/${name}`, import.meta.url);
   return JSON.stringify(existsSync(u) ? readFileSync(u).toString("base64") : "");
 };
 const ver = new Date().toISOString().replace(/\D/g, "").slice(0, 12);
-js = js.replace("__HTML__", () => JSON.stringify(html.replaceAll("__VER__", ver)))
+js = js.replace("__HTML__", () => JSON.stringify(htmlShell.replaceAll("__VER__", ver)))
+  .replace("__LD_JS__", () => JSON.stringify(ldJs.replaceAll("__VER__", ver)))
   .replace("__LV_HTML__", () => JSON.stringify(lvShell.replaceAll("__VER__", ver)))
   .replace("__LV_JS__", () => JSON.stringify(lvJs.replaceAll("__VER__", ver)))
   .replace("__LV_CSS__", () => JSON.stringify(lvCss))

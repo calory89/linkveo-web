@@ -21,6 +21,7 @@
 //           ANTHROPIC_API_KEY (opcional: si existe se llama directo a Anthropic)
 
 const HTML = __HTML__;
+const LD_JS = __LD_JS__; // script principal de la app de linkedeo (servido en /ld.js)
 
 const MODELS_USER = ["claude-haiku-5-5", "claude-haiku-4-5"];
 const MODELS_ADMIN = ["claude-sonnet-5-5", "claude-sonnet-4-5", "claude-haiku-5-5"];
@@ -191,7 +192,7 @@ async function ldFetch(req, env, ctx, url) {
   }
   if (res.status === 404 && !/^\/(?:s|canal|api)\//.test(p)) res = notFoundPage(/^\/en\//.test(p) || !/^es/i.test(req.headers.get("accept-language") || "es") ? "en" : "es");
   const ct = res.headers.get("content-type") || "";
-  if (!/text\/html|xml|manifest/.test(ct)) return res;
+  if (!/text\/html|xml|manifest/.test(ct) && !(p === "/ld.js" && /javascript/.test(ct))) return res;
   let t = await res.text();
   if (p === "/" && res.status === 200) {
     const en = /<html lang="en">/.test(t), cards = await ldRecent(env, en ? "en" : "es").catch(() => "");
@@ -270,6 +271,7 @@ async function route(req, env, ctx, url) {
         return new Response(up.body, { headers: { "content-type": ml[1] === "js" ? "application/javascript; charset=utf-8" : "text/css; charset=utf-8", "cache-control": "public, max-age=31536000, immutable", "access-control-allow-origin": "*", "x-content-type-options": "nosniff" } });
       } }
       if (url.pathname === "/lib/gf-a.css" || url.pathname === "/lib/gf-s.css" || url.pathname.startsWith("/lib/gf/")) return await gFonts(url.pathname);
+      if (url.pathname === "/ld.js") return new Response(LD_JS, { headers: { "content-type": "application/javascript; charset=utf-8", "cache-control": url.searchParams.get("v") ? "public, max-age=31536000, immutable" : "no-cache", "x-content-type-options": "nosniff" } });
       if (url.pathname === "/app.css") return new Response(LV_CSS, { headers: { "content-type": "text/css; charset=utf-8", "cache-control": url.searchParams.get("v") ? "public, max-age=31536000, immutable" : "no-cache", "x-content-type-options": "nosniff" } });
       if (url.pathname === "/app.js") return new Response(LV_JS, { headers: { "content-type": "application/javascript; charset=utf-8", "cache-control": url.searchParams.get("v") ? "public, max-age=31536000, immutable" : "no-cache", "x-content-type-options": "nosniff" } });
       if (url.pathname === "/sw.js") {
