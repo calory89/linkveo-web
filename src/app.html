@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Linkveo · Resume cualquier vídeo de YouTube en 1 minuto</title>
+<!--ssr:title--><title>Linkveo · Resume cualquier vídeo de YouTube en 1 minuto</title>
 <meta name="description" content="Pega un vídeo de YouTube o un texto y Linkveo te da sus mejores ideas en menos de 1 minuto. Ahorra horas y aprende más rápido. 3 resúmenes gratis al día, en español e inglés.">
+<meta property="og:locale" content="es_ES"><!--/ssr-->
 <meta property="og:title" content="Linkveo · Pega un vídeo, quédate con lo mejor">
 <meta property="og:description" content="Las mejores ideas de cualquier vídeo de YouTube en menos de 1 minuto. Ahorra horas y aprende más rápido.">
 <meta property="og:type" content="website">
@@ -690,6 +691,7 @@ body.reading .rtools{position:sticky;top:0;background:var(--bg);padding:8px 0;z-
   <a href="/explorar" data-nav data-tab="explore"><i>🔎</i><span data-i18n="navExplore"></span></a>
 </nav>
 <div class="toast" id="toast" role="status"></div>
+<noscript><p style="max-width:640px;margin:16px auto;padding:14px 16px;border-radius:12px;background:#fef3c7;color:#1c1917;font:15px/1.5 system-ui,sans-serif">Linkedeo necesita JavaScript para resumir vídeos. Mientras, puedes leer <a href="/es/resumenes">todos los resúmenes</a> o el <a href="/es/ranking">ranking</a>. · Linkedeo needs JavaScript to summarize videos: browse <a href="/en/summaries">all summaries</a>.</p></noscript>
 <div class="undo" id="undo" role="status"><span id="undoTxt"></span><button type="button" id="undoBtn"></button></div>
 <canvas id="confetti" aria-hidden="true"></canvas>
 
@@ -706,7 +708,7 @@ const T = {
     paste: 'Pegar', example: 'Probar un ejemplo', clear: 'Borrar',
     focus: 'Quiero mejorar en:',
     f_all: '✨ Todo', f_personal: '🌱 Personal', f_professional: '💼 Profesional', f_health: '💪 Salud', f_money: '💰 Dinero', f_relationships: '❤️ Relaciones',
-    go: 'Resumir', kbd: 'Ctrl / ⌘ + Enter',
+    go: 'Resumir', kbd: (/Mac|iP(hone|ad)/.test(navigator.platform || navigator.userAgent) ? '⌘' : 'Ctrl') + ' + Enter',
     chLabel: '📺 Canal: analizamos sus últimos 20 vídeos', chGo: 'Analizar canal', chMaking: 'Leyendo el canal…',
     chProg: (d, n) => `Resumiendo los vídeos: ${d} de ${n}`, chProgD: 'Puedes dejar esta página abierta: se resume solo y al final te decimos cuál merece más la pena.', chVerdict: 'Eligiendo el mejor vídeo…',
     chHead: (n) => `Sus ${n} últimos vídeos, resumidos`, chBest: '🏆 El que más merece la pena', chFull: 'Resumen completo', chYt: 'Ver en YouTube', chOpen: 'Abrir canal',
@@ -787,7 +789,7 @@ const T = {
     chWait: 'Queued…', chFail: 'We could not read this video (no captions).', chBusy: 'Very busy today: this video will be summarized later.', chDesc: 'Summary from the description (no captions)',
     chScore: (n) => `${n}/10`, chShare: 'Share', chCopied: 'Link copied', chAnother: 'Analyze another channel', chMix: 'Plan with the best ones',
     e_bad_channel: 'That link does not look like a YouTube channel. Try something like https://www.youtube.com/@20VC', e_channel_not_found: 'We could not find that channel on YouTube. Check the link.', e_channel_empty: 'That channel has no public videos we can read.',
-    go: 'Summarize', kbd: 'Ctrl / ⌘ + Enter',
+    go: 'Summarize', kbd: (/Mac|iP(hone|ad)/.test(navigator.platform || navigator.userAgent) ? '⌘' : 'Ctrl') + ' + Enter',
     helpT: 'No captions or the link fails? Paste the transcript',
     help: ['Open the video on YouTube (easier on a computer).', 'Under the video, open the description and tap "Show transcript".', 'Select all the transcript text, copy it and paste it here.'],
     chars: n => n.toLocaleString('en-US') + ' characters',
@@ -2570,6 +2572,7 @@ window.addEventListener('popstate', route);
 $('#go').addEventListener('click', go);
 $('#input').addEventListener('input', () => { updateInput(); if (lastErr && lastErr.code !== 'limit') hideErr(); });
 $('#input').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); go(); } });
+if (!(navigator.clipboard && navigator.clipboard.readText)) $('#paste').classList.add('hidden');
 $('#paste').addEventListener('click', async () => {
   try { const s = await navigator.clipboard.readText(); if (s) { $('#input').value = s.trim(); updateInput(); hideErr(); } }
   catch { toast(t('pasteFail')); $('#input').focus(); }
