@@ -63,6 +63,7 @@ button{font:inherit;color:inherit}
 button:disabled{cursor:not-allowed;opacity:.6}
 ::selection{background:var(--accent-soft);color:var(--ink)}
 html{scrollbar-gutter:stable}
+@media (prefers-contrast:more){:root{--muted:#3f3a35;--line:#a8a097}:root[data-theme="dark"]{--muted:#d6d0c8;--line:#6b645c}.chip,.tbtn,.card,.rcard{border-width:2px}}
 button,a,.chip,.tbtn{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 @media (hover:none){.btn:active,.tbtn:active,.chip:active,.bnav a:active,.bnav button:active{transform:scale(.97)}}
 @media (max-width:560px){textarea,.lsearch input,.sheet textarea,.sheet input:not([type=checkbox]):not([type=range]){font-size:16px}}
@@ -268,6 +269,7 @@ html.noscroll,html.noscroll body{overflow:hidden}
 .how li:hover{border-color:var(--brand)}
 .how h3{display:block;font-family:Fraunces,serif;font-size:18px;margin:0 0 4px;font-weight:700}
 .sechrow{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.seeall{font-size:13px;font-weight:700;color:var(--brand);text-decoration:none}.seeall:hover{text-decoration:underline}
+.skipl{position:absolute;left:-9999px;top:8px;z-index:60;background:var(--brand);color:var(--brand-ink);padding:8px 14px;border-radius:10px;font-weight:700;text-decoration:none}.skipl:focus{left:8px}
 .sech{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 10px;font-weight:700}
 .how span{color:var(--muted);font-size:14px}
 footer{padding:30px 0 40px;color:var(--muted);font-size:13px;text-align:center}
@@ -354,6 +356,7 @@ td,th{text-align:left;padding:8px 6px;border-top:1px solid var(--line);vertical-
 .recent h2,.faq h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 10px}
 .rgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 .rcard{display:flex;flex-direction:column;text-decoration:none;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card);transition:transform .15s,box-shadow .15s,border-color .15s}
+.rcard{position:relative}.rsc{position:absolute;top:8px;left:8px;z-index:1;background:rgba(17,17,17,.78);color:#fff;font:700 12px/1 Inter,system-ui,sans-serif;font-style:normal;padding:5px 8px;border-radius:8px}
 .rcard:hover{transform:translateY(-2px);box-shadow:var(--shadow);border-color:var(--brand)}
 @media (prefers-reduced-motion:reduce){.rcard,.rcard:hover{transition:none;transform:none}}
 .rcard img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:var(--chip)}
@@ -560,6 +563,7 @@ body.reading .rtools{position:sticky;top:0;background:var(--bg);padding:8px 0;z-
 </style>
 </head>
 <body>
+<a class="skipl" href="#input"><span class="only-es">Saltar al cuadro para pegar el vídeo</span><span class="only-en">Skip to the video box</span></a>
 <div class="wrap">
   <header>
     <a class="logo" href="/youtube" data-nav aria-label="Linkveo">
@@ -1208,7 +1212,7 @@ async function renderRecent(){
   const d = await getInspo();
   const rec = (d.recent || []).slice(0, 6);
   $('#recent').classList.toggle('hidden', !rec.length);
-  $('#rgrid').innerHTML = rec.map(x => `<a class="rcard" href="/s/${esc(x.id)}" data-nav>${x.vid ? `<img loading="lazy" decoding="async" width="320" height="180" src="https://i.ytimg.com/vi/${esc(x.vid)}/mqdefault.jpg" alt="">` : ''}<b title="${esc(x.title)}">${esc(x.title)}</b><span>${esc(x.tldr || '')}</span></a>`).join('');
+  $('#rgrid').innerHTML = rec.map(x => `<a class="rcard" href="/s/${esc(x.id)}" data-nav>${x.score != null ? `<i class="rsc">🏆 ${(x.score / 10).toFixed(1).replace('.', lang === 'es' ? ',' : '.')}</i>` : ''}${x.vid ? `<img loading="lazy" decoding="async" width="320" height="180" src="https://i.ytimg.com/vi/${esc(x.vid)}/mqdefault.jpg" alt="">` : ''}<b title="${esc(x.title)}">${esc(x.title)}</b><span>${esc(x.tldr || '')}</span></a>`).join('');
   const m = $('#made'); if (m) { m.textContent = d.total >= 50 ? t('made')(d.total) : ''; m.style.cursor = 'pointer'; m.title = t('navExplore'); m.onclick = () => nav('/explorar'); }
 }
 function renderFaq(){

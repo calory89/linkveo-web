@@ -987,7 +987,7 @@ const LANG_EN = new Set(["the", "and", "of", "to", "in", "is", "that", "for", "w
 const LANG_OT = new Set(["le", "les", "des", "est", "et", "du", "une", "dans", "qui", "pas", "sur", "au", "não", "os", "do", "da", "em", "il", "di", "che", "gli", "della", "per", "non", "der", "die", "und", "das", "ist", "nicht", "het", "een", "van", "ein", "mit", "zu", "sie", "ich", "auf"]);
 async function inspo(env, lang) {
   const rows = (await env.DB.prepare(
-    "SELECT id, title, lang, source_url, result_json FROM summaries WHERE source_url IS NOT NULL AND lang = ? ORDER BY created_at DESC LIMIT 120"
+    "SELECT id, title, lang, source_url, result_json, score FROM summaries WHERE source_url IS NOT NULL AND lang = ? ORDER BY created_at DESC LIMIT 120"
   ).bind(lang).all()).results || [];
   const tot = await env.DB.prepare("SELECT COUNT(*) n FROM summaries").first();
   const items = [], recent = [];
@@ -1003,7 +1003,7 @@ async function inspo(env, lang) {
     let j; try { j = JSON.parse(r.result_json); } catch { continue; }
     const title = okLang(j.title) && j.title ? j.title : okLang(r.title) ? r.title : "";
     const vid = (r.source_url.match(/youtube\.com\/watch\?v=([A-Za-z0-9_-]{11})/) || [])[1];
-    if (recent.length < 6 && vid && title && okLang(j.tldr) && !recent.some((x) => x.vid === vid)) recent.push({ id: r.id, title, vid, tldr: j.tldr });
+    if (recent.length < 6 && vid && title && okLang(j.tldr) && !recent.some((x) => x.vid === vid)) recent.push({ id: r.id, title, vid, tldr: j.tldr, score: r.score });
     for (const q of (j.quotes || []).slice(0, 2)) if (q.length < 180 && okLang(q)) items.push({ t: q, k: "q", title, id: r.id });
     for (const k of (j.key_ideas || []).slice(0, 2)) if (k.idea && k.idea.length < 160 && okLang(k.idea)) items.push({ t: k.idea, k: "i", title, id: r.id });
     if (items.length > 60) break;
@@ -1759,6 +1759,8 @@ const SEO_CSS = `:root{--bg:#f7f4ee;--card:#fff;--ink:#1c1917;--muted:#6b645c;--
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
 a{color:inherit}.wrap{max-width:760px;margin:0 auto;padding:0 18px}
 #bar{position:fixed;top:0;left:0;height:3px;background:var(--brand);width:0;z-index:20}
+@media (prefers-contrast:more){:root{--muted:#3f3a35;--line:#a8a097}}
+a.card:focus-visible,.chips a:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 .skip{position:absolute;left:-9999px;top:8px;z-index:30;background:var(--brand);color:#fff;padding:8px 14px;border-radius:10px;font-weight:700;text-decoration:none}.skip:focus{left:8px}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}::selection{background:var(--accent-soft)}
 nav.top a.ncta{background:var(--brand);color:#fff}nav.top a.ncta:hover{background:var(--brand);color:#fff;filter:brightness(1.1)}
