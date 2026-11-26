@@ -327,5 +327,57 @@ Leyenda: [x] hecho y publicado · (C) necesita a Carlos
 299. [x] Y texto máx. 3 líneas
 300. [x] lastmod en las páginas de índice del sitemap
 
+## Tanda 7: resumen, portada en el servidor, explorar y app (301-350)
+301. [x] Resumen: valoración 👍/👎 como grupo con nombre
+302. [x] Botones con etiqueta "útil / poco útil"
+303. [x] Con aria-pressed
+304. [x] Que se actualiza al votar
+305. [x] Chat: respuestas anunciadas a lectores de pantalla
+306. [x] Chat: teclado móvil con tecla Enviar
+307. [x] Acciones del resumen en rejilla de 2 columnas en móvil
+308. [x] "Nuevo resumen" primero y a lo ancho
+309. [x] Estrellas de idea favorita con etiqueta
+310. [x] Y aria-pressed
+311. [x] Modo lectura con aria-pressed
+312. [x] Tras pulsar Pegar, el botón Resumir se ve y se resalta
+313. [x] Tras "Probar un ejemplo", igual
+314. [x] Tras Ctrl+V de un enlace, igual
+315. [x] Resaltado con pulso suave
+316. [x] Respeta "reducir movimiento"
+317. [x] El foco solo salta en escritorio
+318. [x] Portada: últimos resúmenes pintados en el HTML (antes solo con JavaScript)
+319. [x] Visibles sin JavaScript
+320. [x] Enlazan a los artículos (enlazado interno para Google)
+321. [x] Caché de 5 minutos
+322. [x] En el idioma del visitante
+323. [x] Con su nota
+324. [x] Portada: bloque "Los vídeos más útiles" (top 3 del ranking)
+325. [x] Enlaza a cada artículo
+326. [x] Con medallas
+327. [x] Y nombre del canal
+328. [x] Diseño compacto en móvil
+329. [x] Enlace "Ver ranking"
+330. [x] Con caché
+331. [x] Títulos recortados sin asomar la línea siguiente (tarjetas de la app)
+332. [x] Y en tarjetas de artículos e índice
+333. [x] Final de cada resumen: "Sigue leyendo" con 3 resúmenes
+334. [x] Con su nota
+335. [x] Sin repetir el actual
+336. [x] 2 columnas en móvil
+337. [x] Explorar muestra 12 y botón "Ver más"
+338. [x] Con cuántos quedan
+339. [x] El foco pasa a los nuevos
+340. [x] OpenSearch: buscar en Linkedeo desde la barra del navegador
+341. [x] Enlace OpenSearch en el head
+342. [x] App instalada abre en la ventana existente
+343. [x] Manifest con dirección y orientación
+344. [x] Feed con tema de cada resumen
+345. [x] Y canal (dc:creator)
+346. [x] Explorar: título de pestaña con la búsqueda
+347. [x] aria-busy mientras carga
+348. [x] Borrar la búsqueda con la x del campo
+349. [x] O con Escape
+350. [x] Comprobado en vivo: portada con recientes y top 3 pintados en el servidor
+
 ## Necesita a Carlos
 - (C) Zaraz de la zona linkedeo.com carga 2 Google Analytics (G-H5TGZJ1KNG y G-FJKJE77K4V) y Clarity en el primer pintado: es lo que más baja el rendimiento móvil. Dejar uno solo y cargarlo tras consentimiento (desde la sesión no se puede tocar Zaraz).
