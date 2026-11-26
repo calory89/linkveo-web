@@ -248,6 +248,7 @@ async function ldFetch(req, env, ctx, url) {
 
 async function route(req, env, ctx, url) {
     try {
+      if (url.pathname === "/api/lv/admin/kpis") return await lvKpis(req, env, url);
       if (url.pathname.startsWith("/api/lv/")) return await lvApi(req, env, url, ctx);
       if (url.pathname.startsWith("/api/")) return await api(req, env, url, ctx);
       if (url.pathname.startsWith("/media/")) return await lvMedia(req, env, url.pathname.slice(7));
@@ -2912,4 +2913,36 @@ async function channelPage(req, env, jid) {
   } catch {}
   if (!found) return notFoundApp(req, html);
   return page(req, html);
+}
+
+// ---------- U1 (v19.3): dashboard de KPIs para Carlos (/moderar, solo con clave de administración) ----------
+// Visitantes únicos por día (dispositivos), embudo de 7 días, crecimiento semana contra semana, contenido y dinero.
+async function lvKpis(req, env, url) {
+  if (!isAdmin(req, env)) return json({ error: "admin" }, 401);
+  const day = (n) => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
+  const q = (sql, ...b) => env.DB.prepare(sql).bind(...b).all().then((r) => r.results || []).catch(() => []);
+  const one = (sql, ...b) => env.DB.prepare(sql).bind(...b).first().catch(() => null);
+  const [daily, top7, funnel7, funnelPrev, users, newUsers7, newUsersPrev, creators, vids, leads, leads7, cj, cjAll, places, cities] = await Promise.all([
+    q("SELECT day, COUNT(DISTINCT device) v, COUNT(DISTINCT CASE WHEN ev LIKE '%map_open%' THEN device END) map, COUNT(DISTINCT CASE WHEN ev LIKE '%book%' OR ev LIKE '%todo_click%' THEN device END) book, COUNT(DISTINCT CASE WHEN ev LIKE '%signup%' THEN device END) su FROM events WHERE day >= ? GROUP BY day ORDER BY day", day(29)),
+    q("SELECT ev, COUNT(*) n FROM events WHERE day >= ? GROUP BY ev ORDER BY n DESC LIMIT 40", day(6)),
+    one("SELECT COUNT(DISTINCT device) v, COUNT(DISTINCT CASE WHEN ev LIKE '%map_open%' THEN device END) map, COUNT(DISTINCT CASE WHEN ev LIKE '%hotel%' OR ev LIKE '%place%' THEN device END) place, COUNT(DISTINCT CASE WHEN ev LIKE '%rec%' THEN device END) rec, COUNT(DISTINCT CASE WHEN ev LIKE '%signup%' THEN device END) su, COUNT(DISTINCT CASE WHEN ev LIKE '%upload%' THEN device END) up, COUNT(DISTINCT CASE WHEN ev LIKE '%book%' OR ev LIKE '%todo_click%' THEN device END) book FROM events WHERE day >= ?", day(6)),
+    one("SELECT COUNT(DISTINCT device) v, COUNT(DISTINCT CASE WHEN ev LIKE '%book%' OR ev LIKE '%todo_click%' THEN device END) book, COUNT(DISTINCT CASE WHEN ev LIKE '%signup%' THEN device END) su FROM events WHERE day >= ? AND day < ?", day(13), day(6)),
+    one("SELECT COUNT(*) n FROM users"),
+    one("SELECT COUNT(*) n FROM users WHERE created_at >= ?", day(6)),
+    one("SELECT COUNT(*) n FROM users WHERE created_at >= ? AND created_at < ?", day(13), day(6)),
+    one("SELECT COUNT(*) n FROM lv_creators"),
+    q("SELECT status, COUNT(*) n FROM lv_videos GROUP BY status"),
+    one("SELECT COUNT(*) n FROM lv_leads"),
+    one("SELECT COUNT(*) n FROM lv_leads WHERE created_at >= ?", day(6)),
+    q("SELECT status, COUNT(*) n, ROUND(SUM(comm_usd), 2) comm, ROUND(SUM(sale_usd), 2) sale FROM lv_cj GROUP BY status"),
+    one("SELECT COUNT(*) n, ROUND(SUM(comm_usd), 2) comm FROM lv_cj WHERE posted_at >= ?", day(29)),
+    one("SELECT COUNT(*) n FROM lv_hotels"),
+    one("SELECT COUNT(DISTINCT city) n FROM lv_hotels WHERE city IS NOT NULL AND city != ''"),
+  ]);
+  const n = (x) => (x && x.n) || 0;
+  return json({
+    at: new Date().toISOString(), daily, top7, funnel7: funnel7 || {}, funnelPrev: funnelPrev || {},
+    users: n(users), newUsers7: n(newUsers7), newUsersPrev: n(newUsersPrev), creators: n(creators), videos: vids, leads: n(leads), leads7: n(leads7),
+    cj, cj30: cjAll || {}, places: n(places), cities: n(cities),
+  }, 200, { "cache-control": "no-store" });
 }
