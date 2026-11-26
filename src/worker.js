@@ -2071,7 +2071,8 @@ function notFoundPage(lang) {
   const T = SEO_TXT[lang] || SEO_TXT.es;
   return htmlRes(seoShell({ lang, title: "404 | Linkveo", desc: T.allD, canonical: indexUrl(lang), body: `<h1>404</h1><p class="lead">${lang === "es" ? "Esta página no existe o el resumen se ha movido." : "This page does not exist or the summary has moved."}</p>
 <p><a class="ncta" style="display:inline-block;background:var(--brand);color:#fff;text-decoration:none;font-weight:700;padding:12px 18px;border-radius:12px" href="/youtube">＋ ${lang === "es" ? "Resumir un vídeo gratis" : "Summarize a video for free"}</a></p>
-<div class="chips" style="margin-top:18px"><a href="${indexUrl(lang)}">📚 ${T.allT}</a><a href="${rankUrl(lang)}">🏆 Ranking</a><a href="/explorar">🔎 ${lang === "es" ? "Explorar" : "Explore"}</a></div>`, noindex: true }), 404, "no-store");
+<form action="/explorar" method="get" class="qf" role="search" style="margin:18px 0 0"><input name="q" type="search" enterkeyhint="search" required placeholder="${lang === "es" ? "Busca un vídeo o canal" : "Search a video or channel"}" aria-label="${lang === "es" ? "Buscar resúmenes" : "Search summaries"}" style="border:1px solid var(--line)"><button type="submit" style="background:var(--brand);color:#fff">${lang === "es" ? "Buscar" : "Search"}</button></form>
+<div class="chips" style="margin-top:18px"><a href="/youtube">🏠 ${T.home}</a><a href="${indexUrl(lang)}">📚 ${T.allT}</a><a href="${rankUrl(lang)}">🏆 Ranking</a><a href="/explorar">🔎 ${lang === "es" ? "Explorar" : "Explore"}</a></div>`, noindex: true }), 404, "no-store");
 }
 
 // ---------- Claude ----------
