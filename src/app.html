@@ -30,7 +30,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Linkveo"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
-<link rel="alternate" type="application/rss+xml" title="RSS" href="/feed.xml">
+<!--ssr:rss--><link rel="alternate" type="application/rss+xml" title="RSS" href="/feed.xml"><!--/ssr-->
 <link rel="search" type="application/opensearchdescription+xml" title="Linkedeo" href="/opensearch.xml">
 <link rel="preload" href="/lib/gf/s/inter/v20/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/lib/gf/s/fraunces/v38/6NU78FyLNQOQZAnv9bYEvDiIdE9Ea92uemAk_WBq8U_9v0c2Wa0KxC9TeA.woff2" as="font" type="font/woff2" crossorigin><style>@font-face{font-family:'Inter';font-style:normal;font-weight:400 800;font-display:optional;src:url(/lib/gf/s/inter/v20/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7.woff2) format('woff2')}@font-face{font-family:'Fraunces';font-style:normal;font-weight:500 700;font-display:optional;src:url(/lib/gf/s/fraunces/v38/6NU78FyLNQOQZAnv9bYEvDiIdE9Ea92uemAk_WBq8U_9v0c2Wa0KxC9TeA.woff2) format('woff2')}</style>
 <link rel="preconnect" href="https://i.ytimg.com">
@@ -987,6 +987,7 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp
 const ytId = s => { const m = String(s).match(/(?:youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|shorts\/|live\/|embed\/|v\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/); return m ? m[1] : null; };
 const loc = () => lang === 'es' ? 'es-ES' : 'en-GB';
 
+const SSR_LANG = document.documentElement.lang; // idioma con el que el servidor pintó la página
 const HOMEP = /linkedeo\.com$/.test(location.hostname) ? '/' : '/youtube'; // en linkedeo la portada es / (sin redirección extra)
 let lang = store.get('lv_lang', null) || ((navigator.language || 'es').toLowerCase().startsWith('es') ? 'es' : 'en');
 let focus = store.get('lv_focus', 'all');
@@ -1227,6 +1228,8 @@ async function startInspo(){
 async function renderRecent(){
   const d = await getInspo();
   const rec = (d.recent || []).slice(0, 6);
+  if ($('#rgrid').children.length && lang === SSR_LANG && !renderRecent.done) { renderRecent.done = 1; $('#recent').classList.remove('hidden'); const m0 = $('#made'); if (m0) { m0.textContent = d.total >= 50 ? t('made')(d.total) : ''; m0.style.cursor = 'pointer'; m0.title = t('navExplore'); m0.onclick = () => nav('/explorar'); } return; }
+  renderRecent.done = 1;
   $('#recent').classList.toggle('hidden', !rec.length);
   $('#rgrid').innerHTML = rec.map(x => `<a class="rcard" href="/s/${esc(x.id)}" data-nav>${x.score != null ? `<i class="rsc">🏆 ${(x.score / 10).toFixed(1).replace('.', lang === 'es' ? ',' : '.')}</i>` : ''}${x.vid ? `<img loading="lazy" decoding="async" width="320" height="180" src="https://i.ytimg.com/vi/${esc(x.vid)}/mqdefault.jpg" alt="">` : ''}<b title="${esc(x.title)}">${esc(x.title)}</b><span>${esc(x.tldr || '')}</span></a>`).join('');
   const m = $('#made'); if (m) { m.textContent = d.total >= 50 ? t('made')(d.total) : ''; m.style.cursor = 'pointer'; m.title = t('navExplore'); m.onclick = () => nav('/explorar'); }

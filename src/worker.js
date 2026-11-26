@@ -423,6 +423,7 @@ const SSR_EN = { h1: "Paste a video.<br><em>Keep the best of it.</em>", sub: "Li
   i_fileBtn: "PDF or file",
   i_optsT: "⚙️ Summary options",
   chips: "<button class=\"chip\" type=\"button\" data-f=\"all\" aria-pressed=\"true\">✨ Everything</button><button class=\"chip\" type=\"button\" data-f=\"personal\" aria-pressed=\"false\">🌱 Personal</button><button class=\"chip\" type=\"button\" data-f=\"professional\" aria-pressed=\"false\">💼 Career</button><button class=\"chip\" type=\"button\" data-f=\"health\" aria-pressed=\"false\">💪 Health</button><button class=\"chip\" type=\"button\" data-f=\"money\" aria-pressed=\"false\">💰 Money</button><button class=\"chip\" type=\"button\" data-f=\"relationships\" aria-pressed=\"false\">❤️ Relationships</button>",
+  rss: '<link rel="alternate" type="application/rss+xml" title="RSS" href="/en/feed.xml">',
   flabel: "YouTube link or text", go: "Summarize", film: "Film &amp; earn", fr: "Friends", ex: "Explore" };
 function ssrLang(req, html) {
   const ck = cookie(req, "lv_lang");
@@ -1970,9 +1971,9 @@ async function articlePage(env, lang, slug, ctx) {
 <div class="meta">${row.score != null ? `<a class="pill" href="#nota" style="text-decoration:none">🏆 ${fmt10(row.score, lang)}/10</a>` : `<span class="pill">${r.actionability}/10 ${T.score}</span>`}<span>${mins} ${T.read}</span>${row.author ? `<span>${T.by} <b>${escAttr(row.author)}</b></span>` : ""}<span>${T.updated} <time datetime="${date.toISOString().slice(0, 10)}">${dateTxt}</time></span>${other ? `<a href="${artUrl(other.lang, other.slug)}" hreflang="${other.lang}">🌐 ${T.other}</a>` : ""}</div>
 ${vid ? `<div class="video" id="vid" data-v="${vid}"><button class="play" type="button" style="background-image:url(https://i.ytimg.com/vi/${vid}/hqdefault.jpg)" aria-label="${T.watch}: ${escAttr(row.title)}"><span>▶ ${T.watch}</span></button></div><p class="ytl"><a href="https://www.youtube.com/watch?v=${vid}" target="_blank" rel="noopener">${lang === "es" ? "Abrir en YouTube" : "Open on YouTube"} ↗</a>${row.author ? ` · ${escAttr(row.author)}` : ""}</p>` : `<p class="meta">${T.src}: <a href="${escAttr(row.source_url)}" rel="nofollow noopener" target="_blank">${escAttr(row.author || row.source_url)}</a></p>`}
 <p class="lead">${mdInline(a.lead, vid)}</p>
-<div class="box keys"><h2 class="lbl">⚡ ${T.key}</h2><ul>${a.takeaways.map((x) => `<li>${mdInline(x, vid)}</li>`).join("")}</ul><button type="button" class="kcopy" data-ok="${T.copied}">📋 ${lang === "es" ? "Copiar las ideas" : "Copy the ideas"}</button></div>
+<div class="box keys" id="ideas"><h2 class="lbl">⚡ ${T.key}</h2><ul>${a.takeaways.map((x) => `<li>${mdInline(x, vid)}</li>`).join("")}</ul><button type="button" class="kcopy" data-ok="${T.copied}">📋 ${lang === "es" ? "Copiar las ideas" : "Copy the ideas"}</button></div>
 ${scoreBox}
-<nav class="box toc" aria-label="${T.toc}"><h2 class="lbl">${T.toc}</h2><ol>${a.sections.map((s, i) => `<li><a href="#${ids[i]}">${escAttr(stripMd(s.h2))}</a></li>`).join("")}<li><a href="#faq">${T.faq}</a></li></ol></nav>
+<nav class="box toc" aria-label="${T.toc}"><h2 class="lbl">${T.toc}</h2><ol><li><a href="#ideas">${T.key}</a></li>${row.score != null ? `<li><a href="#nota">${lang === "es" ? "La nota del vídeo" : "The video score"}</a></li>` : ""}${a.sections.map((s, i) => `<li><a href="#${ids[i]}">${escAttr(stripMd(s.h2))}</a></li>`).join("")}<li><a href="#faq">${T.faq}</a></li></ol></nav>
 <article>
 ${a.sections.map((s, i) => `<h2 id="${ids[i]}">${escAttr(stripMd(s.h2))} <a class="anc" href="#${ids[i]}" aria-label="${lang === "es" ? "Enlace a esta sección" : "Link to this section"}">#</a></h2>\n${md(s.body, vid)}${i === 1 && a.quote ? `<blockquote>“${escAttr(stripMd(a.quote))}”</blockquote>` : ""}`).join("\n")}
 </article>
