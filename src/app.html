@@ -168,7 +168,7 @@ details.help li{margin-bottom:4px}
 .jump::-webkit-scrollbar{display:none}
 .jump a{flex:none;font-size:13px;font-weight:600;text-decoration:none;padding:6px 11px;border-radius:999px;background:var(--chip)}
 section.blk{margin-top:22px;scroll-margin-top:12px}
-section.blk h3{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+section.blk h3,.blk h2.bh{font-size:13px;font-family:Inter,system-ui,sans-serif;font-weight:700;line-height:1.4;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .summary p{margin:0 0 10px}
 .ideas{counter-reset:i;list-style:none;margin:0;padding:0}
 .ideas li{counter-increment:i;padding:10px 0 10px 40px;position:relative;border-top:1px solid var(--line)}
@@ -553,7 +553,7 @@ body.reading .rtools{position:sticky;top:0;background:var(--bg);padding:8px 0;z-
 .chprog{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 14px;box-shadow:var(--shadow)}
 .chprog b{display:block;margin-bottom:8px}.chprog .lbar{margin:0}.chprog small{display:block;color:var(--muted);margin-top:8px}
 .chbest{background:var(--brand-soft);border:2px solid var(--brand);border-radius:var(--r);padding:16px;margin:0 0 18px;display:grid;grid-template-columns:200px 1fr;gap:16px}
-.chbest .k{font:700 12px/1 system-ui;letter-spacing:.06em;text-transform:uppercase;color:var(--good);margin-bottom:6px}
+.chbest .k{font:700 12px/1 system-ui;letter-spacing:.06em;text-transform:uppercase;color:var(--brand);margin-bottom:6px}
 .chbest h2{font:700 20px/1.25 Georgia,serif;margin:0 0 8px}.chbest p{margin:0 0 10px;line-height:1.55}
 .chbest img,.chv img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;background:var(--chip);display:block}
 .chlist{display:grid;gap:12px;padding:0;margin:0;list-style:none;counter-reset:ch}
@@ -1334,32 +1334,32 @@ function renderResult(d){
       ${rp ? `<div class="nbars">${Object.keys(t('rCrit')).map(k => { const v = Number(rp[k]) || 0; return `<div class="nbar"><span>${t('rCrit')[k]}</span><i><b style="width:${v * 5}%;background:${ncol(v * 5)}"></b></i><span>${fmt1(v / 2)}</span></div>`; }).join('')}</div>` : ''}
     </section>`}
 
-    <section class="blk" id="s-ideas"><h3>💡 ${news ? t('nIdeas') : t('ideas')}</h3>
+    <section class="blk" id="s-ideas"><h2 class="bh">💡 ${news ? t('nIdeas') : t('ideas')}</h2>
       <ol class="ideas">${r.key_ideas.map((k, i) => `<li class="${hl[i] ? 'hl' : ''}"><button class="star ${hl[i] ? 'on' : ''}" type="button" data-hl="${i}" aria-pressed="${!!hl[i]}" aria-label="${lang === 'es' ? 'Marcar idea favorita' : 'Mark favorite idea'} ${i + 1}">${hl[i] ? '★' : '☆'}</button><b>${esc(k.idea)} ${tsBtn(k.at)}</b><span>${esc(k.why_it_matters)}</span></li>`).join('')}</ol>
     </section>
 
-    ${r.habits.length ? `<section class="blk" id="s-habits"><h3>🔁 ${t('habits')}</h3>
+    ${r.habits.length ? `<section class="blk" id="s-habits"><h2 class="bh">🔁 ${t('habits')}</h2>
       <ul class="todo">${r.habits.map(h => `<li><span class="t"><b>${esc(h.habit)}</b><span>${t('when')} ${esc(h.trigger)}</span></span><span class="meta">${esc(h.frequency)}</span></li>`).join('')}</ul>
     </section>` : ''}
 
-    <section class="blk summary" id="s-summary"><h3>📝 ${t('summary')}</h3>${r.summary.split(/\n+/).map(p => `<p>${esc(p)}</p>`).join('')}
+    <section class="blk summary" id="s-summary"><h2 class="bh">📝 ${t('summary')}</h2>${r.summary.split(/\n+/).map(p => `<p>${esc(p)}</p>`).join('')}
       ${vid ? `<div class="player" id="player"><button class="btn ghost" type="button" data-act="play" data-v="${vid}" style="width:100%;height:100%;border:0;background:#000 url(https://i.ytimg.com/vi/${vid}/hqdefault.jpg) center/cover;color:#fff;font-size:18px">▶ ${t('watchHere')}</button></div>` : ''}
     </section>
 
     ${gloss.length || res.length ? `<div class="grid2">
-      ${gloss.length ? `<section class="blk"><h3>📖 ${t('gloss')}</h3><dl class="gloss">${gloss.map(g => `<dt>${esc(g.term)}</dt><dd>${esc(g.meaning)}</dd>`).join('')}</dl></section>` : ''}
-      ${res.length ? `<section class="blk"><h3>📚 ${t('res')}</h3><ul class="plain res">${res.map(x => `<li>${t('rk')[x.kind] || '•'} <a href="https://www.google.com/search?q=${encodeURIComponent(x.name)}" target="_blank" rel="noopener nofollow">${esc(x.name)}</a></li>`).join('')}</ul></section>` : ''}
+      ${gloss.length ? `<section class="blk"><h2 class="bh">📖 ${t('gloss')}</h2><dl class="gloss">${gloss.map(g => `<dt>${esc(g.term)}</dt><dd>${esc(g.meaning)}</dd>`).join('')}</dl></section>` : ''}
+      ${res.length ? `<section class="blk"><h2 class="bh">📚 ${t('res')}</h2><ul class="plain res">${res.map(x => `<li>${t('rk')[x.kind] || '•'} <a href="https://www.google.com/search?q=${encodeURIComponent(x.name)}" target="_blank" rel="noopener nofollow">${esc(x.name)}</a></li>`).join('')}</ul></section>` : ''}
     </div>` : ''}
 
     <div class="grid2">
-      ${r.questions.length ? `<section class="blk"><h3>🤔 ${news ? t('nAsk') : t('questions')}</h3><ul class="plain">${r.questions.map(q => `<li>${esc(q)}</li>`).join('')}</ul></section>` : ''}
-      ${r.quotes.length ? `<section class="blk"><h3>❝ ${t('quotes')}</h3>${r.quotes.map(q => `<p class="quote">${esc(q)}</p>`).join('')}</section>` : ''}
-      ${r.watch_out.length ? `<section class="blk"><h3>⚠️ ${news ? t('nWatch') : t('watch')}</h3><ul class="plain">${r.watch_out.map(q => `<li>${esc(q)}</li>`).join('')}</ul></section>` : ''}
+      ${r.questions.length ? `<section class="blk"><h2 class="bh">🤔 ${news ? t('nAsk') : t('questions')}</h2><ul class="plain">${r.questions.map(q => `<li>${esc(q)}</li>`).join('')}</ul></section>` : ''}
+      ${r.quotes.length ? `<section class="blk"><h2 class="bh">❝ ${t('quotes')}</h2>${r.quotes.map(q => `<p class="quote">${esc(q)}</p>`).join('')}</section>` : ''}
+      ${r.watch_out.length ? `<section class="blk"><h2 class="bh">⚠️ ${news ? t('nWatch') : t('watch')}</h2><ul class="plain">${r.watch_out.map(q => `<li>${esc(q)}</li>`).join('')}</ul></section>` : ''}
     </div>
 
     <div class="verdict"><b>${t('verdict')}</b>${esc(r.verdict)}</div>
 
-    <section class="blk" id="s-chat"><h3>💬 ${t('chatT')}${d.chat === false ? ` <span class="meta">${t('chatSummaryOnly')}</span>` : ''}</h3>
+    <section class="blk" id="s-chat"><h2 class="bh">💬 ${t('chatT')}${d.chat === false ? ` <span class="meta">${t('chatSummaryOnly')}</span>` : ''}</h2>
       <div class="chat"><div class="msgs" id="msgs" aria-live="polite"></div>
         <div class="sugg" id="sugg">${t('chatSugg').map(s => `<button type="button" data-sugg="${esc(s)}">${esc(s)}</button>`).join('')}</div>
         <form class="chatin" id="chatForm"><input id="chatQ" autocomplete="off" enterkeyhint="send" maxlength="500" placeholder="${t('chatPh')}" aria-label="${t('chatPh')}"><button class="btn" type="submit" style="padding:10px 16px;font-size:15px">${t('chatSend')}</button></form>
@@ -1678,8 +1678,8 @@ async function renderMix(ids){
       ${habits.length ? `<button type="button" role="tab" data-tab="habits" aria-selected="false">${t('jHabits')}<small>${habits.length}</small></button>` : ''}
     </div>
     <div class="remind" style="display:none"><input type="time" id="rtime" value="${esc(store.get('lv_rtime','08:30'))}"></div>
-    ${habits.length ? `<section class="blk" data-pane="habits"><h3>🔁 ${t('mixHabits')}</h3><ul class="plain">${habits.map(x => `<li><b>${esc(x.h.habit)}</b> · ${esc(x.h.trigger)} ${src(x.j)}</li>`).join('')}</ul></section>` : ''}
-    <section class="blk on" data-pane="ideas"><h3>💡 ${t('ideas')}</h3><ol class="plain">${ideas.map(x => `<li>${esc(x.k.idea)} ${src(x.j)}</li>`).join('')}</ol></section>
+    ${habits.length ? `<section class="blk" data-pane="habits"><h2 class="bh">🔁 ${t('mixHabits')}</h2><ul class="plain">${habits.map(x => `<li><b>${esc(x.h.habit)}</b> · ${esc(x.h.trigger)} ${src(x.j)}</li>`).join('')}</ul></section>` : ''}
+    <section class="blk on" data-pane="ideas"><h2 class="bh">💡 ${t('ideas')}</h2><ol class="plain">${ideas.map(x => `<li>${esc(x.k.idea)} ${src(x.j)}</li>`).join('')}</ol></section>
     <div class="actions">
       <button class="btn" id="mixAI" type="button">${t('aiMerge')}</button>
       <button class="btn ghost" id="mixPhone" type="button">📱 ${t('sendMix')}</button>
@@ -2061,7 +2061,7 @@ async function renderMaster(ids){
       <button type="button" data-tab="ideas" aria-selected="false">${t('jIdeas')}<small>${P.ideas.length}</small></button>
     </div>
     <section class="blk on" data-pane="today"><ul class="todo">${P.today.map((a, i) => `<li class="${done['a' + i] ? 'done' : ''}"><label>${cb('a' + i)}<span class="t"><b>${esc(a.action)}</b><span>${esc(a.how)}</span><br>${src(a.src)}</span></label><span class="meta">${a.minutes} ${t('min')}</span></li>`).join('')}</ul></section>
-    <section class="blk" data-pane="plan"><h3>🗓️ ${t('plan14')}</h3><ul class="todo">${P.plan.map((p, i) => `<li class="${done['p' + i] ? 'done' : ''}"><label>${cb('p' + i)}<span class="t"><b>${t('day')} ${p.day}</b><span>${esc(p.task)}</span><br>${src(p.src)}</span></label></li>`).join('')}</ul></section>
+    <section class="blk" data-pane="plan"><h2 class="bh">🗓️ ${t('plan14')}</h2><ul class="todo">${P.plan.map((p, i) => `<li class="${done['p' + i] ? 'done' : ''}"><label>${cb('p' + i)}<span class="t"><b>${t('day')} ${p.day}</b><span>${esc(p.task)}</span><br>${src(p.src)}</span></label></li>`).join('')}</ul></section>
     <section class="blk" data-pane="habits"><ul class="todo">${P.habits.map(h => `<li><span class="t"><b>${esc(h.habit)}</b><span>${t('when')} ${esc(h.trigger)}</span><br>${src(h.src)}</span></li>`).join('')}</ul></section>
     <section class="blk" data-pane="ideas"><ol class="plain">${P.ideas.map(x => `<li>${esc(x.idea)} ${src(x.src)}</li>`).join('')}</ol>
       ${P.tensions && P.tensions.length ? `<h3 style="margin-top:16px">⚖️ ${t('tensions')}</h3><ul class="plain">${P.tensions.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}</section>
@@ -2102,8 +2102,8 @@ function settings(){
     <p style="margin:12px 0 6px;color:var(--ink);font-weight:600">${t('setGoals')}</p>
     <div class="chips">${AREAS.map(a => `<button class="chip" type="button" data-ga="${a}" aria-pressed="${(g.areas || []).includes(a)}">${t('f_' + a)}</button>`).join('')}</div>
     <textarea id="setTxt" placeholder="${t('setGoalsPh')}" style="margin-top:8px;min-height:70px">${esc(g.text || '')}</textarea>
-    <p style="margin:12px 0 6px;color:var(--ink);font-weight:600">${t('setTime')}</p><input type="time" id="setTime" value="${esc(store.get('lv_rtime', '08:30'))}" style="font-size:18px;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--soft);color:var(--ink)">
-    <p style="margin:12px 0 6px;color:var(--ink);font-weight:600">${t('setFs')}</p><input type="range" id="setFs" min="0.9" max="1.3" step="0.1" value="${store.get('lv_fs', 1)}" style="width:100%">
+    <p style="margin:12px 0 6px;color:var(--ink);font-weight:600">${t('setTime')}</p><input type="time" id="setTime" aria-label="${t('setTime')}" value="${esc(store.get('lv_rtime', '08:30'))}" style="font-size:18px;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--soft);color:var(--ink)">
+    <p style="margin:12px 0 6px;color:var(--ink);font-weight:600">${t('setFs')}</p><input type="range" id="setFs" aria-label="${t('setFs')}" min="0.9" max="1.3" step="0.1" value="${store.get('lv_fs', 1)}" style="width:100%">
     <label style="display:flex;gap:10px;align-items:center;margin:12px 0"><input type="checkbox" id="setFx" ${fxOn() ? 'checked' : ''} style="width:20px;height:20px"> ${t('setFx')}</label>
     <div class="opts"><button class="btn" type="button" id="setSave">${t('save')}</button>
       ${installEvt || (isIos() && !isStandalone()) ? `<button class="btn ghost" type="button" id="setInstall">${t('setInstall')}</button>` : ''}
@@ -2420,7 +2420,7 @@ function feedCard(x, solo){
 }
 function suggestList(list){
   if (!list || !list.length) return '';
-  return `<h3 class="today-h" style="font-size:20px;margin-top:22px">${t('sugT')}</h3><div class="sugg2">${list.map(u => `<div class="srow">${userLink(u)}<span class="smeta">${u.shared} ${u.shared === 1 ? (lang === 'es' ? 'resumen' : 'summary') : t('sharedN')}</span>${me && me.user ? `<button class="btn ghost fbtn" type="button" data-follow="${esc(u.handle)}">${t('follow')}</button>` : ''}</div>`).join('')}</div>`;
+  return `<h2 class="today-h" style="font-size:20px;margin-top:22px">${t('sugT')}</h2><div class="sugg2">${list.map(u => `<div class="srow">${userLink(u)}<span class="smeta">${u.shared} ${u.shared === 1 ? (lang === 'es' ? 'resumen' : 'summary') : t('sharedN')}</span>${me && me.user ? `<button class="btn ghost fbtn" type="button" data-follow="${esc(u.handle)}">${t('follow')}</button>` : ''}</div>`).join('')}</div>`;
 }
 function bindFollow(root){
   root.querySelectorAll('[data-follow]').forEach(b => b.onclick = async () => {
@@ -2526,7 +2526,7 @@ function chCard(v, i, best){
     <div class="chacts"><a class="btn" href="/s/${esc(v.sid)}" data-nav>📄 ${esc(t('chFull'))}</a><a class="btn ghost" href="${yt}" target="_blank" rel="noopener">▶ ${esc(t('chYt'))}</a></div>`;
   else if (v.st === 'wait') body = `<p class="chm">${meta}</p><div class="wait"><i></i>${esc(t('chWait'))}</div>`;
   else body = `<p class="chm">${meta}</p><p class="chm">${esc(t(v.st === 'busy' ? 'chBusy' : 'chFail'))}</p><div class="chacts"><a class="btn ghost" href="${yt}" target="_blank" rel="noopener">▶ ${esc(t('chYt'))}</a></div>`;
-  return `<li class="chv${best ? ' isbest' : ''}" id="chv${i}"><a href="${v.st === 'ok' ? '/s/' + esc(v.sid) : yt}" ${v.st === 'ok' ? 'data-nav' : 'target="_blank" rel="noopener"'}><img src="${img}" alt="" loading="lazy" decoding="async" width="320" height="180"></a><div><h3>${v.rank ? `<span class="rk">#${v.rank}</span>` : ''}${best ? '🏆 ' : ''}${esc(v.title)}</h3>${body}</div></li>`;
+  return `<li class="chv${best ? ' isbest' : ''}" id="chv${i}"><a href="${v.st === 'ok' ? '/s/' + esc(v.sid) : yt}" ${v.st === 'ok' ? 'data-nav' : 'target="_blank" rel="noopener"'} aria-label="${esc(v.title)}"><img src="${img}" alt="" loading="lazy" decoding="async" width="320" height="180"></a><div><h3>${v.rank ? `<span class="rk">#${v.rank}</span>` : ''}${best ? '🏆 ' : ''}${esc(v.title)}</h3>${body}</div></li>`;
 }
 function drawChannel(c){
   const el = $('#channel'); const n = c.total || c.videos.length;
@@ -2536,7 +2536,7 @@ function drawChannel(c){
   el.innerHTML = `<div class="chhead">${c.avatar ? `<img src="${esc(c.avatar)}" alt="">` : ''}<div><h1>${esc(c.title)}</h1><p>${esc(t('chHead')(n))}</p></div></div>
   ${c.finished ? '' : `<div class="chprog"><b>${esc(c.done >= n ? t('chVerdict') : t('chProg')(c.done, n))}</b><div class="lbar"><i style="width:${Math.round(100 * Math.max(.04, c.done / Math.max(1, n)))}%"></i></div><small>${esc(t('chProgD'))}</small></div>`}
   ${c.take ? `<div class="chtake">${esc(c.take)}</div>` : ''}
-  ${b ? `<div class="chbest"><a href="/s/${esc(b.sid)}" data-nav><img src="https://i.ytimg.com/vi/${esc(b.vid)}/hqdefault.jpg" alt=""></a><div><div class="k">${esc(t('chBest'))}</div><h2>${esc(b.title)}</h2><p>${esc(c.best.why || b.sum || b.tldr || '')}</p><div class="chacts"><a class="btn" href="/s/${esc(b.sid)}" data-nav>📄 ${esc(t('chFull'))}</a><a class="btn ghost" href="https://www.youtube.com/watch?v=${esc(b.vid)}" target="_blank" rel="noopener">▶ ${esc(t('chYt'))}</a></div></div></div>` : ''}
+  ${b ? `<div class="chbest"><a href="/s/${esc(b.sid)}" data-nav aria-label="${esc(b.title)}"><img src="https://i.ytimg.com/vi/${esc(b.vid)}/hqdefault.jpg" alt=""></a><div><div class="k">${esc(t('chBest'))}</div><h2>${esc(b.title)}</h2><p>${esc(c.best.why || b.sum || b.tldr || '')}</p><div class="chacts"><a class="btn" href="/s/${esc(b.sid)}" data-nav>📄 ${esc(t('chFull'))}</a><a class="btn ghost" href="https://www.youtube.com/watch?v=${esc(b.vid)}" target="_blank" rel="noopener">▶ ${esc(t('chYt'))}</a></div></div></div>` : ''}
   ${c.finished ? `<div class="chtools"><button class="btn ghost" type="button" id="chShare">🔗 ${esc(t('chShare'))}</button>${okIds.length > 1 ? `<a class="btn ghost" href="/plan?ids=${okIds.join(',')}" data-nav>🧩 ${esc(t('chMix'))}</a>` : ''}<a class="btn ghost" href="${esc(c.url)}" target="_blank" rel="noopener">📺 ${esc(t('chOpen'))}</a><a class="btn ghost" href="/youtube" data-nav>＋ ${esc(t('chAnother'))}</a></div>` : ''}
   ${(() => { const ok = c.videos.filter(v => v.st === 'ok' && v.score != null); if (!ok.length) return ''; const avg = ok.reduce((s, v) => s + Number(v.score), 0) / ok.length;
     return `<p class="chstat">${lang === 'es' ? `${ok.length} vídeos analizados · nota media ${avg.toFixed(1).replace('.', ',')}/10` : `${ok.length} videos analyzed · average score ${avg.toFixed(1)}/10`}</p>`; })()}
