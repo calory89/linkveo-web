@@ -24,6 +24,10 @@
 <!--ssr:faq--><script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"¿Es gratis?","acceptedAnswer":{"@type":"Answer","text":"Sí. Tienes 3 resúmenes gratis al día, sin registro. Y si el vídeo ya lo resumió otra persona, te sale al instante y no gasta ninguno."}},{"@type":"Question","name":"¿Qué vídeos funcionan?","acceptedAnswer":{"@type":"Answer","text":"Cualquier vídeo de YouTube con subtítulos (también los automáticos). Si no los tiene, pega la transcripción o cualquier texto: artículos, notas de podcast, apuntes."}},{"@type":"Question","name":"¿Cuánto tarda?","acceptedAnswer":{"@type":"Answer","text":"Normalmente menos de 1 minuto. Si alguien ya resumió ese vídeo, al instante. Leemos todo el contenido y sacamos lo mejor, no un resumen genérico."}},{"@type":"Question","name":"¿Qué hacéis con mis datos?","acceptedAnswer":{"@type":"Answer","text":"No pedimos registro. Guardamos el resumen para que puedas compartirlo con su enlace. Tus casillas y tu historial se quedan en tu navegador."}},{"@type":"Question","name":"¿Sirve para noticias y artículos de prensa?","acceptedAnswer":{"@type":"Answer","text":"Sí. Copia el artículo entero y pégalo (o pega su enlace). Te damos lo importante, lo que no cuenta, los posibles sesgos y una nota de 0 a 100 en rigor, información, equilibrio, exclusiva y claridad."}},{"@type":"Question","name":"¿Puedo resumir webs y PDFs?","acceptedAnswer":{"@type":"Answer","text":"Sí. Pega el enlace de un artículo o sube un PDF y lo resumimos igual que un vídeo."}},{"@type":"Question","name":"¿Y si alguien ya resumió ese vídeo?","acceptedAnswer":{"@type":"Answer","text":"Te lo damos al instante, sin esperar y sin gastar tu resumen del día."}},{"@type":"Question","name":"¿Se puede instalar como app?","acceptedAnswer":{"@type":"Answer","text":"Sí. En Android te sale el botón \"Instalar\"; en iPhone, Compartir → \"Añadir a pantalla de inicio\"."}}]}</script><!--/ssr-->
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Linkveo","url":"https://linkveo.com/youtube","applicationCategory":"EducationalApplication","operatingSystem":"Any","inLanguage":["es","en"],"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"description":"Pega un vídeo de YouTube o un texto y llévate sus mejores ideas en menos de 1 minuto. Ahorra horas y aprende más rápido."}</script>
 <meta name="color-scheme" content="light dark">
+<meta name="format-detection" content="telephone=no">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Linkveo"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
 <link rel="alternate" type="application/rss+xml" title="RSS" href="/feed.xml">
 <link rel="preload" href="/lib/gf/s/inter/v20/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/lib/gf/s/fraunces/v38/6NU78FyLNQOQZAnv9bYEvDiIdE9Ea92uemAk_WBq8U_9v0c2Wa0KxC9TeA.woff2" as="font" type="font/woff2" crossorigin><style>@font-face{font-family:'Inter';font-style:normal;font-weight:400 800;font-display:optional;src:url(/lib/gf/s/inter/v20/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7.woff2) format('woff2')}@font-face{font-family:'Fraunces';font-style:normal;font-weight:500 700;font-display:optional;src:url(/lib/gf/s/fraunces/v38/6NU78FyLNQOQZAnv9bYEvDiIdE9Ea92uemAk_WBq8U_9v0c2Wa0KxC9TeA.woff2) format('woff2')}</style>
 <link rel="preconnect" href="https://i.ytimg.com">
@@ -604,7 +608,7 @@ body.reading .rtools{position:sticky;top:0;background:var(--bg);padding:8px 0;z-
         <div class="ltime" id="lqueue" style="font-weight:600;color:var(--ink)"></div>
         <div class="ltime" id="ltime"></div>
         <div class="inspo hidden" id="inspo"><small data-i18n="inspoT"></small><blockquote id="iq"></blockquote><span id="isrc"></span></div>
-        <a class="ebc" id="ebc" href="https://ecobeachcity.com/?utm_source=linkveo&utm_medium=banner&utm_campaign=loading" target="_blank" rel="noopener"><small data-i18n="ebcK"></small><b data-i18n="ebcT"></b><span data-i18n="ebcD"></span><em data-i18n="ebcB"></em></a>
+        <a class="ebc" id="ebc" href="https://ecobeachcity.com/?utm_source=linkveo&utm_medium=banner&utm_campaign=loading" target="_blank" rel="noopener sponsored"><small data-i18n="ebcK"></small><b data-i18n="ebcT"></b><span data-i18n="ebcD"></span><em data-i18n="ebcB"></em></a>
       </div>
     </div>
 
@@ -1185,7 +1189,7 @@ async function renderRecent(){
   const d = await getInspo();
   const rec = (d.recent || []).slice(0, 6);
   $('#recent').classList.toggle('hidden', !rec.length);
-  $('#rgrid').innerHTML = rec.map(x => `<a class="rcard" href="/s/${esc(x.id)}" data-nav>${x.vid ? `<img loading="lazy" decoding="async" width="320" height="180" src="https://i.ytimg.com/vi/${esc(x.vid)}/mqdefault.jpg" alt="">` : ''}<b>${esc(x.title)}</b><span>${esc(x.tldr || '')}</span></a>`).join('');
+  $('#rgrid').innerHTML = rec.map(x => `<a class="rcard" href="/s/${esc(x.id)}" data-nav>${x.vid ? `<img loading="lazy" decoding="async" width="320" height="180" src="https://i.ytimg.com/vi/${esc(x.vid)}/mqdefault.jpg" alt="">` : ''}<b title="${esc(x.title)}">${esc(x.title)}</b><span>${esc(x.tldr || '')}</span></a>`).join('');
   const m = $('#made'); if (m) { m.textContent = d.total >= 50 ? t('made')(d.total) : ''; m.style.cursor = 'pointer'; m.title = t('navExplore'); m.onclick = () => nav('/explorar'); }
 }
 function renderFaq(){
@@ -1298,7 +1302,7 @@ function renderResult(d){
 
     ${gloss.length || res.length ? `<div class="grid2">
       ${gloss.length ? `<section class="blk"><h3>📖 ${t('gloss')}</h3><dl class="gloss">${gloss.map(g => `<dt>${esc(g.term)}</dt><dd>${esc(g.meaning)}</dd>`).join('')}</dl></section>` : ''}
-      ${res.length ? `<section class="blk"><h3>📚 ${t('res')}</h3><ul class="plain res">${res.map(x => `<li>${t('rk')[x.kind] || '•'} <a href="https://www.google.com/search?q=${encodeURIComponent(x.name)}" target="_blank" rel="noopener">${esc(x.name)}</a></li>`).join('')}</ul></section>` : ''}
+      ${res.length ? `<section class="blk"><h3>📚 ${t('res')}</h3><ul class="plain res">${res.map(x => `<li>${t('rk')[x.kind] || '•'} <a href="https://www.google.com/search?q=${encodeURIComponent(x.name)}" target="_blank" rel="noopener nofollow">${esc(x.name)}</a></li>`).join('')}</ul></section>` : ''}
     </div>` : ''}
 
     <div class="grid2">
@@ -1959,7 +1963,7 @@ async function renderExplore(){
     let j; try { j = await (await fetch(`/api/explore?lang=${lang}&sort=${xSort}&q=${encodeURIComponent(xQ)}`)).json(); } catch { j = {items: []}; }
     let items = j.items || [];
     if (!items.length && xSort === 'week' && !xQ) { try { items = (await (await fetch(`/api/explore?lang=${lang}&sort=top`)).json()).items || []; } catch {} }
-    $('#xgrid').innerHTML = items.length ? items.map(x => `<a class="rcard" href="/s/${esc(x.id)}" data-nav>${x.vid ? `<img loading="lazy" decoding="async" width="320" height="180" src="https://i.ytimg.com/vi/${esc(x.vid)}/mqdefault.jpg" alt="">` : ''}<b>${esc(x.title)}</b><span>${esc(x.tldr || '')}</span><div class="xmeta">${x.author ? `<span>${esc(x.author)}</span>` : ''}${x.lv != null ? `<span class="xsc" title="${t('rNota')}">🏆 ${(Number(x.lv) / 10).toFixed(1).replace('.', lang === 'es' ? ',' : '.')}<small>/10</small></span>` : `<span>⭐ ${x.score || '-'}/10</span>`}${x.views ? `<span>👁 ${x.views}</span>` : ''}${x.likes ? `<span>👍 ${x.likes}</span>` : ''}</div></a>`).join('') : `<p class="hint">${t('xNone')}</p>`;
+    $('#xgrid').innerHTML = items.length ? items.map(x => `<a class="rcard" href="/s/${esc(x.id)}" data-nav>${x.vid ? `<img loading="lazy" decoding="async" width="320" height="180" src="https://i.ytimg.com/vi/${esc(x.vid)}/mqdefault.jpg" alt="">` : ''}<b title="${esc(x.title)}">${esc(x.title)}</b><span>${esc(x.tldr || '')}</span><div class="xmeta">${x.author ? `<span>${esc(x.author)}</span>` : ''}${x.lv != null ? `<span class="xsc" title="${t('rNota')}">🏆 ${(Number(x.lv) / 10).toFixed(1).replace('.', lang === 'es' ? ',' : '.')}<small>/10</small></span>` : `<span>⭐ ${x.score || '-'}/10</span>`}${x.views ? `<span>👁 ${x.views}</span>` : ''}${x.likes ? `<span>👍 ${x.likes}</span>` : ''}</div></a>`).join('') : `<p class="hint">${t('xNone')}</p>`;
   };
   loadX();
 }
