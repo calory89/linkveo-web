@@ -355,7 +355,7 @@ footer a:hover{color:var(--ink)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 /* v10 ficha que convierte */
 .bc{display:flex;flex-wrap:wrap;gap:4px 6px;font-size:13px;color:var(--muted);margin:0 0 12px}.bc a{color:var(--muted);text-decoration:none}.bc a:hover{color:var(--ink);text-decoration:underline}.bc span[aria-hidden]{opacity:.5}
-.trip{padding:16px 18px;margin:0 0 18px;max-width:720px}.trip h3{font-size:18px;margin:0 0 10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.trip{padding:16px 18px;margin:0 0 18px;max-width:720px}.trip h2{font-size:18px;margin:0 0 10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .trip .tg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.trip .tg>label{min-width:0}.trip label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:600;color:var(--muted)}
 .trip input[type=date]{box-sizing:border-box;min-width:0;font:inherit;font-size:15px;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:10px 10px;min-height:44px;width:100%}
 .stp{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:4px 6px;min-height:44px}.stp b{font-size:15px;color:var(--ink)}
@@ -1600,7 +1600,7 @@ const slugC = (x) => String(x || '').toLowerCase().normalize('NFD').replace(/[̀
 function tripBox(){
   const tr = trip(), n = nightsOf(tr), today = ymd(new Date());
   const stp = (k, lbl, min, max) => `<label><span>${lbl}</span><div class="stp"><button type="button" data-st="${k}" data-d="-1" aria-label="−" ${tr[k] <= min ? 'disabled' : ''}>−</button><b>${tr[k]}</b><button type="button" data-st="${k}" data-d="1" aria-label="+" ${tr[k] >= max ? 'disabled' : ''}>+</button></div></label>`;
-  return `<div class="card trip" id="trip"><h3>${t('tripH')}${n ? `<span class="nights">${t('nightsT')(n)}</span>` : ''}</h3>
+  return `<div class="card trip" id="trip"><h2>${t('tripH')}${n ? `<span class="nights">${t('nightsT')(n)}</span>` : ''}</h2>
     <div class="tg"><label><span>${t('ciL')}</span><input type="date" id="tci" min="${today}" value="${tr.ci || ''}"></label><label><span>${t('coL')}</span><input type="date" id="tco" min="${tr.ci ? ymd(addD(new Date(tr.ci + 'T12:00'), 1)) : today}" value="${tr.co || ''}"></label>
     ${stp('ad', t('guestsL'), 1, 30)}${stp('ro', t('roomsL'), 1, 30)}</div>
     <div class="qd">${[['tonight', 'qTonight'], ['weekend', 'qWeekend'], ['next', 'qNextWeekend'], ['week', 'qWeek']].map(([k, l]) => `<button type="button" data-q="${k}">${t(l)}</button>`).join('')}</div>
