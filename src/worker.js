@@ -429,14 +429,16 @@ const SSR_EN = { h1: "Paste a video.<br><em>Keep the best of it.</em>", sub: "Li
   rss: '<link rel="alternate" type="application/rss+xml" title="RSS" href="/en/feed.xml">',
   flabel: "YouTube link or text", go: "Summarize", film: "Film &amp; earn", fr: "Friends", ex: "Explore" };
 function ssrLang(req, html) {
-  const ck = cookie(req, "lv_lang");
-  const en = ck ? ck === "en" : !/^es/i.test(req.headers.get("accept-language") || "es");
+  const ql = (req.url.match(/[?&]lang=(es|en)\b/) || [])[1], ck = cookie(req, "lv_lang");
+  const en = ql ? ql === "en" : ck ? ck === "en" : !/^es/i.test(req.headers.get("accept-language") || "es");
+  if (ql && new URL(req.url).pathname.replace(/\/youtube$/, "/") === "/") html = html.replace('<link rel="canonical" href="https://linkveo.com/youtube">', ql === "en" ? '<link rel="canonical" href="https://linkveo.com/?lang=en">' : '<link rel="canonical" href="https://linkveo.com/youtube">');
   if (!en) return html;
   return html.replace(/<!--ssr:(\w+)-->[\s\S]*?<!--\/ssr-->/g, (m, k) => SSR_EN[k] != null ? "<!--ssr:" + k + "-->" + SSR_EN[k] + "<!--/ssr-->" : m).replace('<html lang="es">', '<html lang="en">');
 }
 
 function page(req, html = HTML) {
   html = ssrLang(req, html);
+  if (!/^\/(?:youtube)?$/.test(new URL(req.url).pathname)) html = html.replace(/<!--hl-->[\s\S]*?<!--\/hl-->/, "");
   const headers = {
     "content-type": "text/html; charset=utf-8",
     "cache-control": "no-cache",

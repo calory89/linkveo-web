@@ -18,6 +18,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://linkveo.com/og.png">
 <link rel="canonical" href="https://linkveo.com/youtube">
+<!--hl--><link rel="alternate" hreflang="es" href="https://linkveo.com/youtube"><link rel="alternate" hreflang="en" href="https://linkveo.com/?lang=en"><link rel="alternate" hreflang="x-default" href="https://linkveo.com/youtube"><!--/hl-->
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
@@ -989,6 +990,7 @@ const loc = () => lang === 'es' ? 'es-ES' : 'en-GB';
 
 const SSR_LANG = document.documentElement.lang; // idioma con el que el servidor pintó la página
 const HOMEP = /linkedeo\.com$/.test(location.hostname) ? '/' : '/youtube'; // en linkedeo la portada es / (sin redirección extra)
+{ const ql = new URLSearchParams(location.search).get('lang'); if (ql === 'es' || ql === 'en') store.set('lv_lang', ql); }
 let lang = store.get('lv_lang', null) || ((navigator.language || 'es').toLowerCase().startsWith('es') ? 'es' : 'en');
 let focus = store.get('lv_focus', 'all');
 let me = null, current = null, lastErr = null, busy = false;
