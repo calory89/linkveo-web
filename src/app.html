@@ -1232,11 +1232,11 @@ async function startInspo(){
 async function renderRecent(){
   const d = await getInspo();
   const rec = (d.recent || []).slice(0, 6);
-  if ($('#rgrid').children.length && lang === SSR_LANG && !renderRecent.done) { renderRecent.done = 1; $('#recent').classList.remove('hidden'); const m0 = $('#made'); if (m0) { m0.textContent = d.total >= 50 ? t('made')(d.total) : ''; m0.style.cursor = 'pointer'; m0.title = t('navExplore'); m0.onclick = () => nav('/explorar'); } return; }
+  if ($('#rgrid').children.length && lang === SSR_LANG && !renderRecent.done) { renderRecent.done = 1; $('#recent').classList.remove('hidden'); const m0 = $('#made'); if (m0) { m0.textContent = d.total >= 50 ? t('made')(d.total) : ''; m0.style.cursor = 'pointer'; m0.title = t('navExplore'); m0.onclick = () => nav('/explorar'); m0.setAttribute('role', 'link'); m0.tabIndex = 0; m0.onkeydown = e => { if (e.key === 'Enter') nav('/explorar'); }; } return; }
   renderRecent.done = 1;
   $('#recent').classList.toggle('hidden', !rec.length);
   $('#rgrid').innerHTML = rec.map(x => `<a class="rcard" href="/s/${esc(x.id)}" data-nav>${x.score != null ? `<i class="rsc">🏆 ${(x.score / 10).toFixed(1).replace('.', lang === 'es' ? ',' : '.')}</i>` : ''}${x.vid ? `<img loading="lazy" decoding="async" width="320" height="180" src="https://i.ytimg.com/vi/${esc(x.vid)}/mqdefault.jpg" alt="">` : ''}<b title="${esc(x.title)}">${esc(x.title)}</b><span>${esc(x.tldr || '')}</span></a>`).join('');
-  const m = $('#made'); if (m) { m.textContent = d.total >= 50 ? t('made')(d.total) : ''; m.style.cursor = 'pointer'; m.title = t('navExplore'); m.onclick = () => nav('/explorar'); }
+  const m = $('#made'); if (m) { m.textContent = d.total >= 50 ? t('made')(d.total) : ''; m.style.cursor = 'pointer'; m.title = t('navExplore'); m.onclick = () => nav('/explorar'); m.setAttribute('role', 'link'); m.tabIndex = 0; m.onkeydown = e => { if (e.key === 'Enter') nav('/explorar'); }; }
 }
 function renderFaq(){
   $('#faqList').innerHTML = t('faq').map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('');
