@@ -323,6 +323,7 @@ function escAttr(s) {
 
 const SSR_EN = { h1: "Paste a video.<br><em>Keep the best of it.</em>", sub: "Linkveo summarizes any YouTube video or long text into its best ideas in under 1 minute. Save hours, learn faster and keep only what really matters to grow personally and professionally.",
   trust: ["Free, no sign-up", "3 free summaries a day", "Save hours of video", "Key ideas with the exact minute", "Ask the video anything", "English and Spanish"].map((x) => "<span>" + x + "</span>").join(""),
+  faq: '<script type="application/ld+json">' + "{\"@context\":\"https://schema.org\",\"@type\":\"FAQPage\",\"mainEntity\":[{\"@type\":\"Question\",\"name\":\"Is it free?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Yes. You get 3 free summaries a day, no sign-up. And if someone already summarized that video, you get it instantly without using any.\"}},{\"@type\":\"Question\",\"name\":\"Which videos work?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Any YouTube video with captions (auto captions too). If it has none, paste the transcript or any text: articles, podcast notes, your own notes.\"}},{\"@type\":\"Question\",\"name\":\"How long does it take?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Usually under 1 minute. If someone already summarized that video, instantly. We read all the content and pull out the best, not a generic summary.\"}},{\"@type\":\"Question\",\"name\":\"What do you do with my data?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"No sign-up. We store the summary so you can share it by link. Your checkboxes and history stay in your browser.\"}},{\"@type\":\"Question\",\"name\":\"Does it work for news articles?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Yes. Copy the whole article and paste it (or paste its link). You get what matters, what it leaves out, possible bias and a 0-100 score for rigor, information, balance, originality and clarity.\"}},{\"@type\":\"Question\",\"name\":\"Can I summarize websites and PDFs?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Yes. Paste an article link or upload a PDF and we summarize it just like a video.\"}},{\"@type\":\"Question\",\"name\":\"What if someone already summarized that video?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"You get it instantly, with no wait and without using your daily summary.\"}},{\"@type\":\"Question\",\"name\":\"Can I install it as an app?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Yes. On Android you get an \\\"Install\\\" button; on iPhone, Share \u2192 \\\"Add to Home Screen\\\".\"}}]}" + "</script>",
   flabel: "YouTube link or text", go: "Summarize", film: "Film &amp; earn", fr: "Friends", ex: "Explore" };
 function ssrLang(req, html) {
   const ck = cookie(req, "lv_lang");
@@ -1122,7 +1123,10 @@ const RANK_CSS = `.rk{list-style:none;padding:0;margin:0;counter-reset:r}
 .bar i{display:block;height:8px;border-radius:999px;background:var(--line);overflow:hidden}.bar i b{display:block;height:100%;border-radius:999px}
 .tabs2{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 6px}.tabs2 a{text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-weight:700;font-size:14px;background:var(--card)}.tabs2 a.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .method{font-size:14px;color:var(--muted)}
-@media(max-width:600px){.rk li{grid-template-columns:32px 1fr 70px;grid-template-areas:"n t s" "n i s"}.rk .n{grid-area:n;font-size:20px}.rk img{display:none}.rk .info{grid-area:t}.rk .sc{grid-area:s}.rk .sc b{font-size:21px}}`;
+.rk li{transition:background .15s;border-radius:12px}.rk li:hover{background:var(--soft)}
+.rk .v{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.rk li:nth-child(1) .n:after{content:" 🥇";font-size:16px}.rk li:nth-child(2) .n:after{content:" 🥈";font-size:16px}.rk li:nth-child(3) .n:after{content:" 🥉";font-size:16px}
+@media(max-width:600px){.rk li{grid-template-columns:30px 1fr 66px;grid-template-areas:"n i s" "n t t";row-gap:8px}.rk .n{grid-area:n;font-size:20px;align-self:start}.rk .n:after{display:block}.rk img{grid-area:i;width:100%;max-width:220px}.rk a:has(img){grid-area:i}.rk .info{grid-area:t}.rk .sc{grid-area:s;align-self:start}.rk .sc b{font-size:21px}.rk .v{-webkit-line-clamp:3;font-size:13.5px}.rk li>span:empty{display:none}}`;
 
 function scoreBars(sj, lang) {
   const C = critFor(sj);
@@ -1139,7 +1143,7 @@ function rankList(rows, lang) {
   return `<ol class="rk">${rows.map((r, i) => {
     const v = youtubeId(r.source_url || ""); let sj = {}; try { sj = JSON.parse(r.score_json || "{}"); } catch {}
     const href = r.slug ? artUrl(lang, r.slug) : "/s/" + r.id;
-    return `<li><span class="n">${i + 1}</span>${v ? `<a href="${href}"><img loading="lazy" src="https://i.ytimg.com/vi/${v}/mqdefault.jpg" alt=""></a>` : "<span></span>"}
+    return `<li><span class="n">${i + 1}</span>${v ? `<a href="${href}" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" width="320" height="180" src="https://i.ytimg.com/vi/${v}/mqdefault.jpg" alt=""></a>` : "<span></span>"}
 <div class="info"><a class="t" href="${href}">${escAttr(r.title)}</a>${r.author ? `<div class="ch">${escAttr(r.author)}</div>` : ""}${sj.verdict ? `<div class="v">${escAttr(sj.verdict)}</div>` : ""}</div>
 <div class="sc" style="border-color:${scoreColor(r.score)}"><b style="color:${scoreColor(r.score)}">${fmt10(r.score, lang)}</b><span>/10</span></div></li>`;
   }).join("")}</ol>`;
@@ -1734,7 +1738,7 @@ nav.top a.ncta{background:var(--brand);color:#fff}nav.top a.ncta:hover{backgroun
 @media(max-width:620px){nav.top{-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent);padding-right:24px}}
 header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 0}
 .logo{display:flex;align-items:center;gap:9px;font:700 21px Fraunces,Georgia,serif;text-decoration:none}.logo svg{width:28px;height:28px}
-nav.top{display:flex;gap:4px;flex-wrap:wrap}@media(max-width:620px){header{flex-wrap:wrap;row-gap:4px}nav.top{width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -6px}nav.top a{white-space:nowrap;padding:6px 8px}}nav.top a{font-size:14px;font-weight:600;text-decoration:none;padding:6px 10px;border-radius:10px;color:var(--muted)}nav.top a:hover{background:var(--line);color:var(--ink)}
+nav.top{display:flex;gap:2px;flex-wrap:nowrap}@media(min-width:621px){nav.top a{padding:6px 8px!important;font-size:13.5px!important;white-space:nowrap}.wrap>header{gap:6px}}@media(max-width:620px){header{flex-wrap:wrap;row-gap:4px}nav.top{width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -6px}nav.top a{white-space:nowrap;padding:6px 8px}}nav.top a{font-size:14px;font-weight:600;text-decoration:none;padding:6px 10px;border-radius:10px;color:var(--muted)}nav.top a:hover{background:var(--line);color:var(--ink)}
 .crumbs{font-size:13px;color:var(--muted);margin:8px 0 6px}.crumbs a{text-decoration:none;color:var(--brand);font-weight:600}
 h1{font:700 clamp(30px,5.4vw,46px)/1.08 Fraunces,Georgia,serif;letter-spacing:-.02em;margin:6px 0 12px}
 h2{font:700 26px/1.2 Fraunces,Georgia,serif;letter-spacing:-.01em;margin:38px 0 10px;scroll-margin-top:20px}
@@ -1778,11 +1782,11 @@ function seoShell({ lang, title, desc, canonical, alternates = [], jsonld = [], 
 <link rel="canonical" href="https://linkveo.com${canonical}">${alt}
 ${noindex ? '<meta name="robots" content="noindex,follow">' : '<meta name="robots" content="index,follow,max-image-preview:large">'}
 <meta property="og:type" content="article"><meta property="og:title" content="${escAttr(title)}"><meta property="og:description" content="${escAttr(desc)}">
-<meta property="og:url" content="https://linkveo.com${canonical}"><meta property="og:image" content="${escAttr(image || "https://linkveo.com/og.png")}"><meta property="og:site_name" content="Linkveo">
+<meta property="og:url" content="https://linkveo.com${canonical}"><meta property="og:image" content="${escAttr(image || "https://linkveo.com/og.png")}"><meta property="og:site_name" content="Linkveo"><meta property="og:image:alt" content="${escAttr(title)}">
 <meta property="og:locale" content="${lang === "es" ? "es_ES" : "en_US"}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${escAttr(title)}"><meta name="twitter:description" content="${escAttr(desc)}"><meta name="theme-color" content="#14532d">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest">
 <link rel="preload" href="/lib/gf/s/inter/v20/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/lib/gf/s/fraunces/v38/6NU78FyLNQOQZAnv9bYEvDiIdE9Ea92uemAk_WBq8U_9v0c2Wa0KxC9TeA.woff2" as="font" type="font/woff2" crossorigin><style>@font-face{font-family:'Inter';font-style:normal;font-weight:400 800;font-display:optional;src:url(/lib/gf/s/inter/v20/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7.woff2) format('woff2')}@font-face{font-family:'Fraunces';font-style:normal;font-weight:500 700;font-display:optional;src:url(/lib/gf/s/fraunces/v38/6NU78FyLNQOQZAnv9bYEvDiIdE9Ea92uemAk_WBq8U_9v0c2Wa0KxC9TeA.woff2) format('woff2')}</style>
-<link rel="alternate" type="application/rss+xml" title="RSS" href="https://linkveo.com${lang === "en" ? "/en" : ""}/feed.xml"><meta name="color-scheme" content="light dark">
+<link rel="alternate" type="application/rss+xml" title="RSS" href="https://linkveo.com${lang === "en" ? "/en" : ""}/feed.xml"><meta name="color-scheme" content="light dark"><link rel="preconnect" href="https://i.ytimg.com">
 ${jsonld.map((x) => `<script type="application/ld+json">${JSON.stringify(x).replace(/</g, "\\u003c")}</script>`).join("")}
 <style>${SEO_CSS}</style></head><body><a class="skip" href="#main">${lang === "es" ? "Saltar al contenido" : "Skip to content"}</a><div id="bar"></div><div class="wrap">
 <header><a class="logo" href="/youtube">${LOGO_SVG} linkveo</a><nav class="top"><a href="${rankUrl(lang)}">🏆 Ranking</a><a href="${indexUrl(lang)}">📚 ${SEO_TXT[lang].all}</a><a href="/explorar">🔎 ${lang === "es" ? "Explorar" : "Explore"}</a><a href="/youtube" class="ncta">＋ ${lang === "es" ? "Resumir un vídeo" : "Summarize a video"}</a><a href="/">🎬 ${lang === "es" ? "Graba y gana" : "Film & earn"}</a></nav></header>
@@ -1799,7 +1803,9 @@ list.forEach(function(x){x.checked=!!st[x.dataset.k];x.closest('li').classList.t
 </body></html>`;
 }
 
-const htmlRes = (html, status = 200, cache = "public, max-age=600") => new Response(html, { status, headers: { "content-type": "text/html; charset=utf-8", "cache-control": cache, "x-content-type-options": "nosniff" } });
+const htmlRes = (html, status = 200, cache = "public, max-age=600") => new Response(html, { status, headers: { "content-type": "text/html; charset=utf-8", "cache-control": cache, "x-content-type-options": "nosniff",
+  "referrer-policy": "strict-origin-when-cross-origin", "strict-transport-security": "max-age=31536000; includeSubDomains", "x-frame-options": "SAMEORIGIN",
+  "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=(), browsing-topics=()", "cross-origin-opener-policy": "same-origin-allow-popups" } });
 
 async function articlePage(env, lang, slug, ctx) {
   const row = await env.DB.prepare("SELECT id, lang, title, source_url, author, result_json, article_json, slug, topic, created_at, score, score_json, rank_cat FROM summaries WHERE slug = ?").bind(slug).first();

@@ -20,6 +20,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
+<!--ssr:faq--><script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"¿Es gratis?","acceptedAnswer":{"@type":"Answer","text":"Sí. Tienes 3 resúmenes gratis al día, sin registro. Y si el vídeo ya lo resumió otra persona, te sale al instante y no gasta ninguno."}},{"@type":"Question","name":"¿Qué vídeos funcionan?","acceptedAnswer":{"@type":"Answer","text":"Cualquier vídeo de YouTube con subtítulos (también los automáticos). Si no los tiene, pega la transcripción o cualquier texto: artículos, notas de podcast, apuntes."}},{"@type":"Question","name":"¿Cuánto tarda?","acceptedAnswer":{"@type":"Answer","text":"Normalmente menos de 1 minuto. Si alguien ya resumió ese vídeo, al instante. Leemos todo el contenido y sacamos lo mejor, no un resumen genérico."}},{"@type":"Question","name":"¿Qué hacéis con mis datos?","acceptedAnswer":{"@type":"Answer","text":"No pedimos registro. Guardamos el resumen para que puedas compartirlo con su enlace. Tus casillas y tu historial se quedan en tu navegador."}},{"@type":"Question","name":"¿Sirve para noticias y artículos de prensa?","acceptedAnswer":{"@type":"Answer","text":"Sí. Copia el artículo entero y pégalo (o pega su enlace). Te damos lo importante, lo que no cuenta, los posibles sesgos y una nota de 0 a 100 en rigor, información, equilibrio, exclusiva y claridad."}},{"@type":"Question","name":"¿Puedo resumir webs y PDFs?","acceptedAnswer":{"@type":"Answer","text":"Sí. Pega el enlace de un artículo o sube un PDF y lo resumimos igual que un vídeo."}},{"@type":"Question","name":"¿Y si alguien ya resumió ese vídeo?","acceptedAnswer":{"@type":"Answer","text":"Te lo damos al instante, sin esperar y sin gastar tu resumen del día."}},{"@type":"Question","name":"¿Se puede instalar como app?","acceptedAnswer":{"@type":"Answer","text":"Sí. En Android te sale el botón \"Instalar\"; en iPhone, Compartir → \"Añadir a pantalla de inicio\"."}}]}</script><!--/ssr-->
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Linkveo","url":"https://linkveo.com/youtube","applicationCategory":"EducationalApplication","operatingSystem":"Any","inLanguage":["es","en"],"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"description":"Pega un vídeo de YouTube o un texto y llévate sus mejores ideas en menos de 1 minuto. Ahorra horas y aprende más rápido."}</script>
 <meta name="color-scheme" content="light dark">
 <link rel="alternate" type="application/rss+xml" title="RSS" href="/feed.xml">
@@ -320,7 +321,7 @@ td,th{text-align:left;padding:8px 6px;border-top:1px solid var(--line);vertical-
 #quota{max-width:220px;flex-shrink:0}
 @media(min-width:561px) and (max-width:1180px){.topnav a{padding:7px 7px;font-size:13.5px}#quota{max-width:120px}}
 @media(min-width:861px){header{flex-wrap:nowrap}.wrap{max-width:1040px}main#home>*,main#channel,#loading2,#result,#admin,#today,#friends,#profile,footer{max-width:820px;margin-left:auto;margin-right:auto}main#home>.recent,#explore{max-width:1040px;margin-left:auto;margin-right:auto}}
-@media(max-width:560px){#theme{display:none}.acct:not(.in){padding:0;width:34px}.acct:not(.in) span{font-size:0}.acct:not(.in) span:before{content:"👤";font-size:16px}#quota{max-width:110px;flex-shrink:1}}
+@media(max-width:560px){#theme{display:none}.acct:not(.in){padding:0;width:34px}.acct:not(.in) span{font-size:0}.acct:not(.in) span:before{content:"👤";font-size:16px}#quota{max-width:none;flex-shrink:0;font-weight:700;padding:6px 9px}}
 .ebc{display:block;margin-top:14px;padding:20px 20px 18px;border-radius:16px;text-decoration:none;color:#fff;background:linear-gradient(90deg,rgba(10,30,40,.88),rgba(10,30,40,.55) 70%,rgba(10,30,40,.25)),url(/ebc.jpg) center/cover #0f3a4a;box-shadow:0 8px 24px rgba(0,0,0,.12);transition:transform .2s}
 .ebc:hover{transform:translateY(-2px)}
 .ebc small{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.12em;opacity:.85;margin-bottom:8px}
@@ -432,7 +433,9 @@ details.opts summary::-webkit-details-marker{display:none}
 .undo.show{display:flex}
 .undo button{border:0;background:var(--accent);color:#1c1917;border-radius:999px;padding:7px 13px;font-weight:700;cursor:pointer}
 .xgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.xmeta{font-size:12px;color:var(--muted);padding:0 12px 12px;display:flex;gap:8px;flex-wrap:wrap}.xsc{font-weight:700;color:var(--ink)}
+.xmeta{font-size:12px;color:var(--muted);padding:0 12px 12px;display:flex;gap:4px 10px;flex-wrap:wrap;margin-top:auto;align-items:center}.xsc{font-weight:700;color:var(--ink)}.xsc small{font-weight:500;color:var(--muted);margin-left:1px}
+.xmeta span:first-child:not(.xsc){flex:1 1 100%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rcard span{flex:none}
 .skel{background:linear-gradient(90deg,var(--chip),var(--soft),var(--chip));background-size:200% 100%;animation:sk 1.2s infinite;border-radius:12px}
 @keyframes sk{to{background-position:-200% 0}}
 .onb .step{display:none}.onb .step.on{display:block}
@@ -988,7 +991,7 @@ function renderQuota(){
   if (!me) { q.textContent = ''; q.className = 'pill'; $('#limitNote').textContent = ''; }
   else if (me.admin) { q.textContent = t('admin'); q.className = 'pill admin'; $('#limitNote').textContent = ''; }
   else {
-    q.textContent = matchMedia('(max-width:560px)').matches ? (me.user && me.user.pro ? '⭐ ' : '') + me.remaining + ' ' + t('freeS') : (me.user && me.user.pro ? 'PRO · ' : '') + t('free')(me.remaining);
+    q.textContent = matchMedia('(max-width:560px)').matches ? (me.user && me.user.pro ? '⭐ ' : '⚡ ') + me.remaining : (me.user && me.user.pro ? 'PRO · ' : '') + t('free')(me.remaining);
     q.title = t('free')(me.remaining);
     q.className = 'pill' + (me.remaining > 0 ? '' : ' out');
     $('#limitNote').textContent = me.remaining > 0 ? '' : t('resetIn')(resetTime(me.reset_at));
@@ -1173,7 +1176,7 @@ async function renderRecent(){
   const d = await getInspo();
   const rec = (d.recent || []).slice(0, 6);
   $('#recent').classList.toggle('hidden', !rec.length);
-  $('#rgrid').innerHTML = rec.map(x => `<a class="rcard" href="/s/${esc(x.id)}" data-nav>${x.vid ? `<img loading="lazy" decoding="async" width="320" height="180" src="https://i.ytimg.com/vi_webp/${esc(x.vid)}/mqdefault.webp" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/${esc(x.vid)}/mqdefault.jpg'" alt="">` : ''}<b>${esc(x.title)}</b><span>${esc(x.tldr || '')}</span></a>`).join('');
+  $('#rgrid').innerHTML = rec.map(x => `<a class="rcard" href="/s/${esc(x.id)}" data-nav>${x.vid ? `<img loading="lazy" decoding="async" width="320" height="180" src="https://i.ytimg.com/vi/${esc(x.vid)}/mqdefault.jpg" alt="">` : ''}<b>${esc(x.title)}</b><span>${esc(x.tldr || '')}</span></a>`).join('');
   const m = $('#made'); if (m) m.textContent = d.total >= 50 ? t('made')(d.total) : '';
 }
 function renderFaq(){
@@ -1937,7 +1940,7 @@ async function renderExplore(){
     let j; try { j = await (await fetch(`/api/explore?lang=${lang}&sort=${xSort}&q=${encodeURIComponent(xQ)}`)).json(); } catch { j = {items: []}; }
     let items = j.items || [];
     if (!items.length && xSort === 'week' && !xQ) { try { items = (await (await fetch(`/api/explore?lang=${lang}&sort=top`)).json()).items || []; } catch {} }
-    $('#xgrid').innerHTML = items.length ? items.map(x => `<a class="rcard" href="/s/${esc(x.id)}" data-nav>${x.vid ? `<img loading="lazy" decoding="async" width="320" height="180" src="https://i.ytimg.com/vi_webp/${esc(x.vid)}/mqdefault.webp" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/${esc(x.vid)}/mqdefault.jpg'" alt="">` : ''}<b>${esc(x.title)}</b><span>${esc(x.tldr || '')}</span><div class="xmeta">${x.author ? `<span>${esc(x.author)}</span>` : ''}${x.lv != null ? `<span class="xsc">🏆 ${Number(x.lv).toFixed(1).replace('.', lang === 'es' ? ',' : '.')}</span>` : `<span>⭐ ${x.score || '-'}/10</span>`}${x.views ? `<span>👁 ${x.views}</span>` : ''}${x.likes ? `<span>👍 ${x.likes}</span>` : ''}</div></a>`).join('') : `<p class="hint">${t('xNone')}</p>`;
+    $('#xgrid').innerHTML = items.length ? items.map(x => `<a class="rcard" href="/s/${esc(x.id)}" data-nav>${x.vid ? `<img loading="lazy" decoding="async" width="320" height="180" src="https://i.ytimg.com/vi/${esc(x.vid)}/mqdefault.jpg" alt="">` : ''}<b>${esc(x.title)}</b><span>${esc(x.tldr || '')}</span><div class="xmeta">${x.author ? `<span>${esc(x.author)}</span>` : ''}${x.lv != null ? `<span class="xsc" title="${t('rNota')}">🏆 ${(Number(x.lv) / 10).toFixed(1).replace('.', lang === 'es' ? ',' : '.')}<small>/10</small></span>` : `<span>⭐ ${x.score || '-'}/10</span>`}${x.views ? `<span>👁 ${x.views}</span>` : ''}${x.likes ? `<span>👍 ${x.likes}</span>` : ''}</div></a>`).join('') : `<p class="hint">${t('xNone')}</p>`;
   };
   loadX();
 }
@@ -2317,7 +2320,7 @@ function feedCard(x, solo){
   const s = x.score != null ? `<span class="fscore">${Number(x.score).toFixed(1).replace('.', lang === 'es' ? ',' : '.')}</span>` : '';
   return `<article class="fitem">
     ${solo ? `<div class="fhead"><span class="fago">${esc(agoTxt(x.at))}</span></div>` : `<div class="fhead">${userLink(x.by)}<span class="fago">${t('resumed')} · ${esc(agoTxt(x.at))}</span></div>`}
-    <a class="fbody" href="/s/${esc(x.id)}" data-nav>${x.vid ? `<span class="fthumb"><img loading="lazy" decoding="async" width="320" height="180" src="https://i.ytimg.com/vi_webp/${esc(x.vid)}/mqdefault.webp" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/${esc(x.vid)}/mqdefault.jpg'" alt="">${s}</span>` : ''}
+    <a class="fbody" href="/s/${esc(x.id)}" data-nav>${x.vid ? `<span class="fthumb"><img loading="lazy" decoding="async" width="320" height="180" src="https://i.ytimg.com/vi/${esc(x.vid)}/mqdefault.jpg" alt="">${s}</span>` : ''}
       <span class="ftxt"><b>${esc(x.title)}</b>${x.author ? `<small>${esc(x.author)}</small>` : ''}<span>${esc(x.tldr)}</span></span></a>
     ${x.private ? `<span class="fpriv">${t('pfPrivate')}</span>` : ''}</article>`;
 }
