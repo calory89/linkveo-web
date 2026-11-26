@@ -32,6 +32,7 @@
 <link rel="alternate" type="application/rss+xml" title="RSS" href="/feed.xml">
 <link rel="preload" href="/lib/gf/s/inter/v20/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/lib/gf/s/fraunces/v38/6NU78FyLNQOQZAnv9bYEvDiIdE9Ea92uemAk_WBq8U_9v0c2Wa0KxC9TeA.woff2" as="font" type="font/woff2" crossorigin><style>@font-face{font-family:'Inter';font-style:normal;font-weight:400 800;font-display:optional;src:url(/lib/gf/s/inter/v20/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7.woff2) format('woff2')}@font-face{font-family:'Fraunces';font-style:normal;font-weight:500 700;font-display:optional;src:url(/lib/gf/s/fraunces/v38/6NU78FyLNQOQZAnv9bYEvDiIdE9Ea92uemAk_WBq8U_9v0c2Wa0KxC9TeA.woff2) format('woff2')}</style>
 <link rel="preconnect" href="https://i.ytimg.com">
+<!--ssr:pre--><link rel="preload" href="/api/inspo?lang=es" as="fetch" crossorigin="anonymous"><!--/ssr-->
 <style>
 :root{
   --bg:#f7f4ee; --card:#ffffff; --ink:#1c1917; --muted:#6b645c; --line:#e7e1d6; --soft:#faf8f3;
@@ -2675,7 +2676,7 @@ document.addEventListener('dragleave', e => { if (!e.relatedTarget) $('#input').
 document.addEventListener('drop', () => $('#input').classList.remove('drop'), true);
 document.addEventListener('drop', e => { const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]; if (f && !$('#home').classList.contains('hidden')) { e.preventDefault(); readFile(f); } });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && !busy) loadMe(); });
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+if ('serviceWorker' in navigator) addEventListener('load', () => (window.requestIdleCallback || setTimeout)(() => navigator.serviceWorker.register('/sw.js').catch(() => {})));
 {
   const q = new URLSearchParams(location.search), lib = q.get('lib');
   if (lib) { history.replaceState(null, '', HOMEP); importLib(lib.split(',').slice(0, 60)); }

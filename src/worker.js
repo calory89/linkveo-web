@@ -321,17 +321,18 @@ async function sharedPage(req, env, sid) {
 }
 
 async function embedPage(env, sid, theme) {
-  const row = await env.DB.prepare("SELECT id, title, result_json, source_url, lang FROM summaries WHERE id = ?").bind(sid).first();
+  const row = await env.DB.prepare("SELECT id, title, result_json, source_url, lang, score FROM summaries WHERE id = ?").bind(sid).first();
   if (!row) return new Response("Not found", { status: 404, headers: { "x-robots-tag": "noindex" } });
   const r = JSON.parse(row.result_json);
   const dark = theme === "dark";
   const e = escAttr;
-  const html = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${e(row.title)} · Linkveo</title>
+  const en = /^en/.test(row.lang || ""), vid = youtubeId(row.source_url || "");
+  const html = `<!doctype html><html lang="${en ? "en" : "es"}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${e(row.title)} · Linkveo</title>
 <style>body{margin:0;font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:${dark ? "#1c1a17" : "#fff"};color:${dark ? "#f5f1ea" : "#1c1917"}}
 .c{padding:16px 18px;border:1px solid ${dark ? "#2e2a25" : "#e7e1d6"};border-radius:14px;margin:4px}
 h1{font:700 18px/1.25 Georgia,serif;margin:0 0 6px}p{margin:0 0 10px;color:${dark ? "#a8a097" : "#6b645c"}}
 ol{margin:0 0 12px;padding-left:20px}li{margin-bottom:4px}a{color:#15803d;font-weight:600;text-decoration:none}</style></head>
-<body><div class="c"><h1>${e(row.title)}</h1><p>${e(r.tldr)}</p><ol>${(r.key_ideas || []).slice(0, 3).map((a) => `<li>${e(a.idea)}</li>`).join("")}</ol>
+<body><div class="c">${vid ? `<img src="https://i.ytimg.com/vi/${vid}/mqdefault.jpg" alt="" width="320" height="180" style="width:100%;height:auto;border-radius:10px;margin:0 0 10px;display:block">` : ""}<h1>${e(row.title)}</h1>${row.score != null ? `<p style="margin:0 0 6px;font-weight:700;color:${dark ? "#86efac" : "#14532d"}">🏆 ${fmt10(row.score, en ? "en" : "es")}/10</p>` : ""}<p>${e(r.tldr)}</p><ol>${(r.key_ideas || []).slice(0, 3).map((a) => `<li>${e(a.idea)}</li>`).join("")}</ol>
 <a href="https://linkveo.com/s/${row.id}" target="_blank" rel="noopener">${/^en/.test(row.lang || "") ? "Read the full summary on Linkveo →" : "Ver el resumen completo en Linkveo →"}</a></div></body></html>`;
   return new Response(html, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=3600", "x-robots-tag": "noindex" } });
 }
@@ -344,6 +345,7 @@ const SSR_EN = { h1: "Paste a video.<br><em>Keep the best of it.</em>", sub: "Li
   trust: ["Free, no sign-up", "3 free summaries a day", "Save hours of video", "Key ideas with the exact minute", "Ask the video anything", "English and Spanish"].map((x) => "<span>" + x + "</span>").join(""),
   faq: '<script type="application/ld+json">' + "{\"@context\":\"https://schema.org\",\"@type\":\"FAQPage\",\"mainEntity\":[{\"@type\":\"Question\",\"name\":\"Is it free?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Yes. You get 3 free summaries a day, no sign-up. And if someone already summarized that video, you get it instantly without using any.\"}},{\"@type\":\"Question\",\"name\":\"Which videos work?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Any YouTube video with captions (auto captions too). If it has none, paste the transcript or any text: articles, podcast notes, your own notes.\"}},{\"@type\":\"Question\",\"name\":\"How long does it take?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Usually under 1 minute. If someone already summarized that video, instantly. We read all the content and pull out the best, not a generic summary.\"}},{\"@type\":\"Question\",\"name\":\"What do you do with my data?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"No sign-up. We store the summary so you can share it by link. Your checkboxes and history stay in your browser.\"}},{\"@type\":\"Question\",\"name\":\"Does it work for news articles?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Yes. Copy the whole article and paste it (or paste its link). You get what matters, what it leaves out, possible bias and a 0-100 score for rigor, information, balance, originality and clarity.\"}},{\"@type\":\"Question\",\"name\":\"Can I summarize websites and PDFs?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Yes. Paste an article link or upload a PDF and we summarize it just like a video.\"}},{\"@type\":\"Question\",\"name\":\"What if someone already summarized that video?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"You get it instantly, with no wait and without using your daily summary.\"}},{\"@type\":\"Question\",\"name\":\"Can I install it as an app?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Yes. On Android you get an \\\"Install\\\" button; on iPhone, Share \u2192 \\\"Add to Home Screen\\\".\"}}]}" + "</script>",
   title: '<title>Linkveo · Summarize any YouTube video in 1 minute</title>\n<meta name="description" content="Paste a YouTube video or any text and Linkveo gives you its best ideas in under 1 minute. Save hours and learn faster. 3 free summaries a day, in English and Spanish.">\n<meta property="og:locale" content="en_US">',
+  pre: '<link rel="preload" href="/api/inspo?lang=en" as="fetch" crossorigin="anonymous">',
   flabel: "YouTube link or text", go: "Summarize", film: "Film &amp; earn", fr: "Friends", ex: "Explore" };
 function ssrLang(req, html) {
   const ck = cookie(req, "lv_lang");
