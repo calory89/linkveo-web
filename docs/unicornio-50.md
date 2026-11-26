@@ -7,7 +7,7 @@ Punto de partida real (26-nov): 0 vídeos y 0 creadores publicados, ~9.000 pági
 Regla en cada una: publicar, comprobar en vivo (móvil y escritorio, ES y EN), sin romper la nota de Lighthouse, apuntar aquí con commit. Sin escasez falsa ni promesas de ganancias. Nada que cobre dinero real sin Carlos.
 
 ## A. Medir (sin datos no hay unicornio)
-U1. [ ] Dashboard interno /admin/kpis: visitas, altas, vídeos, clics de reserva, ingresos estimados CJ, embudo por día y semana, por ciudad y fuente (UTM)
+U1. [x] Dashboard interno /admin/kpis: visitas, altas, vídeos, clics de reserva, ingresos estimados CJ, embudo por día y semana, por ciudad y fuente (UTM)
 U2. [ ] Eventos del embudo completos: ver mapa → abrir ficha → grabar → subir → aprobado → primera reserva; tabla en D1
 U3. [ ] North Star visible: "vídeos que generan al menos 1 clic de reserva" por semana
 U4. [ ] Alertas automáticas a Carlos (email semanal ya existe): añadir caídas de tráfico, picos de error y primer vídeo de cada ciudad
@@ -73,3 +73,4 @@ U49. [ ] Pruebas automáticas de los flujos clave en CI (barato)
 U50. [ ] Revisión final: auditoría de todo, informe a Carlos y siguiente plan
 
 ## Registro
+- 26-nov 22:10 U1 (v19.3, ab92e16 + b): dashboard de KPIs arriba de /moderar (título Panel interno), solo con la clave de administración (API /api/lv/admin/kpis, 401 sin clave). Visitantes únicos, clics de reserva, altas, vídeos, comisiones CJ, negocios interesados, sitios y ciudades, North Star aproximada; semana contra semana con ▲▼; gráfico de 30 días con puntos de días con clics de reserva; embudo de 7 días con conversión por paso; eventos de la semana. Probado en vivo con datos simulados (sin errores); los datos reales los ve Carlos al entrar con su clave.
