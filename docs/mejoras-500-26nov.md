@@ -560,6 +560,12 @@ Leyenda: [x] hecho y publicado · [~] a medias · [ ] pendiente · (C) necesita 
 - Error JS 'unshift' de Clarity doble: desaparecido en todas las páginas.
 - Lighthouse móvil en vivo (rend / acc / bp / seo): / 99/100/100/100 · /mapa 41/100/100/100 · /sitios 93 · Málaga hoteles 91 · Madrid 92 · /viajeros 99 · /gana 92 · /negocios 98 · /ayuda 93 · /pais 92 (acc, bp y seo 100 en todas). Antes de la tanda: 37-83 / 100 / 79 / 100.
 
+## Tanda 12 (26-nov 21:35)
+- v19.1 (0a5a95a): el aviso de cookies salía a los 2,5 s y era el elemento LCP de varias páginas; ahora sale al cargar la app.
+- v19.1b (9b0fbef): mapa con pixelRatio máx. 1,5, fadeDuration 0 y sin copias del mundo.
+- Lighthouse móvil (rend / acc / bp / seo): / 98 · /mapa 63 (antes 41) · /sitios 99 · Málaga hoteles 92 · Madrid 99 · /viajeros 99 · /gana 92 · /negocios 99 · /ayuda 100 · /pais 99; accesibilidad, buenas prácticas y SEO 100 en todas.
+- Siguiente: LCP de /sitios/malaga/hoteles (3,1 s) y /gana (3,3 s, la página se pinta en el cliente: pintarla en el servidor), TBT del mapa (2,6 s).
+
 ## Necesita a Carlos
 - HECHO 26-nov tanda 11: ~~La analítica GA G-FJKJE77K4V + Clarity z4eqcmaic7 se inyecta~~ a nivel de zona (Zaraz / Custom HTML de Cloudflare), no desde el repo. Para llegar a 90+ en rendimiento hay que quitarla de la zona: la app la cargará ella misma de forma diferida (tanda 1).
 - HECHO 26-nov tanda 11: ~~Quitar de la zona linkveo.com la inyección~~ de GA G-FJKJE77K4V y Clarity z4eqcmaic7 (Zaraz o Custom HTML): Zaraz → desactivar en linkveo.com, o regla de configuración "Disable Zaraz". La app ya carga GA y Clarity wqn50nb6kp ella sola tras "Aceptar". Su Chrome no tiene sesión de Cloudflare abierta, por eso no se ha hecho.
