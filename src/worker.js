@@ -2981,17 +2981,50 @@ const CRM_SQL = "CREATE TABLE IF NOT EXISTS lv_crm (k TEXT PRIMARY KEY, type TEX
 async function lvCrm(req, env) {
   if (!isAdmin(req, env)) return json({ error: "admin" }, 401);
   await env.DB.prepare(CRM_SQL).run().catch(() => {});
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS lv_crm_log (id INTEGER PRIMARY KEY AUTOINCREMENT, k TEXT, at TEXT, kind TEXT, text TEXT)").run().catch(() => {});
   const now = new Date().toISOString();
+  const log = (k, kind, text) => env.DB.prepare("INSERT INTO lv_crm_log (k, at, kind, text) VALUES (?, ?, ?, ?)").bind(k, now, kind, String(text).slice(0, 2000)).run().catch(() => {});
+  const ST = { new: "Nuevo", contacted: "Contactado", active: "Activo", lost: "Perdido" };
+  const url = new URL(req.url);
+  // U6 (v19.8): historial de un contacto
+  if (req.method === "GET" && url.searchParams.get("k")) {
+    const k = url.searchParams.get("k");
+    if (!/^(u|l|m):[A-Za-z0-9_-]{1,50}$/.test(k)) return json({ error: "clave" }, 400);
+    const ev = [];
+    const logs = (await env.DB.prepare("SELECT at, kind, text FROM lv_crm_log WHERE k = ? ORDER BY at DESC LIMIT 200").bind(k).all().catch(() => ({ results: [] }))).results || [];
+    logs.forEach((x) => ev.push({ at: x.at, kind: x.kind, text: x.text }));
+    if (k.startsWith("u:")) {
+      const id = k.slice(2);
+      const u = await env.DB.prepare("SELECT created_at, handle FROM users WHERE id = ?").bind(id).first().catch(() => null);
+      if (u) ev.push({ at: u.created_at, kind: "alta", text: "Se dio de alta como @" + u.handle });
+      const vs = (await env.DB.prepare("SELECT v.id, v.status, v.created_at, v.views, v.clicks, h.name, h.city FROM lv_videos v LEFT JOIN lv_hotels h ON h.id = v.hotel_id WHERE v.user_id = ? ORDER BY v.created_at DESC LIMIT 50").bind(id).all().catch(() => ({ results: [] }))).results || [];
+      vs.forEach((v) => ev.push({ at: v.created_at, kind: "video", text: `Vídeo de ${v.name || "?"}${v.city ? " (" + v.city + ")" : ""} · ${v.status} · ${v.views || 0} vistas · ${v.clicks || 0} clics`, id: v.id }));
+      const cl = (await env.DB.prepare("SELECT c.day, COUNT(*) n FROM lv_clicks c JOIN lv_videos v ON v.id = c.video_id WHERE v.user_id = ? GROUP BY c.day ORDER BY c.day DESC LIMIT 60").bind(id).all().catch(() => ({ results: [] }))).results || [];
+      cl.forEach((x) => ev.push({ at: x.day + "T23:59:59", kind: "clic", text: `${x.n} clic${x.n === 1 ? "" : "s"} de reserva desde sus vídeos` }));
+    } else if (k.startsWith("l:")) {
+      const l = await env.DB.prepare("SELECT created_at, name, msg FROM lv_leads WHERE id = ?").bind(+k.slice(2) || 0).first().catch(() => null);
+      if (l) ev.push({ at: l.created_at, kind: "alta", text: `Escribió desde /negocios (${l.name || "sin nombre"}): ${String(l.msg || "").slice(0, 300)}` });
+    }
+    ev.sort((a, b) => String(b.at).localeCompare(String(a.at)));
+    return json({ events: ev }, 200, { "cache-control": "no-store" });
+  }
   if (req.method === "POST") {
     const b = await req.json().catch(() => ({}));
     const c = (x, n) => String(x == null ? "" : x).trim().slice(0, n);
     const k = c(b.k, 60) || "m:" + crypto.randomUUID().slice(0, 12);
     if (!/^(u|l|m):[A-Za-z0-9_-]{1,50}$/.test(k)) return json({ error: "clave" }, 400);
+    // solo una nota para el historial
+    if (b.note != null && b.name == null) { if (c(b.note, 2000)) await log(k, "nota", c(b.note, 2000)); return json({ ok: true, k }); }
+    const prev = await env.DB.prepare("SELECT status, next_action, next_date FROM lv_crm WHERE k = ?").bind(k).first().catch(() => null);
     const st = ["new", "contacted", "active", "lost"].includes(b.status) ? b.status : "new";
     const ty = ["creator", "business", "press", "partner"].includes(b.type) ? b.type : "business";
     const nd = /^\d{4}-\d{2}-\d{2}$/.test(b.next_date || "") ? b.next_date : null;
     await env.DB.prepare("INSERT INTO lv_crm (k, type, name, email, city, url, status, notes, next_action, next_date, source, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(k) DO UPDATE SET type = excluded.type, name = excluded.name, email = excluded.email, city = excluded.city, url = excluded.url, status = excluded.status, notes = excluded.notes, next_action = excluded.next_action, next_date = excluded.next_date, updated_at = excluded.updated_at")
       .bind(k, ty, c(b.name, 120), c(b.email, 160), c(b.city, 80), c(b.url, 300), st, c(b.notes, 4000), c(b.next_action, 200), nd, c(b.source, 40) || "manual", now, now).run();
+    if (!prev && k.startsWith("m:")) await log(k, "alta", "Contacto añadido al CRM");
+    if (prev ? prev.status !== st : st !== "new") await log(k, "estado", `Estado: ${ST[(prev && prev.status) || "new"]} → ${ST[st]}`);
+    const na = c(b.next_action, 200);
+    if (na && (!prev || prev.next_action !== na || prev.next_date !== nd)) await log(k, "tarea", `Próxima acción: ${na}${nd ? " (" + nd + ")" : ""}`);
     return json({ ok: true, k });
   }
   const q = (sql) => env.DB.prepare(sql).all().then((r) => r.results || []).catch(() => []);
