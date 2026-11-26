@@ -695,6 +695,7 @@ body.reading .rtools{position:sticky;top:0;background:var(--bg);padding:8px 0;z-
     <p data-i18n="foot"></p>
     <p data-i18n="privacy"></p>
     <p class="flinks"><a href="/explorar" data-nav data-i18n="navExplore"></a> · <a href="/ranking">🏆 Ranking</a> · <a class="only-es" href="/es/resumenes">Todos los resúmenes</a><a class="only-en" href="/en/summaries">All summaries</a> · <a class="only-es" href="/feed.xml">RSS</a><a class="only-en" href="/en/feed.xml">RSS</a></p>
+    <p class="flegal"><a href="https://linkveo.com/privacidad">Privacidad · Privacy</a> · <a href="https://linkveo.com/cookies">Cookies</a> · © 2026 Equinox Investment Group LLC</p>
     <p id="adminLink" class="hidden"><a href="/admin" data-nav>admin</a></p>
   </footer>
 </div>
@@ -1869,7 +1870,7 @@ function seek(at){
   const p = $('#player'); const vid = current && current.source_url ? ytId(current.source_url) : null;
   if (!p || !vid) return;
   const secs = String(at).split(':').reduce((a, b) => a * 60 + (+b || 0), 0);
-  p.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${vid}?autoplay=1&start=${secs}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen title="YouTube"></iframe>`;
+  p.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${vid}?autoplay=1&start=${secs}" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen title="${lang === 'es' ? 'Vídeo de YouTube' : 'YouTube video'}"></iframe>`;
   p.scrollIntoView({behavior: 'smooth', block: 'center'});
 }
 
@@ -2601,7 +2602,7 @@ document.addEventListener('click', e => {
   if (li && selMode) { e.preventDefault(); const id = li.dataset.id; sel.has(id) ? sel.delete(id) : sel.add(id); li.classList.toggle('sel', sel.has(id));
     $('#libMixT').textContent = t('mixSel')(sel.size >= 2 ? sel.size : 0); $('#libMix').disabled = sel.size < 2; return; }
   if (act && act.dataset.act === 'retry') go();
-  if (act && act.dataset.act === 'play') { act.parentNode.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(act.dataset.v)}?autoplay=1" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen title="YouTube"></iframe>`; }
+  if (act && act.dataset.act === 'play') { act.parentNode.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(act.dataset.v)}?autoplay=1" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen title="${lang === 'es' ? 'Vídeo de YouTube' : 'YouTube video'}"></iframe>`; }
   if (act && act.dataset.act === 'howto') { const h = $('#help'); h.open = true; h.scrollIntoView({behavior: 'smooth', block: 'center'}); }
 });
 window.addEventListener('popstate', route);
