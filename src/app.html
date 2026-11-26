@@ -1968,6 +1968,7 @@ async function renderToday(){
 
 // ---------- explorar ----------
 let xSort = 'week', xQ = '';
+const relDay = (at) => { const d = Math.floor((Date.now() - new Date(at).getTime()) / 864e5); try { const f = new Intl.RelativeTimeFormat(lang, {numeric: 'auto'}); return d < 1 ? f.format(0, 'day') : d < 30 ? f.format(-d, 'day') : d < 365 ? f.format(-Math.round(d / 30), 'month') : f.format(-Math.round(d / 365), 'year'); } catch { return ''; } };
 async function renderExplore(){
   { const u = new URLSearchParams(location.search); if (u.has('q')) xQ = u.get('q').slice(0, 80); if (['week', 'top', 'new'].includes(u.get('sort'))) xSort = u.get('sort'); }
   showView('explore');
@@ -1988,7 +1989,7 @@ async function renderExplore(){
     { const u = new URLSearchParams(); if (xQ) u.set('q', xQ); if (xSort !== 'week') u.set('sort', xSort); const qs = u.toString(); if (location.pathname === '/explorar') history.replaceState(null, '', '/explorar' + (qs ? '?' + qs : '')); }
     if (!items.length && xQ && xSort !== 'top') { try { items = (await (await fetch(`/api/explore?lang=${lang}&sort=top&q=${encodeURIComponent(xQ)}`)).json()).items || []; } catch {} }
     if (!items.length && xSort === 'week' && !xQ) { try { items = (await (await fetch(`/api/explore?lang=${lang}&sort=top`)).json()).items || []; } catch {} }
-    $('#xgrid').innerHTML = items.length ? items.map(x => `<a class="rcard" href="/s/${esc(x.id)}" data-nav>${x.vid ? `<img loading="lazy" decoding="async" width="320" height="180" src="https://i.ytimg.com/vi/${esc(x.vid)}/mqdefault.jpg" alt="">` : ''}<b title="${esc(x.title)}">${esc(x.title)}</b><span>${esc(x.tldr || '')}</span><div class="xmeta">${x.author ? `<span>${esc(x.author)}</span>` : ''}${x.lv != null ? `<span class="xsc" title="${t('rNota')}">🏆 ${(Number(x.lv) / 10).toFixed(1).replace('.', lang === 'es' ? ',' : '.')}<small>/10</small></span>` : `<span>⭐ ${x.score || '-'}/10</span>`}${x.lang && x.lang !== lang ? `<span title="${x.lang === 'es' ? 'Español' : 'English'}">🌐 ${x.lang.toUpperCase()}</span>` : ''}${x.views ? `<span>👁 ${x.views}</span>` : ''}${x.likes ? `<span>👍 ${x.likes}</span>` : ''}</div></a>`).join('') : `<div class="xnone"><p class="hint">${t('xNone')}</p><a class="btn" href="/" data-nav>＋ ${lang === 'es' ? 'Resume tú ese vídeo gratis' : 'Summarize that video for free'}</a></div>`;
+    $('#xgrid').innerHTML = items.length ? items.map(x => `<a class="rcard" href="/s/${esc(x.id)}" data-nav>${x.vid ? `<img loading="lazy" decoding="async" width="320" height="180" src="https://i.ytimg.com/vi/${esc(x.vid)}/mqdefault.jpg" alt="">` : ''}<b title="${esc(x.title)}">${esc(x.title)}</b><span>${esc(x.tldr || '')}</span><div class="xmeta">${x.author ? `<span>${esc(x.author)}</span>` : ''}${x.lv != null ? `<span class="xsc" title="${t('rNota')}">🏆 ${(Number(x.lv) / 10).toFixed(1).replace('.', lang === 'es' ? ',' : '.')}<small>/10</small></span>` : `<span>⭐ ${x.score || '-'}/10</span>`}${x.at ? `<span>${relDay(x.at)}</span>` : ''}${x.lang && x.lang !== lang ? `<span title="${x.lang === 'es' ? 'Español' : 'English'}">🌐 ${x.lang.toUpperCase()}</span>` : ''}${x.views ? `<span>👁 ${x.views}</span>` : ''}${x.likes ? `<span>👍 ${x.likes}</span>` : ''}</div></a>`).join('') : `<div class="xnone"><p class="hint">${t('xNone')}</p><a class="btn" href="/" data-nav>＋ ${lang === 'es' ? 'Resume tú ese vídeo gratis' : 'Summarize that video for free'}</a></div>`;
     { const nEl = $('#xcount'); if (nEl) nEl.textContent = xQ && items.length ? (lang === 'es' ? items.length + ' resultados' : items.length + ' results') : ''; }
   };
   loadX();
@@ -2667,7 +2668,7 @@ $('#libInstall').addEventListener('click', async () => {
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') { closeSheet(); document.body.classList.remove('reading'); return; }
   const tg = e.target; if (e.metaKey || e.ctrlKey || e.altKey || (tg && (/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName) || tg.isContentEditable))) return;
-  if (e.key === '/') { e.preventDefault(); nav(HOMEP); setTimeout(() => $('#input').focus(), 60); }
+  if (e.key === '/') { e.preventDefault(); if (location.pathname === '/explorar' && $('#xq')) { $('#xq').focus(); return; } nav(HOMEP); setTimeout(() => $('#input').focus(), 60); }
   else if (e.key === 'h') location.href = '/ranking';
   else if (e.key === 'e') nav('/explorar');
   else if (e.key === 'b') nav('/#lib');
