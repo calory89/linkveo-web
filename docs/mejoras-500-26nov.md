@@ -566,6 +566,10 @@ Leyenda: [x] hecho y publicado · [~] a medias · [ ] pendiente · (C) necesita 
 - Lighthouse móvil (rend / acc / bp / seo): / 98 · /mapa 63 (antes 41) · /sitios 99 · Málaga hoteles 92 · Madrid 99 · /viajeros 99 · /gana 92 · /negocios 99 · /ayuda 100 · /pais 99; accesibilidad, buenas prácticas y SEO 100 en todas.
 - Siguiente: LCP de /sitios/malaga/hoteles (3,1 s) y /gana (3,3 s, la página se pinta en el cliente: pintarla en el servidor), TBT del mapa (2,6 s).
 
+## Arreglo del mapa pedido por Carlos (26-nov 21:31: "el mapa no funciona, carga lento o no se ve, finding places")
+- Diagnóstico en vivo (móvil): el mapa sí cargaba (lienzo en 1 s, sin errores), pero el filtro por defecto era solo hoteles: en Copenhague se veían 55 de 948 sitios, y donde no había hoteles salía "Nada con estos filtros". El buscador ordenaba mal (un "Tivoli" de Reikiavik, hoteles "Sagrada Familia" antes que la basílica, "restaurante" con resultados de México).
+- v19.2 (6ec7a2d, bcabb8f, 7c73f60): todas las categorías por defecto (Copenhague: 408 sitios en pantalla); si el filtro deja el mapa vacío se enseña todo con un aviso; buscador por parecido y cercanía con distancia, lo de otras ciudades al final, lugar famoso exacto arriba (la basílica sale primera), "restaurante"/"museos" ofrece "Ver restaurantes en esta zona" y no mezcla direcciones de otros países; grupos de pines más grandes (radio 72, hasta zoom 15).
+
 ## Necesita a Carlos
 - HECHO 26-nov tanda 11: ~~La analítica GA G-FJKJE77K4V + Clarity z4eqcmaic7 se inyecta~~ a nivel de zona (Zaraz / Custom HTML de Cloudflare), no desde el repo. Para llegar a 90+ en rendimiento hay que quitarla de la zona: la app la cargará ella misma de forma diferida (tanda 1).
 - HECHO 26-nov tanda 11: ~~Quitar de la zona linkveo.com la inyección~~ de GA G-FJKJE77K4V y Clarity z4eqcmaic7 (Zaraz o Custom HTML): Zaraz → desactivar en linkveo.com, o regla de configuración "Disable Zaraz". La app ya carga GA y Clarity wqn50nb6kp ella sola tras "Aceptar". Su Chrome no tiene sesión de Cloudflare abierta, por eso no se ha hecho.
