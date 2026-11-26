@@ -1124,7 +1124,7 @@ const RANK_CSS = `.rk{list-style:none;padding:0;margin:0;counter-reset:r}
 .bar i{display:block;height:8px;border-radius:999px;background:var(--line);overflow:hidden}.bar i b{display:block;height:100%;border-radius:999px}
 .tabs2{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 6px}.tabs2 a{text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-weight:700;font-size:14px;background:var(--card)}.tabs2 a.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .method{font-size:14px;color:var(--muted)}
-.rk li{transition:background .15s;border-radius:12px}.rk li:hover{background:var(--soft)}
+.rk img{height:auto}.rk li{transition:background .15s;border-radius:12px}.rk li:hover{background:var(--soft)}
 .rk .v{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
 .rk li:nth-child(1) .n:after{content:" 🥇";font-size:16px}.rk li:nth-child(2) .n:after{content:" 🥈";font-size:16px}.rk li:nth-child(3) .n:after{content:" 🥉";font-size:16px}
 @media(max-width:600px){.rk li{grid-template-columns:30px 1fr 66px;grid-template-areas:"n i s" "n t t";row-gap:8px}.rk .n{grid-area:n;font-size:20px;align-self:start}.rk .n:after{display:block}.rk img{grid-area:i;width:100%;max-width:220px}.rk a:has(img){grid-area:i}.rk .info{grid-area:t}.rk .sc{grid-area:s;align-self:start}.rk .sc b{font-size:21px}.rk .v{-webkit-line-clamp:3;font-size:13.5px}.rk li>span:empty{display:none}}`;
