@@ -14,8 +14,8 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://linkveo.com/og-videos.png">
-<meta name="theme-color" content="#ffffff">
-<link rel="canonical" href="https://linkveo.com/">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)"><link rel="canonical" href="https://linkveo.com/">
 <link rel="alternate" type="application/rss+xml" title="Linkveo" href="/feed.xml">
 <link rel="icon" href="/favicon-v.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -68,7 +68,7 @@ h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;letter-spacing:-.025em;line-
 .btn[disabled]{opacity:.5;pointer-events:none}
 .chip{display:inline-flex;align-items:center;gap:6px;background:var(--chip);color:var(--muted);border-radius:999px;padding:5px 11px;font-size:13px;font-weight:600}
 .chip.v{background:var(--ink);color:var(--bg)}
-.chip.l{background:var(--acc);color:var(--acc-ink)}
+.chip.l{background:#d11650;color:#fff}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
 .muted{color:var(--muted)}
 .sec{padding:64px 0}
@@ -204,7 +204,10 @@ footer a:hover{color:var(--ink)}
 @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
 .fsep{flex:none;width:1px;background:var(--line);margin:4px 2px}
 .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
-.pc{overflow:hidden;padding:0}.pci{position:relative;display:grid;place-items:center;aspect-ratio:4/3;background:var(--soft);font-size:44px;text-decoration:none}.pci img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}.pci i{position:absolute;top:10px;left:10px;font-style:normal;font-size:12px}
+.pc{overflow:hidden;padding:0}.pci{position:relative;display:grid;place-items:center;aspect-ratio:4/3;background:var(--soft);font-size:44px;text-decoration:none}.pci img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0;z-index:1}
+.pph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#fff;background:radial-gradient(120% 90% at 20% 10%,hsl(var(--h) 85% 62%),hsl(calc(var(--h) + 18) 75% 42%));text-align:center;padding:10px}
+.pph b{font:800 38px/1 'Inter Tight',Inter,system-ui,sans-serif;letter-spacing:-.02em;text-shadow:0 2px 12px rgba(0,0,0,.18)}.pph small{font-size:12px;font-weight:700;opacity:.92;text-transform:uppercase;letter-spacing:.06em}
+.pci i{z-index:2}.pci i{position:absolute;top:10px;left:10px;font-style:normal;font-size:12px}
 .pcb{padding:12px 14px}.pcb a{text-decoration:none}.pcb b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pcb span{font-size:13px}.pcb .row{display:flex;gap:8px;margin-top:10px}.pcb .row .btn.acc{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .filters a.fl{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 12px;font-weight:700;font-size:13px;text-decoration:none;box-shadow:var(--shadow)}.filters a.fl.on{background:var(--ink);color:var(--bg)}
 @media (max-width:760px){.pgrid{grid-template-columns:1fr 1fr;gap:10px}.pcb .row .btn.acc{font-size:12.5px;padding:9px 8px}}
@@ -233,6 +236,7 @@ footer a:hover{color:var(--ink)}
 .page{padding-top:28px;padding-bottom:calc(var(--nav) + 40px)}
 .phead{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between;margin-bottom:22px}
 .phead h1{font-size:clamp(32px,5vw,50px)}
+.phead>div{max-width:820px}.imore summary{cursor:pointer;font-weight:700;color:var(--ink);list-style:none;display:inline-flex;align-items:center;gap:6px;min-height:44px}.imore summary::after{content:'▾';font-size:12px}.imore[open] summary{display:none}.imore summary::-webkit-details-marker{display:none}
 .vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
 .vc{position:relative;aspect-ratio:9/16;border-radius:18px;overflow:hidden;background:#1a1a1c;cursor:pointer;display:block;text-decoration:none;color:#fff}
 .vc video,.vc img{width:100%;height:100%;object-fit:cover;display:block}
@@ -431,7 +435,7 @@ html.noscroll,html.noscroll body{overflow:hidden}
       <a href="/negocios" data-nav data-tab="biz" data-i18n="nBiz"></a>
     </nav>
     <div class="tright">
-      <button class="ibtn" type="button" id="langBtn" aria-label="Idioma">EN</button>
+      <button class="ibtn" type="button" id="langBtn" title="Idioma / Language">EN</button>
       <a class="ibtn hide-m" href="/mapa" data-nav id="recTop">🎥 <span data-i18n="nRec"></span></a>
       <button class="ibtn" type="button" id="acct"></button>
     </div>
@@ -1123,7 +1127,7 @@ function setView(html, tab){
   V.innerHTML = html; window.scrollTo(0, 0);
   $$('[data-tab]').forEach((a) => a.classList.toggle('on', a.dataset.tab === tab));
 }
-const footer = () => `<footer><details class="wrap fexp" style="display:block;margin-bottom:14px"${innerWidth > 760 ? ' open' : ''}><summary style="cursor:pointer;list-style-position:inside"><b style="color:var(--ink)">${t('explore')}</b></summary><div style="display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px">${SEO_TOP.map((x) => `<a href="/sitios/${x[0]}/hoteles" data-nav>${t('cats').hotel[1]} · ${esc(cityL(x[1]))}</a><a href="/sitios/${x[0]}/restaurantes" data-nav>${t('cats').food[1]} · ${esc(cityL(x[1]))}</a>`).join('')}</div></details><div class="wrap"><span>© ${new Date().getFullYear()} Linkveo · Equinox Investment Group LLC (Wyoming, ${lang === 'es' ? 'EE. UU.' : 'USA'}) · ${t('fAff')}</span><span style="display:flex;flex-wrap:wrap;gap:14px"><a href="/sitios" data-nav>${t('citiesH')}</a><a href="/gana" data-nav>${t('earnEy')}</a><a href="/pais" data-nav>${t('countriesH')}</a><a href="/ayuda" data-nav>${t('helpEy')}</a><a href="/cadenas" data-nav>${t('chainsH')}</a><a href="/cerca" data-nav>${t('npH')}</a><a href="/viajeros" data-nav>${t('fTravel')}</a><a href="/negocios" data-nav>${t('fBiz')}</a><a href="/youtube">${t('fYt')}</a><a href="/condiciones" data-nav>${t('fTerms')}</a><a href="/privacidad" data-nav>${lang === 'es' ? 'Privacidad' : 'Privacy'}</a><a href="/cookies" data-nav>Cookies</a><a href="/como-ganamos" data-nav>${lang === 'es' ? 'Cómo ganamos dinero' : 'How we make money'}</a><a href="/prensa" data-nav>${t('prH')}</a><a href="/estado" data-nav>${t('svH')}</a><a href="mailto:hola@linkveo.com">hola@linkveo.com</a><button type="button" class="thb" onclick="cycleTheme(this)">${themeLbl()}</button></span></div></footer>`;
+const footer = () => `<footer><details class="wrap fexp" style="display:block;margin-bottom:14px"${innerWidth > 760 ? ' open' : ''}><summary style="cursor:pointer;list-style-position:inside"><b style="color:var(--ink)">${t('explore')}</b></summary><div style="display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px">${SEO_TOP.map((x) => `<a href="/sitios/${x[0]}/hoteles" data-nav>${t('cats').hotel[1]} · ${esc(cityL(x[1]))}</a><a href="/sitios/${x[0]}/restaurantes" data-nav>${t('cats').food[1]} · ${esc(cityL(x[1]))}</a>`).join('')}</div></details><div class="wrap"><span>© ${new Date().getFullYear()} Linkveo · Equinox Investment Group LLC (Wyoming, ${lang === 'es' ? 'EE. UU.' : 'USA'}) · ${t('fAff')}</span><span style="display:flex;flex-wrap:wrap;gap:14px"><a href="/sitios" data-nav>${t('citiesH')}</a><a href="/gana" data-nav>${t('earnEy')}</a><a href="/pais" data-nav>${t('countriesH')}</a><a href="/ayuda" data-nav>${t('helpEy')}</a><a href="/cadenas" data-nav>${t('chainsH')}</a><a href="/cerca" data-nav>${t('npH')}</a><a href="/viajeros" data-nav>${t('fTravel')}</a><a href="/negocios" data-nav>${t('fBiz')}</a><a href="/youtube">${t('fYt')}</a><a href="/condiciones" data-nav>${t('fTerms')}</a><a href="/privacidad" data-nav>${lang === 'es' ? 'Privacidad' : 'Privacy'}</a><a href="/cookies" data-nav>Cookies</a><a href="#" onclick="lvCookies();return false">${lang === 'es' ? 'Preferencias de cookies' : 'Cookie preferences'}</a><a href="/como-ganamos" data-nav>${lang === 'es' ? 'Cómo ganamos dinero' : 'How we make money'}</a><a href="/prensa" data-nav>${t('prH')}</a><a href="/estado" data-nav>${t('svH')}</a><a href="mailto:hola@linkveo.com">hola@linkveo.com</a><button type="button" class="thb" onclick="cycleTheme(this)">${themeLbl()}</button></span></div></footer>`;
 const themeLbl = () => ({auto: '🌓 ' + t('thAuto'), light: '☀️ ' + t('thLight'), dark: '🌙 ' + t('thDark')})[store.get('lv_theme', 'auto')] || '🌓';
 function cycleTheme(b){ const cur = store.get('lv_theme', 'auto'), nx = cur === 'auto' ? 'dark' : cur === 'dark' ? 'light' : 'auto'; store.set('lv_theme', nx); applyTheme(nx); if (b) b.textContent = themeLbl(); ev('theme_' + nx); }
 window.cycleTheme = cycleTheme;
@@ -1169,9 +1173,9 @@ async function renderHome(){
     <div class="eyebrow">${t('calcEy')}</div><h2>${t('calcH')}</h2>
     <div class="card calc">
       <div class="l">
-        <div class="rng"><label>${t('cRes')} <b id="cRv">50</b></label><input type="range" id="cR" min="1" max="300" value="50"></div>
-        <div class="rng"><label>${t('cPrice')} <b id="cPv">200 €</b></label><input type="range" id="cP" min="40" max="1000" step="10" value="200"></div>
-        <div class="rng" style="margin:0"><label>${t('cVids')} <b id="cVv">1</b></label><input type="range" id="cV" min="1" max="50" value="1"></div>
+        <div class="rng"><label for="cR">${t('cRes')} <b id="cRv">50</b></label><input type="range" id="cR" min="1" max="300" value="50"></div>
+        <div class="rng"><label for="cP">${t('cPrice')} <b id="cPv">200 €</b></label><input type="range" id="cP" min="40" max="1000" step="10" value="200"></div>
+        <div class="rng" style="margin:0"><label for="cV">${t('cVids')} <b id="cVv">1</b></label><input type="range" id="cV" min="1" max="50" value="1"></div>
       </div>
       <div class="r"><div class="big" id="cOut">200 €</div><p><b>${t('cOut')}</b> · <span id="cSub"></span></p><p class="fine">${t('cFine')}</p></div>
     </div>
@@ -2191,7 +2195,10 @@ const wt = (u, w) => /\/\d+px-[^/]+$/.test(String(u || '')) ? String(u).replace(
 const CITY_EN = {"París": "Paris", "Londres": "London", "Nueva York": "New York", "Roma": "Rome", "Lisboa": "Lisbon", "Milán": "Milan", "Florencia": "Florence", "Venecia": "Venice", "Ámsterdam": "Amsterdam", "Berlín": "Berlin", "Copenhague": "Copenhagen", "Praga": "Prague", "Viena": "Vienna", "Atenas": "Athens", "Estambul": "Istanbul", "Dubái": "Dubai", "Ciudad de México": "Mexico City", "Tokio": "Tokyo", "Nápoles": "Naples", "Niza": "Nice", "Marsella": "Marseille", "Bruselas": "Brussels", "Múnich": "Munich", "Hamburgo": "Hamburg", "Zúrich": "Zurich", "Ginebra": "Geneva", "Edimburgo": "Edinburgh", "Dublín": "Dublin", "Estocolmo": "Stockholm", "Varsovia": "Warsaw", "Cracovia": "Krakow", "Oporto": "Porto", "Sevilla": "Seville", "Tallin": "Tallinn", "Reikiavik": "Reykjavik", "El Cairo": "Cairo", "Ciudad del Cabo": "Cape Town", "Zanzíbar": "Zanzibar", "Abu Dabi": "Abu Dhabi", "Singapur": "Singapore", "Hanói": "Hanoi", "Kioto": "Kyoto", "Seúl": "Seoul", "Shanghái": "Shanghai", "Pekín": "Beijing", "Sídney": "Sydney", "Los Ángeles": "Los Angeles", "La Habana": "Havana", "Cartagena de Indias": "Cartagena", "Río de Janeiro": "Rio de Janeiro", "Ciudad de Panamá": "Panama City", "Santiago de Chile": "Santiago", "La Valeta": "Valletta", "San Sebastián": "San Sebastian", "Barrio Gótico": "Gothic Quarter", "Barrio Latino": "Latin Quarter", "Campos Elíseos": "Champs-Élysées", "Torre Eiffel": "Eiffel Tower", "Centro histórico": "Old Town", "Barrio de Salamanca": "Salamanca district"}; // nombres de ciudad en inglés
 const cityL = (n) => lang === 'en' && CITY_EN[n] ? CITY_EN[n] : n;
 const plainHero = () => t('heroH').replace(/<br>/g, ' ').replace(/<[^>]+>/g, '').replace(/\s+([.,])/g, '$1').replace(/\s+/g, ' ').trim();
-const placeCard = (h, i) => `<div class="card pc"><a class="pci" href="/hotel/${esc(h.id)}" data-nav>${(h.thumb || h.img || (h.video && h.video.thumb)) ? `<img loading="lazy" src="${esc(h.thumb || (h.video && h.video.thumb) || wt(h.img, 330))}" alt="">` : `<span>${catE(h.cat)}</span>`}${i != null && i < 10 ? `<i class="rk">#${i + 1}</i>` : ''}${h.nv ? `<i class="chip v">${t('hasV')(h.nv)}</i>` : `<i class="chip l">${t('openS')}</i>`}</a><div class="pcb"><a href="/hotel/${esc(h.id)}" data-nav><b>${esc(h.name)}</b></a><span class="muted">${esc(kindTxt(h))}${h.city ? ' · ' + esc(h.city) : ''}</span><div class="row"><a class="btn sm ic" href="/grabar/${esc(h.id)}" data-nav aria-label="${t('recMis')}">🎥</a>${(h.cat || 'hotel') === 'hotel' ? `<button class="btn ghost sm ic" type="button" data-cmp="${esc(h.id)}" aria-pressed="${cmpIds().includes(h.id)}" title="${t('cmpB')}">⚖️</button>` : ''}<a class="btn acc sm" href="/goh/${esc(h.id)}${(h.cat || 'hotel') === 'hotel' ? tripQS() : ''}" target="_blank" rel="sponsored noopener">${bookLbl(h.cat)}</a></div></div></div>`;
+// tarjeta sin foto (v18.0): degradado de marca con iniciales y categoría en vez de un emoji gigante
+const ini = (s) => String(s || '').replace(/^(hotel|hostal|hostel|apartamentos?|restaurante?|museo|museum)\s+/i, '').split(/\s+/).filter((w) => /^[\p{L}\d]/u.test(w)).slice(0, 2).map((w) => w[0]).join('').toUpperCase() || '·';
+const phHue = (id) => { let n = 0; for (const c of String(id)) n = (n * 31 + c.charCodeAt(0)) >>> 0; return [345, 12, 330, 20, 300][n % 5]; };
+const placeCard = (h, i, k = 9) => `<div class="card pc"><a class="pci" href="/hotel/${esc(h.id)}" data-nav aria-label="${esc(h.name)}">${(h.thumb || h.img || (h.video && h.video.thumb)) ? `<img ${k < 2 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" width="330" height="248" src="${esc(h.thumb || (h.video && h.video.thumb) || wt(h.img, 330))}"${!h.thumb && !(h.video && h.video.thumb) && h.img ? ` srcset="${esc(wt(h.img, 330))} 1x, ${esc(wt(h.img, 500))} 2x"` : ''} alt="${esc(h.name)}" onerror="this.remove()">` : ''}<span class="pph" style="--h:${phHue(h.id)}" aria-hidden="true"><b>${esc(ini(h.name))}</b><small>${catE(h.cat)} ${esc(catOne(h.cat))}</small></span>${i != null && i < 10 ? `<i class="rk">#${i + 1}</i>` : ''}${h.nv ? `<i class="chip v">${t('hasV')(h.nv)}</i>` : `<i class="chip l">${t('openS')}</i>`}</a><div class="pcb"><a href="/hotel/${esc(h.id)}" data-nav><b>${esc(h.name)}</b></a><span class="muted">${esc(kindTxt(h))}${h.city ? ' · ' + esc(h.city) : ''}</span><div class="row"><a class="btn sm ic" href="/grabar/${esc(h.id)}" data-nav aria-label="${t('recMis')}">🎥</a>${(h.cat || 'hotel') === 'hotel' ? `<button class="btn ghost sm ic" type="button" data-cmp="${esc(h.id)}" aria-pressed="${cmpIds().includes(h.id)}" title="${t('cmpB')}">⚖️</button>` : ''}<a class="btn acc sm" href="/goh/${esc(h.id)}${(h.cat || 'hotel') === 'hotel' ? tripQS() : ''}" target="_blank" rel="sponsored noopener">${bookLbl(h.cat)}</a></div></div></div>`;
 const bindCmp = (root) => $$('[data-cmp]', root).forEach((b) => b.onclick = () => { const on = toggleCmp(b.dataset.cmp); b.setAttribute('aria-pressed', on); toast(on ? t('cmpAdded') : t('cmpOff')); ev('cmp_add'); });
 async function renderCompare(){
   const ids = (new URLSearchParams(location.search).get('ids') || cmpIds().join(',')).split(',').filter((x) => /^[nwr]\d+$/.test(x)).slice(0, 3);
@@ -2317,8 +2324,8 @@ function renderLegal(kind){
       <h2>4. How long</h2><p>Account data and videos, while you keep your account. Commission and payout records, as long as tax law requires. Usage logs, 13 months at most.</p>
       <h2>International transfers</h2><p>Linkveo is run by a United States company and uses providers with servers in several countries (Cloudflare, Supabase). Transfers outside the European Economic Area rely on those providers' safeguards (European Commission standard contractual clauses).</p><h2>5. Your rights</h2><p>You can request access, correction, deletion, portability, restriction or object by writing to <a href="mailto:hola@linkveo.com">hola@linkveo.com</a>. You can delete your videos from your dashboard. You may also complain to your data protection authority.</p>
       <h2>6. Minors</h2><p>You must be 18+ to film and earn. Do not film minors.</p>`],
-    cookies: es ? ['Cookies', `<p>${upd}</p><p>Linkveo usa <b>una sola cookie</b>, técnica y necesaria: <code>lv_d</code> (1 año), que identifica tu dispositivo para mantener tu sesión, contar el resumen o la vista una sola vez y evitar el fraude. No usamos cookies de publicidad ni de analítica de terceros, por eso no te mostramos un banner.</p><p>Además guardamos en tu navegador (almacenamiento local, no son cookies y no nos llegan) tu idioma, tus fechas de viaje, guardados, búsquedas recientes y la última zona del mapa. Puedes borrarlos desde los ajustes de tu navegador.</p><p>Al pulsar Reservar sales a la web del socio (Booking.com, GetYourGuide…), que usa sus propias cookies para atribuir la reserva. Consulta sus políticas.</p>`]
-      : ['Cookies', `<p>${upd}</p><p>Linkveo uses <b>a single cookie</b>, technical and necessary: <code>lv_d</code> (1 year), which identifies your device to keep you signed in, count views once and prevent fraud. We use no advertising or third-party analytics cookies, so there is no banner.</p><p>We also keep in your browser (local storage, not cookies, never sent to us) your language, trip dates, saved places, recent searches and last map area. You can clear them in your browser settings.</p><p>When you tap Book you leave for the partner site (Booking.com, GetYourGuide…), which uses its own cookies to attribute the booking. See their policies.</p>`],
+    cookies: es ? ['Cookies', `<p>${upd}</p><p>Linkveo usa <b>una sola cookie</b>, técnica y necesaria: <code>lv_d</code> (1 año), que identifica tu dispositivo para mantener tu sesión, contar el resumen o la vista una sola vez y evitar el fraude. No usamos cookies de publicidad.</p><p><b>Analítica (opcional)</b>: solo si pulsas "Aceptar" en el aviso de cookies cargamos Google Analytics (<code>_ga</code>, <code>_ga_*</code>, 2 años) y Microsoft Clarity (<code>_clck</code>, <code>_clsk</code>, <code>CLID</code>, <code>MUID</code>, hasta 1 año) para saber qué páginas se usan y qué falla. Si pulsas "Rechazar" no se cargan. Puedes cambiar tu elección cuando quieras: <a href="#" onclick="lvCookies();return false">preferencias de cookies</a>.</p><p>Además guardamos en tu navegador (almacenamiento local, no son cookies y no nos llegan) tu idioma, tus fechas de viaje, guardados, búsquedas recientes y la última zona del mapa. Puedes borrarlos desde los ajustes de tu navegador.</p><p>Al pulsar Reservar sales a la web del socio (Booking.com, GetYourGuide…), que usa sus propias cookies para atribuir la reserva. Consulta sus políticas.</p>`]
+      : ['Cookies', `<p>${upd}</p><p>Linkveo uses <b>a single cookie</b>, technical and necessary: <code>lv_d</code> (1 year), which identifies your device to keep you signed in, count views once and prevent fraud. We use no advertising cookies.</p><p><b>Analytics (optional)</b>: only if you tap "Accept" in the cookie notice do we load Google Analytics (<code>_ga</code>, <code>_ga_*</code>, 2 years) and Microsoft Clarity (<code>_clck</code>, <code>_clsk</code>, <code>CLID</code>, <code>MUID</code>, up to 1 year) to learn which pages are used and what breaks. If you tap "Reject" they are not loaded. You can change your choice at any time: <a href="#" onclick="lvCookies();return false">cookie preferences</a>.</p><p>We also keep in your browser (local storage, not cookies, never sent to us) your language, trip dates, saved places, recent searches and last map area. You can clear them in your browser settings.</p><p>When you tap Book you leave for the partner site (Booking.com, GetYourGuide…), which uses its own cookies to attribute the booking. See their policies.</p>`],
     'como-ganamos': es ? ['Cómo ganamos dinero', `<p class="lead">Linkveo es gratis para viajeros y creadores. Ganamos cuando alguien reserva después de ver un sitio por dentro.</p>
       <div class="steps" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:22px 0">${[['🛏️', 'Reservas', 'Al pulsar Reservar vas a Booking.com (hoteles), GetYourGuide (planes y museos) u otros socios. Si reservas, el socio nos paga una comisión. Tú pagas lo mismo.'], ['🎥', 'Creadores', 'Repartimos parte de esa comisión con quien grabó el vídeo desde el que reservaste: el 2 % del importe de la reserva confirmada.'], ['🤝', 'Negocios', 'Reclamar la ficha es gratis. En el futuro habrá opciones de pago para destacar, siempre marcadas como tales.']].map(([e, h, p]) => `<div class="card ben"><span class="e">${e}</span><h3>${h}</h3><p>${p}</p></div>`).join('')}</div>
       <h2>Lo que nunca hacemos</h2><ul><li>Cobrarte más por reservar desde Linkveo.</li><li>Ordenar los sitios porque nos paguen sin decirlo: el orden depende de los vídeos, las vistas y la cercanía.</li><li>Vender tus datos personales.</li><li>Publicar vídeos pagados por un hotel como si fueran de un viajero.</li></ul>
@@ -2537,10 +2544,10 @@ async function renderExplore(city, catSlug){
   const title = j.title || t('expH')(t('cats')[c][1], cn);
   document.title = title + ' · Linkveo';
   V.innerHTML = `<div class="wrap page">
-    <div class="phead"><div><div class="eyebrow">${catE(c)} ${esc(cn)}</div><h1>${esc(title)}</h1><p class="lead" style="margin-top:8px">${t('expP')(esc(cn))}</p>${j.intro ? `<div class="intro">${j.intro.split(/\n+/).map((x) => `<p>${esc(x)}</p>`).join('')}</div>` : ''}</div><a class="btn acc" href="/mapa?lat=${j.city.lat}&lng=${j.city.lng}&z=14" data-nav>🗺️ ${t('expMap')}</a></div>
+    <div class="phead"><div><div class="eyebrow">${catE(c)} ${esc(cn)}</div><h1>${esc(title)}</h1><p class="lead" style="margin-top:8px">${t('expP')(esc(cn))}</p><div class="hcta" style="margin:14px 0 4px"><a class="btn acc" href="/mapa?lat=${j.city.lat}&lng=${j.city.lng}&z=14" data-nav>🗺️ ${t('expMap')}</a>${ps.length ? `<a class="btn ghost" href="#lista">${ps.length} ${esc(t('cats')[c][1].toLowerCase())}</a>` : ''}</div>${j.intro ? (() => { const pp = j.intro.split(/\n+/).filter(Boolean); return `<div class="intro"><p>${esc(pp[0])}</p>${pp.length > 1 ? `<details class="imore"><summary>${lang === 'es' ? 'Leer más' : 'Read more'}</summary>${pp.slice(1).map((x) => `<p>${esc(x)}</p>`).join('')}</details>` : ''}</div>`; })() : ''}</div></div>
     <div class="filters" style="position:static;margin:0 0 10px;max-width:none">${CAT_KEYS.map((k) => `<a class="fl ${k === c && !j.filter ? 'on' : ''}" href="/sitios/${esc(city)}/${SEO_SLUG[k]}" data-nav>${t('cats')[k][0]} ${t('cats')[k][1]}</a>`).join('')}</div>
     ${c === 'hotel' ? `<div class="filters" style="position:static;margin:0 0 16px;max-width:none">${Object.entries(t('hFilt')).map(([k, l]) => `<a class="fl ${j.filter === k ? 'on' : ''}" href="/sitios/${esc(city)}/${k}" data-nav>${l}</a>`).join('')}</div>` : ''}
-    ${ps.length ? `${ps.some((h) => h.nv) ? `<h2 style="font-size:22px;margin:4px 0 12px">${t('top10')(t('cats')[c][1], cn)}</h2>` : ''}<div class="pgrid">${ps.map((h, i) => placeCard(h, h.nv && i < 10 ? i : null)).join('')}</div>`
+    ${ps.length ? `${ps.some((h) => h.nv) ? `<h2 style="font-size:22px;margin:4px 0 12px">${t('top10')(t('cats')[c][1], cn)}</h2>` : ''}<div class="pgrid" id="lista" style="scroll-margin-top:80px">${ps.map((h, i) => placeCard(h, h.nv && i < 10 ? i : null, i)).join('')}</div>`
       : `<div class="card empty"><div class="e">${catE(c)}</div><p class="muted">${t('expNone')}</p><a class="btn acc" href="/mapa?lat=${j.city.lat}&lng=${j.city.lng}&z=14" data-nav>${t('expMap')}</a></div>`}
     <h2 style="font-size:22px;margin:30px 0 10px">${t('expMore')}</h2><div class="xrow">${SEO_TOP.filter((x) => x[0] !== city).map((x) => `<a class="btn soft sm" href="/sitios/${x[0]}/${catSlug}" data-nav>${esc(cityL(x[1]))}</a>`).join('')}</div>
     <p class="fine">${t('fAff')} · © OpenStreetMap</p></div>${footer()}`;
@@ -2655,6 +2662,40 @@ async function recPicker(){
   $('#pkS').innerHTML = here.length ? `✅ ${t('pkHere')(here.length)}` : `📍 ${t('pkNone')}`;
   $('#pkL').innerHTML = (L.length ? L.map((h) => { const ok = h.d - tol <= 150; return `<div class="pkr"><span class="ce ${h.nv ? 'v' : 'o'}">${catE(h.cat)}</span><div><b>${esc(h.name)}</b><span class="muted">${esc(catOne(h.cat))} · ${dist(h.d)}${h.nv ? '' : ' · ' + t('openS')}</span></div>${ok ? `<a class="btn acc sm" href="/grabar/${esc(h.id)}" data-nav>● ${t('pkGo')}</a>` : `<a class="btn soft sm" href="${esc(dirUrl(h))}" target="_blank" rel="noopener">🧭 ${t('pkWalk')(Math.max(1, Math.round(h.d / 80)))}</a>`}</div>`; }).join('') : `<p class="muted">${t('nearNone')}</p>`)
     + `<a class="btn ghost block" href="/mapa?near=1" data-nav style="margin-top:12px">🗺️ ${t('pkMap')}</a>`;
+}
+// Cookies y analítica (v18.0): Google Analytics y Clarity solo tras "Aceptar", cargados cuando la página ya está pintada.
+// Elección guardada 6 meses. Si la zona ya los inyecta, no se cargan dos veces (evita el error 'unshift' de Clarity doble).
+{ const KEY = 'lv_ck', SIX = 182 * 864e5;
+  const get = () => { try { const v = JSON.parse(localStorage.getItem(KEY) || 'null'); return v && Date.now() - v.t < SIX ? v.c : null; } catch { return null; } };
+  const put = (c) => { try { localStorage.setItem(KEY, JSON.stringify({c, t: Date.now()})); } catch {} };
+  let loaded = false;
+  const load = () => {
+    if (loaded || /^\/(panel|moderar|admin)/.test(location.pathname)) return; loaded = true;
+    const add = (src) => { const s = document.createElement('script'); s.async = true; s.src = src; document.head.appendChild(s); };
+    if (!document.querySelector('script[src*="googletagmanager.com/gtag"]')) {
+      window.dataLayer = window.dataLayer || []; window.gtag = window.gtag || function(){ dataLayer.push(arguments); };
+      gtag('js', new Date()); gtag('config', 'G-FJKJE77K4V', {anonymize_ip: true}); add('https://www.googletagmanager.com/gtag/js?id=G-FJKJE77K4V');
+    }
+    if (!window.clarity) {
+      window.clarity = function(){ (window.clarity.q = window.clarity.q || []).push(arguments); };
+      add('https://www.clarity.ms/tag/wqn50nb6kp'); clarity('set', 'site', 'linkveo');
+    }
+  };
+  // tras la primera interacción o 5 s sin hacer nada: nunca compite con el primer pintado
+  const later = () => { let done = false; const go = () => { if (done) return; done = true; ['pointerdown', 'keydown', 'scroll'].forEach((e) => removeEventListener(e, go)); (window.requestIdleCallback || setTimeout)(load); };
+    ['pointerdown', 'keydown', 'scroll'].forEach((e) => addEventListener(e, go, {once: true, passive: true})); setTimeout(go, 5000); };
+  const banner = () => {
+    if (document.getElementById('ckb')) return;
+    const es = lang !== 'en', d = document.createElement('div'); d.id = 'ckb'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Cookies');
+    d.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:2147483000;max-width:520px;margin:0 auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.18);padding:14px 16px;font-size:14px;line-height:1.45';
+    d.innerHTML = `<p style="margin:0 0 10px">${es ? '🍪 Usamos analítica (Google Analytics y Clarity) para mejorar Linkveo, solo si la aceptas.' : '🍪 We use analytics (Google Analytics and Clarity) to improve Linkveo, only if you accept.'} <a href="${es ? '' : '/en'}/cookies" data-nav style="text-decoration:underline">${es ? 'Más info' : 'Learn more'}</a></p><div style="display:flex;gap:8px"><button type="button" class="btn ghost" data-c="n" style="flex:1;min-height:44px">${es ? 'Rechazar' : 'Reject'}</button><button type="button" class="btn" data-c="y" style="flex:1;min-height:44px">${es ? 'Aceptar' : 'Accept'}</button></div>`;
+    d.addEventListener('click', (e) => { const b = e.target.closest('button[data-c]'); if (!b) return; put(b.dataset.c); d.remove(); if (b.dataset.c === 'y') load(); });
+    document.body.appendChild(d);
+  };
+  window.lvCookies = () => { try { localStorage.removeItem(KEY); } catch {} banner(); };
+  const c = get();
+  if (c === 'y') later();
+  else if (c !== 'n' && !/bot|lighthouse|headless/i.test(navigator.userAgent)) setTimeout(banner, 2500);
 }
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
 applyLang();

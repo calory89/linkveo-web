@@ -1281,7 +1281,7 @@ async function lvPageBuild(req, env, url, enPx, ctx) {
   if (ssr) html = html.replace('<main id="view"></main>', `<main id="view">${ssr}</main>`);
   if (ld) html = html.replace("</head>", `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script></head>`);
   // en el mapa y al grabar, la librería del mapa empieza a bajar desde el primer byte
-  if (/^\/(mapa|grabar\/)/.test(P)) html = html.replace("</head>", '<link rel="preload" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" as="script"><link rel="preload" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" as="style"></head>');
+  if (/^\/(mapa|grabar\/)/.test(P)) html = html.replace("</head>", '<link rel="preload" href="/lib/maplibre-gl-4.7.1.js" as="script"><link rel="preload" href="/lib/maplibre-gl-4.7.1.css" as="style"></head>');
   // versiones de idioma: /x (español) y /en/x (inglés) enlazadas con hreflang en las páginas públicas
   if (/^\/($|sitios|cadena|cerca|hotel\/|v\/|c\/|viajeros|negocios|como-ganamos|creadores)/.test(P)) {
     const base = "https://linkveo.com" + (P === "/" ? "" : P.replace(/\/$/, ""));

@@ -182,7 +182,8 @@ async function route(req, env, ctx, url) {
           share_target: { action: "/share", method: "GET", params: { title: "title", text: "text", url: "url" } },
           background_color: "#ffffff", theme_color: "#ffffff",
           description: "Graba hoteles, restaurantes, museos y planes, y gana comisión por cada reserva. Mira cualquier sitio por dentro antes de ir.",
-          icons: [{ src: "/icon-192.png", sizes: "192x192", type: "image/png" }, { src: "/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any maskable" }],
+          lang: "es", dir: "ltr", categories: ["travel", "lifestyle"],
+          icons: [{ src: "/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" }, { src: "/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" }, { src: "/icon-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" }, { src: "/favicon-v.svg", sizes: "any", type: "image/svg+xml" }],
         }), { headers: { "content-type": "application/manifest+json", "cache-control": "public, max-age=86400" } });
       }
       // MapLibre servido desde el propio dominio (v16.1): sin depender de unpkg en cada visita, misma conexión HTTP/2
@@ -198,13 +199,14 @@ async function route(req, env, ctx, url) {
         return new Response(SW_JS, { headers: { "content-type": "application/javascript", "cache-control": "no-cache" } });
       }
       const png = { "/og.png": OG_PNG, "/apple-touch-icon.png": ICON180_PNG, "/icon-192.png": ICON192_PNG, "/icon-512.png": ICON512_PNG }[url.pathname];
-      if (png) return new Response(b64(png), { headers: { "content-type": "image/png", "cache-control": "public, max-age=604800" } });
-      if (url.pathname === "/og-videos.png") return new Response(b64(OGV_PNG), { headers: { "content-type": "image/png", "cache-control": "public, max-age=604800" } });
-      if (url.pathname === "/favicon-v.svg") return new Response(FAVICON_V, { headers: { "content-type": "image/svg+xml", "cache-control": "public, max-age=86400" } });
-      if (url.pathname === "/ebc.jpg") return new Response(b64(EBC_JPG), { headers: { "content-type": "image/jpeg", "cache-control": "public, max-age=604800" } });
+      // iconos e imágenes fijas: 30 días de caché (v18.0; antes 1-7 días)
+      if (png) return new Response(b64(png), { headers: { "content-type": "image/png", "cache-control": "public, max-age=2592000, stale-while-revalidate=86400", "x-content-type-options": "nosniff" } });
+      if (url.pathname === "/og-videos.png") return new Response(b64(OGV_PNG), { headers: { "content-type": "image/png", "cache-control": "public, max-age=2592000, stale-while-revalidate=86400" } });
+      if (url.pathname === "/favicon-v.svg") return new Response(FAVICON_V, { headers: { "content-type": "image/svg+xml", "cache-control": "public, max-age=2592000, stale-while-revalidate=86400" } });
+      if (url.pathname === "/ebc.jpg") return new Response(b64(EBC_JPG), { headers: { "content-type": "image/jpeg", "cache-control": "public, max-age=2592000" } });
       if (url.pathname === "/favicon.svg" || url.pathname === "/favicon.ico") {
         return new Response(FAVICON, {
-          headers: { "content-type": "image/svg+xml", "cache-control": "public, max-age=86400" },
+          headers: { "content-type": "image/svg+xml", "cache-control": "public, max-age=2592000, stale-while-revalidate=86400" },
         });
       }
       const sp = url.pathname.match(/^\/(?:@|i\/)([A-Za-z0-9_.]{3,20})$/);
@@ -326,7 +328,9 @@ function page(req, html = HTML) {
     "referrer-policy": "strict-origin-when-cross-origin",
     "strict-transport-security": "max-age=31536000; includeSubDomains",
     "x-frame-options": "SAMEORIGIN",
-    "permissions-policy": "camera=(self), microphone=(self), geolocation=(self), payment=()",
+    "permissions-policy": "camera=(self), microphone=(self), geolocation=(self), payment=(), usb=(), bluetooth=(), serial=(), browsing-topics=()",
+    "cross-origin-opener-policy": "same-origin-allow-popups",
+    "x-lv-build": "__VER__",
   };
   const res = new Response(html, { headers });
   return withDevice(req, res);
@@ -2302,6 +2306,8 @@ function withDevice(req, res, id) {
     r.headers.append("set-cookie", `lv_d=${dev}; Path=/; Max-Age=31536000; HttpOnly; Secure; SameSite=Lax`);
     return r;
   }
+  // buscadores y robots sin cookie (v18.0): no hace falta identificarlos y así la respuesta es igual para todos
+  if (!dev && /bot|crawl|spider|slurp|lighthouse|headless|facebookexternalhit|whatsapp|preview/i.test(req.headers.get("user-agent") || "")) return res;
   if (!dev) {
     const r = new Response(res.body, res);
     r.headers.append("set-cookie", `lv_d=${randomId(24)}; Path=/; Max-Age=31536000; HttpOnly; Secure; SameSite=Lax`);
