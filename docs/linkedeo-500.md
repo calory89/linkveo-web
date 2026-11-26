@@ -275,5 +275,57 @@ Leyenda: [x] hecho y publicado · (C) necesita a Carlos
 249. [x] Lighthouse artículo: accesibilidad 100 en móvil y escritorio
 250. [x] Lista de mejoras al día en el repo
 
+## Tanda 6: conversión, atajos, SEO para buscadores e IA (251-300)
+251. [x] Formulario rápido "pega el enlace" en la caja final de artículos
+252. [x] En índice y temas
+253. [x] En el ranking
+254. [x] Formulario con teclado de URL y etiqueta accesible
+255. [x] Atajo: cambiar youtube.com por linkedeo.com en /watch?v= resume el vídeo
+256. [x] También /shorts/ID
+257. [x] También /live/ID
+258. [x] ?url= en la portada rellena la caja
+259. [x] Pregunta frecuente del atajo (ES)
+260. [x] (EN)
+261. [x] Botón para la barra de marcadores (resume la pestaña de YouTube)
+262. [x] Explicación de cómo usarlo
+263. [x] Texto del atajo con el dominio en el que estás
+264. [x] Pista del atajo bajo la caja de la portada
+265. [x] Enlace "Más atajos"
+266. [x] FAQ en JSON-LD al día (9 preguntas)
+267. [x] Ranking por categoría: fecha de actualización
+268. [x] Y número de vídeos puntuados
+269. [x] Ranking general: igual
+270. [x] Índice: total de resúmenes publicados
+271. [x] Artículos: botón PDF / imprimir
+272. [x] Explorar: fecha relativa (hace 3 días)
+273. [x] Tecla / en Explorar enfoca su buscador
+274. [x] Recientes de la portada con su nota (servidor)
+275. [x] Insignia de nota en esas tarjetas
+276. [x] Contraste reforzado si el sistema lo pide (app)
+277. [x] También en modo oscuro
+278. [x] También en artículos
+279. [x] Foco visible en tarjetas de artículos y chips
+280. [x] Portada: salto al cuadro de texto para teclado
+281. [x] Aviso a buscadores (IndexNow) al publicar cada resumen
+282. [x] Incluye la página de índice
+283. [x] llms.txt para asistentes de IA
+284. [x] Con los 30 mejor valorados
+285. [x] Y los 30 últimos
+286. [x] Artículos: "Más resúmenes de <canal>"
+287. [x] Con su nota
+288. [x] Primera pregunta frecuente abierta
+289. [x] Enviadas 88 URLs de linkedeo a IndexNow (aceptadas, 202)
+290. [x] Clave IndexNow verificable en linkedeo.com
+291. [x] robots.txt menciona llms.txt
+292. [x] Enlaces de artículos más legibles (subrayado separado)
+293. [x] URLs o palabras largas sin desbordar en artículos
+294. [x] Ni en los resúmenes de la app
+295. [x] Foco visible en tarjetas de la app
+296. [x] Móvil: la barra inferior se esconde mientras escribes
+297. [x] Google puede mostrar fragmentos y vista previa de vídeo sin límite
+298. [x] Tarjetas de índice con título máx. 3 líneas
+299. [x] Y texto máx. 3 líneas
+300. [x] lastmod en las páginas de índice del sitemap
+
 ## Necesita a Carlos
 - (C) Zaraz de la zona linkedeo.com carga 2 Google Analytics (G-H5TGZJ1KNG y G-FJKJE77K4V) y Clarity en el primer pintado: es lo que más baja el rendimiento móvil. Dejar uno solo y cargarlo tras consentimiento (desde la sesión no se puede tocar Zaraz).
