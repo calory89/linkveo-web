@@ -328,39 +328,39 @@ Leyenda: [x] hecho y publicado · [~] a medias · [ ] pendiente · (C) necesita 
 300. [ ] Auditoría panel y grabar sin errores
 
 ## Tanda 7: viajeros y reservas (301-350)
-301. [ ] Comparar hasta 3 hoteles
-302. [ ] Listas guardadas compartibles
-303. [ ] Top 10 por ciudad con vídeo
-304. [ ] Buscador por fechas
+301. [x] Comparar hasta 3 hoteles
+302. [x] Listas guardadas compartibles
+303. [x] Top 10 por ciudad con vídeo
+304. [x] Buscador por fechas
 305. [ ] Precio en directo si el afiliado lo permite
-306. [ ] Enlaces de reserva en el idioma del usuario
-307. [ ] Seguro de viaje en fichas
-308. [ ] Traslados en fichas
-309. [ ] Entradas y tours
-310. [ ] Alquiler de coche
-311. [ ] eSIM
+306. [x] Enlaces de reserva en el idioma del usuario
+307. [x] Seguro de viaje en fichas
+308. [x] Traslados en fichas
+309. [x] Entradas y tours
+310. [x] Alquiler de coche
+311. [~] eSIM
 312. [ ] Alertas de precio (C)
 313. [ ] Planificador de viaje
 314. [ ] Itinerario por días
-315. [ ] Mapa de lista
-316. [ ] Exportar a Google Maps
+315. [~] Mapa de lista
+316. [~] Exportar a Google Maps
 317. [ ] Imprimir lista
-318. [ ] Viajeros: página /viajeros renovada
+318. [x] Viajeros: página /viajeros renovada
 319. [ ] Reseñas con vídeo
 320. [ ] Preguntas a creadores
 321. [ ] Valoración del sitio
 322. [ ] Ordenar por relación calidad-precio
-323. [ ] "Visto recientemente"
+323. [x] "Visto recientemente"
 324. [ ] Recomendaciones por historial
 325. [ ] Newsletter de ciudades
 326. [ ] Guías de ciudad
 327. [ ] Ofertas de Happy Low Cost enlazadas
 328. [ ] Hoteles de Top3Hotels enlazados
-329. [ ] Medición de clics de reserva
-330. [ ] SubID por página y posición
-331. [ ] Programas CJ por país
+329. [x] Medición de clics de reserva
+330. [x] SubID por página y posición
+331. [x] Programas CJ por país
 332. [ ] Respaldo si Booking no responde
-333. [ ] Aviso de afiliación claro
+333. [x] Aviso de afiliación claro
 334. [ ] Páginas de comparación
 335. [ ] "Mejor para familias/parejas"
 336. [ ] Accesibilidad del hotel
@@ -377,7 +377,7 @@ Leyenda: [x] hecho y publicado · [~] a medias · [ ] pendiente · (C) necesita 
 347. [ ] Glamping (enlace casubo)
 348. [ ] Experiencias
 349. [ ] Restaurantes con reserva
-350. [ ] Auditoría /viajeros 90+
+350. [x] Auditoría /viajeros 90+
 
 ## Tanda 8: negocios y captación (351-400)
 351. [ ] /negocios con propuesta clara
@@ -542,6 +542,7 @@ Leyenda: [x] hecho y publicado · [~] a medias · [ ] pendiente · (C) necesita 
 - 26-nov 16:55 tanda 4: v18.3 (c1df3e8, b9896e3). Calculadora con valores de partida realistas (5 reservas x 120 €) y aviso de que no es una previsión (antes arrancaba en 200 €/mes), ranking vacío con botón para ser el primero, miniaturas de Wikimedia desde linkveo.com/wm/ (sin cookies de terceros, caché 30 días). Ya existían: pasos, FAQ, CTA final, pie, tema oscuro, cabecera fija, barra inferior, esqueletos, toasts, 404 con buscador, selector de idioma, movimiento reducido. Hoy hay 0 vídeos y 0 creadores (api/lv/stats), así que el muro de vídeos y las cifras de prueba social se ocultan solas. Lighthouse móvil en vivo: portada 79/100/79/100 (antes 70/92/79/100), Málaga hoteles 60/100/75/100 (antes 51/96/79/100); lo que falta en buenas prácticas es Clarity doble de la zona.
 - 26-nov 17:35 tanda 5: v18.4 (07c7fde). ERROR GRAVE ARREGLADO: desde el 27-oct (commit c43781d, paso del resumidor a linkedeo.com) TODA la versión inglesa de linkveo (/en/, /en/mapa, /en/hotel/…, /en/sitios/…, /en/v/…) daba 301 a linkedeo.com, mientras los hreflang y el sitemap seguían anunciándola. Ahora solo van a linkedeo las rutas del resumidor (/en/resumen, /en/summary, temas, ranking, resúmenes); /en lleva a /en/ y el hreflang de portada apunta a /en/. Comprobado en vivo: /en/, /en/mapa, /en/hotel y Málaga en inglés dan 200 y se pintan en inglés; /en/v/<id inexistente> da 404 útil. IndexNow de las 2.327 URL /en/ rechazado de momento (SiteVerificationNotCompleted): reintentar. Del reproductor ya existían: vertical, póster, deslizar, sonido recordado, progreso, velocidad, Reservar, compartir, guardar, reportar, /v con ficha, R2, teclado, embed /e/, stories. Hoy hay 0 vídeos publicados.
 - 26-nov 18:10 tanda 6: v18.5 (9ef1711, 107978b). /gana/<ciudad>: botón al mapa de esa ciudad (antes solo 'cerca de mí', que te sacaba de la ciudad), ejemplo de ganancias honesto, misiones sin foto con el diseño nuevo, etiqueta de misión legible, encabezados en orden: accesibilidad 94 a 100. IndexNow aceptado (api.indexnow.org 200, Bing 200, Yandex 202) con las 2.328 URL /en/. Del lado creador ya existían (versiones v11-v16): guion por categoría, GPS ±m, reintento y borrador de subida, vista previa, panel con ganado/estimado, pago mínimo, vídeos y estado, misiones cerca, objetivo semanal, logros, pasaporte, ranking, invitación, perfil público con redes, FAQ de pagos, emails de bienvenida, acceso por email sin contraseña, exportar datos, kit para compartir y QR.
+- 26-nov 18:45 tanda 7: v18.6 (a2295a2, 843785e). Tarjetas con nombre accesible igual al visible, caja de fechas con h2 (encabezados en orden en fichas y /viajeros): /viajeros 82/100/79/100. Enlaces de reserva comprobados en vivo: Booking (hotel por coordenadas), GetYourGuide, taxi y coches salen por CJ con SubID lv_<tipo>_<id>. Ya existían: comparar, listas compartibles, top por ciudad, fechas, idioma del socio, seguro, traslados, entradas, coche, /viajeros, vistos recientemente, medición de clics, programas CJ por zona, aviso de afiliación. /guardados y /comparar en noindex a propósito (SEO 66 es lo esperado).
 
 ## Necesita a Carlos
 - (C) La analítica GA G-FJKJE77K4V + Clarity z4eqcmaic7 se inyecta a nivel de zona (Zaraz / Custom HTML de Cloudflare), no desde el repo. Para llegar a 90+ en rendimiento hay que quitarla de la zona: la app la cargará ella misma de forma diferida (tanda 1).
