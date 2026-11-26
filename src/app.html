@@ -1004,12 +1004,13 @@ const t = k => T[lang][k];
 function applyLang(){
   document.documentElement.lang = lang;
   try { document.cookie = 'lv_lang=' + lang + '; Path=/; Max-Age=31536000; SameSite=Lax; Secure'; } catch (e) {}
-  document.querySelectorAll('[data-i18n]').forEach(el => { const v = t(el.dataset.i18n); if (typeof v === 'string') el.textContent = v; });
-  document.querySelectorAll('[data-i18n-html]').forEach(el => { el.innerHTML = t(el.dataset.i18nHtml); });
+  // solo se toca lo que cambia: el texto ya pintado por el servidor no se vuelve a pintar (no retrasa el LCP)
+  document.querySelectorAll('[data-i18n]').forEach(el => { const v = t(el.dataset.i18n); if (typeof v === 'string' && el.textContent !== v) el.textContent = v; });
+  document.querySelectorAll('[data-i18n-html]').forEach(el => { const v = t(el.dataset.i18nHtml); if (el.innerHTML.replace(/<!--[^>]*-->/g, '') !== v) el.innerHTML = v; });
   document.querySelectorAll('[data-i18n-ph]').forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
   { const st = $('#settings'), th = $('#theme'); if (st) { st.setAttribute('aria-label', lang === 'es' ? 'Ajustes' : 'Settings'); st.title = st.getAttribute('aria-label'); } if (th) { th.setAttribute('aria-label', lang === 'es' ? 'Tema claro / oscuro' : 'Light / dark theme'); th.title = th.getAttribute('aria-label'); } }
   document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === lang));
-  $('#trust').innerHTML = t('trust').map(x => `<span>${esc(x)}</span>`).join('');
+  { const tr = t('trust').map(x => `<span>${esc(x)}</span>`).join(''); if ($('#trust').innerHTML.replace(/<!--[^>]*-->/g, '') !== tr) $('#trust').innerHTML = tr; }
   $('#helpSteps').innerHTML = t('help').map(x => `<li>${esc(x)}</li>`).join('');
   if (!current) document.title = t('homeTitle');
   renderChips(); renderQuota(); updateInput(); renderHist(); renderFaq();
