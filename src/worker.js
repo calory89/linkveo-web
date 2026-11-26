@@ -256,7 +256,7 @@ async function route(req, env, ctx, url) {
       if (/^\/(youtube|amigos|explorar|hoy|login|mix|plan|share|verify|admin)\/?$/.test(url.pathname)) return page(req);
       { const r = await lvPage(req, env, new URL("https://linkveo.com/__404"), false, ctx); return new Response(r.body, { status: 404, headers: r.headers }); }
     } catch (e) {
-      return json({ error: "server", detail: String(e && e.message || e) }, 500);
+      return json(isAdmin(req, env) ? { error: "server", detail: String(e && e.message || e) } : { error: "server" }, 500);
     }
 }
 
@@ -1180,8 +1180,8 @@ async function rankingPage(env, lang, cslug) {
     body = `<div class="crumbs"><a href="/youtube">${T.home}</a> › <a href="${rankUrl(lang)}">Ranking</a> › ${RANK_CATS[cat][lang][1]}</div>
 <h1>${escAttr(title)}</h1><p class="lead">${escAttr(desc)}</p>${tabs}
 ${rows.length ? rankList(rows, lang) : `<p>${es ? "Pronto habrá vídeos en este ranking." : "Videos coming soon."}</p>`}
-<div class="box"><h3>📐 ${es ? "Cómo puntuamos" : "How we score"}</h3><p class="method" style="margin:0">${method}</p></div>
-<div class="box cta"><h3>${es ? "¿Tienes un vídeo mejor?" : "Got a better video?"}</h3><p>${es ? "Pégalo en Linkveo: lo resumimos, le ponemos nota y, si es bueno, entra en el ranking." : "Paste it into Linkveo: we summarize it, score it and, if it is good, it enters the ranking."}</p><a href="/youtube">${es ? "Puntuar un vídeo gratis" : "Score a video for free"}</a></div>`;
+<div class="box"><h2 class="lbl">📐 ${es ? "Cómo puntuamos" : "How we score"}</h2><p class="method" style="margin:0">${method}</p></div>
+<div class="box cta"><h2 class="lbl">${es ? "¿Tienes un vídeo mejor?" : "Got a better video?"}</h2><p>${es ? "Pégalo en Linkveo: lo resumimos, le ponemos nota y, si es bueno, entra en el ranking." : "Paste it into Linkveo: we summarize it, score it and, if it is good, it enters the ranking."}</p><a href="/youtube">${es ? "Puntuar un vídeo gratis" : "Score a video for free"}</a></div>`;
   } else {
     const [a, b] = await Promise.all([rankRows(env, lang, "biz", 10), rankRows(env, lang, "grow", 10)]);
     items = a.concat(b);
@@ -1190,8 +1190,8 @@ ${rows.length ? rankList(rows, lang) : `<p>${es ? "Pronto habrá vídeos en este
     body = `<div class="crumbs"><a href="/youtube">${T.home}</a> › Ranking</div><h1>${escAttr(title)}</h1><p class="lead">${escAttr(desc)}</p>${tabs}
 <h2>💼 ${RANK_CATS.biz[lang][1]}</h2>${a.length ? rankList(a, lang) : ""}<p><a href="${rankUrl(lang, "biz")}">${es ? "Ver el ranking completo" : "See the full ranking"} →</a></p>
 <h2>🌱 ${RANK_CATS.grow[lang][1]}</h2>${b.length ? rankList(b, lang) : ""}<p><a href="${rankUrl(lang, "grow")}">${es ? "Ver el ranking completo" : "See the full ranking"} →</a></p>
-<div class="box"><h3>📐 ${es ? "Cómo puntuamos" : "How we score"}</h3><p class="method" style="margin:0">${method}</p></div>
-<div class="box cta"><h3>${es ? "Puntúa cualquier vídeo" : "Score any video"}</h3><p>${es ? "Pega un enlace de YouTube y en 1-2 minutos tienes su nota y sus mejores ideas." : "Paste a YouTube link and in 1-2 minutes get its score and best ideas."}</p><a href="/youtube">${T.makeB}</a></div>`;
+<div class="box"><h2 class="lbl">📐 ${es ? "Cómo puntuamos" : "How we score"}</h2><p class="method" style="margin:0">${method}</p></div>
+<div class="box cta"><h2 class="lbl">${es ? "Puntúa cualquier vídeo" : "Score any video"}</h2><p>${es ? "Pega un enlace de YouTube y en 1-2 minutos tienes su nota y sus mejores ideas." : "Paste a YouTube link and in 1-2 minutes get its score and best ideas."}</p><a href="/youtube">${T.makeB}</a></div>`;
   }
   const canonical = rankUrl(lang, cat);
   const other = lang === "es" ? "en" : "es";
@@ -1757,13 +1757,15 @@ h1{font:700 clamp(30px,5.4vw,46px)/1.08 Fraunces,Georgia,serif;letter-spacing:-.
 h2{font:700 26px/1.2 Fraunces,Georgia,serif;letter-spacing:-.01em;margin:38px 0 10px;scroll-margin-top:20px}
 h3{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 10px}
 .meta{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:14px;color:var(--muted);align-items:center}
-.meta b{color:var(--ink)}.pill{background:var(--brand-soft);color:var(--good);border-radius:999px;padding:2px 10px;font-weight:700;font-size:13px}
+.meta b{color:var(--ink)}.pill{background:var(--brand-soft);color:var(--brand);border-radius:999px;padding:2px 10px;font-weight:700;font-size:13px}
 .lead{font:500 21px/1.55 Fraunces,Georgia,serif;margin:18px 0}
+h2.lbl{font:700 13px/1.4 Inter,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 10px;scroll-margin-top:20px}.cta h2.lbl{color:#bbf7d0}
 .lead strong,article strong{font-weight:700;background:linear-gradient(transparent 62%,var(--accent-soft) 0)}
 .video{position:relative;margin:18px 0;border-radius:16px;overflow:hidden;aspect-ratio:16/9;background:#000}
 .video button.play{position:absolute;inset:0;border:0;cursor:pointer;background:#000 center/cover;color:#fff;font:700 18px Inter,sans-serif}
 .video button.play span{background:rgba(0,0,0,.6);padding:12px 18px;border-radius:999px}
 .video iframe{width:100%;height:100%;border:0;display:block}
+.ytl{margin:-8px 0 16px;font-size:13px;color:var(--muted)}.ytl a{color:var(--brand);font-weight:600;text-decoration:none}.ytl a:hover{text-decoration:underline}
 .box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px;margin:22px 0}
 .anc{color:var(--muted);text-decoration:none;font-size:.7em;opacity:0;transition:opacity .15s;margin-left:4px}h2:hover .anc,.anc:focus{opacity:1}
 .toc ol{margin:0;padding-left:20px}.toc li{margin:4px 0}.toc a{text-decoration:none;font-weight:600}.toc a:hover{color:var(--brand)}
@@ -1804,7 +1806,7 @@ ${noindex ? '<meta name="robots" content="noindex,follow">' : '<meta name="robot
 <meta property="og:locale" content="${lang === "es" ? "es_ES" : "en_US"}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${escAttr(title)}"><meta name="twitter:description" content="${escAttr(desc)}"><meta name="theme-color" content="#f7f4ee" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#12110f" media="(prefers-color-scheme: dark)"><meta name="format-detection" content="telephone=no">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest">
 <link rel="preload" href="/lib/gf/s/inter/v20/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/lib/gf/s/fraunces/v38/6NU78FyLNQOQZAnv9bYEvDiIdE9Ea92uemAk_WBq8U_9v0c2Wa0KxC9TeA.woff2" as="font" type="font/woff2" crossorigin><style>@font-face{font-family:'Inter';font-style:normal;font-weight:400 800;font-display:optional;src:url(/lib/gf/s/inter/v20/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7.woff2) format('woff2')}@font-face{font-family:'Fraunces';font-style:normal;font-weight:500 700;font-display:optional;src:url(/lib/gf/s/fraunces/v38/6NU78FyLNQOQZAnv9bYEvDiIdE9Ea92uemAk_WBq8U_9v0c2Wa0KxC9TeA.woff2) format('woff2')}</style>
-<link rel="alternate" type="application/rss+xml" title="RSS" href="https://linkveo.com${lang === "en" ? "/en" : ""}/feed.xml"><meta name="color-scheme" content="light dark"><link rel="preconnect" href="https://i.ytimg.com">
+<link rel="alternate" type="application/rss+xml" title="RSS" href="https://linkveo.com${lang === "en" ? "/en" : ""}/feed.xml"><meta name="color-scheme" content="light dark"><link rel="preconnect" href="https://i.ytimg.com">${image && /i\.ytimg\.com/.test(image) ? `<link rel="preload" as="image" href="${escAttr(image)}" fetchpriority="high">` : ""}
 ${jsonld.map((x) => `<script type="application/ld+json">${JSON.stringify(x).replace(/</g, "\\u003c")}</script>`).join("")}
 <style>${SEO_CSS}</style></head><body><a class="skip" href="#main">${lang === "es" ? "Saltar al contenido" : "Skip to content"}</a><div id="bar"></div><div class="wrap">
 <header><a class="logo" href="/youtube">${LOGO_SVG} linkveo</a><nav class="top"><a href="${rankUrl(lang)}">🏆 Ranking</a><a href="${indexUrl(lang)}">📚 ${SEO_TXT[lang].all}</a><a href="/explorar">🔎 ${lang === "es" ? "Explorar" : "Explore"}</a><a href="/youtube" class="ncta">＋ ${lang === "es" ? "Resumir un vídeo" : "Summarize a video"}</a><a href="/">🎬 ${lang === "es" ? "Graba y gana" : "Film & earn"}</a></nav></header>
@@ -1860,22 +1862,22 @@ async function articlePage(env, lang, slug, ctx) {
 <div class="crumbs"><a href="/youtube">${T.home}</a> › <a href="${indexUrl(lang)}">${T.all}</a> › <a href="${topicUrl(lang, row.topic)}">${tp[lang][1]}</a></div>
 <h1>${escAttr(stripMd(a.h1))}</h1>
 <div class="meta">${row.score != null ? `<a class="pill" href="#nota" style="text-decoration:none">🏆 ${fmt10(row.score, lang)}/10</a>` : `<span class="pill">${r.actionability}/10 ${T.score}</span>`}<span>${mins} ${T.read}</span>${row.author ? `<span>${T.by} <b>${escAttr(row.author)}</b></span>` : ""}<span>${T.updated} <time datetime="${date.toISOString().slice(0, 10)}">${dateTxt}</time></span>${other ? `<a href="${artUrl(other.lang, other.slug)}" hreflang="${other.lang}">🌐 ${T.other}</a>` : ""}</div>
-${vid ? `<div class="video" id="vid" data-v="${vid}"><button class="play" type="button" style="background-image:url(https://i.ytimg.com/vi/${vid}/hqdefault.jpg)"><span>▶ ${T.watch}</span></button></div>` : `<p class="meta">${T.src}: <a href="${escAttr(row.source_url)}" rel="nofollow noopener" target="_blank">${escAttr(row.author || row.source_url)}</a></p>`}
+${vid ? `<div class="video" id="vid" data-v="${vid}"><button class="play" type="button" style="background-image:url(https://i.ytimg.com/vi/${vid}/hqdefault.jpg)" aria-label="${T.watch}: ${escAttr(row.title)}"><span>▶ ${T.watch}</span></button></div><p class="ytl"><a href="https://www.youtube.com/watch?v=${vid}" target="_blank" rel="noopener">${lang === "es" ? "Abrir en YouTube" : "Open on YouTube"} ↗</a>${row.author ? ` · ${escAttr(row.author)}` : ""}</p>` : `<p class="meta">${T.src}: <a href="${escAttr(row.source_url)}" rel="nofollow noopener" target="_blank">${escAttr(row.author || row.source_url)}</a></p>`}
 <p class="lead">${mdInline(a.lead, vid)}</p>
-<div class="box keys"><h3>⚡ ${T.key}</h3><ul>${a.takeaways.map((x) => `<li>${mdInline(x, vid)}</li>`).join("")}</ul></div>
+<div class="box keys"><h2 class="lbl">⚡ ${T.key}</h2><ul>${a.takeaways.map((x) => `<li>${mdInline(x, vid)}</li>`).join("")}</ul></div>
 ${scoreBox}
-<nav class="box toc" aria-label="${T.toc}"><h3>${T.toc}</h3><ol>${a.sections.map((s, i) => `<li><a href="#${ids[i]}">${escAttr(stripMd(s.h2))}</a></li>`).join("")}<li><a href="#faq">${T.faq}</a></li></ol></nav>
+<nav class="box toc" aria-label="${T.toc}"><h2 class="lbl">${T.toc}</h2><ol>${a.sections.map((s, i) => `<li><a href="#${ids[i]}">${escAttr(stripMd(s.h2))}</a></li>`).join("")}<li><a href="#faq">${T.faq}</a></li></ol></nav>
 <article>
 ${a.sections.map((s, i) => `<h2 id="${ids[i]}">${escAttr(stripMd(s.h2))} <a class="anc" href="#${ids[i]}" aria-label="${lang === "es" ? "Enlace a esta sección" : "Link to this section"}">#</a></h2>\n${md(s.body, vid)}${i === 1 && a.quote ? `<blockquote>“${escAttr(stripMd(a.quote))}”</blockquote>` : ""}`).join("\n")}
 </article>
-${(r.glossary || []).length ? `<div class="box"><h3>📖 ${T.glossary}</h3><dl class="gl">${r.glossary.map((g) => `<dt>${escAttr(g.term)}</dt><dd>${escAttr(g.meaning)}</dd>`).join("")}</dl></div>` : ""}
-${(r.resources || []).length ? `<div class="box"><h3>📚 ${T.resources}</h3><ul>${r.resources.map((x) => `<li>${escAttr(x.name)}</li>`).join("")}</ul></div>` : ""}
-<div class="box"><h3>🎯 ${T.who}</h3><p style="margin:0">${mdInline(a.who_for, vid)}</p></div>
-<div class="box cta"><h3>${T.cta}</h3><p>${T.ctaD}</p><a href="/s/${row.id}">${T.ctaB}</a></div>
+${(r.glossary || []).length ? `<div class="box"><h2 class="lbl">📖 ${T.glossary}</h2><dl class="gl">${r.glossary.map((g) => `<dt>${escAttr(g.term)}</dt><dd>${escAttr(g.meaning)}</dd>`).join("")}</dl></div>` : ""}
+${(r.resources || []).length ? `<div class="box"><h2 class="lbl">📚 ${T.resources}</h2><ul>${r.resources.map((x) => `<li>${escAttr(x.name)}</li>`).join("")}</ul></div>` : ""}
+<div class="box"><h2 class="lbl">🎯 ${T.who}</h2><p style="margin:0">${mdInline(a.who_for, vid)}</p></div>
+<div class="box cta"><h2 class="lbl">${T.cta}</h2><p>${T.ctaD}</p><a href="/s/${row.id}">${T.ctaB}</a></div>
 <section id="faq"><h2>${T.faq}</h2>${a.faq.map((f) => `<details><summary>${escAttr(stripMd(f.q))}</summary><p>${mdInline(f.a, vid)}</p></details>`).join("")}</section>
 <div class="share"><a href="https://wa.me/?text=${encodeURIComponent(stripMd(a.h1) + " https://linkveo.com" + canonical)}" target="_blank" rel="noopener">💬 WhatsApp</a><a href="https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent("https://linkveo.com" + canonical)}" target="_blank" rel="noopener">in LinkedIn</a><a href="https://twitter.com/intent/tweet?url=${encodeURIComponent("https://linkveo.com" + canonical)}&text=${encodeURIComponent(stripMd(a.h1))}" target="_blank" rel="noopener">𝕏</a><a href="https://t.me/share/url?url=${encodeURIComponent("https://linkveo.com" + canonical)}&text=${encodeURIComponent(stripMd(a.h1))}" target="_blank" rel="noopener">✈️ Telegram</a><a href="mailto:?subject=${encodeURIComponent(stripMd(a.h1))}&body=${encodeURIComponent("https://linkveo.com" + canonical)}">✉️ Email</a><button type="button" data-copy data-ok="${T.copied}">🔗 ${T.copy}</button><button type="button" class="nshare" hidden data-title="${escAttr(stripMd(a.h1))}">📤 ${lang === "es" ? "Compartir" : "Share"}</button></div>
 ${rel ? `<h2>${T.related} ${escAttr(tp[lang][1].toLowerCase())}</h2><div class="grid">${rel}</div>` : ""}
-<div class="box cta" style="margin-top:28px"><h3>${T.make}</h3><p>${T.makeD}</p><a href="/youtube">${T.makeB}</a></div>`;
+<div class="box cta" style="margin-top:28px"><h2 class="lbl">${T.make}</h2><p>${T.makeD}</p><a href="/youtube">${T.makeB}</a></div>`;
   const jsonld = [
     { "@context": "https://schema.org", "@type": "Article", headline: stripMd(a.h1).slice(0, 110), description: a.meta_description, inLanguage: lang,
       image: [img], datePublished: row.created_at, dateModified: row.created_at, author: { "@type": "Organization", name: T.editorial, url: "https://linkveo.com" },
@@ -1910,7 +1912,7 @@ async function topicPage(env, lang, tslug) {
 <h1>${escAttr(title)}</h1><p class="lead">${escAttr(lang === "es" ? tp.ies : tp.ien)}</p>
 ${cards.length ? `<div class="grid">${cards.join("")}</div>` : `<p>${lang === "es" ? "Pronto habrá resúmenes aquí." : "Summaries coming soon."}</p>`}
 <h2>${T.topics}</h2><div class="chips">${chips}<a href="${rankUrl(lang)}">🏆 Ranking</a></div>
-<div class="box cta" style="margin-top:28px"><h3>${T.make}</h3><p>${T.makeD}</p><a href="/youtube">${T.makeB}</a></div>`;
+<div class="box cta" style="margin-top:28px"><h2 class="lbl">${T.make}</h2><p>${T.makeD}</p><a href="/youtube">${T.makeB}</a></div>`;
   const alt = [{ lang: "es", url: topicUrl("es", k) }, { lang: "en", url: topicUrl("en", k) }];
   return htmlRes(seoShell({ lang, title: title + " | Linkveo", desc: lang === "es" ? tp.ies : tp.ien, canonical: topicUrl(lang, k), alternates: alt, body, noindex: cards.length < 2,
     jsonld: [{ "@context": "https://schema.org", "@type": "CollectionPage", name: title, inLanguage: lang, url: "https://linkveo.com" + topicUrl(lang, k), mainEntity: cardList(cards) },
@@ -1924,7 +1926,7 @@ async function indexPage(env, lang) {
   const chips = TOPIC_KEYS.map((k) => { const c = counts.find((x) => x.topic === k); return c && c.n > 0 ? `<a href="${topicUrl(lang, k)}">${TOPICS[k][lang][1]} <small style="color:var(--muted)">${c.n}</small></a>` : ""; }).join("");
   const body = `<div class="crumbs"><a href="/youtube">${T.home}</a> › ${T.all}</div><h1>${T.allT}</h1><p class="lead">${T.allD}</p>
 <h2>${T.topics}</h2><div class="chips">${chips}</div><h2>${T.latest}</h2>${cards.length ? `<div class="grid">${cards.join("")}</div>` : ""}
-<div class="box cta" style="margin-top:28px"><h3>${T.make}</h3><p>${T.makeD}</p><a href="/youtube">${T.makeB}</a></div>`;
+<div class="box cta" style="margin-top:28px"><h2 class="lbl">${T.make}</h2><p>${T.makeD}</p><a href="/youtube">${T.makeB}</a></div>`;
   return htmlRes(seoShell({ lang, title: T.allT + " | Linkveo", desc: T.allD, canonical: indexUrl(lang), alternates: [{ lang: "es", url: indexUrl("es") }, { lang: "en", url: indexUrl("en") }], body,
     jsonld: [{ "@context": "https://schema.org", "@type": "CollectionPage", name: T.allT, inLanguage: lang, url: "https://linkveo.com" + indexUrl(lang), mainEntity: cardList(cards) },
       { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: T.home, item: "https://linkveo.com/youtube" }, { "@type": "ListItem", position: 2, name: T.all }] }] }));

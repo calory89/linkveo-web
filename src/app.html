@@ -85,6 +85,7 @@ h1 em{font-style:normal;color:var(--brand)}
 .flabel small{font-weight:500;color:var(--bad);font-size:12px;text-align:right}
 textarea{width:100%;min-height:140px;resize:vertical;border:1px solid var(--line);border-radius:12px;padding:14px;font:15px/1.5 Inter,sans-serif;background:var(--soft);color:var(--ink);outline:none;transition:border-color .15s}
 textarea:focus{border-color:var(--brand)}
+textarea.drop{border:2px dashed var(--brand);background:var(--brand-soft)}
 textarea:focus-visible{outline:0;box-shadow:0 0 0 3px var(--brand-soft)}
 .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
 .tbtn{border:1px solid var(--line);background:transparent;border-radius:10px;padding:7px 11px;font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
@@ -1968,6 +1969,7 @@ async function renderExplore(){
     <div class="xgrid" id="xgrid">${'<div class="skel" style="height:190px"></div>'.repeat(6)}</div>`;
   el.querySelectorAll('[data-xs]').forEach(b => b.onclick = () => { xSort = b.dataset.xs; renderExplore(); });
   let tm = null; $('#xq').oninput = e => { clearTimeout(tm); tm = setTimeout(() => { xQ = e.target.value; loadX(); }, 350); };
+  $('#xq').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); clearTimeout(tm); xQ = e.target.value; loadX(); e.target.blur(); } };
   const loadX = async () => {
     let j; try { j = await (await fetch(`/api/explore?lang=${lang}&sort=${xSort}&q=${encodeURIComponent(xQ)}`)).json(); } catch { j = {items: []}; }
     let items = j.items || [];
@@ -2659,7 +2661,9 @@ $('#lsort').addEventListener('change', e => { store.set('lv_lsort', e.target.val
 $('#libExport').addEventListener('click', exportLib);
 $('#undoBtn').addEventListener('click', () => { if (undoFn) undoFn(); undoFn = null; $('#undo').classList.remove('show'); });
 window.addEventListener('appinstalled', () => { toast(t('installed')); ev('install'); });
-document.addEventListener('dragover', e => { if ($('#home') && !$('#home').classList.contains('hidden')) e.preventDefault(); });
+document.addEventListener('dragover', e => { if ($('#home') && !$('#home').classList.contains('hidden')) { e.preventDefault(); $('#input').classList.add('drop'); } });
+document.addEventListener('dragleave', e => { if (!e.relatedTarget) $('#input').classList.remove('drop'); });
+document.addEventListener('drop', () => $('#input').classList.remove('drop'), true);
 document.addEventListener('drop', e => { const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]; if (f && !$('#home').classList.contains('hidden')) { e.preventDefault(); readFile(f); } });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && !busy) loadMe(); });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
