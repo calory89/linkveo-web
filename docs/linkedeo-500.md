@@ -223,5 +223,57 @@ Leyenda: [x] hecho y publicado · (C) necesita a Carlos
 199. [x] Caja "Cómo puntuamos" con ancla #metodo
 200. [x] Pestaña "Cómo puntuamos" en el ranking
 
+## Tanda 5: búsqueda, biblioteca, artículos, móvil y robustez (201-250)
+201. [x] Explorar: si no hay resultados esta semana, busca en todas las fechas
+202. [x] Búsqueda en los dos idiomas (antes "sleep" no encontraba un resumen en español)
+203. [x] Búsqueda en todas las fechas
+204. [x] Búsqueda también dentro del resumen, no solo título y canal
+205. [x] Primero los resultados del idioma de la web
+206. [x] Comodines % y _ del usuario escapados
+207. [x] Aviso 🌐 ES/EN en tarjetas de otro idioma
+208. [x] Biblioteca con encabezado h2 (orden correcto)
+209. [x] "Cómo funciona" oculto a quien ya tiene biblioteca (menos scroll)
+210. [x] Sitemap con la imagen de cada resumen (búsqueda de imágenes)
+211. [x] Temas ordenados por mejor nota
+212. [x] Índice con bloque "Los mejor valorados"
+213. [x] Índice enlaza al ranking completo
+214. [x] Ventanas en móvil sin abrir el teclado solo (Ajustes, Crear perfil)
+215. [x] Sin foco automático en casillas
+216. [x] Caja vacía: pequeña sacudida al pulsar Resumir
+217. [x] Caja vacía: borde rojo
+218. [x] Caja vacía: aria-invalid para lectores de pantalla
+219. [x] Artículos: botón "Copiar las ideas"
+220. [x] La copia quita las marcas de minuto
+221. [x] La copia incluye el enlace
+222. [x] Índice del artículo marca la sección que estás leyendo
+223. [x] Bloque "Siguiente resumen"
+224. [x] hreflang x-default
+225. [x] Chips de "Quiero mejorar en" con nombre accesible
+226. [x] Precarga de recientes y contador (aparecen antes)
+227. [x] Precarga en el idioma del visitante
+228. [x] Service worker registrado tras la carga (no compite)
+229. [x] Widget incrustable con idioma
+230. [x] Widget con noindex en el HTML
+231. [x] Widget con miniatura del vídeo
+232. [x] Widget con la nota /10
+233. [x] /es/resumenes/ con barra final redirige (antes 404)
+234. [x] /explorar/ redirige a /explorar (antes contenido duplicado)
+235. [x] Open Graph: fecha de publicación del artículo
+236. [x] Fecha de modificación
+237. [x] Sección (tema)
+238. [x] Autor (canal)
+239. [x] Índice, temas y ranking como og:type website
+240. [x] Sin conexión: aviso claro antes de resumir (antes error genérico)
+241. [x] Aviso al perder la conexión
+242. [x] Aviso al recuperarla
+243. [x] Tema oscuro elegido a mano sin destello claro al cargar
+244. [x] Sin zoom de iOS al tocar la caja de texto (16 px)
+245. [x] Ni en buscador y formularios
+246. [x] Toques sin retardo ni resaltado gris
+247. [x] Respuesta visual al pulsar en móvil
+248. [x] Comprobado: búsqueda cruzada, artículo sin errores JS, barra final y widget
+249. [x] Lighthouse artículo: accesibilidad 100 en móvil y escritorio
+250. [x] Lista de mejoras al día en el repo
+
 ## Necesita a Carlos
 - (C) Zaraz de la zona linkedeo.com carga 2 Google Analytics (G-H5TGZJ1KNG y G-FJKJE77K4V) y Clarity en el primer pintado: es lo que más baja el rendimiento móvil. Dejar uno solo y cargarlo tras consentimiento (desde la sesión no se puede tocar Zaraz).
