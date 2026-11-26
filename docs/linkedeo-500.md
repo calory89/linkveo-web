@@ -66,5 +66,13 @@ Leyenda: [x] hecho y publicado · (C) necesita a Carlos
 49. [x] Chips con hover; botones desactivados con cursor y opacidad
 50. [x] Color de selección de marca y scrollbar-gutter estable (sin saltos)
 
+## Tanda 2: sin saltos de diseño, móvil y conversión (51-100)
+51. [x] Fuentes servidas en local con font-display optional y preload (CLS escritorio 0,47 a 0; escritorio 79 a 99)
+52. [x] Título, subtítulo, ventajas, etiqueta y botón Resumir ya pintados en el HTML (antes vacíos hasta el JS)
+53. [x] Ese HTML sale en el idioma del visitante (cookie lv_lang o Accept-Language), html lang correcto
+54. [x] La app guarda el idioma elegido en cookie para que el servidor acierte la próxima vez
+55. [x] Hueco reservado para el contador de resúmenes (sin salto al cargarlo)
+56. [x] Menú superior (Amigos, Explorar, Graba y gana) pintado en el HTML
+
 ## Necesita a Carlos
 - (C) Zaraz de la zona linkedeo.com carga 2 Google Analytics (G-H5TGZJ1KNG y G-FJKJE77K4V) y Clarity en el primer pintado: es lo que más baja el rendimiento móvil. Dejar uno solo y cargarlo tras consentimiento (desde la sesión no se puede tocar Zaraz).
