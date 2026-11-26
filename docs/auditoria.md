@@ -29,3 +29,18 @@
 | /negocios | 98 / 100 / 100 / 100 · LCP 2.3 s · TBT 10 ms | 99 / 100 / 100 / 100 · LCP 1.8 s · TBT 10 ms |
 | /ayuda | 93 / 100 / 100 / 100 · LCP 3.1 s · TBT 0 ms | 93 / 100 / 100 / 100 · LCP 3.1 s · TBT 20 ms |
 | /pais | 92 / 100 / 100 / 100 · LCP 3.3 s · TBT 20 ms | 92 / 100 / 100 / 100 · LCP 3.3 s · TBT 60 ms |
+
+## 2026-11-26 20:23 UTC
+
+| Página | Tal cual (rend / acc / bp / seo) | Sin analítica de terceros |
+|---|---|---|
+| / | 98 / 100 / 100 / 100 · LCP 1.9 s · TBT 150 ms | 98 / 100 / 100 / 100 · LCP 2.0 s · TBT 120 ms |
+| /mapa | 63 / 100 / 100 / 100 · LCP 2.4 s · TBT 2,650 ms | 64 / 100 / 100 / 100 · LCP 1.9 s · TBT 2,700 ms |
+| /sitios | 99 / 100 / 100 / 100 · LCP 1.8 s · TBT 30 ms | 99 / 100 / 100 / 100 · LCP 1.9 s · TBT 60 ms |
+| /sitios/malaga/hoteles | 92 / 100 / 100 / 100 · LCP 3.1 s · TBT 130 ms | 86 / 100 / 100 / 100 · LCP 3.2 s · TBT 320 ms |
+| /sitios/madrid | 99 / 100 / 100 / 100 · LCP 1.9 s · TBT 70 ms | 99 / 100 / 100 / 100 · LCP 1.8 s · TBT 50 ms |
+| /viajeros | 99 / 100 / 100 / 100 · LCP 1.9 s · TBT 30 ms | 95 / 100 / 100 / 100 · LCP 2.6 s · TBT 50 ms |
+| /gana | 92 / 100 / 100 / 100 · LCP 3.3 s · TBT 110 ms | 94 / 100 / 100 / 100 · LCP 3.0 s · TBT 80 ms |
+| /negocios | 99 / 100 / 100 / 100 · LCP 1.9 s · TBT 40 ms | 99 / 100 / 100 / 100 · LCP 1.9 s · TBT 20 ms |
+| /ayuda | 100 / 100 / 100 / 100 · LCP 1.8 s · TBT 10 ms | 99 / 100 / 100 / 100 · LCP 1.8 s · TBT 20 ms |
+| /pais | 99 / 100 / 100 / 100 · LCP 1.8 s · TBT 10 ms | 100 / 100 / 100 / 100 · LCP 1.7 s · TBT 0 ms |
