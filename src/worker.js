@@ -1766,6 +1766,10 @@ details{border-top:1px solid var(--line);padding:12px 0}details summary{cursor:p
 @media (prefers-color-scheme:dark){.cta{background:#14532d}}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.card{display:block;text-decoration:none;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
 .card img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:var(--line)}.card b{display:block;padding:10px 12px 4px;font-size:15px;line-height:1.3}.card span{display:block;padding:0 12px 12px;font-size:13px;color:var(--muted);line-height:1.45}
+.card{transition:border-color .15s,transform .15s}.card:hover{border-color:var(--brand);transform:translateY(-2px)}.card img{height:auto}
+.chips a:hover{border-color:var(--brand);color:var(--brand)}
+#top{position:fixed;right:16px;bottom:18px;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:18px;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s;box-shadow:0 4px 14px rgba(0,0,0,.08)}#top.on{opacity:1;pointer-events:auto}
+@media (prefers-reduced-motion:reduce){.card,.card:hover{transition:none;transform:none}html{scroll-behavior:auto}}
 .chips{display:flex;flex-wrap:wrap;gap:8px}.chips a{text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px;font-weight:600;background:var(--card)}
 .share{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0}.share a,.share button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;font:600 14px Inter,sans-serif;text-decoration:none;cursor:pointer;color:var(--ink)}
 .gl dt{font-weight:700}.gl dd{margin:0 0 8px;color:var(--muted)}
@@ -1793,7 +1797,8 @@ ${jsonld.map((x) => `<script type="application/ld+json">${JSON.stringify(x).repl
 <main id="main">${body}</main>
 <footer><p><a href="/youtube">Linkveo</a> · ${lang === "es" ? "Resúmenes de vídeos como si fueran libros" : "Videos summarized like books"}</p><p><a href="${indexUrl(lang)}">${SEO_TXT[lang].all}</a> · <a href="${rankUrl(lang)}">Ranking</a> · <a href="/explorar">${lang === "es" ? "Explorar" : "Explore"}</a> · <a href="${lang === "en" ? "/en" : ""}/feed.xml">RSS</a> · <a href="${indexUrl(lang === "es" ? "en" : "es")}" hreflang="${lang === "es" ? "en" : "es"}">${lang === "es" ? "English" : "Español"}</a></p></footer>
 </div>
-<script>(function(){var b=document.getElementById('bar');addEventListener('scroll',function(){var h=document.documentElement;b.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%'},{passive:true});
+<button id="top" type="button" aria-label="${lang === "es" ? "Volver arriba" : "Back to top"}">↑</button>
+<script>(function(){var b=document.getElementById('bar'),tp=document.getElementById('top');tp.onclick=function(){scrollTo({top:0,behavior:'smooth'})};addEventListener('scroll',function(){var h=document.documentElement;b.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%';tp.classList.toggle('on',h.scrollTop>900)},{passive:true});
 document.addEventListener('click',function(e){var t=e.target.closest('[data-t]');if(t){var v=document.getElementById('vid');if(!v)return;var s=t.dataset.t.split(':').reduce(function(a,b){return a*60+(+b)},0);v.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+v.dataset.v+'?autoplay=1&start='+s+'" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen title="YouTube"></iframe>';v.scrollIntoView({behavior:'smooth',block:'center'});}
 var p=e.target.closest('.play');if(p){var v2=document.getElementById('vid');v2.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+v2.dataset.v+'?autoplay=1" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen title="YouTube"></iframe>';}
 var c=e.target.closest('[data-copy]');if(c){navigator.clipboard&&navigator.clipboard.writeText(location.href);c.textContent=c.dataset.ok;}});
@@ -1834,7 +1839,7 @@ async function articlePage(env, lang, slug, ctx) {
   const alternates = [{ lang, url: artUrl(lang, row.slug) }].concat((sibs.results || []).map((s) => ({ lang: s.lang, url: artUrl(s.lang, s.slug) })));
   const canonical = artUrl(lang, row.slug);
   const ids = a.sections.map((s, i) => "s" + (i + 1) + "-" + slugify(s.h2).slice(0, 40));
-  const rel = (related.results || []).map((x) => { let d = ""; try { d = stripMd(JSON.parse(x.article_json).lead).slice(0, 120); } catch {} const v = youtubeId(x.source_url || ""); return `<a class="card" href="${artUrl(lang, x.slug)}">${v ? `<img loading="lazy" src="https://i.ytimg.com/vi/${v}/mqdefault.jpg" alt="">` : ""}<b>${escAttr(x.title)}</b><span>${escAttr(d)}…</span></a>`; }).join("");
+  const rel = (related.results || []).map((x) => { let d = ""; try { d = stripMd(JSON.parse(x.article_json).lead).slice(0, 120); } catch {} const v = youtubeId(x.source_url || ""); return `<a class="card" href="${artUrl(lang, x.slug)}">${v ? `<img loading="lazy" decoding="async" width="320" height="180" src="https://i.ytimg.com/vi/${v}/mqdefault.jpg" alt="">` : ""}<b>${escAttr(x.title)}</b><span>${escAttr(d)}…</span></a>`; }).join("");
   const other = (sibs.results || [])[0];
   const body = `
 <div class="crumbs"><a href="/youtube">${T.home}</a> › <a href="${indexUrl(lang)}">${T.all}</a> › <a href="${topicUrl(lang, row.topic)}">${tp[lang][1]}</a></div>
@@ -1876,7 +1881,7 @@ ${rel ? `<h2>${T.related} ${escAttr(tp[lang][1].toLowerCase())}</h2><div class="
 
 async function listCards(env, lang, where, args, limit = 60) {
   const rows = (await env.DB.prepare(`SELECT title, slug, source_url, article_json, topic FROM summaries WHERE slug IS NOT NULL AND lang = ? ${where} ORDER BY created_at DESC LIMIT ${limit}`).bind(lang, ...args).all()).results || [];
-  return rows.map((x) => { let d = ""; try { d = stripMd(JSON.parse(x.article_json).lead).slice(0, 130); } catch {} const v = youtubeId(x.source_url || ""); return `<a class="card" href="${artUrl(lang, x.slug)}">${v ? `<img loading="lazy" src="https://i.ytimg.com/vi/${v}/mqdefault.jpg" alt="">` : ""}<b>${escAttr(x.title)}</b><span>${escAttr(d)}…</span></a>`; });
+  return rows.map((x) => { let d = ""; try { d = stripMd(JSON.parse(x.article_json).lead).slice(0, 130); } catch {} const v = youtubeId(x.source_url || ""); return `<a class="card" href="${artUrl(lang, x.slug)}">${v ? `<img loading="lazy" decoding="async" width="320" height="180" src="https://i.ytimg.com/vi/${v}/mqdefault.jpg" alt="">` : ""}<b>${escAttr(x.title)}</b><span>${escAttr(d)}…</span></a>`; });
 }
 
 async function topicPage(env, lang, tslug) {
