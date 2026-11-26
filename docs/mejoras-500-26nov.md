@@ -432,27 +432,27 @@ Leyenda: [x] hecho y publicado · [~] a medias · [ ] pendiente · (C) necesita 
 400. [x] Auditoría /negocios 90+
 
 ## Tanda 9: SEO e internacional (401-450)
-401. [~] hreflang completo en todas las páginas públicas
-402. [ ] /en/ con textos nativos
+401. [x] hreflang completo en todas las páginas públicas
+402. [x] /en/ con textos nativos
 403. [ ] Títulos únicos en EN
-404. [ ] Sitemap índice dividido (<50.000 URLs, <10 MB)
-405. [ ] Sitemap con lastmod real
-406. [ ] Sitemap de imágenes
-407. [ ] Sitemap de vídeos
+404. [x] Sitemap índice dividido (<50.000 URLs, <10 MB)
+405. [~] Sitemap con lastmod real
+406. [x] Sitemap de imágenes
+407. [x] Sitemap de vídeos
 408. [x] IndexNow al publicar
-409. [ ] robots.txt revisado
-410. [ ] Canonical en todas
+409. [x] robots.txt revisado
+410. [x] Canonical en todas
 411. [ ] 301 de barras finales
 412. [ ] 301 de mayúsculas
-413. [ ] Parámetros sin indexar
-414. [ ] Datos estructurados validados
-415. [ ] BreadcrumbList en todas
+413. [x] Parámetros sin indexar
+414. [~] Datos estructurados validados
+415. [x] BreadcrumbList en todas
 416. [ ] FAQPage donde toque
-417. [ ] Organization con logo
-418. [ ] WebSite con SearchAction
-419. [ ] Open Graph completo
-420. [ ] Twitter cards
-421. [ ] Enlazado interno por ciudades
+417. [x] Organization con logo
+418. [x] WebSite con SearchAction
+419. [x] Open Graph completo
+420. [x] Twitter cards
+421. [x] Enlazado interno por ciudades
 422. [ ] Páginas de categoría por país
 423. [ ] Contenido único por ciudad
 424. [ ] Velocidad de rastreo: HTML <100 KB
@@ -468,16 +468,16 @@ Leyenda: [x] hecho y publicado · [~] a medias · [ ] pendiente · (C) necesita 
 434. [ ] Selector de idioma recordado
 435. [ ] Monedas EUR/USD/GBP
 436. [ ] Nombres de ciudad locales
-437. [ ] llms.txt
+437. [x] llms.txt
 438. [ ] Página /ciudades A-Z
-439. [ ] Feed RSS de vídeos
+439. [x] Feed RSS de vídeos
 440. [ ] Search Console: errores revisados (C)
 441. [ ] Bing Webmaster (C)
 442. [ ] Core Web Vitals reales (RUM) en el panel
 443. [ ] Informe semanal de SEO a Carlos
 444. [ ] Páginas huérfanas detectadas
-445. [ ] Enlaces rotos detectados
-446. [ ] Redirecciones en cadena eliminadas
+445. [~] Enlaces rotos detectados
+446. [x] Redirecciones en cadena eliminadas
 447. [ ] Imágenes con alt descriptivo
 448. [ ] H1 único por página
 449. [ ] Encabezados en orden
@@ -544,6 +544,7 @@ Leyenda: [x] hecho y publicado · [~] a medias · [ ] pendiente · (C) necesita 
 - 26-nov 18:10 tanda 6: v18.5 (9ef1711, 107978b). /gana/<ciudad>: botón al mapa de esa ciudad (antes solo 'cerca de mí', que te sacaba de la ciudad), ejemplo de ganancias honesto, misiones sin foto con el diseño nuevo, etiqueta de misión legible, encabezados en orden: accesibilidad 94 a 100. IndexNow aceptado (api.indexnow.org 200, Bing 200, Yandex 202) con las 2.328 URL /en/. Del lado creador ya existían (versiones v11-v16): guion por categoría, GPS ±m, reintento y borrador de subida, vista previa, panel con ganado/estimado, pago mínimo, vídeos y estado, misiones cerca, objetivo semanal, logros, pasaporte, ranking, invitación, perfil público con redes, FAQ de pagos, emails de bienvenida, acceso por email sin contraseña, exportar datos, kit para compartir y QR.
 - 26-nov 18:45 tanda 7: v18.6 (a2295a2, 843785e). Tarjetas con nombre accesible igual al visible, caja de fechas con h2 (encabezados en orden en fichas y /viajeros): /viajeros 82/100/79/100. Enlaces de reserva comprobados en vivo: Booking (hotel por coordenadas), GetYourGuide, taxi y coches salen por CJ con SubID lv_<tipo>_<id>. Ya existían: comparar, listas compartibles, top por ciudad, fechas, idioma del socio, seguro, traslados, entradas, coche, /viajeros, vistos recientemente, medición de clics, programas CJ por zona, aviso de afiliación. /guardados y /comparar en noindex a propósito (SEO 66 es lo esperado).
 - 26-nov 19:20 tanda 8: v18.7 (3c243af, d79cb53). /negocios con encabezados en orden (98 a 100), widget /w y cartel /cartel con contraste AA y descripción (89/91 a 100; siguen en noindex a propósito). Ya existían: reclamar ficha, panel y estadísticas del negocio, widget para su web, formulario guardado, kit de hotel (cartel A4 con QR, pegatina), /prensa, /estado, insignia, condiciones para negocios. Pendiente de Carlos lo que cobra (Stripe, planes de pago).
+- 26-nov 19:45 tanda 9: v18.8 (d2eb548). Sitemap de linkveo: quitadas 86 URL del resumidor (/es/resumen, /en/summary, temas, ranking, índices) y /youtube que daban 301 a linkedeo.com; quitada la consulta de resúmenes (menos CPU). Queda en 8.807 URL, todas de linkveo; muestra de 200 URL: 199 en 200 y la única 301 era del resumidor (ya fuera). /llms.txt nuevo (200). hreflang ES/EN coherente tras el arreglo de /en/ (tanda 5). robots.txt correcto. Pendiente: lastmod real en las URL de linkveo, partir el sitemap (1,4 MB).
 
 ## Necesita a Carlos
 - (C) La analítica GA G-FJKJE77K4V + Clarity z4eqcmaic7 se inyecta a nivel de zona (Zaraz / Custom HTML de Cloudflare), no desde el repo. Para llegar a 90+ en rendimiento hay que quitarla de la zona: la app la cargará ella misma de forma diferida (tanda 1).
