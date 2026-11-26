@@ -249,6 +249,7 @@ async function ldFetch(req, env, ctx, url) {
 async function route(req, env, ctx, url) {
     try {
       if (url.pathname === "/api/lv/admin/kpis") return await lvKpis(req, env, url);
+      if (url.pathname === "/api/lv/admin/crm") return await lvCrm(req, env);
       if (url.pathname.startsWith("/api/lv/")) return await lvApi(req, env, url, ctx);
       if (url.pathname.startsWith("/api/")) return await api(req, env, url, ctx);
       if (url.pathname.startsWith("/media/")) return await lvMedia(req, env, url.pathname.slice(7));
@@ -2971,4 +2972,41 @@ async function lvLogClick(req, env, url, kind, videoId, hotelId) {
       await ins();
     });
   } catch {}
+}
+
+// ---------- U5 (v19.7): CRM interno (solo administración) ----------
+// Una tabla de contactos: creadores (users), negocios (lv_leads) y los que se añaden a mano (hoteles, prensa, socios, creadores a captar).
+// Los de la web entran solos con clave u:<id> / l:<id>; al guardarlos se copia su estado y notas en lv_crm.
+const CRM_SQL = "CREATE TABLE IF NOT EXISTS lv_crm (k TEXT PRIMARY KEY, type TEXT, name TEXT, email TEXT, city TEXT, url TEXT, status TEXT DEFAULT 'new', notes TEXT, next_action TEXT, next_date TEXT, source TEXT, created_at TEXT, updated_at TEXT)";
+async function lvCrm(req, env) {
+  if (!isAdmin(req, env)) return json({ error: "admin" }, 401);
+  await env.DB.prepare(CRM_SQL).run().catch(() => {});
+  const now = new Date().toISOString();
+  if (req.method === "POST") {
+    const b = await req.json().catch(() => ({}));
+    const c = (x, n) => String(x == null ? "" : x).trim().slice(0, n);
+    const k = c(b.k, 60) || "m:" + crypto.randomUUID().slice(0, 12);
+    if (!/^(u|l|m):[A-Za-z0-9_-]{1,50}$/.test(k)) return json({ error: "clave" }, 400);
+    const st = ["new", "contacted", "active", "lost"].includes(b.status) ? b.status : "new";
+    const ty = ["creator", "business", "press", "partner"].includes(b.type) ? b.type : "business";
+    const nd = /^\d{4}-\d{2}-\d{2}$/.test(b.next_date || "") ? b.next_date : null;
+    await env.DB.prepare("INSERT INTO lv_crm (k, type, name, email, city, url, status, notes, next_action, next_date, source, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(k) DO UPDATE SET type = excluded.type, name = excluded.name, email = excluded.email, city = excluded.city, url = excluded.url, status = excluded.status, notes = excluded.notes, next_action = excluded.next_action, next_date = excluded.next_date, updated_at = excluded.updated_at")
+      .bind(k, ty, c(b.name, 120), c(b.email, 160), c(b.city, 80), c(b.url, 300), st, c(b.notes, 4000), c(b.next_action, 200), nd, c(b.source, 40) || "manual", now, now).run();
+    return json({ ok: true, k });
+  }
+  const q = (sql) => env.DB.prepare(sql).all().then((r) => r.results || []).catch(() => []);
+  const [crm, users, leads] = await Promise.all([
+    q("SELECT * FROM lv_crm"),
+    q("SELECT u.id, u.handle, u.name, u.email, u.created_at, c.user_id IS NOT NULL creator, (SELECT COUNT(*) FROM lv_videos v WHERE v.user_id = u.id AND v.status = 'live') vids, (SELECT MAX(created_at) FROM lv_videos v WHERE v.user_id = u.id) last_vid FROM users u LEFT JOIN lv_creators c ON c.user_id = u.id"),
+    q("SELECT id, created_at, name, email, hotel, city, msg FROM lv_leads"),
+  ]);
+  const byK = Object.fromEntries(crm.map((r) => [r.k, r]));
+  const out = [];
+  for (const u of users) { const s0 = byK["u:" + u.id] || {}; delete byK["u:" + u.id];
+    out.push({ k: "u:" + u.id, type: "creator", name: u.name || "@" + u.handle, handle: u.handle, email: u.email, city: s0.city || "", url: "https://linkveo.com/c/" + u.handle, status: s0.status || (u.vids ? "active" : "new"), notes: s0.notes || "", next_action: s0.next_action || "", next_date: s0.next_date || "", source: "web", created_at: u.created_at, last: s0.updated_at || u.last_vid || u.created_at, info: `${u.vids || 0} vídeos${u.creator ? " · creador" : ""}` }); }
+  for (const l of leads) { const s0 = byK["l:" + l.id] || {}; delete byK["l:" + l.id];
+    out.push({ k: "l:" + l.id, type: "business", name: l.hotel || l.name, contact: l.name, email: l.email, city: l.city || "", url: s0.url || "", status: s0.status || "new", notes: s0.notes || "", next_action: s0.next_action || "", next_date: s0.next_date || "", source: "web", created_at: l.created_at, last: s0.updated_at || l.created_at, info: String(l.msg || "").slice(0, 160) }); }
+  for (const r of Object.values(byK)) out.push({ ...r, last: r.updated_at });
+  out.sort((a, b) => String(b.last || "").localeCompare(String(a.last || "")));
+  return json({ contacts: out }, 200, { "cache-control": "no-store" });
 }

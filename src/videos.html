@@ -2409,9 +2409,58 @@ async function renderKpis(){
     <details class="card" style="padding:12px 16px;margin:14px 0"><summary style="cursor:pointer;font-weight:700">Eventos (7 días)</summary><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px">${(k.top7 || []).map((x) => `<span class="chip">${esc(x.ev)}: <b style="color:var(--ink)">${N(x.n)}</b></span>`).join('') || '-'}</div></details>
     <p class="muted" style="font-size:12px;margin:0 0 18px">Actualizado ${new Date(k.at).toLocaleString(lang)} · visitantes = dispositivos únicos · solo quien entra con la clave de administración ve esto.</p>`;
 }
+// U5 (v19.7): CRM interno: creadores, negocios, prensa y socios en una tabla con estado, notas y próxima acción
+const CRM_ST = {new: ['Nuevo', '#6a6a6a'], contacted: ['Contactado', '#b26b00'], active: ['Activo', '#008a05'], lost: ['Perdido', '#c13515']};
+const CRM_TY = {creator: '🎥 Creador', business: '🏨 Negocio', press: '📰 Prensa', partner: '🤝 Socio'};
+let crmAll = [], crmF = {q: '', type: '', status: ''};
+async function renderCrm(){
+  const box = $('#crm'); if (!box) return;
+  const j = await api('/api/lv/admin/crm'); if (!j || j.error) { box.innerHTML = ''; return; }
+  crmAll = j.contacts || []; drawCrm();
+}
+function drawCrm(){
+  const box = $('#crm'); if (!box) return;
+  const today = new Date().toISOString().slice(0, 10), nq = crmF.q.toLowerCase();
+  const L = crmAll.filter((c) => (!crmF.type || c.type === crmF.type) && (!crmF.status || c.status === crmF.status) && (!nq || [c.name, c.email, c.city, c.notes, c.handle, c.contact].join(' ').toLowerCase().includes(nq)));
+  const due = crmAll.filter((c) => c.next_date && c.next_date <= today && c.status !== 'lost');
+  const cnt = (st) => crmAll.filter((c) => c.status === st).length;
+  box.innerHTML = `<h2 style="font-size:24px;margin:22px 0 12px">👥 CRM <span class="muted" style="font-size:15px;font-weight:600">${nf(crmAll.length)} contactos</span></h2>
+    <div class="kgrid" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))">${Object.entries(CRM_ST).map(([k, [l, col]]) => `<button type="button" class="card kt" data-cst="${k}" style="text-align:left;cursor:pointer;border:${crmF.status === k ? '2px solid ' + col : '1px solid var(--line)'}"><span class="muted">${l}</span><b style="color:${col}">${cnt(k)}</b></button>`).join('')}<div class="card kt" style="${due.length ? 'border-color:#c13515' : ''}"><span class="muted">Acciones para hoy</span><b style="color:${due.length ? '#c13515' : 'inherit'}">${due.length}</b></div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 10px;align-items:center"><input id="crmQ" type="search" placeholder="Buscar nombre, email, ciudad, notas…" aria-label="Buscar en el CRM" value="${esc(crmF.q)}" style="flex:1;min-width:200px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit">
+      <select id="crmT" aria-label="Tipo" style="padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit"><option value="">Todos los tipos</option>${Object.entries(CRM_TY).map(([k, l]) => `<option value="${k}" ${crmF.type === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
+      <button class="btn acc sm" type="button" id="crmNew">+ Añadir contacto</button><button class="btn ghost sm" type="button" id="crmCsv">⬇ CSV</button></div>
+    <div class="card" style="padding:4px 12px;overflow:auto"><table class="tbl"><thead><tr><th style="text-align:left">Contacto</th><th style="text-align:left">Tipo · ciudad</th><th style="text-align:left">Estado</th><th style="text-align:left">Próxima acción</th><th></th></tr></thead><tbody>${L.map((c) => { const late = c.next_date && c.next_date <= today && c.status !== 'lost'; return `<tr>
+      <td><b>${esc(c.name || '-')}</b>${c.contact ? ` · ${esc(c.contact)}` : ''}<br><span class="muted" style="font-size:13px">${c.email ? `<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : ''}${c.url ? ` · <a href="${esc(c.url)}" target="_blank" rel="noopener">web</a>` : ''}${c.info ? ` · ${esc(c.info)}` : ''}${c.notes ? `<br>📝 ${esc(c.notes.slice(0, 120))}${c.notes.length > 120 ? '…' : ''}` : ''}</span></td>
+      <td>${CRM_TY[c.type] || esc(c.type)}<br><span class="muted" style="font-size:13px">${esc(c.city || '')}${c.source ? ' · ' + esc(c.source) : ''}</span></td>
+      <td><select data-cs="${esc(c.k)}" aria-label="Estado de ${esc(c.name || '')}" style="padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:${(CRM_ST[c.status] || [])[1] || 'inherit'};font-weight:700">${Object.entries(CRM_ST).map(([k, [l]]) => `<option value="${k}" ${c.status === k ? 'selected' : ''}>${l}</option>`).join('')}</select></td>
+      <td style="${late ? 'color:#c13515;font-weight:700' : ''}">${esc(c.next_action || '-')}${c.next_date ? `<br><span style="font-size:13px">${late ? '⏰ ' : ''}${esc(c.next_date)}</span>` : ''}</td>
+      <td><button class="btn ghost sm" type="button" data-ce="${esc(c.k)}">Editar</button></td></tr>`; }).join('') || '<tr><td colspan="5" class="muted">Sin contactos con estos filtros.</td></tr>'}</tbody></table></div>`;
+  $('#crmQ').oninput = (e) => { crmF.q = e.target.value; const pos = e.target.selectionStart; drawCrm(); const q = $('#crmQ'); q.focus(); q.setSelectionRange(pos, pos); };
+  $('#crmT').onchange = (e) => { crmF.type = e.target.value; drawCrm(); };
+  $$('[data-cst]', box).forEach((b) => b.onclick = () => { crmF.status = crmF.status === b.dataset.cst ? '' : b.dataset.cst; drawCrm(); });
+  $$('[data-cs]', box).forEach((sel) => sel.onchange = async () => { const c = crmAll.find((x) => x.k === sel.dataset.cs); c.status = sel.value; await post('/api/lv/admin/crm', c); toast('Guardado'); drawCrm(); });
+  $$('[data-ce]', box).forEach((b) => b.onclick = () => crmEdit(crmAll.find((x) => x.k === b.dataset.ce)));
+  $('#crmNew').onclick = () => crmEdit({type: 'business', status: 'new'});
+  $('#crmCsv').onclick = () => { const cols = ['type', 'name', 'contact', 'email', 'city', 'url', 'status', 'next_action', 'next_date', 'notes', 'source', 'created_at']; const csv = [cols.join(',')].concat(L.map((c) => cols.map((k) => '"' + String(c[k] == null ? '' : c[k]).replace(/"/g, '""') + '"').join(','))).join('\n'); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], {type: 'text/csv'})); a.download = 'linkveo-crm-' + today + '.csv'; a.click(); };
+}
+function crmEdit(c){
+  const fld = (id, l, v, type = 'text') => `<label class="field"><span>${l}</span><input id="${id}" type="${type}" value="${esc(v || '')}"></label>`;
+  sheet(`<h3>${c.k ? 'Editar contacto' : 'Nuevo contacto'}</h3>
+    <label class="field"><span>Tipo</span><select id="ceT">${Object.entries(CRM_TY).map(([k, l]) => `<option value="${k}" ${c.type === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+    ${fld('ceN', 'Nombre (hotel, medio, persona)', c.name)}${fld('ceE', 'Email', c.email, 'email')}${fld('ceC', 'Ciudad', c.city)}${fld('ceU', 'Web o perfil', c.url, 'url')}
+    <label class="field"><span>Estado</span><select id="ceS">${Object.entries(CRM_ST).map(([k, [l]]) => `<option value="${k}" ${c.status === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+    ${fld('ceA', 'Próxima acción (p. ej. "Llamar para enseñarle el widget")', c.next_action)}${fld('ceD', 'Fecha de la próxima acción', c.next_date, 'date')}
+    <label class="field"><span>Notas</span><textarea id="ceO" rows="4" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit">${esc(c.notes || '')}</textarea></label>
+    <button class="btn acc block" type="button" id="ceGo" style="margin-top:8px">Guardar</button>`);
+  $('#ceGo').onclick = async () => {
+    const b = {...c, type: $('#ceT').value, name: $('#ceN').value, email: $('#ceE').value, city: $('#ceC').value, url: $('#ceU').value, status: $('#ceS').value, next_action: $('#ceA').value, next_date: $('#ceD').value, notes: $('#ceO').value};
+    if (!b.name.trim()) { toast('Pon un nombre'); return; }
+    const r = await post('/api/lv/admin/crm', b); if (r && r.ok) { closeSheet(); toast('Guardado'); renderCrm(); } else toast('No se pudo guardar');
+  };
+}
 async function renderMod(){
-  setView(`<div class="wrap page"><h1 style="font-size:36px">${lang === 'es' ? 'Panel interno' : 'Internal dashboard'}</h1><div id="kpis"></div><h2 style="font-size:24px;margin:8px 0 0">${t('modH')}</h2><div id="mod"><p class="muted">…</p></div></div>`, '');
-  renderKpis().catch(() => {});
+  setView(`<div class="wrap page"><h1 style="font-size:36px">${lang === 'es' ? 'Panel interno' : 'Internal dashboard'}</h1><div id="kpis"></div><div id="crm"></div><h2 style="font-size:24px;margin:8px 0 0">${t('modH')}</h2><div id="mod"><p class="muted">…</p></div></div>`, '');
+  renderKpis().catch(() => {}); renderCrm().catch(() => {});
   const j = await api('/api/lv/admin/videos');
   if (j.error) { $('#mod').innerHTML = `<p>${esc(j.error)}</p>`; return; }
   const vs = j.videos || [];
