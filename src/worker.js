@@ -1748,7 +1748,7 @@ a{color:inherit}.wrap{max-width:760px;margin:0 auto;padding:0 18px}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}::selection{background:var(--accent-soft)}
 nav.top a.ncta{background:var(--brand);color:#fff}nav.top a.ncta:hover{background:var(--brand);color:#fff;filter:brightness(1.1)}
 @media (prefers-color-scheme:dark){nav.top a.ncta{color:#0b2414}}
-@media(max-width:620px){nav.top{-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent);padding-right:24px}}
+@media(max-width:620px){nav.top a.ncta{order:-1}nav.top{-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent);padding-right:24px}}
 header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 0}
 .logo{display:flex;align-items:center;gap:9px;font:700 21px Fraunces,Georgia,serif;text-decoration:none}.logo svg{width:28px;height:28px}
 nav.top{display:flex;gap:2px;flex-wrap:nowrap}@media(min-width:621px){nav.top a{padding:6px 8px!important;font-size:13.5px!important;white-space:nowrap}.wrap>header{gap:6px}}@media(max-width:620px){header{flex-wrap:wrap;row-gap:4px}nav.top{width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -6px}nav.top a{white-space:nowrap;padding:6px 8px}}nav.top a{font-size:14px;font-weight:600;text-decoration:none;padding:6px 10px;border-radius:10px;color:var(--muted)}nav.top a:hover{background:var(--line);color:var(--ink)}

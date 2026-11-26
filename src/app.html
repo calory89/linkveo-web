@@ -540,7 +540,12 @@ body.reading .rtools{position:sticky;top:0;background:var(--bg);padding:8px 0;z-
 .chv .wait i{width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--brand);border-radius:50%;animation:chspin 1s linear infinite}
 @keyframes chspin{to{transform:rotate(360deg)}}
 .chtools{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
-@media (max-width:640px){.chbest{grid-template-columns:1fr}.chv{grid-template-columns:1fr;gap:10px}.chv img{max-height:200px}}
+@media (max-width:640px){.chbest{grid-template-columns:1fr}.chv{grid-template-columns:112px 1fr;gap:10px;padding:10px}.chv img{max-height:none;border-radius:8px}.chv>div{min-width:0}.chv h3{font-size:15px}.chv .chacts{grid-column:1/-1}.chv .chacts .btn{padding:9px 12px;font-size:14px}.chv>div>p:not(.chm){font-size:14.5px}}
+.chv .chdet{margin:0 0 8px;font-size:13px;color:var(--muted)}.chv .chdet summary{cursor:pointer;font-weight:600;color:var(--brand)}
+.chsort{display:flex;gap:6px;align-items:center;margin:0 0 10px;font-size:13px;color:var(--muted)}.chsort button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 12px;font:600 13px Inter,system-ui,sans-serif;cursor:pointer}.chsort button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chv .sc.hi{background:#dcfce7;color:#14532d}.chv .sc.mid{background:var(--accent-soft)}.chv .sc.lo{background:#fee2e2;color:#7f1d1d}
+.chv .rk{font:700 13px Inter,system-ui,sans-serif;color:var(--muted);margin-right:4px}
+.chstat{font-size:13px;color:var(--muted);margin:-8px 0 14px}
 </style>
 </head>
 <body>
@@ -2444,18 +2449,18 @@ async function startChannel(input){
   } catch { showErr('generic'); }
   finally { loading(false); $('#lqueue').textContent = ''; }
 }
-let chRun = null;
+let chRun = null, chSort = store.get('lv_chsort', 'date');
 function chCard(v, i, best){
   const img = `https://i.ytimg.com/vi/${esc(v.vid)}/mqdefault.jpg`, yt = `https://www.youtube.com/watch?v=${esc(v.vid)}`;
   const meta = [v.views, v.ago, v.dur].filter(Boolean).map(esc).join(' · ');
   let body;
-  if (v.st === 'ok') body = `<p class="chm">${v.score != null ? `<span class="sc">${esc(t('chScore')(String(Number(v.score).toFixed(1)).replace('.', lang === 'es' ? ',' : '.')))}</span>` : ''}${v.tag ? `<span class="tg">${esc(v.tag)}</span>` : ''}<span>${meta}</span></p>
-    <p>${esc(v.sum || v.tldr || '')}</p>${v.parts ? `<p class="chm chcrit">${v.parts.map(([k, x]) => `<span>${esc(k)} <b>${String(Number(x).toFixed(1)).replace('.', lang === 'es' ? ',' : '.')}</b></span>`).join('')}</p>${v.why ? `<p class="chm">${esc(v.why)}</p>` : ''}` : ''}${!v.sum && v.ideas && v.ideas.length ? `<ul>${v.ideas.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+  if (v.st === 'ok') body = `<p class="chm">${v.score != null ? `<span class="sc ${v.score >= 7 ? 'hi' : v.score >= 5 ? 'mid' : 'lo'}">${esc(t('chScore')(String(Number(v.score).toFixed(1)).replace('.', lang === 'es' ? ',' : '.')))}</span>` : ''}${v.tag ? `<span class="tg">${esc(v.tag)}</span>` : ''}<span>${meta}</span></p>
+    <p>${esc(v.sum || v.tldr || '')}</p>${v.parts ? `<details class="chdet"><summary>${lang === 'es' ? 'Por qué esta nota' : 'Why this score'}</summary><p class="chm chcrit">${v.parts.map(([k, x]) => `<span>${esc(k)} <b>${String(Number(x).toFixed(1)).replace('.', lang === 'es' ? ',' : '.')}</b></span>`).join('')}</p>${v.why ? `<p class="chm">${esc(v.why)}</p>` : ''}</details>` : ''}${!v.sum && v.ideas && v.ideas.length ? `<ul>${v.ideas.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
     ${v.desc ? `<p class="chm">${esc(t('chDesc'))}</p>` : ''}
     <div class="chacts"><a class="btn" href="/s/${esc(v.sid)}" data-nav>📄 ${esc(t('chFull'))}</a><a class="btn ghost" href="${yt}" target="_blank" rel="noopener">▶ ${esc(t('chYt'))}</a></div>`;
   else if (v.st === 'wait') body = `<p class="chm">${meta}</p><div class="wait"><i></i>${esc(t('chWait'))}</div>`;
   else body = `<p class="chm">${meta}</p><p class="chm">${esc(t(v.st === 'busy' ? 'chBusy' : 'chFail'))}</p><div class="chacts"><a class="btn ghost" href="${yt}" target="_blank" rel="noopener">▶ ${esc(t('chYt'))}</a></div>`;
-  return `<li class="chv${best ? ' isbest' : ''}" id="chv${i}"><a href="${v.st === 'ok' ? '/s/' + esc(v.sid) : yt}" ${v.st === 'ok' ? 'data-nav' : 'target="_blank" rel="noopener"'}><img src="${img}" alt="" loading="lazy"></a><div><h3>${best ? '🏆 ' : ''}${esc(v.title)}</h3>${body}</div></li>`;
+  return `<li class="chv${best ? ' isbest' : ''}" id="chv${i}"><a href="${v.st === 'ok' ? '/s/' + esc(v.sid) : yt}" ${v.st === 'ok' ? 'data-nav' : 'target="_blank" rel="noopener"'}><img src="${img}" alt="" loading="lazy" decoding="async" width="320" height="180"></a><div><h3>${v.rank ? `<span class="rk">#${v.rank}</span>` : ''}${best ? '🏆 ' : ''}${esc(v.title)}</h3>${body}</div></li>`;
 }
 function drawChannel(c){
   const el = $('#channel'); const n = c.total || c.videos.length;
@@ -2467,7 +2472,13 @@ function drawChannel(c){
   ${c.take ? `<div class="chtake">${esc(c.take)}</div>` : ''}
   ${b ? `<div class="chbest"><a href="/s/${esc(b.sid)}" data-nav><img src="https://i.ytimg.com/vi/${esc(b.vid)}/hqdefault.jpg" alt=""></a><div><div class="k">${esc(t('chBest'))}</div><h2>${esc(b.title)}</h2><p>${esc(c.best.why || b.sum || b.tldr || '')}</p><div class="chacts"><a class="btn" href="/s/${esc(b.sid)}" data-nav>📄 ${esc(t('chFull'))}</a><a class="btn ghost" href="https://www.youtube.com/watch?v=${esc(b.vid)}" target="_blank" rel="noopener">▶ ${esc(t('chYt'))}</a></div></div></div>` : ''}
   ${c.finished ? `<div class="chtools"><button class="btn ghost" type="button" id="chShare">🔗 ${esc(t('chShare'))}</button>${okIds.length > 1 ? `<a class="btn ghost" href="/plan?ids=${okIds.join(',')}" data-nav>🧩 ${esc(t('chMix'))}</a>` : ''}<a class="btn ghost" href="${esc(c.url)}" target="_blank" rel="noopener">📺 ${esc(t('chOpen'))}</a><a class="btn ghost" href="/youtube" data-nav>＋ ${esc(t('chAnother'))}</a></div>` : ''}
-  <ol class="chlist">${c.videos.map((v, i) => chCard(v, i, i === bi)).join('')}</ol>`;
+  ${(() => { const ok = c.videos.filter(v => v.st === 'ok' && v.score != null); if (!ok.length) return ''; const avg = ok.reduce((s, v) => s + Number(v.score), 0) / ok.length;
+    return `<p class="chstat">${lang === 'es' ? `${ok.length} vídeos analizados · nota media ${avg.toFixed(1).replace('.', ',')}/10` : `${ok.length} videos analyzed · average score ${avg.toFixed(1)}/10`}</p>`; })()}
+  ${c.videos.length > 2 ? `<div class="chsort" role="group" aria-label="${lang === 'es' ? 'Ordenar' : 'Sort'}">${lang === 'es' ? 'Ordenar:' : 'Sort:'} <button type="button" data-chs="date" aria-pressed="${chSort !== 'score'}">${lang === 'es' ? 'Más recientes' : 'Newest'}</button><button type="button" data-chs="score" aria-pressed="${chSort === 'score'}">${lang === 'es' ? 'Mejor nota' : 'Best score'}</button></div>` : ''}
+  <ol class="chlist">${(() => { const rk = c.videos.map((v, i) => ({ v, i })).filter(x => x.v.st === 'ok' && x.v.score != null).sort((a, b) => b.v.score - a.v.score); rk.forEach((x, k) => { x.v.rank = k + 1; });
+    const order = c.videos.map((v, i) => ({ v, i })); if (chSort === 'score') order.sort((a, b) => (b.v.score != null ? b.v.score : -1) - (a.v.score != null ? a.v.score : -1));
+    return order.map(({ v, i }) => chCard(v, i, i === bi)).join(''); })()}</ol>`;
+  el.querySelectorAll('[data-chs]').forEach(bt => bt.onclick = () => { chSort = bt.dataset.chs; store.set('lv_chsort', chSort); drawChannel(c); });
   const sh = $('#chShare');
   if (sh) sh.onclick = async () => { const u = location.origin + '/canal/' + c.id; try { if (navigator.share) await navigator.share({title: document.title, url: u}); else { await navigator.clipboard.writeText(u); toast(t('chCopied')); } } catch {} };
 }
