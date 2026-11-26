@@ -1901,9 +1901,10 @@ async function articlePage(env, lang, slug, ctx) {
   const tp = TOPICS[row.topic] || TOPICS.mindset;
   const date = new Date(row.created_at);
   const dateTxt = date.toLocaleDateString(lang === "es" ? "es-ES" : "en-GB", { day: "numeric", month: "long", year: "numeric" });
-  const [sibs, related] = await Promise.all([
+  const [sibs, related, same] = await Promise.all([
     env.DB.prepare("SELECT lang, slug FROM summaries WHERE source_url = ? AND slug IS NOT NULL AND lang != ? LIMIT 3").bind(row.source_url, lang).all(),
     env.DB.prepare("SELECT title, slug, source_url, article_json, score FROM summaries WHERE topic = ? AND lang = ? AND slug IS NOT NULL AND id != ? ORDER BY COALESCE(views,0) + COALESCE(likes,0) * 5 DESC, created_at DESC LIMIT 6").bind(row.topic, lang, row.id).all(),
+    row.author ? env.DB.prepare("SELECT title, slug, score FROM summaries WHERE author = ? AND lang = ? AND slug IS NOT NULL AND id != ? ORDER BY score IS NULL, score DESC LIMIT 5").bind(row.author, lang, row.id).all() : { results: [] },
   ]);
   let scoreBox = "", pos = null, sj = null;
   if (row.score != null) {
@@ -1933,8 +1934,9 @@ ${(r.glossary || []).length ? `<div class="box"><h2 class="lbl">📖 ${T.glossar
 ${(r.resources || []).length ? `<div class="box"><h2 class="lbl">📚 ${T.resources}</h2><ul>${r.resources.map((x) => `<li>${escAttr(x.name)}</li>`).join("")}</ul></div>` : ""}
 <div class="box"><h2 class="lbl">🎯 ${T.who}</h2><p style="margin:0">${mdInline(a.who_for, vid)}</p></div>
 <div class="box cta"><h2 class="lbl">${T.cta}</h2><p>${T.ctaD}</p><a href="/s/${row.id}">${T.ctaB}</a></div>
-<section id="faq"><h2>${T.faq}</h2>${a.faq.map((f) => `<details><summary>${escAttr(stripMd(f.q))}</summary><p>${mdInline(f.a, vid)}</p></details>`).join("")}</section>
+<section id="faq"><h2>${T.faq}</h2>${a.faq.map((f, i) => `<details${i === 0 ? " open" : ""}><summary>${escAttr(stripMd(f.q))}</summary><p>${mdInline(f.a, vid)}</p></details>`).join("")}</section>
 <div class="share"><a href="https://wa.me/?text=${encodeURIComponent(stripMd(a.h1) + " https://linkveo.com" + canonical)}" target="_blank" rel="noopener">💬 WhatsApp</a><a href="https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent("https://linkveo.com" + canonical)}" target="_blank" rel="noopener">in LinkedIn</a><a href="https://twitter.com/intent/tweet?url=${encodeURIComponent("https://linkveo.com" + canonical)}&text=${encodeURIComponent(stripMd(a.h1))}" target="_blank" rel="noopener">𝕏</a><a href="https://t.me/share/url?url=${encodeURIComponent("https://linkveo.com" + canonical)}&text=${encodeURIComponent(stripMd(a.h1))}" target="_blank" rel="noopener">✈️ Telegram</a><a href="mailto:?subject=${encodeURIComponent(stripMd(a.h1))}&body=${encodeURIComponent("https://linkveo.com" + canonical)}">✉️ Email</a><button type="button" data-copy data-ok="${T.copied}">🔗 ${T.copy}</button><button type="button" onclick="print()">🖨️ ${lang === "es" ? "PDF / imprimir" : "PDF / print"}</button><button type="button" class="nshare" hidden data-title="${escAttr(stripMd(a.h1))}">📤 ${lang === "es" ? "Compartir" : "Share"}</button></div>
+${(same.results || []).length ? `<div class="box"><h2 class="lbl">📺 ${lang === "es" ? "Más resúmenes de" : "More summaries from"} ${escAttr(row.author)}</h2><ul>${same.results.map((x) => `<li><a href="${artUrl(lang, x.slug)}">${escAttr(x.title)}</a>${x.score != null ? ` <span class="meta" style="display:inline">· 🏆 ${fmt10(x.score, lang)}</span>` : ""}</li>`).join("")}</ul></div>` : ""}
 ${(related.results || [])[0] ? `<a class="box nextr" href="${artUrl(lang, related.results[0].slug)}"><small>${lang === "es" ? "Siguiente resumen" : "Next summary"} →</small><b>${escAttr(related.results[0].title)}</b></a>` : ""}
 ${rel ? `<h2>${T.related} ${escAttr(tp[lang][1].toLowerCase())}</h2><div class="grid">${rel}</div>` : ""}
 <div class="box cta" style="margin-top:28px"><h2 class="lbl">${T.make}</h2><p>${T.makeD}</p>${qForm(lang, T.makeB)}</div>`;
