@@ -468,6 +468,7 @@ details.opts summary::-webkit-details-marker{display:none}
 .undo.show{display:flex}
 .undo button{border:0;background:var(--accent);color:#1c1917;border-radius:999px;padding:7px 13px;font-weight:700;cursor:pointer}
 .xgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.xgrid.clip>.rcard:nth-child(n+13){display:none}#xmore{display:block;margin:14px auto 0}
 .xnone{grid-column:1/-1;text-align:center;padding:18px 0}.xnone .btn{margin-top:6px}
 .xmeta{font-size:12px;color:var(--muted);padding:0 12px 12px;display:flex;gap:4px 10px;flex-wrap:wrap;margin-top:auto;align-items:center}.xsc{font-weight:700;color:var(--ink)}.xsc small{font-weight:500;color:var(--muted);margin-left:1px}
 .xmeta span:first-child:not(.xsc){flex:1 1 100%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -2012,6 +2013,9 @@ async function renderExplore(){
     if (!items.length && xSort === 'week' && !xQ) { try { items = (await (await fetch(`/api/explore?lang=${lang}&sort=top`)).json()).items || []; } catch {} }
     $('#xgrid').innerHTML = items.length ? items.map(x => `<a class="rcard" href="/s/${esc(x.id)}" data-nav>${x.vid ? `<img loading="lazy" decoding="async" width="320" height="180" src="https://i.ytimg.com/vi/${esc(x.vid)}/mqdefault.jpg" alt="">` : ''}<b title="${esc(x.title)}">${esc(x.title)}</b><span>${esc(x.tldr || '')}</span><div class="xmeta">${x.author ? `<span>${esc(x.author)}</span>` : ''}${x.lv != null ? `<span class="xsc" title="${t('rNota')}">🏆 ${(Number(x.lv) / 10).toFixed(1).replace('.', lang === 'es' ? ',' : '.')}<small>/10</small></span>` : `<span>⭐ ${x.score || '-'}/10</span>`}${x.at ? `<span>${relDay(x.at)}</span>` : ''}${x.lang && x.lang !== lang ? `<span title="${x.lang === 'es' ? 'Español' : 'English'}">🌐 ${x.lang.toUpperCase()}</span>` : ''}${x.views ? `<span>👁 ${x.views}</span>` : ''}${x.likes ? `<span>👍 ${x.likes}</span>` : ''}</div></a>`).join('') : `<div class="xnone"><p class="hint">${t('xNone')}</p><a class="btn" href="/" data-nav>＋ ${lang === 'es' ? 'Resume tú ese vídeo gratis' : 'Summarize that video for free'}</a></div>`;
     { const nEl = $('#xcount'); if (nEl) nEl.textContent = xQ && items.length ? (lang === 'es' ? items.length + ' resultados' : items.length + ' results') : ''; }
+    { const g = $('#xgrid'), old = $('#xmore'); if (old) old.remove(); g.classList.toggle('clip', items.length > 12);
+      if (items.length > 12) { const b = document.createElement('button'); b.type = 'button'; b.id = 'xmore'; b.className = 'lmore'; b.textContent = (lang === 'es' ? 'Ver más' : 'Show more') + ' (' + (items.length - 12) + ')';
+        b.onclick = () => { g.classList.remove('clip'); b.remove(); const n = g.children[12]; if (n) n.focus(); }; g.after(b); } }
   };
   loadX();
 }
