@@ -197,8 +197,8 @@ section.blk h3{font-size:13px;text-transform:uppercase;letter-spacing:.08em;colo
 .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
 .lib{margin:22px 0 4px;padding:18px;border-radius:20px;background:var(--card);border:1px solid var(--line);box-shadow:0 1px 0 rgba(0,0,0,.02)}
 .libhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
-.libhead h3{margin:0;font-family:Fraunces,Georgia,serif;font-size:21px;letter-spacing:-.01em}
-.libhead h3 small{font-family:Inter,system-ui,sans-serif;font-size:13px;color:var(--muted);font-weight:500;margin-left:6px}
+.libhead h2{margin:0;font-family:Fraunces,Georgia,serif;font-size:21px;letter-spacing:-.01em}
+.libhead h2 small{font-family:Inter,system-ui,sans-serif;font-size:13px;color:var(--muted);font-weight:500;margin-left:6px}
 .lbtn{border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:999px;padding:7px 12px;font:600 13px/1 Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
 .lbtn.on{background:var(--brand);border-color:var(--brand);color:#fff}
 .lstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
@@ -494,7 +494,7 @@ body.reading .rtools{position:sticky;top:0;background:var(--bg);padding:8px 0;z-
   .rhead:not(:has(.rthumb)) .rtitle{flex:1 1 0!important;order:0}
   .rgrid{grid-template-columns:1fr 1fr}
   .lib{padding:14px;border-radius:18px}
-  .libhead h3{font-size:19px;white-space:nowrap}
+  .libhead h2{font-size:19px;white-space:nowrap}
   .libhead .lbtn{padding:6px 10px}
   .lactions{grid-template-columns:1fr}
   .lthumb{width:72px}
@@ -621,7 +621,7 @@ body.reading .rtools{position:sticky;top:0;background:var(--bg);padding:8px 0;z-
     </div>
 
     <section class="lib hidden" id="lib">
-      <div class="libhead"><h3><span data-i18n="libT"></span><small id="libN"></small></h3><span style="display:flex;gap:6px"><button class="lbtn" id="libExport" type="button" data-i18n="exportMd"></button><button class="lbtn" id="libSel" type="button" data-i18n="select"></button></span></div>
+      <div class="libhead"><h2><span data-i18n="libT"></span><small id="libN"></small></h2><span style="display:flex;gap:6px"><button class="lbtn" id="libExport" type="button" data-i18n="exportMd"></button><button class="lbtn" id="libSel" type="button" data-i18n="select"></button></span></div>
       <div class="lstats" id="lstats"></div>
       <div class="lsearch" id="lsearch"><input id="lq" type="search" autocomplete="off"><select id="lsort" aria-label="Orden"></select></div>
       <div class="ltags" id="ltags"></div>
@@ -1514,6 +1514,7 @@ function tagsOf(id){
 function renderHist(){
   const all = libGet(), box = $('#lib'); if (!box) return;
   box.classList.toggle('hidden', !all.length);
+  { const hw = document.querySelector('.howsec'); if (hw) hw.classList.toggle('hidden', all.length >= 2); }
   if (!all.length) return;
   $('#libN').textContent = all.length;
   const p = points(), lv = level(p);
