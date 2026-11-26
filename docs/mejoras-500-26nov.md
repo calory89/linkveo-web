@@ -16,40 +16,40 @@ Sin la analítica de terceros (Google Analytics G-FJKJE77K4V + GTM G-QNXRGSM9V5 
 Leyenda: [x] hecho y publicado · [~] a medias · [ ] pendiente · (C) necesita a Carlos
 
 ## Tanda 1: errores y rendimiento base (1-50)
-1. [ ] Analítica propia diferida: GA y Clarity cargados por la app tras la primera interacción o 4 s de inactividad, nunca en el primer pintado
-2. [ ] Un solo proyecto de Clarity por página (evita el error 'unshift')
-3. [ ] Analítica solo tras aceptar cookies cuando el visitante es de la UE/EEE/UK
-4. [ ] Banner de cookies propio, compacto, con Aceptar y Rechazar del mismo tamaño
-5. [ ] Recordar la elección de cookies 6 meses
-6. [ ] Enlace "Cookies" en el pie para cambiar la elección
-7. [ ] Quitar preload de unpkg en /mapa y /grabar (MapLibre ya se sirve desde /lib)
-8. [ ] Preload de /lib/maplibre-gl JS y CSS propios en /mapa
-9. [ ] Caché de 1 año inmutable en /lib/* versionado
-10. [ ] Caché de 1 año en iconos e imágenes OG con ?v=
-11. [ ] Fuentes Google sin bloquear el render (media=print + onload) en la app de vídeos
-12. [ ] font-display: swap verificado en todas las fuentes
+1. [x] Analítica propia diferida: GA y Clarity cargados por la app tras la primera interacción o 4 s de inactividad, nunca en el primer pintado
+2. [~] Un solo proyecto de Clarity por página (evita el error 'unshift')
+3. [x] Analítica solo tras aceptar cookies cuando el visitante es de la UE/EEE/UK
+4. [x] Banner de cookies propio, compacto, con Aceptar y Rechazar del mismo tamaño
+5. [x] Recordar la elección de cookies 6 meses
+6. [x] Enlace "Cookies" en el pie para cambiar la elección
+7. [x] Quitar preload de unpkg en /mapa y /grabar (MapLibre ya se sirve desde /lib)
+8. [x] Preload de /lib/maplibre-gl JS y CSS propios en /mapa
+9. [x] Caché de 1 año inmutable en /lib/* versionado
+10. [x] Caché de 1 año en iconos e imágenes OG con ?v=
+11. [x] Fuentes Google sin bloquear el render (media=print + onload) en la app de vídeos
+12. [x] font-display: swap verificado en todas las fuentes
 13. [ ] Precarga de la fuente del titular (Inter Tight 800) en portada
 14. [ ] Altura reservada para el hero (sin saltos de diseño)
-15. [ ] Tarjetas sin foto: degradado de marca con inicial y categoría en vez de emoji gigante
-16. [ ] Fotos de tarjetas con width/height y aspect-ratio fijos
-17. [ ] loading=lazy y decoding=async en todas las fotos bajo el pliegue
-18. [ ] fetchpriority=high solo en la primera foto visible
-19. [ ] Miniaturas de Wikimedia a 330 px en tarjetas (no 500/960)
-20. [ ] srcset 330/500 en tarjetas para pantallas retina
-21. [ ] Contraste AA en textos grises de tarjetas y migas
-22. [ ] Etiquetas en todos los campos de formulario (buscador, email)
-23. [ ] Nombre accesible igual al texto visible en botones con icono
-24. [ ] Errores JS capturados con traza y enviados a /api/lv/err (muestreo)
+15. [x] Tarjetas sin foto: degradado de marca con inicial y categoría en vez de emoji gigante
+16. [x] Fotos de tarjetas con width/height y aspect-ratio fijos
+17. [x] loading=lazy y decoding=async en todas las fotos bajo el pliegue
+18. [x] fetchpriority=high solo en la primera foto visible
+19. [x] Miniaturas de Wikimedia a 330 px en tarjetas (no 500/960)
+20. [x] srcset 330/500 en tarjetas para pantallas retina
+21. [x] Contraste AA en textos grises de tarjetas y migas
+22. [x] Etiquetas en todos los campos de formulario (buscador, email)
+23. [x] Nombre accesible igual al texto visible en botones con icono
+24. [x] Errores JS capturados con traza y enviados a /api/lv/err (muestreo)
 25. [ ] Revisión de errores de consola en 20 páginas tras cada despliegue (script)
-26. [ ] 404 de recursos inexistentes eliminados (favicon, manifest, iconos)
-27. [ ] manifest.webmanifest con iconos maskable
-28. [ ] theme-color claro y oscuro
-29. [ ] Cabecera Content-Security-Policy en modo informe
-30. [ ] Cross-Origin-Opener-Policy same-origin
-31. [ ] Permissions-Policy completa (interest-cohort fuera, payment=())
-32. [ ] Quitar cookie lv_d en peticiones de bots
-33. [ ] HTML con Vary correcto y ETag para 304
-34. [ ] Compresión: comprobar br/gzip en HTML, app.js y app.css
+26. [x] 404 de recursos inexistentes eliminados (favicon, manifest, iconos)
+27. [x] manifest.webmanifest con iconos maskable
+28. [x] theme-color claro y oscuro
+29. [~] Cabecera Content-Security-Policy en modo informe
+30. [x] Cross-Origin-Opener-Policy same-origin
+31. [x] Permissions-Policy completa (interest-cohort fuera, payment=())
+32. [x] Quitar cookie lv_d en peticiones de bots
+33. [~] HTML con Vary correcto y ETag para 304
+34. [~] Compresión: comprobar br/gzip en HTML, app.js y app.css
 35. [ ] app.js: quitar código muerto de versiones viejas
 36. [ ] app.js: diferir módulos de grabación y panel hasta que se usen
 37. [ ] Mapa: no iniciar MapLibre hasta que la vista esté pintada (requestIdleCallback)
@@ -57,15 +57,15 @@ Leyenda: [x] hecho y publicado · [~] a medias · [ ] pendiente · (C) necesita 
 39. [ ] Mapa: centro por defecto en la última ciudad vista o España, no por IP de centro de datos
 40. [ ] Mapa: no aplicar "Abierto ahora" por defecto si deja la vista vacía
 41. [ ] Mapa: bienvenida solo una vez y no tapando el mapa en la primera visita desde Google
-42. [ ] Página de ciudad: texto largo plegado en móvil con "Leer más"
-43. [ ] Página de ciudad: botón "Ver en el mapa" junto al titular, no perdido a la derecha
+42. [x] Página de ciudad: texto largo plegado en móvil con "Leer más"
+43. [x] Página de ciudad: botón "Ver en el mapa" junto al titular, no perdido a la derecha
 44. [ ] Página de ciudad: chips de categoría en una sola fila desplazable en móvil
 45. [ ] Página de ciudad: primeras 8 tarjetas en el HTML, resto al desplazar
 46. [ ] DOM de /sitios/<ciudad> por debajo de 800 nodos
-47. [ ] Script de auditoría Lighthouse en el repo (scripts/audit.mjs) con notas por página
-48. [ ] Nota de auditoría guardada en docs/auditoria.md tras cada tanda
+47. [x] Script de auditoría Lighthouse en el repo (scripts/audit.mjs) con notas por página
+48. [~] Nota de auditoría guardada en docs/auditoria.md tras cada tanda
 49. [ ] Rayas largas y textos con restos en inglés revisados en ES
-50. [ ] Versión visible en /api/lv/status (commit y hora del build)
+50. [x] Versión visible en /api/lv/status (commit y hora del build)
 
 ## Tanda 2: mapa (51-100)
 51. [ ] Mapa en modo lista por defecto en móvil cuando no hay ubicación
@@ -535,5 +535,9 @@ Leyenda: [x] hecho y publicado · [~] a medias · [ ] pendiente · (C) necesita 
 499. [ ] Lista "Necesita a Carlos" al día
 500. [ ] Plan de las siguientes 500
 
+## Registro
+- 26-nov 14:58 tanda 1: v18.0 publicado (commit 727ab6d, build 202611261358). 31 hechas, 5 a medias. La política de cookies decía "sin analítica de terceros" pero la zona inyecta GA y Clarity: ahora la app pide consentimiento y el texto explica GA y Clarity.
+
 ## Necesita a Carlos
 - (C) La analítica GA G-FJKJE77K4V + Clarity z4eqcmaic7 se inyecta a nivel de zona (Zaraz / Custom HTML de Cloudflare), no desde el repo. Para llegar a 90+ en rendimiento hay que quitarla de la zona: la app la cargará ella misma de forma diferida (tanda 1).
+- (C) Quitar de la zona linkveo.com la inyección de GA G-FJKJE77K4V y Clarity z4eqcmaic7 (Zaraz o Custom HTML): Zaraz → desactivar en linkveo.com, o regla de configuración "Disable Zaraz". La app ya carga GA y Clarity wqn50nb6kp ella sola tras "Aceptar". Su Chrome no tiene sesión de Cloudflare abierta, por eso no se ha hecho.
