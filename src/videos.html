@@ -1319,7 +1319,8 @@ async function initMap(){
   const start = last ? [last.lng, last.lat] : g ? [g.lng, g.lat] : [-4.42, 36.72];
   const dk = document.documentElement.dataset.theme === 'dark' || (!document.documentElement.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches);
   // mapa oscuro con el tema oscuro (v18.1); zoom mínimo 2 para no ver el mundo repetido
-  map = new maplibregl.Map({container: 'map', style: 'https://tiles.openfreemap.org/styles/' + (dk ? 'dark' : 'positron'), center: start, zoom: last ? last.z : 13, minZoom: 2, attributionControl: {compact: true}, pitchWithRotate: false, dragRotate: false, maxZoom: 19});
+  map = new maplibregl.Map({container: 'map', style: 'https://tiles.openfreemap.org/styles/' + (dk ? 'dark' : 'positron'), center: start, zoom: last ? last.z : 13, minZoom: 2, pixelRatio: Math.min(devicePixelRatio || 1, 1.5), fadeDuration: 0, renderWorldCopies: false, // v19.1: menos trabajo de dibujo en móviles
+    attributionControl: {compact: true}, pitchWithRotate: false, dragRotate: false, maxZoom: 19});
   map.touchZoomRotate.disableRotation();
   if (innerWidth > 760 && maplibregl.FullscreenControl) map.addControl(new maplibregl.FullscreenControl({container: $('#mapView')}), 'bottom-right');
   map.addControl(new maplibregl.ScaleControl({maxWidth: 90, unit: /^en-(us|gb|lr|mm)/i.test(navigator.language || '') ? 'imperial' : 'metric'}), 'bottom-left');
