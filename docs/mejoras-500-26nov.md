@@ -553,9 +553,16 @@ Leyenda: [x] hecho y publicado · [~] a medias · [ ] pendiente · (C) necesita 
 - Pendientes: 269 (pasan a las tandas 11-60)
 - Errores graves encontrados y arreglados: versión inglesa entera redirigida a linkedeo.com desde el 27-oct; política de cookies que negaba la analítica que la zona sí cargaba; MapLibre descargado dos veces; sitemap con 86 URL que redirigían.
 
+## Tanda 11 (26-nov 20:50): analítica de la zona quitada
+- Con la sesión de Cloudflare de Carlos ya abierta: quitada la ruta *linkveo.com/* del Worker compartido analytics-all (id de ruta 5b384ea2b21c4fdc922143bd6413e877; inyectaba GA G-FJKJE77K4V + Clarity z4eqcmaic7 sin consentimiento). Para restaurarla: POST /zones/5bc5e65160c694ee93b105acc9a90895/workers/routes {"pattern":"*linkveo.com/*","script":"analytics-all"}. analytics-all sigue igual en las demás webs (también hace de puente de claves de Supabase; linkveo no lo usa).
+- Zaraz de la zona linkveo.com: herramientas clarity1 (Clarity wqn50nb6kp) y ga4html (GA G-QNXRGSM9V5) desactivadas (enabled=false, se pueden reactivar).
+- v19.0 (d3b3a35): tras "Aceptar" la app carga las dos propiedades de GA (G-FJKJE77K4V y G-QNXRGSM9V5) y Clarity wqn50nb6kp con site=linkveo: comprobado en vivo que no sale nada antes y que tras Aceptar llegan collect a las dos GA y a Clarity. Clarity z4eqcmaic7 ya no recibe linkveo.
+- Error JS 'unshift' de Clarity doble: desaparecido en todas las páginas.
+- Lighthouse móvil en vivo (rend / acc / bp / seo): / 99/100/100/100 · /mapa 41/100/100/100 · /sitios 93 · Málaga hoteles 91 · Madrid 92 · /viajeros 99 · /gana 92 · /negocios 98 · /ayuda 93 · /pais 92 (acc, bp y seo 100 en todas). Antes de la tanda: 37-83 / 100 / 79 / 100.
+
 ## Necesita a Carlos
-- (C) La analítica GA G-FJKJE77K4V + Clarity z4eqcmaic7 se inyecta a nivel de zona (Zaraz / Custom HTML de Cloudflare), no desde el repo. Para llegar a 90+ en rendimiento hay que quitarla de la zona: la app la cargará ella misma de forma diferida (tanda 1).
-- (C) Quitar de la zona linkveo.com la inyección de GA G-FJKJE77K4V y Clarity z4eqcmaic7 (Zaraz o Custom HTML): Zaraz → desactivar en linkveo.com, o regla de configuración "Disable Zaraz". La app ya carga GA y Clarity wqn50nb6kp ella sola tras "Aceptar". Su Chrome no tiene sesión de Cloudflare abierta, por eso no se ha hecho.
+- HECHO 26-nov tanda 11: ~~La analítica GA G-FJKJE77K4V + Clarity z4eqcmaic7 se inyecta~~ a nivel de zona (Zaraz / Custom HTML de Cloudflare), no desde el repo. Para llegar a 90+ en rendimiento hay que quitarla de la zona: la app la cargará ella misma de forma diferida (tanda 1).
+- HECHO 26-nov tanda 11: ~~Quitar de la zona linkveo.com la inyección~~ de GA G-FJKJE77K4V y Clarity z4eqcmaic7 (Zaraz o Custom HTML): Zaraz → desactivar en linkveo.com, o regla de configuración "Disable Zaraz". La app ya carga GA y Clarity wqn50nb6kp ella sola tras "Aceptar". Su Chrome no tiene sesión de Cloudflare abierta, por eso no se ha hecho.
 - (C) Search Console (rrppspain@gmail.com): pedir indexación de https://linkveo.com/en/ y reenviar el sitemap; las URL /en/ estuvieron un mes redirigiendo a linkedeo.com.
 
 # Tandas 11-60 (pedido 26-nov 19:15): 50 tandas más, una cada 30 min, objetivo 100/100
