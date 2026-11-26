@@ -204,6 +204,7 @@ section.blk h3{font-size:13px;text-transform:uppercase;letter-spacing:.08em;colo
 .verdict{margin-top:22px;padding:14px 16px;border-radius:12px;background:var(--soft);border:1px solid var(--line);font-size:15px}
 .verdict b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:4px}
 .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+@media(max-width:560px){.actions{display:grid;grid-template-columns:1fr 1fr}.actions .btn{padding:11px 8px;font-size:14px;justify-content:center}.actions>a.btn:last-child{grid-column:1/-1;order:-1}}
 .lib{margin:22px 0 4px;padding:18px;border-radius:20px;background:var(--card);border:1px solid var(--line);box-shadow:0 1px 0 rgba(0,0,0,.02)}
 .libhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
 .libhead h2{margin:0;font-family:Fraunces,Georgia,serif;font-size:21px;letter-spacing:-.01em}
@@ -1314,7 +1315,7 @@ function renderResult(d){
     </section>`}
 
     <section class="blk" id="s-ideas"><h3>💡 ${news ? t('nIdeas') : t('ideas')}</h3>
-      <ol class="ideas">${r.key_ideas.map((k, i) => `<li class="${hl[i] ? 'hl' : ''}"><button class="star ${hl[i] ? 'on' : ''}" type="button" data-hl="${i}" aria-label="★">${hl[i] ? '★' : '☆'}</button><b>${esc(k.idea)} ${tsBtn(k.at)}</b><span>${esc(k.why_it_matters)}</span></li>`).join('')}</ol>
+      <ol class="ideas">${r.key_ideas.map((k, i) => `<li class="${hl[i] ? 'hl' : ''}"><button class="star ${hl[i] ? 'on' : ''}" type="button" data-hl="${i}" aria-pressed="${!!hl[i]}" aria-label="${lang === 'es' ? 'Marcar idea favorita' : 'Mark favorite idea'} ${i + 1}">${hl[i] ? '★' : '☆'}</button><b>${esc(k.idea)} ${tsBtn(k.at)}</b><span>${esc(k.why_it_matters)}</span></li>`).join('')}</ol>
     </section>
 
     ${r.habits.length ? `<section class="blk" id="s-habits"><h3>🔁 ${t('habits')}</h3>
@@ -1339,13 +1340,13 @@ function renderResult(d){
     <div class="verdict"><b>${t('verdict')}</b>${esc(r.verdict)}</div>
 
     <section class="blk" id="s-chat"><h3>💬 ${t('chatT')}${d.chat === false ? ` <span class="meta">${t('chatSummaryOnly')}</span>` : ''}</h3>
-      <div class="chat"><div class="msgs" id="msgs"></div>
+      <div class="chat"><div class="msgs" id="msgs" aria-live="polite"></div>
         <div class="sugg" id="sugg">${t('chatSugg').map(s => `<button type="button" data-sugg="${esc(s)}">${esc(s)}</button>`).join('')}</div>
-        <form class="chatin" id="chatForm"><input id="chatQ" autocomplete="off" maxlength="500" placeholder="${t('chatPh')}" aria-label="${t('chatPh')}"><button class="btn" type="submit" style="padding:10px 16px;font-size:15px">${t('chatSend')}</button></form>
+        <form class="chatin" id="chatForm"><input id="chatQ" autocomplete="off" enterkeyhint="send" maxlength="500" placeholder="${t('chatPh')}" aria-label="${t('chatPh')}"><button class="btn" type="submit" style="padding:10px 16px;font-size:15px">${t('chatSend')}</button></form>
         <p class="hint" style="margin:8px 0 0">${t('chatNote')}</p></div>
     </section>
 
-    <div class="rate" id="rate"><span>${t('rateQ')}</span><button type="button" data-rate="1" class="${rated > 0 ? 'on' : ''}">👍</button><button type="button" data-rate="-1" class="${rated < 0 ? 'on' : ''}">👎</button></div>
+    <div class="rate" id="rate" role="group" aria-label="${t('rateQ')}"><span>${t('rateQ')}</span><button type="button" data-rate="1" class="${rated > 0 ? 'on' : ''}" aria-pressed="${rated > 0}" aria-label="${lang === 'es' ? 'Sí, útil' : 'Yes, useful'}">👍</button><button type="button" data-rate="-1" class="${rated < 0 ? 'on' : ''}" aria-pressed="${rated < 0}" aria-label="${lang === 'es' ? 'No, poco útil' : 'Not useful'}">👎</button></div>
 
     <div class="actions">
       <button class="btn ghost" type="button" id="copy">📋 ${t('copy')}</button>
@@ -1383,15 +1384,15 @@ function renderResult(d){
   $('#tFav').onclick = () => { toggleFav(id); renderResult(d); };
   $('#tStory').onclick = () => storyImage(d);
   bindShareToggle(d);
-  $('#tRead').onclick = () => { document.body.classList.toggle('reading'); window.scrollTo({top: 0}); };
+  $('#tRead').onclick = () => { const on = document.body.classList.toggle('reading'); $('#tRead').setAttribute('aria-pressed', String(on)); window.scrollTo({top: 0}); };
   $('#tSize').onclick = () => { const z = store.get('lv_fs', 1); const n = z >= 1.3 ? 0.9 : Math.round((z + 0.1) * 10) / 10; store.set('lv_fs', n); el.style.zoom = n; toast('A ' + Math.round(n * 100) + '%'); };
-  el.querySelectorAll('[data-hl]').forEach(b => b.onclick = () => { const m = store.get('lv_hl_' + id, {}); m[b.dataset.hl] = !m[b.dataset.hl]; store.set('lv_hl_' + id, m); b.classList.toggle('on', !!m[b.dataset.hl]); b.textContent = m[b.dataset.hl] ? '★' : '☆'; b.closest('li').classList.toggle('hl', !!m[b.dataset.hl]); });
+  el.querySelectorAll('[data-hl]').forEach(b => b.onclick = () => { const m = store.get('lv_hl_' + id, {}); m[b.dataset.hl] = !m[b.dataset.hl]; store.set('lv_hl_' + id, m); b.setAttribute('aria-pressed', String(!!m[b.dataset.hl])); b.classList.toggle('on', !!m[b.dataset.hl]); b.textContent = m[b.dataset.hl] ? '★' : '☆'; b.closest('li').classList.toggle('hl', !!m[b.dataset.hl]); });
   el.querySelectorAll('[data-rate]').forEach(b => b.onclick = () => {
     const v = +b.dataset.rate, prev = store.get('lv_rate_' + id, 0);
     if (prev === v) return;
     if (prev) post('/api/rate', {id, v: prev, undo: true});
     post('/api/rate', {id, v}); store.set('lv_rate_' + id, v);
-    el.querySelectorAll('[data-rate]').forEach(x => x.classList.toggle('on', +x.dataset.rate === v)); toast(t('rateThanks'));
+    el.querySelectorAll('[data-rate]').forEach(x => { x.classList.toggle('on', +x.dataset.rate === v); x.setAttribute('aria-pressed', String(+x.dataset.rate === v)); }); toast(t('rateThanks'));
   });
 }
 
