@@ -394,6 +394,7 @@ td,th{text-align:left;padding:8px 6px;border-top:1px solid var(--line);vertical-
 .bnav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:none;grid-template-columns:repeat(5,1fr);background:var(--card);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -6px 20px rgba(0,0,0,.05)}
 .bnav a,.bnav button{display:flex;flex-direction:column;align-items:center;gap:3px;font:600 11px/1.1 Inter,system-ui,sans-serif;color:var(--muted);text-decoration:none;border:0;background:none;padding:4px 0;cursor:pointer}
 .bnav .on{color:var(--brand)}
+.bnav i{position:relative}.bnav i[data-n]:not([data-n=""]):after{content:attr(data-n);position:absolute;top:-6px;right:-12px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:var(--brand);color:var(--brand-ink);font:700 10px/17px Inter,system-ui,sans-serif;text-align:center}
 body.kb .bnav{display:none!important}
 .bnav a:focus-visible,.bnav button:focus-visible{outline-offset:-2px}
 
@@ -1554,6 +1555,7 @@ function renderHist(){
   const all = libGet(), box = $('#lib'); if (!box) return;
   box.classList.toggle('hidden', !all.length);
   { const hw = document.querySelector('.howsec'); if (hw) hw.classList.toggle('hidden', all.length >= 2); }
+  { const bl = document.querySelector('.bnav [data-tab="lib"] i'); if (bl) { bl.dataset.n = all.length ? (all.length > 99 ? '99+' : all.length) : ''; } }
   if (!all.length) return;
   $('#libN').textContent = all.length;
   const p = points(), lv = level(p);
@@ -2625,7 +2627,8 @@ async function route(){
     return;
   }
   showView('home');
-  if (location.hash === '#lib') setTimeout(() => { const l = $('#lib'); if (l && !l.classList.contains('hidden')) l.scrollIntoView({block: 'start', behavior: 'smooth'}); }, 80);
+  if (location.hash === '#lib') setTimeout(() => { const l = $('#lib'); if (l && !l.classList.contains('hidden')) l.scrollIntoView({block: 'start', behavior: 'smooth'});
+    else { toast(lang === 'es' ? '📚 Tu biblioteca está vacía: resume un vídeo y aparecerá aquí' : '📚 Your library is empty: summarize a video and it will show up here'); const i = $('#input'); if (i) { i.scrollIntoView({block: 'center', behavior: 'smooth'}); if (matchMedia('(pointer:fine)').matches) i.focus({preventScroll: true}); } } }, 80);
 }
 
 document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#ebc')) ev('ebc_click'); });
