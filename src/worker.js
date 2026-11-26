@@ -96,12 +96,12 @@ async function ldTop(env, lang) {
 }
 
 async function ldFeed(env, lang) {
-  const rows = (await env.DB.prepare("SELECT title, slug, created_at, result_json FROM summaries WHERE slug IS NOT NULL AND lang = ? ORDER BY created_at DESC LIMIT 50").bind(lang).all()).results || [];
+  const rows = (await env.DB.prepare("SELECT title, slug, created_at, result_json, topic, author FROM summaries WHERE slug IS NOT NULL AND lang = ? ORDER BY created_at DESC LIMIT 50").bind(lang).all()).results || [];
   const x = (s) => String(s || "").replace(/[<>&'"]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", "'": "&apos;", '"': "&quot;" }[c]));
   const items = rows.map((r) => { let d = ""; try { d = JSON.parse(r.result_json).tldr || ""; } catch {} const u = "https://" + LD_HOST + artUrl(lang, r.slug);
-    return `<item><title>${x(r.title)}</title><link>${u}</link><guid isPermaLink="true">${u}</guid><pubDate>${new Date(r.created_at).toUTCString()}</pubDate><description>${x(d)}</description></item>`; }).join("");
+    return `<item><title>${x(r.title)}</title><link>${u}</link><guid isPermaLink="true">${u}</guid><pubDate>${new Date(r.created_at).toUTCString()}</pubDate>${TOPICS[r.topic] ? `<category>${x(TOPICS[r.topic][lang][1])}</category>` : ""}${r.author ? `<dc:creator>${x(r.author)}</dc:creator>` : ""}<description>${x(d)}</description></item>`; }).join("");
   const en = lang === "en";
-  return new Response(`<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>Linkedeo · ${en ? "YouTube video summaries" : "Resúmenes de vídeos de YouTube"}</title><link>https://${LD_HOST}${indexUrl(lang)}</link><atom:link href="https://${LD_HOST}${en ? "/en" : ""}/feed.xml" rel="self" type="application/rss+xml"/><description>${en ? "The best ideas of the most useful YouTube videos, summarized and scored." : "Las mejores ideas de los vídeos de YouTube más útiles, resumidas y puntuadas."}</description><language>${lang}</language><ttl>60</ttl><image><url>https://${LD_HOST}/icon-192.png</url><title>Linkedeo</title><link>https://${LD_HOST}/</link></image>${rows[0] ? `<lastBuildDate>${new Date(rows[0].created_at).toUTCString()}</lastBuildDate>` : ""}${items}</channel></rss>`,
+  return new Response(`<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/"><channel><title>Linkedeo · ${en ? "YouTube video summaries" : "Resúmenes de vídeos de YouTube"}</title><link>https://${LD_HOST}${indexUrl(lang)}</link><atom:link href="https://${LD_HOST}${en ? "/en" : ""}/feed.xml" rel="self" type="application/rss+xml"/><description>${en ? "The best ideas of the most useful YouTube videos, summarized and scored." : "Las mejores ideas de los vídeos de YouTube más útiles, resumidas y puntuadas."}</description><language>${lang}</language><ttl>60</ttl><image><url>https://${LD_HOST}/icon-192.png</url><title>Linkedeo</title><link>https://${LD_HOST}/</link></image>${rows[0] ? `<lastBuildDate>${new Date(rows[0].created_at).toUTCString()}</lastBuildDate>` : ""}${items}</channel></rss>`,
     { headers: { "content-type": "application/rss+xml; charset=utf-8", "cache-control": "public, max-age=1800", "x-content-type-options": "nosniff" } });
 }
 
@@ -139,6 +139,7 @@ function ldManifest(req) {
     description: en ? "Paste a YouTube video and keep its best ideas in under 1 minute." : "Pega un vídeo de YouTube y quédate con sus mejores ideas en menos de 1 minuto.",
     shortcuts: [{ name: en ? "New summary" : "Nuevo resumen", url: "/?src=shortcut" }, { name: en ? "My library" : "Mi biblioteca", url: "/#lib" }, { name: en ? "Explore" : "Explorar", url: "/explorar" }, { name: "Ranking", url: en ? "/en/ranking" : "/es/ranking" }],
     share_target: { action: "/share", method: "GET", params: { title: "title", text: "text", url: "url" } },
+    launch_handler: { client_mode: ["navigate-existing", "auto"] }, dir: "ltr", orientation: "portrait",
     icons: [{ src: "/icon-192.png", sizes: "192x192", type: "image/png" }, { src: "/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any maskable" }],
   }), { headers: { "content-type": "application/manifest+json", "cache-control": "public, max-age=86400" } });
 }
@@ -174,6 +175,7 @@ async function ldFetch(req, env, ctx, url) {
   if (p === "/feed.xml" || p === "/en/feed.xml") return ldFeed(env, p.startsWith("/en/") ? "en" : "es");
   if (p === "/manifest.webmanifest") return ldManifest(req);
   if (p === "/llms.txt") return ldLlms(env);
+  if (p === "/opensearch.xml") return new Response(`<?xml version="1.0" encoding="UTF-8"?><OpenSearchDescription xmlns="http://a9.com/-/spec/opensearch/1.1/"><ShortName>Linkedeo</ShortName><Description>Busca resúmenes de vídeos de YouTube</Description><InputEncoding>UTF-8</InputEncoding><Image width="16" height="16" type="image/svg+xml">https://${LD_HOST}/favicon.svg</Image><Url type="text/html" method="get" template="https://${LD_HOST}/explorar?q={searchTerms}"/></OpenSearchDescription>`, { headers: { "content-type": "application/opensearchdescription+xml; charset=utf-8", "cache-control": "public, max-age=86400" } });
   if (p === "/lib/gf-a.css" || p === "/lib/gf-s.css" || p.startsWith("/lib/gf/")) return gFonts(p);
   let res = p === "/" ? page(req) : await route(req, env, ctx, url);
   if (/^\/(?:explorar|amigos|hoy|login|verify|plan|mix|admin|share)\/?$/.test(p) && res.status === 200) {
