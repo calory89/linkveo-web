@@ -454,7 +454,7 @@ html.noscroll,html.noscroll body{overflow:hidden}
   <div class="mstat hidden" id="mstat"></div>
   <div class="mside"><button class="btn ghost sm" type="button" id="listBtn"></button><button class="btn acc sm" type="button" id="nearBtn"></button></div>
   <div class="card hcard hidden" id="hcard"></div>
-  <div class="card nlist hidden" id="nlist"></div>
+  <div class="card nlist hidden" id="nlist" role="region" aria-label="Lista de sitios" aria-live="polite"></div>
 </section>
 
 <nav class="bnav" aria-label="Navegación">
@@ -881,7 +881,7 @@ function closeSheet(viaPop){ if (!$('#scrim').classList.contains('show')) return
 document.addEventListener('keydown', (e) => { if (e.key !== 'Tab' || !$('#scrim').classList.contains('show')) return; const els = [...$('#scrim').querySelectorAll('a[href],button:not([disabled]),input,select,textarea,[tabindex]:not([tabindex="-1"])')].filter((x) => x.offsetParent); if (!els.length) return; const a = els[0], z = els[els.length - 1]; if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); } });
 $('#sheetX').onclick = () => closeSheet();
 $('#scrim').addEventListener('click', (e) => { if (e.target.id === 'scrim') closeSheet(); });
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeSheet(); if (playerEl) playerEl.querySelector('.px').click(); } });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { const sh = $('#scrim').classList.contains('show'); closeSheet(); if (playerEl) playerEl.querySelector('.px').click(); else if (!sh) { const c = $('#hcard'), l = $('#nlist'); if (c && !c.classList.contains('hidden')) { c.classList.add('hidden'); if (typeof setSel === 'function') setSel(null); } else if (l && !l.classList.contains('hidden')) l.classList.add('hidden'); } } });
 function confetti(){
   const c = document.createElement('canvas'); c.className = 'confetti'; document.body.appendChild(c);
   const x = c.getContext('2d'); c.width = innerWidth; c.height = innerHeight;
@@ -1312,7 +1312,9 @@ async function initMap(){
   if (!me) await loadMe();
   const last = store.get('lv_map', null), g = me && me.geo;
   const start = last ? [last.lng, last.lat] : g ? [g.lng, g.lat] : [-4.42, 36.72];
-  map = new maplibregl.Map({container: 'map', style: 'https://tiles.openfreemap.org/styles/positron', center: start, zoom: last ? last.z : 13, attributionControl: {compact: true}, pitchWithRotate: false, dragRotate: false, maxZoom: 19});
+  const dk = document.documentElement.dataset.theme === 'dark' || (!document.documentElement.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches);
+  // mapa oscuro con el tema oscuro (v18.1); zoom mínimo 2 para no ver el mundo repetido
+  map = new maplibregl.Map({container: 'map', style: 'https://tiles.openfreemap.org/styles/' + (dk ? 'dark' : 'positron'), center: start, zoom: last ? last.z : 13, minZoom: 2, attributionControl: {compact: true}, pitchWithRotate: false, dragRotate: false, maxZoom: 19});
   map.touchZoomRotate.disableRotation();
   if (innerWidth > 760 && maplibregl.FullscreenControl) map.addControl(new maplibregl.FullscreenControl({container: $('#mapView')}), 'bottom-right');
   map.addControl(new maplibregl.ScaleControl({maxWidth: 90, unit: /^en-(us|gb|lr|mm)/i.test(navigator.language || '') ? 'imperial' : 'metric'}), 'bottom-left');
@@ -1532,8 +1534,9 @@ async function renderMap(){
   document.title = (lang === 'es' ? 'Mapa de misiones' : 'Mission map') + ' · Linkveo';
   ev('map_open');
   try { await initMap(); } catch { updStat(t('err')); return; }
-  welcome();
   const q = new URLSearchParams(location.search);
+  // bienvenida (v18.1): no tapa el mapa en el primer pintado ni a quien llega buscando algo concreto (búsqueda, punto, cerca de mí o desde Google)
+  if (!['q', 'lat', 'near', 'h', 'cat'].some((k) => q.get(k)) && !/google\.|bing\.|duckduckgo\.|yahoo\./.test(document.referrer)) setTimeout(() => { if (location.pathname === '/mapa' && !$('#scrim').classList.contains('show')) welcome(); }, 2500);
   if (q.get('near')) { history.replaceState(null, '', '/mapa'); showNear(); }
   else if (q.get('lat')) { map.jumpTo({center: [+q.get('lng'), +q.get('lat')], zoom: +q.get('z') || 15}); if (q.get('h')) { const hid = q.get('h'); const tryOpen = () => { const h = hotels.get(hid); if (h) showHotel(h); }; setTimeout(tryOpen, 1500); } }
   else if (q.get('q')) { $('#q').value = q.get('q'); doSearch(true); }
