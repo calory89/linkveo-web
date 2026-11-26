@@ -2713,7 +2713,7 @@ async function recPicker(){
   window.lvCookies = () => { try { localStorage.removeItem(KEY); } catch {} banner(); };
   const c = get();
   if (c === 'y') later();
-  else if (c !== 'n' && !/bot|lighthouse|headless/i.test(navigator.userAgent)) setTimeout(banner, 2500);
+  else if (c !== 'n' && !/bot|lighthouse|headless/i.test(navigator.userAgent)) banner(); // v19.1: sin retraso (a los 2,5 s el aviso pasaba a ser el LCP de la página)
 }
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
 applyLang();
