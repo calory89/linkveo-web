@@ -243,6 +243,33 @@ async function route(req, env, ctx, url) {
       if (url.pathname === "/robots.txt") {
         return text("User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /admin\nDisallow: /go/\nDisallow: /goh/\nDisallow: /panel\nDisallow: /moderar\nSitemap: https://linkveo.com/sitemap.xml\nSitemap: https://linkveo.com/sitemap-videos.xml\n");
       }
+      // guía para asistentes de IA (v18.8)
+      if (url.pathname === "/llms.txt") return new Response(`# Linkveo
+
+> Linkveo is a free map of hotels, restaurants, museums, tours and other places where travelers film short, GPS-verified videos inside each place. Viewers watch a place before booking; creators earn a commission when someone books through their video. Places without a video yet are "missions". Run by Equinox Investment Group LLC (Wyoming, USA).
+
+## Main pages
+- [Map of places and missions](https://linkveo.com/mapa)
+- [Cities](https://linkveo.com/sitios): hotels, restaurants and sights per city, e.g. [Málaga hotels](https://linkveo.com/sitios/malaga/hoteles)
+- [Countries](https://linkveo.com/pais)
+- [For travelers](https://linkveo.com/viajeros)
+- [Earn money filming](https://linkveo.com/gana)
+- [For businesses](https://linkveo.com/negocios)
+- [Help and FAQ](https://linkveo.com/ayuda)
+- [How we make money](https://linkveo.com/como-ganamos)
+- [Press](https://linkveo.com/prensa)
+
+## English
+- [Home in English](https://linkveo.com/en/)
+- Every public page has an English version under /en/ (for example https://linkveo.com/en/sitios/malaga/hoteles)
+
+## Facts
+- Free for travelers and creators, no followers needed.
+- Videos are filmed on site; the phone GPS confirms the creator was there.
+- Booking links go to partners such as Booking.com and GetYourGuide; Linkveo earns an affiliate commission at no extra cost.
+- Place data comes from OpenStreetMap; descriptions and photos may come from Wikipedia and Wikimedia Commons (CC BY-SA).
+- The YouTube summarizer formerly at linkveo.com/youtube now lives at https://linkedeo.com/.
+`, { headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "public, max-age=86400" } });
       if (url.pathname === "/" + INDEXNOW_KEY + ".txt") return new Response(INDEXNOW_KEY, { headers: { "content-type": "text/plain" } });
       if (url.pathname === "/sitemap.xml") return sitemap(env);
       if (url.pathname === "/sitemap-videos.xml") return lvVideoSitemap(env);
@@ -1600,16 +1627,9 @@ async function socialPage(req, env, kind, handle) {
 }
 
 async function sitemap(env) {
-  const rows = (await env.DB.prepare("SELECT lang, slug, created_at, source_url FROM summaries WHERE slug IS NOT NULL ORDER BY created_at DESC LIMIT 20000").all()).results || [];
-  const bySrc = {}; rows.forEach((r) => { (bySrc[r.source_url] = bySrc[r.source_url] || []).push(r); });
-  const alt = (r) => (bySrc[r.source_url] || []).map((x) => `<xhtml:link rel="alternate" hreflang="${x.lang}" href="https://linkveo.com${artUrl(x.lang, x.slug)}"/>`).join("");
   const lvh = (await env.DB.prepare("SELECT hotel_id id, NULL img FROM lv_videos WHERE status = 'live' UNION SELECT id, json_extract(ex, '$.img') img FROM lv_hotels WHERE COALESCE(views, 0) >= 3 OR (cat = 'hotel' AND ex LIKE '%\"w\"%') OR (cat != 'closed' AND json_extract(ex, '$.img') IS NOT NULL) LIMIT 30000").all().catch(() => ({ results: [] }))).results || [];
-  const urls = ['<url><loc>https://linkveo.com/</loc><changefreq>daily</changefreq></url>', '<url><loc>https://linkveo.com/mapa</loc><changefreq>daily</changefreq></url>', '<url><loc>https://linkveo.com/viajeros</loc><changefreq>daily</changefreq></url>', '<url><loc>https://linkveo.com/creadores</loc><changefreq>daily</changefreq></url>', '<url><loc>https://linkveo.com/negocios</loc></url>', '<url><loc>https://linkveo.com/como-ganamos</loc></url>', '<url><loc>https://linkveo.com/youtube</loc><changefreq>daily</changefreq></url>', '<url><loc>https://linkveo.com/explorar</loc><changefreq>daily</changefreq></url>']
-    .concat([...new Map(lvh.map((r) => [r.id, r])).values()].map((r) => `<url><loc>https://linkveo.com/hotel/${r.id}</loc><changefreq>weekly</changefreq>${r.img && /^https:\/\//.test(r.img) ? `<image:image><image:loc>${String(r.img).replace(/&/g, "&amp;").replace(/</g, "")}</image:loc></image:image>` : ""}</url>`)).concat(typeof lvSeoUrls === 'function' ? lvSeoUrls() : [])
-    .concat(["es", "en"].map((l) => `<url><loc>https://linkveo.com${indexUrl(l)}</loc><lastmod>${new Date().toISOString().slice(0, 10)}</lastmod><changefreq>daily</changefreq></url>`))
-    .concat(["es", "en"].flatMap((l) => [null, "biz", "grow"].map((c) => `<url><loc>https://linkveo.com${rankUrl(l, c)}</loc><changefreq>daily</changefreq><xhtml:link rel="alternate" hreflang="es" href="https://linkveo.com${rankUrl("es", c)}"/><xhtml:link rel="alternate" hreflang="en" href="https://linkveo.com${rankUrl("en", c)}"/></url>`)))
-    .concat(["es", "en"].flatMap((l) => TOPIC_KEYS.map((k) => `<url><loc>https://linkveo.com${topicUrl(l, k)}</loc><changefreq>weekly</changefreq></url>`)))
-    .concat(rows.map((r) => { const v = youtubeId(r.source_url || ""); return `<url><loc>https://linkveo.com${artUrl(r.lang, r.slug)}</loc><lastmod>${r.created_at.slice(0, 10)}</lastmod>${alt(r)}${v ? `<image:image><image:loc>https://i.ytimg.com/vi/${v}/hqdefault.jpg</image:loc></image:image>` : ""}</url>`; }));
+  const urls = ['<url><loc>https://linkveo.com/</loc><changefreq>daily</changefreq></url>', '<url><loc>https://linkveo.com/mapa</loc><changefreq>daily</changefreq></url>', '<url><loc>https://linkveo.com/viajeros</loc><changefreq>daily</changefreq></url>', '<url><loc>https://linkveo.com/creadores</loc><changefreq>daily</changefreq></url>', '<url><loc>https://linkveo.com/negocios</loc></url>', '<url><loc>https://linkveo.com/como-ganamos</loc></url>', '<url><loc>https://linkveo.com/explorar</loc><changefreq>daily</changefreq></url>']
+    .concat([...new Map(lvh.map((r) => [r.id, r])).values()].map((r) => `<url><loc>https://linkveo.com/hotel/${r.id}</loc><changefreq>weekly</changefreq>${r.img && /^https:\/\//.test(r.img) ? `<image:image><image:loc>${String(r.img).replace(/&/g, "&amp;").replace(/</g, "")}</image:loc></image:image>` : ""}</url>`)).concat(typeof lvSeoUrls === 'function' ? lvSeoUrls() : []);
   return new Response('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">' + urls.join("") + "</urlset>",
     { headers: { "content-type": "application/xml", "cache-control": "public, max-age=3600" } });
 }
