@@ -1,0 +1,75 @@
+# Linkveo: 50 mejoras de crecimiento (26-nov 21:44), una cada 30 min
+
+Pedido de Carlos: "vamos a ser un unicornio en 1 año": más funcionalidad, velocidad y UX, pensando como los mejores marketers, copywriters y gente de negocio, con CRM interno y dashboard.
+
+Punto de partida real (26-nov): 0 vídeos y 0 creadores publicados, ~9.000 páginas indexables, 126 ciudades, afiliación CJ (Booking, GetYourGuide, coches, traslados) funcionando, Lighthouse 91-100. El cuello de botella no es la web: es tener los primeros 100 creadores y los primeros 1.000 vídeos. Por eso el orden pone primero oferta (creadores), después medición (dashboard y CRM) y después demanda (viajeros y negocios).
+
+Regla en cada una: publicar, comprobar en vivo (móvil y escritorio, ES y EN), sin romper la nota de Lighthouse, apuntar aquí con commit. Sin escasez falsa ni promesas de ganancias. Nada que cobre dinero real sin Carlos.
+
+## A. Medir (sin datos no hay unicornio)
+U1. [ ] Dashboard interno /admin/kpis: visitas, altas, vídeos, clics de reserva, ingresos estimados CJ, embudo por día y semana, por ciudad y fuente (UTM)
+U2. [ ] Eventos del embudo completos: ver mapa → abrir ficha → grabar → subir → aprobado → primera reserva; tabla en D1
+U3. [ ] North Star visible: "vídeos que generan al menos 1 clic de reserva" por semana
+U4. [ ] Alertas automáticas a Carlos (email semanal ya existe): añadir caídas de tráfico, picos de error y primer vídeo de cada ciudad
+
+## B. CRM interno
+U5. [ ] CRM /admin/crm: creadores, negocios que reclaman ficha, leads de /negocios y contactos de prensa en una sola tabla con estado (nuevo, contactado, activo, perdido), notas y próxima acción
+U6. [ ] Ficha de cada contacto con historial (altas, vídeos, clics, emails enviados)
+U7. [ ] Importar leads de negocios desde OSM (hoteles con web y email público) por ciudad, solo para contacto B2B legítimo
+U8. [ ] Plantillas de email (sin envío masivo automático: Carlos aprueba) y registro de respuestas
+U9. [ ] Exportar CSV y segmentos (ciudad, tipo, estado)
+
+## C. Oferta: los primeros 100 creadores
+U10. [ ] Landing /gana reescrita por copy: promesa clara, prueba, objeciones, ejemplo honesto
+U11. [ ] Primera misión en 60 segundos: alta sin contraseña directa desde el mapa
+U12. [ ] Retos de lanzamiento por ciudad ("primeros 10 vídeos de Málaga") con contador real
+U13. [ ] Programa de embajadores por ciudad (código propio, ranking, sin pagos prometidos)
+U14. [ ] Kit para universidades y escuelas de turismo (página + PDF)
+U15. [ ] Plantillas para TikTok/Reels: el vídeo de Linkveo exportado en vertical con marca
+U16. [ ] Emails de activación: 1 h, 1 día, 3 días tras el alta sin vídeo
+U17. [ ] Página /creadores/empezar con guía de grabación en 5 pasos y ejemplos
+U18. [ ] Invita y gana visibilidad: el que invita sale destacado en su ciudad
+
+## D. Demanda: viajeros
+U19. [ ] Portada reescrita para viajeros y creadores con test A/B de titular
+U20. [ ] "Antes de reservar, míralo": comparador de 3 hoteles con vídeo, fotos y precio
+U21. [ ] Guías por ciudad generadas con datos reales (top barrios, top 10 hoteles, qué ver)
+U22. [ ] Alertas de precio por email (C: proveedor de email)
+U23. [ ] Listas compartibles bonitas ("Mi viaje a Lisboa") con imagen OG propia
+U24. [ ] Widget "¿Cómo es por dentro?" para blogs de viajes (afiliados)
+U25. [ ] Páginas "mejores hoteles con piscina en X", "con parking", "para familias" con datos
+
+## E. Negocios (ingresos B2B)
+U26. [ ] /negocios reescrita con propuesta de valor y precios orientativos (sin cobrar todavía)
+U27. [ ] Panel del negocio: vistas de su ficha, clics, vídeos, comparación con la zona
+U28. [ ] Encargar vídeo profesional a un creador local (marketplace, flujo sin pago)
+U29. [ ] Informe mensual automático al negocio que reclama su ficha
+U30. [ ] Página de casos de uso por sector (hotel, restaurante, museo, excursión)
+
+## F. Velocidad y UX
+U31. [ ] Mapa: pines y lista sin bloquear (Web Worker) y lista lateral en escritorio
+U32. [ ] Búsqueda instantánea global (ciudades, sitios, barrios) con teclado
+U33. [ ] Navegación instantánea: precarga al pasar el dedo o el ratón
+U34. [ ] App instalable mejorada (icono, pantalla de inicio, accesos directos)
+U35. [ ] Modo sin conexión para la lista guardada
+U36. [ ] Microcopys revisados en toda la app (botones, vacíos, errores)
+U37. [ ] Onboarding de 3 pantallas con valor en 10 segundos
+U38. [ ] Fichas más bonitas: cabecera con foto grande, datos clave y CTA claro
+
+## G. Distribución y SEO
+U39. [ ] Páginas por barrio y tipo en 20 ciudades más
+U40. [ ] Versión alemana /de/ y francesa /fr/ de las páginas clave
+U41. [ ] Datos estructurados de vídeo y FAQ en todas las fichas
+U42. [ ] Notas de prensa y página /prensa con cifras reales actualizadas solas
+U43. [ ] Linkveo en números (página pública con métricas reales)
+
+## H. Confianza y operación
+U44. [ ] Moderación de vídeos más rápida (cola, atajos, motivo de rechazo)
+U45. [ ] Verificación GPS visible y explicada en cada vídeo
+U46. [ ] Página de estado y registro de cambios públicos
+U47. [ ] Copias de seguridad de D1 comprobadas y restauración probada
+U48. [ ] Protección anti-fraude de clics y altas (límites, señales)
+U49. [ ] Pruebas automáticas de los flujos clave en CI (barato)
+U50. [ ] Revisión final: auditoría de todo, informe a Carlos y siguiente plan
+
+## Registro
