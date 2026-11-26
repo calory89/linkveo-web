@@ -1170,7 +1170,7 @@ async function rankingPage(env, lang, cslug) {
   const method = es
     ? "La nota Linkveo (de 0 a 10, con un decimal) combina cinco criterios, cada uno de 0 a 10: <b>aplicable</b> (puedes usarlo esta semana), <b>profundidad</b>, <b>originalidad</b>, <b>evidencia</b> (datos, ejemplos, experiencia) y <b>claridad</b>. La pone una IA con los mismos criterios estrictos para todos los vídeos, a partir del contenido completo, no de las visitas. Un vídeo normal ronda 5-7; más de 8 es excepcional."
     : "The Linkveo score (0 to 10, one decimal) combines five criteria, each from 0 to 10: <b>actionable</b> (you can use it this week), <b>depth</b>, <b>originality</b>, <b>evidence</b> (data, examples, experience) and <b>clarity</b>. An AI applies the same strict rubric to every video, based on the full content, not on views. A typical video lands around 5-7; above 8 is exceptional.";
-  const tabs = `<div class="tabs2"><a href="${rankUrl(lang)}" class="${cat ? "" : "on"}">🏆 ${es ? "Todos" : "All"}</a>${Object.keys(RANK_CATS).map((k) => `<a href="${rankUrl(lang, k)}" class="${k === cat ? "on" : ""}">${RANK_CATS[k][lang][1]}</a>`).join("")}</div>`;
+  const tabs = `<div class="tabs2"><a href="${rankUrl(lang)}" class="${cat ? "" : "on"}">🏆 ${es ? "Todos" : "All"}</a>${Object.keys(RANK_CATS).map((k) => `<a href="${rankUrl(lang, k)}" class="${k === cat ? "on" : ""}">${RANK_CATS[k][lang][1]}</a>`).join("")}<a href="#metodo" style="border-style:dashed">📐 ${es ? "Cómo puntuamos" : "How we score"}</a></div>`;
   let body, title, desc, items = [];
   if (cat) {
     const rows = await rankRows(env, lang, cat, 100);
