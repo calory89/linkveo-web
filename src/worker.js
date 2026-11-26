@@ -121,12 +121,23 @@ async function gFonts(p) {
 async function ldFetch(req, env, ctx, url) {
   const p = url.pathname;
   if (/^\/youtube\/?$/.test(p)) return Response.redirect("https://" + LD_HOST + "/" + url.search, 301);
-  if (p !== "/" && (lvIsPath(p) || /^\/(?:go|goh|e|w|cartel|media)\//.test(p) || (p.startsWith("/en/") && lvIsPath(p.slice(3))) || /^\/(?:baja|qr\.svg|sitemap-videos\.xml|og-videos\.png)$/.test(p))) return Response.redirect("https://linkveo.com" + p + url.search, 301);
+  if (p !== "/" && (lvIsPath(p) || /^\/(?:go|goh|e|w|cartel|media)\//.test(p) || (p.startsWith("/en/") && lvIsPath(p.slice(3))) || /^\/(?:baja|sitemap-videos\.xml|og-videos\.png)$/.test(p))) return Response.redirect("https://linkveo.com" + p + url.search, 301);
   if (p === "/robots.txt") return text("User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /admin\nDisallow: /hoy\nDisallow: /login\nDisallow: /verify\nDisallow: /share\nDisallow: /plan\nDisallow: /mix\nDisallow: /embed/\nSitemap: https://" + LD_HOST + "/sitemap.xml\n");
   if (p === "/feed.xml" || p === "/en/feed.xml") return ldFeed(env, p.startsWith("/en/") ? "en" : "es");
   if (p === "/manifest.webmanifest") return ldManifest(req);
   if (p === "/lib/gf-a.css" || p === "/lib/gf-s.css" || p.startsWith("/lib/gf/")) return gFonts(p);
   let res = p === "/" ? page(req) : await route(req, env, ctx, url);
+  if (/^\/(?:explorar|amigos|hoy|login|verify|plan|mix|admin|share)\/?$/.test(p) && res.status === 200) {
+    const en = !/^es/i.test(req.headers.get("accept-language") || "es") && cookie(req, "lv_lang") !== "es";
+    let h = await res.text();
+    if (/^\/explorar\/?$/.test(p)) h = h.replace(/<!--ssr:title-->[\s\S]*?<!--\/ssr-->/, en
+      ? '<title>Explore the best YouTube video summaries · Linkedeo</title><meta name="description" content="The most useful video summaries from the community: this week, top rated and newest, with a 0-10 score. Open them free and instantly.">'
+      : '<title>Explorar los mejores resúmenes de vídeos de YouTube · Linkedeo</title><meta name="description" content="Los resúmenes de vídeos más útiles de la comunidad: de esta semana, mejor valorados y nuevos, con nota de 0 a 10. Ábrelos gratis y al instante.">')
+      .replace('<link rel="canonical" href="https://linkveo.com/youtube">', '<link rel="canonical" href="https://linkedeo.com/explorar">');
+    else h = h.replace('<meta charset="utf-8">', '<meta charset="utf-8"><meta name="robots" content="noindex,follow">');
+    const hh = new Headers(res.headers); hh.delete("content-length");
+    res = new Response(h, { status: 200, headers: hh });
+  }
   if (res.status === 404 && !/^\/(?:s|canal|api)\//.test(p)) res = notFoundPage(/^\/en\//.test(p) || !/^es/i.test(req.headers.get("accept-language") || "es") ? "en" : "es");
   const ct = res.headers.get("content-type") || "";
   if (!/text\/html|xml|manifest/.test(ct)) return res;
@@ -163,7 +174,7 @@ async function route(req, env, ctx, url) {
       if (url.pathname === "/sitemap-videos.xml") return lvVideoSitemap(env);
       if (url.pathname === "/qr.svg") { // QR propio (sin servicios externos), solo para enlaces de linkveo.com
         const d = url.searchParams.get("d") || "";
-        if (!/^https:\/\/linkveo\.com\//.test(d) || d.length > 200) return new Response("bad", { status: 400 });
+        if (!/^https:\/\/(?:linkveo|linkedeo)\.com\//.test(d) || d.length > 200) return new Response("bad", { status: 400 });
         return new Response(qrSvg(d, { margin: 3 }), { headers: { "content-type": "image/svg+xml", "cache-control": "public, max-age=31536000, immutable", "x-content-type-options": "nosniff" } });
       }
       if (url.pathname === "/feed.xml" || url.pathname === "/en/feed.xml") return lvFeed(env, url.pathname.startsWith("/en/"));
@@ -330,7 +341,7 @@ function ssrLang(req, html) {
   const ck = cookie(req, "lv_lang");
   const en = ck ? ck === "en" : !/^es/i.test(req.headers.get("accept-language") || "es");
   if (!en) return html;
-  return html.replace(/<!--ssr:(\w+)-->[\s\S]*?<!--\/ssr-->/g, (m, k) => SSR_EN[k] != null ? SSR_EN[k] : m).replace('<html lang="es">', '<html lang="en">');
+  return html.replace(/<!--ssr:(\w+)-->[\s\S]*?<!--\/ssr-->/g, (m, k) => SSR_EN[k] != null ? "<!--ssr:" + k + "-->" + SSR_EN[k] + "<!--/ssr-->" : m).replace('<html lang="es">', '<html lang="en">');
 }
 
 function page(req, html = HTML) {

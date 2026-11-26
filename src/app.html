@@ -222,6 +222,8 @@ section.blk h3{font-size:13px;text-transform:uppercase;letter-spacing:.08em;colo
 .lmore{display:block;margin:8px auto 0;border:0;background:none;color:var(--brand);font-weight:600;cursor:pointer}
 .sheet{position:fixed;inset:0;z-index:50;display:none;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.45)}
 .sheet.show{display:flex}
+html.noscroll,html.noscroll body{overflow:hidden}
+.sheet .box{overscroll-behavior:contain}
 .sheet .box{width:100%;max-width:520px;background:var(--card);color:var(--ink);border-radius:22px 22px 0 0;padding:22px 20px 26px;box-shadow:0 -10px 40px rgba(0,0,0,.2);max-height:90vh;overflow:auto}
 @media (min-width:640px){.sheet{align-items:center}.sheet .box{border-radius:22px}}
 .sheet h3{margin:0 0 6px;font-family:Fraunces,Georgia,serif;font-size:22px}
@@ -1558,10 +1560,21 @@ let installEvt = null;
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; renderHist(); });
 
 // hoja inferior (móvil / compartir)
-function sheet(html){ $('#sheetBox').innerHTML = `<button class="x" type="button" data-close aria-label="Cerrar">✕</button>` + html; $('#sheet').classList.add('show'); }
-function closeSheet(){ $('#sheet').classList.remove('show'); }
+let sheetFrom = null;
+function sheet(html){
+  if (!$('#sheet').classList.contains('show')) sheetFrom = document.activeElement;
+  $('#sheetBox').innerHTML = `<button class="x" type="button" data-close aria-label="${lang === 'es' ? 'Cerrar' : 'Close'}">✕</button>` + html;
+  $('#sheet').classList.add('show'); document.documentElement.classList.add('noscroll');
+  const h = $('#sheetBox').querySelector('h2,h3'); if (h) { h.id = h.id || 'sheetT'; $('#sheet').setAttribute('aria-labelledby', h.id); }
+  setTimeout(() => { const f = $('#sheetBox').querySelector('input:not([type=hidden]),textarea,select') || $('#sheetBox .x'); if (f) f.focus({preventScroll: true}); }, 30);
+}
+function closeSheet(){
+  const was = $('#sheet').classList.contains('show');
+  $('#sheet').classList.remove('show'); document.documentElement.classList.remove('noscroll');
+  if (was && sheetFrom && document.contains(sheetFrom)) { try { sheetFrom.focus({preventScroll: true}); } catch (e) {} } sheetFrom = null;
+}
 function phoneSheet(url, text){
-  const qr = 'https://api.qrserver.com/v1/create-qr-code/?size=360x360&margin=0&data=' + encodeURIComponent(url);
+  const qr = /^https:\/\/(linkveo|linkedeo)\.com\//.test(url) && url.length <= 200 ? '/qr.svg?d=' + encodeURIComponent(url) : 'https://api.qrserver.com/v1/create-qr-code/?size=360x360&margin=0&data=' + encodeURIComponent(url);
   sheet(`<h3>📱 ${t('phoneT')}</h3><p>${t('phoneD')}</p><img class="qr" src="${qr}" alt="QR">
     <div class="opts">
       <a class="btn" href="https://wa.me/?text=${encodeURIComponent(text + '\n' + url)}" target="_blank" rel="noopener">💬 ${t('waMe')}</a>
