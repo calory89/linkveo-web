@@ -431,6 +431,58 @@ Leyenda: [x] hecho y publicado · (C) necesita a Carlos
 399. [x] dns-prefetch de youtube-nocookie para los vídeos del resumen
 400. [x] Detectado: error 'unshift' de Clarity doble inyectado por Zaraz (añadido a Necesita a Carlos)
 
+## Tanda 9: seguridad, idiomas, redes y detalles (401-450)
+401. [x] CSP: base-uri 'self'
+402. [x] object-src 'none'
+403. [x] frame-ancestors 'self' (además de X-Frame-Options)
+404. [x] form-action 'self'
+405. [x] upgrade-insecure-requests
+406. [x] La misma CSP en artículos, ranking, temas e índice
+407. [x] Vary: Accept-Language, Cookie en la portada (el HTML cambia por idioma)
+408. [x] Content-Language en la portada
+409. [x] Content-Language en artículos e índices
+410. [x] Respuestas de la API con noindex
+411. [x] /ld.js adaptado a linkedeo una sola vez por versión (antes en cada petición)
+412. [x] ?lang=en / ?lang=es fuerza el idioma de la portada
+413. [x] La app lo recuerda
+414. [x] hreflang es en la portada
+415. [x] hreflang en
+416. [x] hreflang x-default
+417. [x] Canonical propio de la portada inglesa
+418. [x] hreflang de portada fuera de las demás páginas
+419. [x] Portada inglesa en el sitemap con alternates
+420. [x] Ranking: imagen para redes = miniatura del nº 1
+421. [x] Índice: imagen para redes del primer resumen
+422. [x] Temas: igual
+423. [x] WhatsApp comparte el artículo con su nota
+424. [x] X comparte el artículo con su nota
+425. [x] Explorar: og:title propio
+426. [x] og:url propio
+427. [x] og:description propio
+428. [x] Temas: número de resúmenes
+429. [x] Y aviso "mejor valorados primero"
+430. [x] Artículos: enlace a todos los resúmenes de su tema
+431. [x] Índice: temas ordenados por tamaño
+432. [x] Biblioteca vacía: aviso en vez de no hacer nada al pulsar la pestaña
+433. [x] Y lleva a la caja para resumir
+434. [x] Número de resúmenes en la pestaña Biblioteca
+435. [x] Muestra 99+ si hay muchos
+436. [x] application-name
+437. [x] Explorar legible sin JavaScript (lista de 40 resúmenes)
+438. [x] Ordenada por nota
+439. [x] llms.txt con los temas en los dos idiomas
+440. [x] llms.txt con los dos feeds
+441. [x] 404 con buscador de resúmenes
+442. [x] 404 con enlace a inicio
+443. [x] Contador de resúmenes con role link
+444. [x] Enfocable con el teclado
+445. [x] Se abre con Enter
+446. [x] Comprobado: portada inglesa completa con ?lang=en
+447. [x] Sitemap: 89 URLs, todas 200
+448. [x] Sin errores JS en portada, explorar, ranking y resumen
+449. [x] La CSP no rompe la app ni la analítica
+450. [x] Lighthouse ranking: escritorio 100/100/78/100, móvil 81
+
 ## Necesita a Carlos
 - (C) Zaraz de la zona linkedeo.com carga 2 Google Analytics (G-H5TGZJ1KNG y G-FJKJE77K4V) y Clarity en el primer pintado: es lo que más baja el rendimiento móvil. Dejar uno solo y cargarlo tras consentimiento (desde la sesión no se puede tocar Zaraz).
 - (C) Zaraz inyecta Clarity dos veces: a veces da el error JS "Cannot read properties of undefined (reading 'unshift')". Dejar un solo proyecto de Clarity.
