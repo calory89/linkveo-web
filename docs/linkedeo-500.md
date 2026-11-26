@@ -379,5 +379,58 @@ Leyenda: [x] hecho y publicado · (C) necesita a Carlos
 349. [x] O con Escape
 350. [x] Comprobado en vivo: portada con recientes y top 3 pintados en el servidor
 
+## Tanda 8: rendimiento real (HTML 240→65 KB) y portada pintada en el servidor (351-400)
+351. [x] Explorar: si esta semana hay menos de 6, se completa con los mejores (antes salía 1 solo)
+352. [x] Script de la app fuera del HTML (/ld.js)
+353. [x] Con caché de 1 año (las visitas repetidas no lo descargan)
+354. [x] Portada de ~240 KB a ~65 KB de HTML
+355. [x] /ld.js adaptado a linkedeo (marca y enlaces)
+356. [x] El texto ya pintado no se repinta al arrancar (LCP antes)
+357. [x] Título h1 sin repintar
+358. [x] Ventajas sin repintar
+359. [x] Script pedido desde el head con defer (se descarga mientras se lee el HTML)
+360. [x] Descarga en paralelo
+361. [x] Preguntas frecuentes visibles sin JavaScript
+362. [x] En el idioma del visitante
+363. [x] Idénticas al JSON-LD (requisito de Google para FAQ)
+364. [x] Pegar pintado en el HTML
+365. [x] Probar un ejemplo
+366. [x] Quiero mejorar en
+367. [x] Resúmenes recientes
+368. [x] Preguntas frecuentes
+369. [x] Cómo funciona
+370. [x] 1. Pega
+371. [x] Su texto
+372. [x] 2. Elige
+373. [x] Su texto
+374. [x] 3. Aprende
+375. [x] Su texto
+376. [x] PDF o archivo
+377. [x] Opciones del resumen
+378. [x] Chips de "Quiero mejorar en" pintados en el HTML
+379. [x] También en inglés
+380. [x] Sin repintado al cargar
+381. [x] Recientes del servidor sin repintar
+382. [x] Ni volver a pedir sus imágenes
+383. [x] Contador de resúmenes igual
+384. [x] Índice del artículo con "Las ideas clave"
+385. [x] Y "La nota del vídeo"
+386. [x] Ancla #ideas
+387. [x] Feed en inglés anunciado en la portada inglesa
+388. [x] La app sabe en qué idioma pintó el servidor
+389. [x] Logo de artículos con nombre accesible
+390. [x] Menú de artículos con nombre
+391. [x] Migas con role navigation y nombre
+392. [x] Lista del ranking con nombre
+393. [x] Formulario rápido con tecla Ir y sin autocompletar
+394. [x] Revisión del sitemap: 88 URLs, todas 200
+395. [x] Sin errores JS propios en portada, explorar, ranking, índice, temas, resumen y canal
+396. [x] 404 real en direcciones inexistentes
+397. [x] Lighthouse escritorio 98-100 en portada
+398. [x] Accesibilidad 100 y SEO 100
+399. [x] dns-prefetch de youtube-nocookie para los vídeos del resumen
+400. [x] Detectado: error 'unshift' de Clarity doble inyectado por Zaraz (añadido a Necesita a Carlos)
+
 ## Necesita a Carlos
 - (C) Zaraz de la zona linkedeo.com carga 2 Google Analytics (G-H5TGZJ1KNG y G-FJKJE77K4V) y Clarity en el primer pintado: es lo que más baja el rendimiento móvil. Dejar uno solo y cargarlo tras consentimiento (desde la sesión no se puede tocar Zaraz).
+- (C) Zaraz inyecta Clarity dos veces: a veces da el error JS "Cannot read properties of undefined (reading 'unshift')". Dejar un solo proyecto de Clarity.
