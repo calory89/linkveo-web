@@ -168,7 +168,7 @@ details.help li{margin-bottom:4px}
 .jump::-webkit-scrollbar{display:none}
 .jump a{flex:none;font-size:13px;font-weight:600;text-decoration:none;padding:6px 11px;border-radius:999px;background:var(--chip)}
 section.blk{margin-top:22px;scroll-margin-top:12px}
-section.blk h3,.blk h2.bh{font-size:13px;font-family:Inter,system-ui,sans-serif;font-weight:700;line-height:1.4;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+section.blk h3,.blk h2.bh,.ntop h2.bh{font-size:13px;font-family:Inter,system-ui,sans-serif;font-weight:700;line-height:1.4;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .summary p{margin:0 0 10px}
 .ideas{counter-reset:i;list-style:none;margin:0;padding:0}
 .ideas li{counter-increment:i;padding:10px 0 10px 40px;position:relative;border-top:1px solid var(--line)}
@@ -1331,9 +1331,9 @@ function renderResult(d){
       <a href="#s-nota">🏆 ${lang === 'es' ? 'Nota' : 'Score'}</a><a href="#s-ideas">${t('jIdeas')}</a>${r.habits.length ? `<a href="#s-habits">${t('jHabits')}</a>` : ''}<a href="#s-summary">${t('jSummary')}</a><a href="#s-chat">${t('tAsk')}</a>
     </nav>
 
-    ${news ? `<section class="blk" id="s-nota"><div class="ntop"><div class="score ${sc}"><b>${d.score != null ? fmt10(d.score) : '…'}</b><span>/10</span></div><div><h3 style="margin:0 0 4px">📰 ${t('nNota')}</h3>${sp && sp.verdict ? `<div>${esc(sp.verdict)}</div>` : d.score == null ? `<div class="hint">${t('nWait')}</div>` : ''}</div></div>
+    ${news ? `<section class="blk" id="s-nota"><div class="ntop"><div class="score ${sc}"><b>${d.score != null ? fmt10(d.score) : '…'}</b><span>/10</span></div><div><h2 class="bh" style="margin:0 0 4px">📰 ${t('nNota')}</h2>${sp && sp.verdict ? `<div>${esc(sp.verdict)}</div>` : d.score == null ? `<div class="hint">${t('nWait')}</div>` : ''}</div></div>
       ${sp ? `<div class="nbars">${Object.keys(t('nCrit')).map(k => { const v = Number(sp[k]) || 0; return `<div class="nbar"><span>${t('nCrit')[k]}</span><i><b style="width:${v * 5}%;background:${ncol(v * 5)}"></b></i><span>${fmt1(v / 2)}</span></div>`; }).join('')}</div>` : ''}
-    </section>` : `<section class="blk" id="s-nota"><div class="ntop"><div class="score ${sc}"><b>${d.score != null ? fmt10(d.score) : '…'}</b><span>/10</span></div><div><h3 style="margin:0 0 4px">🏆 ${t('rNota')}</h3>${rp && rp.verdict ? `<div>${esc(rp.verdict)}</div>` : d.score == null ? `<div class="hint">${t('rWait')}</div>` : ''}<div class="hint" style="margin-top:4px">${t('rHow')}${d.ranking ? ` <a href="${esc(d.ranking)}">Ranking →</a>` : ''}</div></div></div>
+    </section>` : `<section class="blk" id="s-nota"><div class="ntop"><div class="score ${sc}"><b>${d.score != null ? fmt10(d.score) : '…'}</b><span>/10</span></div><div><h2 class="bh" style="margin:0 0 4px">🏆 ${t('rNota')}</h2>${rp && rp.verdict ? `<div>${esc(rp.verdict)}</div>` : d.score == null ? `<div class="hint">${t('rWait')}</div>` : ''}<div class="hint" style="margin-top:4px">${t('rHow')}${d.ranking ? ` <a href="${esc(d.ranking)}">Ranking →</a>` : ''}</div></div></div>
       ${rp ? `<div class="nbars">${Object.keys(t('rCrit')).map(k => { const v = Number(rp[k]) || 0; return `<div class="nbar"><span>${t('rCrit')[k]}</span><i><b style="width:${v * 5}%;background:${ncol(v * 5)}"></b></i><span>${fmt1(v / 2)}</span></div>`; }).join('')}</div>` : ''}
     </section>`}
 
