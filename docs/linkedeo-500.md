@@ -74,5 +74,50 @@ Leyenda: [x] hecho y publicado · (C) necesita a Carlos
 55. [x] Hueco reservado para el contador de resúmenes (sin salto al cargarlo)
 56. [x] Menú superior (Amigos, Explorar, Graba y gana) pintado en el HTML
 
+57. [x] Miniaturas JPG fiables (WebP daba 404 en algunos vídeos y errores en consola)
+58. [x] Explorar: nota /10 con un decimal (antes 61,8 sin escala)
+59. [x] Explorar: datos de cada tarjeta pegados abajo, todas alineadas
+60. [x] Explorar: autor en una línea con puntos suspensivos
+61. [x] Cuota en móvil compacta (⚡ 3), sin el "3 …" recortado
+62. [x] FAQ de la portada en JSON-LD (resultados enriquecidos en Google)
+63. [x] Ese JSON-LD sale en el idioma del visitante
+64. [x] HSTS en artículos, ranking, temas e índice
+65. [x] X-Frame-Options y Referrer-Policy en esas páginas
+66. [x] Permissions-Policy cerrada (sin cámara, micro, ubicación ni topics) en esas páginas
+67. [x] Cross-Origin-Opener-Policy en esas páginas
+68. [x] preconnect a las miniaturas en artículos
+69. [x] og:image:alt en artículos
+70. [x] Menú de artículos en una sola línea en escritorio (antes "Graba y gana" bajaba a otra fila)
+71. [x] Ranking en móvil con miniatura del vídeo (antes oculta)
+72. [x] Ranking: veredicto recortado a 3-4 líneas
+73. [x] Ranking: medallas 🥇🥈🥉 en el podio
+74. [x] Ranking: fila resaltada al pasar el ratón
+75. [x] Ranking: miniaturas con tamaño fijo y fuera del orden de tabulación (enlace repetido)
+76. [x] Portada en linkedeo.com/ sin pasar por /youtube (antes cada vuelta a inicio hacía una redirección)
+77. [x] Pestaña Inicio marcada en linkedeo (antes nunca se marcaba)
+78. [x] Tecla "/" y botón Nuevo llevan a la portada correcta
+79. [x] Cerrar sesión y enlaces mágicos vuelven a la portada correcta
+80. [x] aria-current en la pestaña activa (lectores de pantalla)
+81. [x] Botones ES/EN con type, lang y title
+82. [x] Etiquetas de Ajustes y Tema traducidas al cambiar de idioma
+83. [x] Buscador de Explorar con teclado de búsqueda y etiqueta accesible
+84. [x] Caja principal sin autocorrección ni mayúsculas automáticas en móvil (los enlaces no se estropean)
+85. [x] Caja principal enlazada con su aviso de límite (aria-describedby)
+86. [x] Foco visible dentro de la barra inferior
+87. [x] Tarjetas de artículos relacionados e índice con tamaño fijo (sin saltos)
+88. [x] Hover en tarjetas de artículos
+89. [x] Hover en chips de temas
+90. [x] Botón "Volver arriba" en artículos largos
+91. [x] Artículos respetan "reducir movimiento"
+92. [x] Título y descripción de la portada en el idioma del visitante
+93. [x] og:locale en la portada
+94. [x] Aviso útil si el navegador no tiene JavaScript (con enlaces a resúmenes y ranking)
+95. [x] Atajo de teclado con ⌘ en Mac y Ctrl en el resto (antes "Ctrl / ⌘")
+96. [x] Botón Pegar solo si el navegador deja leer el portapapeles (antes fallaba en silencio)
+97. [x] 404 útil: botón para resumir gratis
+98. [x] 404 con enlaces a resúmenes, ranking y explorar
+99. [x] Feed con ttl, imagen y fecha de última actualización
+100. [x] Feed validable (atom:self, guid permanente)
+
 ## Necesita a Carlos
 - (C) Zaraz de la zona linkedeo.com carga 2 Google Analytics (G-H5TGZJ1KNG y G-FJKJE77K4V) y Clarity en el primer pintado: es lo que más baja el rendimiento móvil. Dejar uno solo y cargarlo tras consentimiento (desde la sesión no se puede tocar Zaraz).
