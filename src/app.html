@@ -94,6 +94,7 @@ textarea{width:100%;min-height:140px;resize:vertical;border:1px solid var(--line
 textarea:focus{border-color:var(--brand)}
 textarea[aria-invalid=true]{border-color:var(--bad)}
 @media (prefers-reduced-motion:no-preference){textarea.shake{animation:shake .35s}}@keyframes shake{25%{transform:translateX(-6px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+@media (prefers-reduced-motion:no-preference){.btn.pulse{animation:pulse 1.2s ease-out 1}}@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(20,83,45,.55)}100%{box-shadow:0 0 0 16px rgba(20,83,45,0)}}
 textarea.drop{border:2px dashed var(--brand);background:var(--brand-soft)}
 textarea:focus-visible{outline:0;box-shadow:0 0 0 3px var(--brand-soft)}
 .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
@@ -2633,16 +2634,20 @@ document.addEventListener('click', e => {
 window.addEventListener('popstate', route);
 $('#go').addEventListener('click', go);
 $('#input').addEventListener('input', () => { updateInput(); if (lastErr && lastErr.code !== 'limit') hideErr(); const ta = $('#input'); if (ta.value.length > 120) { ta.style.height = 'auto'; ta.style.height = Math.min(360, ta.scrollHeight + 2) + 'px'; } else ta.style.height = ''; });
+$('#input').addEventListener('paste', () => setTimeout(() => { if (ytId($('#input').value) && $('#input').value.trim().length < 200) nudgeGo(false); }, 50));
 $('#input').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); go(); } });
 if (!(navigator.clipboard && navigator.clipboard.readText)) $('#paste').classList.add('hidden');
+function nudgeGo(focus = true){ const g = $('#go'); if (!g || g.disabled) return; g.classList.remove('pulse'); void g.offsetWidth; g.classList.add('pulse');
+  const r = g.getBoundingClientRect(); if (r.bottom > innerHeight - 80 || r.top < 0) g.scrollIntoView({block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+  if (focus && matchMedia('(pointer:fine)').matches) g.focus({preventScroll: true}); }
 $('#paste').addEventListener('click', async () => {
-  try { const s = await navigator.clipboard.readText(); if (s) { $('#input').value = s.trim(); updateInput(); hideErr(); } }
+  try { const s = await navigator.clipboard.readText(); if (s) { $('#input').value = s.trim(); updateInput(); hideErr(); nudgeGo(); } }
   catch { toast(t('pasteFail')); $('#input').focus(); }
 });
 $('#example').addEventListener('click', () => {
   const cur = ytId($('#input').value); const opts = EXAMPLES.filter(x => x !== cur);
   $('#input').value = 'https://www.youtube.com/watch?v=' + opts[Math.floor(Math.random() * opts.length)];
-  updateInput(); hideErr();
+  updateInput(); hideErr(); nudgeGo();
 });
 $('#clear').addEventListener('click', () => { $('#input').value = ''; updateInput(); hideErr(); $('#input').focus(); });
 $('#asave').addEventListener('click', () => { store.set('lv_admin', $('#akey').value.trim()); loadMe(); loadAdmin(); });
