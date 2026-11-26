@@ -86,6 +86,15 @@ async function ldRecent(env, lang) {
   LD_RECENT[lang] = { at: Date.now(), html }; return html;
 }
 
+async function ldTop(env, lang) {
+  const k = "top" + lang, c = LD_RECENT[k]; if (c && Date.now() - c.at < 300000) return c.html;
+  const rows = (await env.DB.prepare("SELECT title, slug, source_url, score, author FROM summaries WHERE slug IS NOT NULL AND lang = ? AND score IS NOT NULL AND rank_cat IS NOT NULL ORDER BY score DESC LIMIT 3").bind(lang).all()).results || [];
+  const es = lang === "es";
+  const html = rows.length < 3 ? "" : `<section class="ldtop"><div class="sechrow"><h2 class="sech">🏆 ${es ? "Los vídeos más útiles" : "The most useful videos"}</h2><a class="seeall" href="${rankUrl(lang)}">${es ? "Ver ranking →" : "See ranking →"}</a></div><ol class="ldtopl">${rows.map((r, i) => { const v = youtubeId(r.source_url || "");
+    return `<li><a href="${artUrl(lang, r.slug)}"><span class="n">${["🥇", "🥈", "🥉"][i]}</span>${v ? `<img loading="lazy" decoding="async" width="120" height="68" src="https://i.ytimg.com/vi/${v}/mqdefault.jpg" alt="">` : ""}<span class="t"><b>${escAttr(r.title)}</b>${r.author ? `<small>${escAttr(r.author)}</small>` : ""}</span><span class="s">${fmt10(r.score, lang)}<small>/10</small></span></a></li>`; }).join("")}</ol></section>`;
+  LD_RECENT[k] = { at: Date.now(), html }; return html;
+}
+
 async function ldFeed(env, lang) {
   const rows = (await env.DB.prepare("SELECT title, slug, created_at, result_json FROM summaries WHERE slug IS NOT NULL AND lang = ? ORDER BY created_at DESC LIMIT 50").bind(lang).all()).results || [];
   const x = (s) => String(s || "").replace(/[<>&'"]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", "'": "&apos;", '"': "&quot;" }[c]));
@@ -184,6 +193,8 @@ async function ldFetch(req, env, ctx, url) {
   let t = await res.text();
   if (p === "/" && res.status === 200) {
     const en = /<html lang="en">/.test(t), cards = await ldRecent(env, en ? "en" : "es").catch(() => "");
+    const top = await ldTop(env, en ? "en" : "es").catch(() => "");
+    if (top) t = t.replace("<!--ldtop-->", top);
     if (cards) t = t.replace('<section class="recent hidden" id="recent">', '<section class="recent" id="recent">').replace('<div class="rgrid" id="rgrid"></div>', '<div class="rgrid" id="rgrid">' + cards + "</div>");
   }
   if (p === "/sitemap.xml") t = t.replace(/<url><loc>https:\/\/linkveo\.com(\/[^<]*)<\/loc>.*?<\/url>/g, (m, q) => LD_KEEP.test(q) ? m : "")
