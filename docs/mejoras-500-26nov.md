@@ -120,46 +120,46 @@ Leyenda: [x] hecho y publicado · [~] a medias · [ ] pendiente · (C) necesita 
 100. [ ] Auditoría /mapa 90+
 
 ## Tanda 3: fichas y páginas de ciudad (101-150)
-101. [ ] Ficha: galería con fotos grandes y deslizables
-102. [ ] Ficha: vídeo arriba si existe, foto si no
+101. [x] Ficha: galería con fotos grandes y deslizables
+102. [x] Ficha: vídeo arriba si existe, foto si no
 103. [ ] Ficha: precio orientativo por noche
-104. [ ] Ficha: botón Reservar fijo con precio
-105. [ ] Ficha: selector de fechas nativo
+104. [x] Ficha: botón Reservar fijo con precio
+105. [x] Ficha: selector de fechas nativo
 106. [ ] Ficha: huéspedes y habitaciones
-107. [ ] Ficha: mapa estático ligero en vez de interactivo
-108. [ ] Ficha: qué hay cerca (5 sitios)
-109. [ ] Ficha: hoteles parecidos
-110. [ ] Ficha: preguntas frecuentes con datos reales
-111. [ ] Ficha: horario con hoy resaltado
-112. [ ] Ficha: servicios con iconos
-113. [ ] Ficha: estrellas y categoría claras
-114. [ ] Ficha: compartir por WhatsApp
-115. [ ] Ficha: copiar enlace
-116. [ ] Ficha: guardar con un toque
-117. [ ] Ficha: "Grabar este sitio" para creadores
-118. [ ] Ficha: ganancia estimada para creadores
-119. [ ] Ficha: reclamar negocio visible pero discreto
-120. [ ] Ficha: migas de pan con ciudad y barrio
-121. [ ] Ficha: JSON-LD Hotel con dirección y geo
+107. [x] Ficha: mapa estático ligero en vez de interactivo
+108. [x] Ficha: qué hay cerca (5 sitios)
+109. [~] Ficha: hoteles parecidos
+110. [x] Ficha: preguntas frecuentes con datos reales
+111. [x] Ficha: horario con hoy resaltado
+112. [x] Ficha: servicios con iconos
+113. [x] Ficha: estrellas y categoría claras
+114. [x] Ficha: compartir por WhatsApp
+115. [~] Ficha: copiar enlace
+116. [x] Ficha: guardar con un toque
+117. [x] Ficha: "Grabar este sitio" para creadores
+118. [x] Ficha: ganancia estimada para creadores
+119. [x] Ficha: reclamar negocio visible pero discreto
+120. [x] Ficha: migas de pan con ciudad y barrio
+121. [x] Ficha: JSON-LD Hotel con dirección y geo
 122. [ ] Ficha: imagen OG con foto real
-123. [ ] Ficha: título y descripción únicos
+123. [x] Ficha: título y descripción únicos
 124. [ ] Ficha: sin contenido duplicado entre ES y EN
 125. [ ] Ciudad: hero con foto de la ciudad
-126. [ ] Ciudad: estadísticas (sitios, vídeos, misiones)
-127. [ ] Ciudad: top 3 con vídeo arriba
-128. [ ] Ciudad: barrios enlazados
+126. [x] Ciudad: estadísticas (sitios, vídeos, misiones)
+127. [x] Ciudad: top 3 con vídeo arriba
+128. [x] Ciudad: barrios enlazados
 129. [ ] Ciudad: filtros persistentes
 130. [ ] Ciudad: paginación SEO
 131. [ ] Ciudad: FAQ con JSON-LD
 132. [ ] Ciudad: mejor época para ir
-133. [ ] Ciudad: enlaces a ciudades cercanas
+133. [x] Ciudad: enlaces a ciudades cercanas
 134. [ ] Ciudad: ItemList JSON-LD
-135. [ ] Ciudad: tarjetas con nota, estrellas y precio
-136. [ ] Ciudad: tarjetas con insignia "con vídeo"
+135. [x] Ciudad: tarjetas con nota, estrellas y precio
+136. [x] Ciudad: tarjetas con insignia "con vídeo"
 137. [ ] Ciudad: ordenar por popularidad
-138. [ ] Ciudad: tarjetas pulsables enteras
+138. [x] Ciudad: tarjetas pulsables enteras
 139. [ ] Ciudad: hover con vista previa en escritorio
-140. [ ] Ciudad: misiones agrupadas aparte
+140. [~] Ciudad: misiones agrupadas aparte
 141. [ ] País: mapa de ciudades
 142. [ ] País: ciudades con número de sitios
 143. [ ] Barrio: descripción propia
@@ -538,6 +538,7 @@ Leyenda: [x] hecho y publicado · [~] a medias · [ ] pendiente · (C) necesita 
 ## Registro
 - 26-nov 14:58 tanda 1: v18.0 publicado (commit 727ab6d, build 202611261358). 31 hechas, 5 a medias. La política de cookies decía "sin analítica de terceros" pero la zona inyecta GA y Clarity: ahora la app pide consentimiento y el texto explica GA y Clarity.
 - 26-nov 15:40 tanda 2: v18.1 (0d138bb, e74ce2c). Mapa oscuro, zoom mínimo, bienvenida sin tapar el primer pintado, Escape cierra ficha/lista, lista accesible; 10 puntos del mapa ya existían (clusters, buscar al mover, recientes, compartir vista, ubicación, ruta, caché de zona, leyenda, sin conexión, abierto ahora). Lighthouse móvil en vivo: accesibilidad 100 en /, /mapa y Málaga; SEO 92 por el enlace del aviso de cookies, corregido. Rendimiento (67 / 36 / 53) y buenas prácticas (79) siguen limitados por la analítica de la zona: ver Necesita a Carlos.
+- 26-nov 16:15 tanda 3: v18.2 (d9bf8b9). Nuevo: mapa de la ficha bajo demanda (antes un iframe de OpenStreetMap en cada ficha), WhatsApp, preguntas frecuentes con datos reales (dónde está, horario, vídeos, cómo reservar), tarjetas 'qué hacer' con el diseño nuevo. 21 puntos ya existían en la ficha y la ciudad (galería, vídeo destacado, fechas, botón fijo, cerca, horario con hoy, servicios, guardar, grabar, ganancia, reclamar, migas, JSON-LD, top con foto, barrios, ciudades cercanas). Comprobado en vivo en /hotel/w512088970.
 
 ## Necesita a Carlos
 - (C) La analítica GA G-FJKJE77K4V + Clarity z4eqcmaic7 se inyecta a nivel de zona (Zaraz / Custom HTML de Cloudflare), no desde el repo. Para llegar a 90+ en rendimiento hay que quitarla de la zona: la app la cargará ella misma de forma diferida (tanda 1).
