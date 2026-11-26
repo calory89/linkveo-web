@@ -483,6 +483,69 @@ Leyenda: [x] hecho y publicado · (C) necesita a Carlos
 449. [x] La CSP no rompe la app ni la analítica
 450. [x] Lighthouse ranking: escritorio 100/100/78/100, móvil 81
 
+## Tanda 10: auditoría final, accesibilidad total y sitemap propio (451-500)
+451. [x] Resumen: título como h1 (antes h2)
+452. [x] Miniatura del resumen con nombre ("Ver el vídeo en YouTube")
+453. [x] Botón de tamaño de letra con etiqueta coherente con su texto
+454. [x] Vista de resumen como zona principal (landmark)
+455. [x] Explorar como zona principal
+456. [x] Amigos como zona principal
+457. [x] Hoy como zona principal
+458. [x] Perfil como zona principal
+459. [x] Admin como zona principal
+460. [x] Explorar con h1
+461. [x] Amigos con h1
+462. [x] Hoy con h1
+463. [x] Secciones del resumen con h2 (12 secciones, orden correcto)
+464. [x] "A quién seguir" como h2
+465. [x] Ajustes: hora del recordatorio con etiqueta
+466. [x] Ajustes: tamaño de letra con etiqueta
+467. [x] Canal: miniatura del mejor vídeo con nombre
+468. [x] Canal: miniaturas de cada vídeo con nombre
+469. [x] Canal: etiqueta "el que más merece la pena" con contraste AA
+470. [x] Pestaña del navegador avisa "Resumiendo…" mientras trabaja
+471. [x] Y recupera el título al acabar
+472. [x] Aviso si cierras la página a mitad de un resumen
+473. [x] Feed con la miniatura de cada resumen
+474. [x] llms.txt explica cómo se puntúa
+475. [x] Idioma del resumen marcado en la página (lectores de pantalla)
+476. [x] Tarjetas de otro idioma marcadas igual
+477. [x] Título de la nota del resumen como h2
+478. [x] Año del pie siempre al día
+479. [x] Explorar: la lista se pide en paralelo con el HTML
+480. [x] Las 3 primeras miniaturas con prioridad (LCP escritorio 87 a 93)
+481. [x] Sin salto del pie al cargar la rejilla (CLS 0,09 a 0)
+482. [x] Imagen para redes con su tamaño real
+483. [x] Y su tipo
+484. [x] Icono PNG en artículos
+485. [x] application-name y nombre de app iOS en artículos
+486. [x] Foco visible en títulos del ranking
+487. [x] En pestañas del ranking
+488. [x] En botones de compartir
+489. [x] En el formulario rápido
+490. [x] Hover en botones de compartir
+491. [x] Botones de compartir con tamaño táctil (40 px)
+492. [x] Chips con tamaño táctil
+493. [x] Pestañas con tamaño táctil
+494. [x] Sitemap propio de linkedeo, independiente del de linkveo (la otra cuenta cambió el común y el de linkedeo se quedó en 3 URLs)
+495. [x] Sitemap: 77 URLs (solo temas con contenido), todas 200
+496. [x] IndexNow: 80 URLs reenviadas (200)
+497. [x] Auditoría axe final: 0 avisos en 11 páginas y ventanas
+498. [x] Auditoría Lighthouse final (tabla abajo)
+499. [x] Revisión visual móvil, escritorio y modo oscuro
+500. [x] Memoria y documento al día
+
+## Auditoría final (26-nov-2026, en vivo)
+| Página | Móvil (rend./acc./bp/seo) | Escritorio |
+|---|---|---|
+| Portada | 80 / 100 / 79 / 100 | 99 / 100 / 74 / 100 |
+| Explorar | 63 / 100 / 79 / 100 | 93 / 100 / 78 / 100 |
+| Ranking | 82 / 100 / 79 / 100 | 100 / 100 / 78 / 100 |
+| Artículo | 79 / 100 / 79 / 100 | 100 / 100 / 78 / 100 |
+| Índice | 82 / 100 / 79 / 100 | 99 / 100 / 78 / 100 |
+
+Antes: portada móvil 65/98/79/100, escritorio 96/98/78/100. Accesibilidad y SEO a 100 en todo; escritorio 93-100. Lo que queda por debajo de 90 (rendimiento móvil y buenas prácticas) es la analítica de Zaraz: ~1 s de bloqueo de Google Tag Manager y 8 cookies de terceros.
+
 ## Necesita a Carlos
 - (C) Zaraz de la zona linkedeo.com carga 2 Google Analytics (G-H5TGZJ1KNG y G-FJKJE77K4V) y Clarity en el primer pintado: es lo que más baja el rendimiento móvil. Dejar uno solo y cargarlo tras consentimiento (desde la sesión no se puede tocar Zaraz).
 - (C) Zaraz inyecta Clarity dos veces: a veces da el error JS "Cannot read properties of undefined (reading 'unshift')". Dejar un solo proyecto de Clarity.
