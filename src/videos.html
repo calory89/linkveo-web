@@ -1582,15 +1582,16 @@ async function doSearch(go){
   const nrm = (x) => String(x || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
   const ctr = map ? map.getCenter() : null;
   // v19.2: orden por parecido del nombre y luego por cercanía al centro del mapa (antes salían primero sitios de otras ciudades)
-  const rank = (h) => { const n = nrm(h.name); const m = n === nv ? 0 : n.startsWith(nv) ? 1 : (' ' + n).includes(' ' + nv) ? 2 : 3; const d = ctr ? hav(ctr.lat, ctr.lng, h.lat, h.lng) : 0; return m * 1e8 + Math.min(d, 9.9e7) - (['sight', 'museum'].includes(h.cat) && m === 0 ? 5e7 : 0); };
+  const rank = (h) => { const n = nrm(h.name); const m = n === nv ? 0 : n.startsWith(nv) ? 1 : (' ' + n).includes(' ' + nv) ? 2 : 3; const d = ctr ? hav(ctr.lat, ctr.lng, h.lat, h.lng) : 0; return (d > 50000 ? 4e8 : 0) + m * 1e8 + Math.min(d, 9.9e7) - (['sight', 'museum'].includes(h.cat) && m === 0 ? 5e7 : 0); }; // lo de otras ciudades, al final
   let local = [...hotels.values()].filter((h) => nrm(h.name).includes(nv));
   const [j, fj] = await Promise.all([api('/api/lv/search?lang=' + lang + '&q=' + encodeURIComponent(v)), v.length >= 3 ? api('/api/lv/find?q=' + encodeURIComponent(v)) : Promise.resolve({places: []})]);
   (fj.places || []).forEach((h) => { if (!hotels.has(h.id)) hotels.set(h.id, h); if (!local.some((x) => x.id === h.id)) local.push(hotels.get(h.id)); });
   local = local.sort((a, b) => rank(a) - rank(b)).slice(0, 6);
-  const rs = j.results || [];
+  const rs = ck ? [] : (j.results || []); // si busca una categoría ("restaurante"), sin direcciones sueltas de otros países
   const ckH = ck ? `<button type="button" data-ck="${ck}"><b>${t('cats')[ck][0]} ${lang === 'es' ? 'Ver' : 'Show'} ${esc(t('cats')[ck][1].toLowerCase())} ${lang === 'es' ? 'en esta zona' : 'in this area'}</b></button>` : '';
   // un lugar famoso que coincide exactamente (p. ej. "Sagrada Familia") va arriba aunque haya hoteles con ese nombre
-  const top = rs.length && nrm(rs[0].name.split(',')[0]) === nv && !local.some((h) => nrm(h.name) === nv) ? 1 : 0;
+  const near = (h) => ctr && hav(ctr.lat, ctr.lng, h.lat, h.lng) < 50000;
+  const top = rs.length && nrm(rs[0].name.split(',')[0]).includes(nv) && !local.some((h) => nrm(h.name) === nv && near(h)) ? 1 : 0;
   if (go && !local.length && rs[0]) { pick(rs[0]); return; }
   const geo = (from, to) => rs.slice(from, to).map((r, k) => { const i = from + k; return `<button type="button" data-i="${i}">📍 ${esc(r.name.split(',')[0])}<small>${esc(r.name.split(',').slice(1, 4).join(','))}</small></button>`; }).join('');
   box.innerHTML = ckH + geo(0, top) + local.map((h) => { const d = ctr ? hav(ctr.lat, ctr.lng, h.lat, h.lng) : null; return `<button type="button" data-h="${esc(h.id)}">${catE(h.cat)} ${esc(h.name)}<small>${esc(kindTxt(h) + (h.city ? ' · ' + h.city : '') + (d != null && d < 50000 ? ' · ' + dist(d) : ''))}</small></button>`; }).join('') + geo(top, rs.length);
