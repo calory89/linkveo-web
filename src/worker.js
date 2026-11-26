@@ -198,6 +198,14 @@ async function route(req, env, ctx, url) {
           icons: [{ src: "/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" }, { src: "/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" }, { src: "/icon-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" }, { src: "/favicon-v.svg", sizes: "any", type: "image/svg+xml" }],
         }), { headers: { "content-type": "application/manifest+json", "cache-control": "public, max-age=86400" } });
       }
+      // Miniaturas de Wikimedia servidas desde el propio dominio (v18.3): sin cookies de terceros, caché de 30 días en el borde
+      { const wm = url.pathname.match(/^\/wm\/([ut])(\/wikipedia\/[A-Za-z0-9_%.()\/,'!-]{10,400})$/); if (wm) {
+        const host = wm[1] === "u" ? "upload.wikimedia.org" : "thumb.wikimedia.org";
+        const up = await fetch("https://" + host + wm[2], { headers: { "user-agent": "LinkveoBot/1.0 (https://linkveo.com/; thumbnails)" }, cf: { cacheTtl: 2592000, cacheEverything: true } }).catch(() => null);
+        const ct = up && up.ok ? up.headers.get("content-type") || "" : "";
+        if (!/^image\//.test(ct)) return Response.redirect("https://" + host + wm[2], 302);
+        return new Response(up.body, { headers: { "content-type": ct, "cache-control": "public, max-age=2592000, immutable", "x-content-type-options": "nosniff", "access-control-allow-origin": "*" } });
+      } }
       // MapLibre servido desde el propio dominio (v16.1): sin depender de unpkg en cada visita, misma conexión HTTP/2
       { const ml = url.pathname.match(/^\/lib\/maplibre-gl-4\.7\.1\.(js|css)$/); if (ml) {
         const up = await fetch("https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl." + ml[1], { cf: { cacheTtl: 2592000, cacheEverything: true } }).catch(() => null);
