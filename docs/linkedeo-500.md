@@ -171,5 +171,57 @@ Leyenda: [x] hecho y publicado · (C) necesita a Carlos
 149. [x] Enlaces externos de recursos con nofollow
 150. [x] Comprobado en vivo: portada, explorar, ranking, artículo, 404 y feed en móvil y escritorio
 
+## Tanda 4: canal, explorar, artículos y funciones (151-200)
+151. [x] Canal en móvil compacto: miniatura al lado del título (la página medía 16.800 px)
+152. [x] Canal: criterios y veredicto plegados en "Por qué esta nota"
+153. [x] Canal: ordenar por más recientes o mejor nota
+154. [x] Canal: se recuerda el orden elegido
+155. [x] Canal: puesto #1, #2... de cada vídeo por nota
+156. [x] Canal: color de la nota según valor (verde, ámbar, rojo)
+157. [x] Canal: resumen con vídeos analizados y nota media
+158. [x] Canal: miniaturas con tamaño fijo
+159. [x] Canal: botones a lo ancho en móvil
+160. [x] Artículos: botón Resumir el primero en el menú móvil (antes quedaba cortado)
+161. [x] Se reconocen enlaces youtube-nocookie.com en la app
+162. [x] Y en el servidor
+163. [x] Y enlaces youtube.com/v/ en el servidor
+164. [x] Explorar: la búsqueda queda en la URL (?q=)
+165. [x] Explorar: el orden queda en la URL (?sort=)
+166. [x] Explorar: búsquedas que se pueden compartir
+167. [x] Explorar: número de resultados
+168. [x] Explorar: el número se anuncia a lectores de pantalla
+169. [x] Explorar: sin resultados ofrece resumir el vídeo gratis
+170. [x] SearchAction en JSON-LD (caja de búsqueda en Google)
+171. [x] Nota visible en las tarjetas del índice
+172. [x] Y en las de temas
+173. [x] Y en relacionados de cada artículo
+174. [x] Nota de la tarjeta legible por lectores de pantalla
+175. [x] Temas enlazan al ranking
+176. [x] Nota del artículo con contraste AA (4,39 a 9+)
+177. [x] Encabezados de los artículos en orden (accesibilidad 94 a 100)
+178. [x] Etiquetas de caja como h2 con el mismo estilo
+179. [x] Etiqueta de la caja verde legible
+180. [x] Artículos: precarga de la imagen del vídeo (elemento más grande)
+181. [x] Con prioridad alta
+182. [x] Enlace "Abrir en YouTube" bajo el vídeo
+183. [x] Botón de reproducir con nombre accesible del vídeo
+184. [x] Errores 500 sin detalles internos para el público (solo admin)
+185. [x] Explorar: Enter busca al momento y cierra el teclado
+186. [x] Portada: la caja se resalta al arrastrar un PDF o archivo
+187. [x] Vídeos incrustados de la app con referrer (evita el Error 153 de YouTube)
+188. [x] Con título accesible
+189. [x] Vídeos de artículos con referrer
+190. [x] Con título
+191. [x] Conexión con YouTube precalentada al acercarse al vídeo
+192. [x] Pie de la app con Privacidad
+193. [x] Y Cookies
+194. [x] Y titular © Equinox Investment Group LLC
+195. [x] Lo mismo en artículos, ranking y temas
+196. [x] Tema elegido a mano también en la barra del navegador
+197. [x] Formularios y scroll del mismo tema elegido
+198. [x] Botón de tema con aria-pressed
+199. [x] Caja "Cómo puntuamos" con ancla #metodo
+200. [x] Pestaña "Cómo puntuamos" en el ranking
+
 ## Necesita a Carlos
 - (C) Zaraz de la zona linkedeo.com carga 2 Google Analytics (G-H5TGZJ1KNG y G-FJKJE77K4V) y Clarity en el primer pintado: es lo que más baja el rendimiento móvil. Dejar uno solo y cargarlo tras consentimiento (desde la sesión no se puede tocar Zaraz).
