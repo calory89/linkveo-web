@@ -85,6 +85,8 @@ h1 em{font-style:normal;color:var(--brand)}
 .flabel small{font-weight:500;color:var(--bad);font-size:12px;text-align:right}
 textarea{width:100%;min-height:140px;resize:vertical;border:1px solid var(--line);border-radius:12px;padding:14px;font:15px/1.5 Inter,sans-serif;background:var(--soft);color:var(--ink);outline:none;transition:border-color .15s}
 textarea:focus{border-color:var(--brand)}
+textarea[aria-invalid=true]{border-color:var(--bad)}
+@media (prefers-reduced-motion:no-preference){textarea.shake{animation:shake .35s}}@keyframes shake{25%{transform:translateX(-6px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
 textarea.drop{border:2px dashed var(--brand);background:var(--brand-soft)}
 textarea:focus-visible{outline:0;box-shadow:0 0 0 3px var(--brand-soft)}
 .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
@@ -1082,7 +1084,7 @@ async function go(){
   if (busy) return;
   hideErr();
   const input = $('#input').value.trim();
-  if (!input) { showErr('empty'); $('#input').focus(); return; }
+  if (!input) { showErr('empty'); const ta = $('#input'); ta.focus(); ta.classList.remove('shake'); void ta.offsetWidth; ta.classList.add('shake'); ta.setAttribute('aria-invalid', 'true'); setTimeout(() => ta.removeAttribute('aria-invalid'), 2500); return; }
   if (!ytId(input) && chRef(input)) return startChannel(input);
   const links = onlyLinks(input) ? allLinks(input) : [];
   const queue = links.length > 1 ? links.slice(0, 10) : [input];
@@ -1581,7 +1583,7 @@ function sheet(html){
   $('#sheetBox').innerHTML = `<button class="x" type="button" data-close aria-label="${lang === 'es' ? 'Cerrar' : 'Close'}">✕</button>` + html;
   $('#sheet').classList.add('show'); document.documentElement.classList.add('noscroll');
   const h = $('#sheetBox').querySelector('h2,h3'); if (h) { h.id = h.id || 'sheetT'; $('#sheet').setAttribute('aria-labelledby', h.id); }
-  setTimeout(() => { const f = $('#sheetBox').querySelector('input:not([type=hidden]),textarea,select') || $('#sheetBox .x'); if (f) f.focus({preventScroll: true}); }, 30);
+  setTimeout(() => { const fine = matchMedia('(pointer:fine)').matches; const f = (fine && $('#sheetBox').querySelector('input:not([type=hidden]):not([type=checkbox]),textarea,select')) || $('#sheetBox .x'); if (f) f.focus({preventScroll: true}); }, 30);
 }
 function closeSheet(){
   const was = $('#sheet').classList.contains('show');
