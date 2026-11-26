@@ -501,8 +501,8 @@ es: {
   s4h:'Cobra', s4p:'Cada vez que alguien reserva desde tu vídeo, te llevas el 2 % del importe de la reserva.',
   calcEy:'Calculadora', calcH:'¿Cuánto puede darte un vídeo?',
   cRes:'Reservas al mes por vídeo', cPrice:'Precio medio de la reserva', cVids:'Vídeos que subes', cOut:'al mes',
-  cSub:(n) => `con ${n} ${n === 1 ? 'vídeo' : 'vídeos'} así de vistos`,
-  cFine:'Ejemplo de un vídeo muy visto. La mayoría de vídeos generan menos; lo que ganas depende de las reservas reales que vengan de tu vídeo.',
+  cSub:(n) => `con ${n} ${n === 1 ? 'vídeo' : 'vídeos'} y esas reservas`,
+  cFine:'Es solo un ejemplo para hacer cuentas, no una previsión: muchos vídeos no generan ninguna reserva. Lo que ganas depende de las reservas reales que vengan de tu vídeo.',
   misEy:'Ejemplo de misión', misH:'Una misión, por dentro', misP:'Así se ve una misión en el mapa. Los sitios son reales y salen de OpenStreetMap: cualquier hotel, restaurante o museo del mundo puede ser tu próxima misión.',
   misName:'Hotel Mirador · Málaga', misOpen:'🎯 Misión abierta', misL1:'Habitación con la cama y la vista', misL2:'Baño completo', misL3:'Terraza, piscina o zonas comunes', misL4:'30-60 segundos, en vertical',
   misPts:'Primer vídeo del sitio: puntos x2', misGo:'Ver misiones reales →',
@@ -591,8 +591,8 @@ en: {
   s4h:'Get paid', s4p:'Every time someone books from your video, you get 2% of the booking amount.',
   calcEy:'Calculator', calcH:'How much can one video earn?',
   cRes:'Bookings per month per video', cPrice:'Average booking price', cVids:'Videos you upload', cOut:'per month',
-  cSub:(n) => `with ${n} ${n === 1 ? 'video' : 'videos'} this popular`,
-  cFine:'Example of a very popular video. Most videos earn less; what you earn depends on the real bookings that come from your video.',
+  cSub:(n) => `with ${n} ${n === 1 ? 'video' : 'videos'} and those bookings`,
+  cFine:'Just an example to do the maths, not a forecast: many videos bring no bookings at all. What you earn depends on the real bookings that come from your video.',
   misEy:'Sample mission', misH:'A mission, inside', misP:'This is what a mission looks like on the map. Places are real and come from OpenStreetMap: any hotel, restaurant or museum in the world can be your next mission.',
   misName:'Hotel Mirador · Málaga', misOpen:'🎯 Open mission', misL1:'Room with the bed and the view', misL2:'Full bathroom', misL3:'Terrace, pool or common areas', misL4:'30-60 seconds, vertical',
   misPts:'First video of the place: double points', misGo:'See real missions →',
@@ -1175,11 +1175,11 @@ async function renderHome(){
     <div class="eyebrow">${t('calcEy')}</div><h2>${t('calcH')}</h2>
     <div class="card calc">
       <div class="l">
-        <div class="rng"><label for="cR">${t('cRes')} <b id="cRv">50</b></label><input type="range" id="cR" min="1" max="300" value="50"></div>
-        <div class="rng"><label for="cP">${t('cPrice')} <b id="cPv">200 €</b></label><input type="range" id="cP" min="40" max="1000" step="10" value="200"></div>
+        <div class="rng"><label for="cR">${t('cRes')} <b id="cRv">5</b></label><input type="range" id="cR" min="1" max="100" value="5"></div>
+        <div class="rng"><label for="cP">${t('cPrice')} <b id="cPv">120 €</b></label><input type="range" id="cP" min="40" max="1000" step="10" value="120"></div>
         <div class="rng" style="margin:0"><label for="cV">${t('cVids')} <b id="cVv">1</b></label><input type="range" id="cV" min="1" max="50" value="1"></div>
       </div>
-      <div class="r"><div class="big" id="cOut">200 €</div><p><b>${t('cOut')}</b> · <span id="cSub"></span></p><p class="fine">${t('cFine')}</p></div>
+      <div class="r"><div class="big" id="cOut">12 €</div><p><b>${t('cOut')}</b> · <span id="cSub"></span></p><p class="fine">${t('cFine')}</p></div>
     </div>
   </div></section>
 
@@ -1204,7 +1204,7 @@ async function renderHome(){
   ['#cR', '#cP', '#cV'].forEach((s) => $(s).addEventListener('input', calc)); calc();
   setTimeout(() => (window.requestIdleCallback || setTimeout)(() => loadMapLib().catch(() => {})), 2500);
   const [top, feed] = await Promise.all([api('/api/lv/top?scope=all'), api('/api/lv/feed')]);
-  const ht = $('#hTop'); if (ht) ht.innerHTML = rankList((top.creators || []).slice(0, 5)) || `<p class="muted" style="padding:8px 0">${t('topEmpty')}</p>`;
+  const ht = $('#hTop'); if (ht) ht.innerHTML = rankList((top.creators || []).slice(0, 5)) || `<div style="padding:10px 0;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span style="font-size:34px" aria-hidden="true">🥇</span><p class="muted" style="margin:0;flex:1;min-width:200px">${t('topEmpty')}</p><a class="btn acc sm" href="/mapa?near=1" data-nav>📍 ${t('heroCta')}</a></div>`;
   const fv = (feed.videos || []).slice(0, 8);
   if (fv.length >= 2 && $('#hLatest')) { $('#hLatest').hidden = false; $('#hLv').innerHTML = fv.map((x) => vcard(x)).join(''); bindCards($('#hLv'), fv);
     api('/api/lv/stats').then((st) => { if (st && st.videos && $('#hStats')) $('#hStats').innerHTML = [[st.videos, 'stV'], [st.cities, 'stC'], [st.creators, 'stCr']].map(([n, l]) => `<span><b>${nf(n)}</b> ${t(l)(n)}</span>`).join(''); }); }
