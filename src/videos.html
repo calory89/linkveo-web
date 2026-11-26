@@ -1330,7 +1330,7 @@ async function initMap(){
   // sitios de la última zona guardados en este navegador: el mapa no sale vacío mientras llega la red
   try { (store.get('lv_zone', []) || []).forEach((h) => { if (h && h.id && !hotels.has(h.id)) hotels.set(h.id, h); }); } catch {}
   await new Promise((r) => map.on('load', r));
-  map.addSource('hotels', {type: 'geojson', data: geo(), cluster: true, clusterMaxZoom: 14, clusterRadius: 46, clusterProperties: {nv: ['+', ['get', 'nv']]}});
+  map.addSource('hotels', {type: 'geojson', data: geo(), cluster: true, clusterMaxZoom: 15, clusterRadius: 72, clusterMinPoints: 3, clusterProperties: {nv: ['+', ['get', 'nv']]}});
   map.addSource('sel', {type: 'geojson', data: {type: 'FeatureCollection', features: []}});
   map.addLayer({id: 'cl', type: 'circle', source: 'hotels', filter: ['has', 'point_count'], paint: {'circle-color': ['case', ['>', ['get', 'point_count'], ['get', 'nv']], '#ff385c', '#222222'], 'circle-radius': ['step', ['get', 'point_count'], 17, 20, 21, 100, 26], 'circle-stroke-width': 3, 'circle-stroke-color': '#ffffff'}});
   map.addLayer({id: 'cln', type: 'symbol', source: 'hotels', filter: ['has', 'point_count'], layout: {'text-field': ['get', 'point_count_abbreviated'], 'text-font': ['Noto Sans Bold'], 'text-size': 13, 'text-allow-overlap': true}, paint: {'text-color': '#ffffff'}});
