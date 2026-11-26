@@ -1241,7 +1241,7 @@ async function rankRows(env, lang, cat, limit) {
 }
 
 function rankList(rows, lang) {
-  return `<ol class="rk">${rows.map((r, i) => {
+  return `<ol class="rk" aria-label="Ranking">${rows.map((r, i) => {
     const v = youtubeId(r.source_url || ""); let sj = {}; try { sj = JSON.parse(r.score_json || "{}"); } catch {}
     const href = r.slug ? artUrl(lang, r.slug) : "/s/" + r.id;
     return `<li><span class="n">${i + 1}</span>${v ? `<a href="${href}" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" width="320" height="180" src="https://i.ytimg.com/vi/${v}/mqdefault.jpg" alt=""></a>` : "<span></span>"}
@@ -1265,7 +1265,7 @@ async function rankingPage(env, lang, cslug) {
     items = rows;
     title = RANK_CATS[cat][lang][2] + (es ? " (ranking " : " (ranking ") + new Date().getFullYear() + ")";
     desc = es ? RANK_CATS[cat].des : RANK_CATS[cat].den;
-    body = `<div class="crumbs"><a href="/youtube">${T.home}</a> › <a href="${rankUrl(lang)}">Ranking</a> › ${RANK_CATS[cat][lang][1]}</div>
+    body = `<div class="crumbs" role="navigation" aria-label="${lang === "es" ? "Migas de pan" : "Breadcrumb"}"><a href="/youtube">${T.home}</a> › <a href="${rankUrl(lang)}">Ranking</a> › ${RANK_CATS[cat][lang][1]}</div>
 <h1>${escAttr(title)}</h1><p class="lead">${escAttr(desc)}</p><p class="meta" style="margin:-4px 0 14px">${es ? "Actualizado" : "Updated"} <time datetime="${new Date().toISOString().slice(0, 10)}">${new Date().toLocaleDateString(es ? "es-ES" : "en-GB", { day: "numeric", month: "long", year: "numeric" })}</time> · ${rows.length} ${es ? "vídeos puntuados" : "scored videos"}</p>${tabs}
 ${rows.length ? rankList(rows, lang) : `<p>${es ? "Pronto habrá vídeos en este ranking." : "Videos coming soon."}</p>`}
 <div class="box" id="metodo"><h2 class="lbl">📐 ${es ? "Cómo puntuamos" : "How we score"}</h2><p class="method" style="margin:0">${method}</p></div>
@@ -1275,7 +1275,7 @@ ${rows.length ? rankList(rows, lang) : `<p>${es ? "Pronto habrá vídeos en este
     items = a.concat(b);
     title = es ? `Ranking de los vídeos más útiles de YouTube (${new Date().getFullYear()})` : `Ranking of the most useful YouTube videos (${new Date().getFullYear()})`;
     desc = es ? "Los vídeos de emprendimiento y de desarrollo personal y profesional que más te ayudan de verdad, con nota de 0 a 10 y sus mejores ideas resumidas." : "The entrepreneurship and personal and professional growth videos that truly help the most, scored from 0 to 10 with their best ideas summarized.";
-    body = `<div class="crumbs"><a href="/youtube">${T.home}</a> › Ranking</div><h1>${escAttr(title)}</h1><p class="lead">${escAttr(desc)}</p><p class="meta" style="margin:-4px 0 14px">${es ? "Actualizado" : "Updated"} <time datetime="${new Date().toISOString().slice(0, 10)}">${new Date().toLocaleDateString(es ? "es-ES" : "en-GB", { day: "numeric", month: "long", year: "numeric" })}</time> · ${a.length + b.length} ${es ? "vídeos puntuados" : "scored videos"}</p>${tabs}
+    body = `<div class="crumbs" role="navigation" aria-label="${lang === "es" ? "Migas de pan" : "Breadcrumb"}"><a href="/youtube">${T.home}</a> › Ranking</div><h1>${escAttr(title)}</h1><p class="lead">${escAttr(desc)}</p><p class="meta" style="margin:-4px 0 14px">${es ? "Actualizado" : "Updated"} <time datetime="${new Date().toISOString().slice(0, 10)}">${new Date().toLocaleDateString(es ? "es-ES" : "en-GB", { day: "numeric", month: "long", year: "numeric" })}</time> · ${a.length + b.length} ${es ? "vídeos puntuados" : "scored videos"}</p>${tabs}
 <h2>💼 ${RANK_CATS.biz[lang][1]}</h2>${a.length ? rankList(a, lang) : ""}<p><a href="${rankUrl(lang, "biz")}">${es ? "Ver el ranking completo" : "See the full ranking"} →</a></p>
 <h2>🌱 ${RANK_CATS.grow[lang][1]}</h2>${b.length ? rankList(b, lang) : ""}<p><a href="${rankUrl(lang, "grow")}">${es ? "Ver el ranking completo" : "See the full ranking"} →</a></p>
 <div class="box" id="metodo"><h2 class="lbl">📐 ${es ? "Cómo puntuamos" : "How we score"}</h2><p class="method" style="margin:0">${method}</p></div>
@@ -1895,7 +1895,7 @@ const LOGO_SVG = `<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" h
 // formulario de una línea: pega un enlace de YouTube y se resume en la app (ruta /share)
 function qForm(lang, label) {
   const es = lang === "es";
-  return `<form class="qf" action="/share" method="get"><input name="url" type="url" inputmode="url" required placeholder="https://www.youtube.com/watch?v=…" aria-label="${es ? "Enlace de YouTube" : "YouTube link"}"><button type="submit">${escAttr(label.replace(/\s*→\s*$/, ""))} →</button></form>`;
+  return `<form class="qf" action="/share" method="get"><input name="url" type="url" inputmode="url" enterkeyhint="go" autocomplete="off" required placeholder="https://www.youtube.com/watch?v=…" aria-label="${es ? "Enlace de YouTube" : "YouTube link"}"><button type="submit">${escAttr(label.replace(/\s*→\s*$/, ""))} →</button></form>`;
 }
 
 function seoShell({ lang, title, desc, canonical, alternates = [], jsonld = [], body, image, noindex, og = "website", meta = "" }) {
@@ -1912,7 +1912,7 @@ ${noindex ? '<meta name="robots" content="noindex,follow">' : '<meta name="robot
 <link rel="alternate" type="application/rss+xml" title="RSS" href="https://linkveo.com${lang === "en" ? "/en" : ""}/feed.xml"><meta name="color-scheme" content="light dark"><link rel="preconnect" href="https://i.ytimg.com">${image && /i\.ytimg\.com/.test(image) ? `<link rel="preload" as="image" href="${escAttr(image)}" fetchpriority="high">` : ""}
 ${jsonld.map((x) => `<script type="application/ld+json">${JSON.stringify(x).replace(/</g, "\\u003c")}</script>`).join("")}
 <style>${SEO_CSS}</style></head><body><a class="skip" href="#main">${lang === "es" ? "Saltar al contenido" : "Skip to content"}</a><div id="bar"></div><div class="wrap">
-<header><a class="logo" href="/youtube">${LOGO_SVG} linkveo</a><nav class="top"><a href="${rankUrl(lang)}">🏆 Ranking</a><a href="${indexUrl(lang)}">📚 ${SEO_TXT[lang].all}</a><a href="/explorar">🔎 ${lang === "es" ? "Explorar" : "Explore"}</a><a href="/youtube" class="ncta">＋ ${lang === "es" ? "Resumir un vídeo" : "Summarize a video"}</a><a href="/">🎬 ${lang === "es" ? "Graba y gana" : "Film & earn"}</a></nav></header>
+<header><a class="logo" href="/youtube" aria-label="Linkveo, ${lang === "es" ? "inicio" : "home"}">${LOGO_SVG} linkveo</a><nav class="top" aria-label="${lang === "es" ? "Menú" : "Menu"}"><a href="${rankUrl(lang)}">🏆 Ranking</a><a href="${indexUrl(lang)}">📚 ${SEO_TXT[lang].all}</a><a href="/explorar">🔎 ${lang === "es" ? "Explorar" : "Explore"}</a><a href="/youtube" class="ncta">＋ ${lang === "es" ? "Resumir un vídeo" : "Summarize a video"}</a><a href="/">🎬 ${lang === "es" ? "Graba y gana" : "Film & earn"}</a></nav></header>
 <main id="main">${body}</main>
 <footer><p class="flegal" style="order:9"><a href="https://linkveo.com/privacidad">${lang === "es" ? "Privacidad" : "Privacy"}</a> · <a href="https://linkveo.com/cookies">Cookies</a> · © 2026 Equinox Investment Group LLC</p><p><a href="/youtube">Linkveo</a> · ${lang === "es" ? "Resúmenes de vídeos como si fueran libros" : "Videos summarized like books"}</p><p><a href="${indexUrl(lang)}">${SEO_TXT[lang].all}</a> · <a href="${rankUrl(lang)}">Ranking</a> · <a href="/explorar">${lang === "es" ? "Explorar" : "Explore"}</a> · <a href="${lang === "en" ? "/en" : ""}/feed.xml">RSS</a> · <a href="${indexUrl(lang === "es" ? "en" : "es")}" hreflang="${lang === "es" ? "en" : "es"}">${lang === "es" ? "English" : "Español"}</a></p></footer>
 </div>
@@ -1966,7 +1966,7 @@ async function articlePage(env, lang, slug, ctx) {
   const rel = (related.results || []).map((x) => { let d = ""; try { d = stripMd(JSON.parse(x.article_json).lead).slice(0, 120); } catch {} const v = youtubeId(x.source_url || ""); return `<a class="card" href="${artUrl(lang, x.slug)}">${x.score != null ? `<i class="cs" aria-label="${fmt10(x.score, lang)}/10">🏆 ${fmt10(x.score, lang)}</i>` : ""}${v ? `<img loading="lazy" decoding="async" width="320" height="180" src="https://i.ytimg.com/vi/${v}/mqdefault.jpg" alt="">` : ""}<b>${escAttr(x.title)}</b><span>${escAttr(d)}…</span></a>`; }).join("");
   const other = (sibs.results || [])[0];
   const body = `
-<div class="crumbs"><a href="/youtube">${T.home}</a> › <a href="${indexUrl(lang)}">${T.all}</a> › <a href="${topicUrl(lang, row.topic)}">${tp[lang][1]}</a></div>
+<div class="crumbs" role="navigation" aria-label="${lang === "es" ? "Migas de pan" : "Breadcrumb"}"><a href="/youtube">${T.home}</a> › <a href="${indexUrl(lang)}">${T.all}</a> › <a href="${topicUrl(lang, row.topic)}">${tp[lang][1]}</a></div>
 <h1>${escAttr(stripMd(a.h1))}</h1>
 <div class="meta">${row.score != null ? `<a class="pill" href="#nota" style="text-decoration:none">🏆 ${fmt10(row.score, lang)}/10</a>` : `<span class="pill">${r.actionability}/10 ${T.score}</span>`}<span>${mins} ${T.read}</span>${row.author ? `<span>${T.by} <b>${escAttr(row.author)}</b></span>` : ""}<span>${T.updated} <time datetime="${date.toISOString().slice(0, 10)}">${dateTxt}</time></span>${other ? `<a href="${artUrl(other.lang, other.slug)}" hreflang="${other.lang}">🌐 ${T.other}</a>` : ""}</div>
 ${vid ? `<div class="video" id="vid" data-v="${vid}"><button class="play" type="button" style="background-image:url(https://i.ytimg.com/vi/${vid}/hqdefault.jpg)" aria-label="${T.watch}: ${escAttr(row.title)}"><span>▶ ${T.watch}</span></button></div><p class="ytl"><a href="https://www.youtube.com/watch?v=${vid}" target="_blank" rel="noopener">${lang === "es" ? "Abrir en YouTube" : "Open on YouTube"} ↗</a>${row.author ? ` · ${escAttr(row.author)}` : ""}</p>` : `<p class="meta">${T.src}: <a href="${escAttr(row.source_url)}" rel="nofollow noopener" target="_blank">${escAttr(row.author || row.source_url)}</a></p>`}
@@ -2018,7 +2018,7 @@ async function topicPage(env, lang, tslug) {
   const cards = await listCards(env, lang, "AND topic = ?", [k], 100, "score IS NULL, score DESC, created_at DESC");
   const chips = TOPIC_KEYS.filter((x) => x !== k).map((x) => `<a href="${topicUrl(lang, x)}">${TOPICS[x][lang][1]}</a>`).join("");
   const title = lang === "es" ? `Resúmenes de vídeos de ${tp.es[1].toLowerCase()}` : `${tp.en[1]} video summaries`;
-  const body = `<div class="crumbs"><a href="/youtube">${T.home}</a> › <a href="${indexUrl(lang)}">${T.all}</a> › ${tp[lang][1]}</div>
+  const body = `<div class="crumbs" role="navigation" aria-label="${lang === "es" ? "Migas de pan" : "Breadcrumb"}"><a href="/youtube">${T.home}</a> › <a href="${indexUrl(lang)}">${T.all}</a> › ${tp[lang][1]}</div>
 <h1>${escAttr(title)}</h1><p class="lead">${escAttr(lang === "es" ? tp.ies : tp.ien)}</p>
 ${cards.length ? `<div class="grid">${cards.join("")}</div>` : `<p>${lang === "es" ? "Pronto habrá resúmenes aquí." : "Summaries coming soon."}</p>`}
 <h2>${T.topics}</h2><div class="chips">${chips}<a href="${rankUrl(lang)}">🏆 Ranking</a></div>
@@ -2034,7 +2034,7 @@ async function indexPage(env, lang) {
   const counts = (await env.DB.prepare("SELECT topic, COUNT(*) n FROM summaries WHERE slug IS NOT NULL AND lang = ? GROUP BY topic").bind(lang).all()).results || [];
   const [cards, best] = await Promise.all([listCards(env, lang, "", [], 60), listCards(env, lang, "AND score IS NOT NULL", [], 4, "score DESC")]);
   const chips = TOPIC_KEYS.map((k) => { const c = counts.find((x) => x.topic === k); return c && c.n > 0 ? `<a href="${topicUrl(lang, k)}">${TOPICS[k][lang][1]} <small style="color:var(--muted)">${c.n}</small></a>` : ""; }).join("");
-  const body = `<div class="crumbs"><a href="/youtube">${T.home}</a> › ${T.all}</div><h1>${T.allT}</h1><p class="lead">${T.allD}</p><p class="meta" style="margin:-6px 0 8px">${counts.reduce((s, x) => s + x.n, 0)} ${lang === "es" ? "resúmenes publicados" : "published summaries"}</p>
+  const body = `<div class="crumbs" role="navigation" aria-label="${lang === "es" ? "Migas de pan" : "Breadcrumb"}"><a href="/youtube">${T.home}</a> › ${T.all}</div><h1>${T.allT}</h1><p class="lead">${T.allD}</p><p class="meta" style="margin:-6px 0 8px">${counts.reduce((s, x) => s + x.n, 0)} ${lang === "es" ? "resúmenes publicados" : "published summaries"}</p>
 <h2>${T.topics}</h2><div class="chips">${chips}</div>${best.length >= 4 ? `<h2>🏆 ${lang === "es" ? "Los mejor valorados" : "Top rated"}</h2><div class="grid">${best.join("")}</div><p><a href="${rankUrl(lang)}" style="color:var(--brand);font-weight:700;text-decoration:none">${lang === "es" ? "Ver el ranking completo →" : "See the full ranking →"}</a></p>` : ""}<h2>${T.latest}</h2>${cards.length ? `<div class="grid">${cards.join("")}</div>` : ""}
 <div class="box cta" style="margin-top:28px"><h2 class="lbl">${T.make}</h2><p>${T.makeD}</p>${qForm(lang, T.makeB)}</div>`;
   return htmlRes(seoShell({ lang, title: T.allT + " | Linkveo", desc: T.allD, canonical: indexUrl(lang), alternates: [{ lang: "es", url: indexUrl("es") }, { lang: "en", url: indexUrl("en") }], body,
