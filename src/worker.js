@@ -253,9 +253,9 @@ async function route(req, env, ctx, url) {
       if (url.pathname.startsWith("/api/")) return await api(req, env, url, ctx);
       if (url.pathname.startsWith("/media/")) return await lvMedia(req, env, url.pathname.slice(7));
       const go = url.pathname.match(/^\/go\/([A-Za-z0-9]{8,14})$/);
-      if (go) return await lvGo(req, env, go[1], ctx);
+      if (go) { ctx.waitUntil(lvLogClick(req, env, url, "go", go[1], null)); return await lvGo(req, env, go[1], ctx); }
       const goh = url.pathname.match(/^\/goh\/([nwr]\d{1,14})$/);
-      if (goh) return await lvGoHotel(req, env, goh[1]);
+      if (goh) { ctx.waitUntil(lvLogClick(req, env, url, "goh", null, goh[1])); return await lvGoHotel(req, env, goh[1]); }
       if (url.pathname.startsWith("/en/") && lvIsPath(url.pathname.slice(3))) return await lvPage(req, env, url, true, ctx);
       if (lvIsPath(url.pathname)) return await lvPage(req, env, url, false, ctx);
       if (url.pathname === "/youtube/") return Response.redirect("https://linkveo.com/youtube", 301);
@@ -2940,15 +2940,35 @@ async function lvKpis(req, env, url) {
     one("SELECT COUNT(DISTINCT city) n FROM lv_hotels WHERE city IS NOT NULL AND city != ''"),
   ]);
   // U2: orígenes de las visitas, vídeos aprobados y reservas confirmadas de la semana
-  const [srcs, approved7, cj7] = await Promise.all([
+  const [srcs, approved7, cj7, ns7, nsPrev, clk7, topV, topH, dest7] = await Promise.all([
     q("SELECT src, medium, COUNT(*) n FROM lv_src WHERE day >= ? GROUP BY src, medium ORDER BY n DESC LIMIT 15", day(6)),
     one("SELECT COUNT(*) n FROM lv_videos WHERE status = 'live' AND created_at >= ?", day(6)),
     one("SELECT COUNT(*) n FROM lv_cj WHERE posted_at >= ?", day(6)),
+    one("SELECT COUNT(DISTINCT video_id) n FROM lv_clicks WHERE kind = 'go' AND day >= ?", day(6)),
+    one("SELECT COUNT(DISTINCT video_id) n FROM lv_clicks WHERE kind = 'go' AND day >= ? AND day < ?", day(13), day(6)),
+    one("SELECT COUNT(*) n, COUNT(DISTINCT device) d FROM lv_clicks WHERE day >= ?", day(6)),
+    q("SELECT c.video_id id, h.name, h.city, COUNT(*) n FROM lv_clicks c LEFT JOIN lv_videos v ON v.id = c.video_id LEFT JOIN lv_hotels h ON h.id = v.hotel_id WHERE c.kind = 'go' AND c.day >= ? GROUP BY c.video_id ORDER BY n DESC LIMIT 10", day(29)),
+    q("SELECT c.hotel_id id, h.name, h.city, h.cat, COUNT(*) n FROM lv_clicks c LEFT JOIN lv_hotels h ON h.id = c.hotel_id WHERE c.kind = 'goh' AND c.day >= ? GROUP BY c.hotel_id ORDER BY n DESC LIMIT 10", day(29)),
+    q("SELECT dest, COUNT(*) n FROM lv_clicks WHERE day >= ? GROUP BY dest ORDER BY n DESC LIMIT 10", day(6)),
   ]);
   const n = (x) => (x && x.n) || 0;
   return json({
     at: new Date().toISOString(), daily, top7, funnel7: funnel7 || {}, funnelPrev: funnelPrev || {},
     users: n(users), newUsers7: n(newUsers7), newUsersPrev: n(newUsersPrev), creators: n(creators), videos: vids, leads: n(leads), leads7: n(leads7),
-    cj, cj30: cjAll || {}, places: n(places), cities: n(cities), srcs, approved7: n(approved7), cj7: n(cj7),
+    cj, cj30: cjAll || {}, places: n(places), cities: n(cities), srcs, approved7: n(approved7), cj7: n(cj7), ns7: n(ns7), nsPrev: n(nsPrev), clk7: clk7 || {}, topV, topH, dest7,
   }, 200, { "cache-control": "no-store" });
+}
+
+// U3 (v19.5): registro de clics de reserva con fecha (lv_clicks) para la North Star semanal y el ranking de vídeos y sitios que más reservas mueven
+async function lvLogClick(req, env, url, kind, videoId, hotelId) {
+  try {
+    if (req.method !== "GET" || /bot|crawl|spider|slurp|preview|facebookexternalhit|headless|lighthouse/i.test(req.headers.get("user-agent") || "")) return;
+    const dev = cookie(req, "lv_d") || "", to = String(url.searchParams.get("to") || "book").replace(/[^a-z0-9_]/g, "").slice(0, 20);
+    const ins = () => env.DB.prepare("INSERT INTO lv_clicks (at, day, kind, video_id, hotel_id, dest, device) VALUES (?, ?, ?, ?, ?, ?, ?)").bind(new Date().toISOString(), new Date().toISOString().slice(0, 10), kind, videoId, hotelId, to, dev.slice(0, 40)).run();
+    await ins().catch(async () => {
+      await env.DB.prepare("CREATE TABLE IF NOT EXISTS lv_clicks (id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT, day TEXT, kind TEXT, video_id TEXT, hotel_id TEXT, dest TEXT, device TEXT)").run();
+      await env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_lvclicks_day ON lv_clicks(day)").run();
+      await ins();
+    });
+  } catch {}
 }
