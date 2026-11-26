@@ -420,17 +420,17 @@ async function api(req, env, url, ctx) {
     const lg = url.searchParams.get("lang") === "en" ? "en" : "es";
     const sort = url.searchParams.get("sort") || "week";
     const q = (url.searchParams.get("q") || "").trim().slice(0, 60);
-    let where = "source_url IS NOT NULL AND lang = ?", args = [lg];
-    if (sort === "week") where += " AND created_at >= ?", args.push(new Date(Date.now() - 7 * 864e5).toISOString());
-    if (q) where += " AND (title LIKE ? OR author LIKE ?)", args.push("%" + q + "%", "%" + q + "%");
+    let where = q ? "source_url IS NOT NULL" : "source_url IS NOT NULL AND lang = ?", args = q ? [] : [lg];
+    if (sort === "week" && !q) where += " AND created_at >= ?", args.push(new Date(Date.now() - 7 * 864e5).toISOString());
+    if (q) { const lk = "%" + q.replace(/[\\%_]/g, (c) => "\\" + c) + "%"; where += " AND (title LIKE ? ESCAPE '\\' OR author LIKE ? ESCAPE '\\' OR json_extract(result_json, '$.tldr') LIKE ? ESCAPE '\\')"; args.push(lk, lk, lk); }
     const order = sort === "new" ? "created_at DESC" : "(COALESCE(likes,0) * 5 + COALESCE(views,0) - COALESCE(dislikes,0) * 3) DESC, created_at DESC";
-    const order2 = sort === "top" ? "lv IS NULL, lv DESC, created_at DESC" : order;
-    const rows = (await env.DB.prepare(`SELECT id, title, source_url, author, views, likes, result_json, created_at, (SELECT MAX(s2.score) FROM summaries s2 WHERE s2.source_url = summaries.source_url) lv FROM summaries WHERE ${where} ORDER BY ${order2} LIMIT 40`).bind(...args).all()).results || [];
+    const order2 = (q ? `(lang != '${lg}'), ` : "") + (sort === "top" ? "lv IS NULL, lv DESC, created_at DESC" : order);
+    const rows = (await env.DB.prepare(`SELECT id, title, source_url, author, views, likes, result_json, created_at, lang, (SELECT MAX(s2.score) FROM summaries s2 WHERE s2.source_url = summaries.source_url) lv FROM summaries WHERE ${where} ORDER BY ${order2} LIMIT 40`).bind(...args).all()).results || [];
     const seen = new Set(), items = [];
     for (const r of rows) {
       if (seen.has(r.source_url)) continue; seen.add(r.source_url);
       let j; try { j = JSON.parse(r.result_json); } catch { continue; }
-      items.push({ id: r.id, title: r.title, vid: youtubeId(r.source_url || ""), author: r.author, views: r.views || 0, likes: r.likes || 0, tldr: j.tldr, score: j.actionability, lv: r.lv, at: r.created_at });
+      items.push({ id: r.id, title: r.title, vid: youtubeId(r.source_url || ""), author: r.author, views: r.views || 0, likes: r.likes || 0, tldr: j.tldr, score: j.actionability, lv: r.lv, at: r.created_at, lang: r.lang });
     }
     return json({ items }, 200, { "cache-control": "public, max-age=120" });
   }
