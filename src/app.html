@@ -21,6 +21,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Linkveo","url":"https://linkveo.com/","potentialAction":{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"https://linkveo.com/explorar?q={search_term_string}"},"query-input":"required name=search_term_string"}}</script>
 <!--ssr:faq--><script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"¿Es gratis?","acceptedAnswer":{"@type":"Answer","text":"Sí. Tienes 3 resúmenes gratis al día, sin registro. Y si el vídeo ya lo resumió otra persona, te sale al instante y no gasta ninguno."}},{"@type":"Question","name":"¿Qué vídeos funcionan?","acceptedAnswer":{"@type":"Answer","text":"Cualquier vídeo de YouTube con subtítulos (también los automáticos). Si no los tiene, pega la transcripción o cualquier texto: artículos, notas de podcast, apuntes."}},{"@type":"Question","name":"¿Cuánto tarda?","acceptedAnswer":{"@type":"Answer","text":"Normalmente menos de 1 minuto. Si alguien ya resumió ese vídeo, al instante. Leemos todo el contenido y sacamos lo mejor, no un resumen genérico."}},{"@type":"Question","name":"¿Qué hacéis con mis datos?","acceptedAnswer":{"@type":"Answer","text":"No pedimos registro. Guardamos el resumen para que puedas compartirlo con su enlace. Tus casillas y tu historial se quedan en tu navegador."}},{"@type":"Question","name":"¿Sirve para noticias y artículos de prensa?","acceptedAnswer":{"@type":"Answer","text":"Sí. Copia el artículo entero y pégalo (o pega su enlace). Te damos lo importante, lo que no cuenta, los posibles sesgos y una nota de 0 a 100 en rigor, información, equilibrio, exclusiva y claridad."}},{"@type":"Question","name":"¿Puedo resumir webs y PDFs?","acceptedAnswer":{"@type":"Answer","text":"Sí. Pega el enlace de un artículo o sube un PDF y lo resumimos igual que un vídeo."}},{"@type":"Question","name":"¿Y si alguien ya resumió ese vídeo?","acceptedAnswer":{"@type":"Answer","text":"Te lo damos al instante, sin esperar y sin gastar tu resumen del día."}},{"@type":"Question","name":"¿Se puede instalar como app?","acceptedAnswer":{"@type":"Answer","text":"Sí. En Android te sale el botón \"Instalar\"; en iPhone, Compartir → \"Añadir a pantalla de inicio\"."}}]}</script><!--/ssr-->
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Linkveo","url":"https://linkveo.com/youtube","applicationCategory":"EducationalApplication","operatingSystem":"Any","inLanguage":["es","en"],"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"description":"Pega un vídeo de YouTube o un texto y llévate sus mejores ideas en menos de 1 minuto. Ahorra horas y aprende más rápido."}</script>
 <meta name="color-scheme" content="light dark">
@@ -443,6 +444,7 @@ details.opts summary::-webkit-details-marker{display:none}
 .undo.show{display:flex}
 .undo button{border:0;background:var(--accent);color:#1c1917;border-radius:999px;padding:7px 13px;font-weight:700;cursor:pointer}
 .xgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.xnone{grid-column:1/-1;text-align:center;padding:18px 0}.xnone .btn{margin-top:6px}
 .xmeta{font-size:12px;color:var(--muted);padding:0 12px 12px;display:flex;gap:4px 10px;flex-wrap:wrap;margin-top:auto;align-items:center}.xsc{font-weight:700;color:var(--ink)}.xsc small{font-weight:500;color:var(--muted);margin-left:1px}
 .xmeta span:first-child:not(.xsc){flex:1 1 100%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rcard span{flex:none}.xmeta span{margin:0;display:inline;-webkit-line-clamp:unset}
@@ -952,7 +954,7 @@ const store = {
   del(k){ try { localStorage.removeItem(k); } catch {} }
 };
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const ytId = s => { const m = String(s).match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|live\/|embed\/|v\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/); return m ? m[1] : null; };
+const ytId = s => { const m = String(s).match(/(?:youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|shorts\/|live\/|embed\/|v\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/); return m ? m[1] : null; };
 const loc = () => lang === 'es' ? 'es-ES' : 'en-GB';
 
 const HOMEP = /linkedeo\.com$/.test(location.hostname) ? '/' : '/youtube'; // en linkedeo la portada es / (sin redirección extra)
@@ -1954,6 +1956,7 @@ async function renderToday(){
 // ---------- explorar ----------
 let xSort = 'week', xQ = '';
 async function renderExplore(){
+  { const u = new URLSearchParams(location.search); if (u.has('q')) xQ = u.get('q').slice(0, 80); if (['week', 'top', 'new'].includes(u.get('sort'))) xSort = u.get('sort'); }
   showView('explore');
   document.title = t('exploreT') + ' · Linkveo';
   const el = $('#explore');
@@ -1961,14 +1964,17 @@ async function renderExplore(){
     <a class="artlink" href="/${lang}/ranking">🏆 ${lang === 'es' ? 'Ranking: los vídeos más útiles de emprendimiento y desarrollo personal' : 'Ranking: the most useful entrepreneurship and growth videos'} →</a>
     <div class="lsearch"><input id="xq" type="search" enterkeyhint="search" autocomplete="off" aria-label="${t('xSearch')}" placeholder="${t('xSearch')}" value="${esc(xQ)}"></div>
     <div class="ltags">${[['week', t('xWeek')], ['top', t('xTop')], ['new', t('xNew')]].map(([k, l]) => `<button type="button" data-xs="${k}" class="${k === xSort ? 'on' : ''}" aria-pressed="${k === xSort}">${l}</button>`).join('')}</div>
+    <p class="hint" id="xcount" aria-live="polite" style="margin:4px 2px 8px;min-height:1em"></p>
     <div class="xgrid" id="xgrid">${'<div class="skel" style="height:190px"></div>'.repeat(6)}</div>`;
   el.querySelectorAll('[data-xs]').forEach(b => b.onclick = () => { xSort = b.dataset.xs; renderExplore(); });
   let tm = null; $('#xq').oninput = e => { clearTimeout(tm); tm = setTimeout(() => { xQ = e.target.value; loadX(); }, 350); };
   const loadX = async () => {
     let j; try { j = await (await fetch(`/api/explore?lang=${lang}&sort=${xSort}&q=${encodeURIComponent(xQ)}`)).json(); } catch { j = {items: []}; }
     let items = j.items || [];
+    { const u = new URLSearchParams(); if (xQ) u.set('q', xQ); if (xSort !== 'week') u.set('sort', xSort); const qs = u.toString(); if (location.pathname === '/explorar') history.replaceState(null, '', '/explorar' + (qs ? '?' + qs : '')); }
     if (!items.length && xSort === 'week' && !xQ) { try { items = (await (await fetch(`/api/explore?lang=${lang}&sort=top`)).json()).items || []; } catch {} }
-    $('#xgrid').innerHTML = items.length ? items.map(x => `<a class="rcard" href="/s/${esc(x.id)}" data-nav>${x.vid ? `<img loading="lazy" decoding="async" width="320" height="180" src="https://i.ytimg.com/vi/${esc(x.vid)}/mqdefault.jpg" alt="">` : ''}<b title="${esc(x.title)}">${esc(x.title)}</b><span>${esc(x.tldr || '')}</span><div class="xmeta">${x.author ? `<span>${esc(x.author)}</span>` : ''}${x.lv != null ? `<span class="xsc" title="${t('rNota')}">🏆 ${(Number(x.lv) / 10).toFixed(1).replace('.', lang === 'es' ? ',' : '.')}<small>/10</small></span>` : `<span>⭐ ${x.score || '-'}/10</span>`}${x.views ? `<span>👁 ${x.views}</span>` : ''}${x.likes ? `<span>👍 ${x.likes}</span>` : ''}</div></a>`).join('') : `<p class="hint">${t('xNone')}</p>`;
+    $('#xgrid').innerHTML = items.length ? items.map(x => `<a class="rcard" href="/s/${esc(x.id)}" data-nav>${x.vid ? `<img loading="lazy" decoding="async" width="320" height="180" src="https://i.ytimg.com/vi/${esc(x.vid)}/mqdefault.jpg" alt="">` : ''}<b title="${esc(x.title)}">${esc(x.title)}</b><span>${esc(x.tldr || '')}</span><div class="xmeta">${x.author ? `<span>${esc(x.author)}</span>` : ''}${x.lv != null ? `<span class="xsc" title="${t('rNota')}">🏆 ${(Number(x.lv) / 10).toFixed(1).replace('.', lang === 'es' ? ',' : '.')}<small>/10</small></span>` : `<span>⭐ ${x.score || '-'}/10</span>`}${x.views ? `<span>👁 ${x.views}</span>` : ''}${x.likes ? `<span>👍 ${x.likes}</span>` : ''}</div></a>`).join('') : `<div class="xnone"><p class="hint">${t('xNone')}</p><a class="btn" href="/" data-nav>＋ ${lang === 'es' ? 'Resume tú ese vídeo gratis' : 'Summarize that video for free'}</a></div>`;
+    { const nEl = $('#xcount'); if (nEl) nEl.textContent = xQ && items.length ? (lang === 'es' ? items.length + ' resultados' : items.length + ' results') : ''; }
   };
   loadX();
 }
