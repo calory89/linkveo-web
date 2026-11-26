@@ -762,6 +762,12 @@ async function lvApi(req, env, url, ctx) {
     const b = await req.json().catch(() => ({}));
     const ev = String(b.ev || "").replace(/[^a-z_]/g, "").slice(0, 24);
     if (ev) await env.DB.prepare("INSERT OR IGNORE INTO events (day, device, ev) VALUES (?, ?, ?)").bind(today(), id.device, "lv_" + ev).run().catch(() => {});
+    // U2 (v19.4): origen de la primera visita de cada dispositivo (utm, buscador, red social o directo)
+    if (ev === "visit" && b.s) {
+      const cl = (x, n) => String(x || "").toLowerCase().replace(/[^a-z0-9._-]/g, "").slice(0, n);
+      const ins = () => env.DB.prepare("INSERT OR IGNORE INTO lv_src (device, day, src, medium, campaign, landing) VALUES (?, ?, ?, ?, ?, ?)").bind(id.device, today(), cl(b.s.src, 40) || "direct", cl(b.s.med, 30), cl(b.s.cmp, 60), String(b.s.land || "").slice(0, 120)).run();
+      await ins().catch(async () => { await env.DB.prepare("CREATE TABLE IF NOT EXISTS lv_src (device TEXT PRIMARY KEY, day TEXT, src TEXT, medium TEXT, campaign TEXT, landing TEXT)").run().catch(() => {}); await ins().catch(() => {}); });
+    }
     return out({ ok: true });
   }
 

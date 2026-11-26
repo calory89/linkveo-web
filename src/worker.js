@@ -2925,7 +2925,7 @@ async function lvKpis(req, env, url) {
   const [daily, top7, funnel7, funnelPrev, users, newUsers7, newUsersPrev, creators, vids, leads, leads7, cj, cjAll, places, cities] = await Promise.all([
     q("SELECT day, COUNT(DISTINCT device) v, COUNT(DISTINCT CASE WHEN ev LIKE '%map_open%' THEN device END) map, COUNT(DISTINCT CASE WHEN ev LIKE '%book%' OR ev LIKE '%todo_click%' THEN device END) book, COUNT(DISTINCT CASE WHEN ev LIKE '%signup%' THEN device END) su FROM events WHERE day >= ? GROUP BY day ORDER BY day", day(29)),
     q("SELECT ev, COUNT(*) n FROM events WHERE day >= ? GROUP BY ev ORDER BY n DESC LIMIT 40", day(6)),
-    one("SELECT COUNT(DISTINCT device) v, COUNT(DISTINCT CASE WHEN ev LIKE '%map_open%' THEN device END) map, COUNT(DISTINCT CASE WHEN ev LIKE '%hotel%' OR ev LIKE '%place%' THEN device END) place, COUNT(DISTINCT CASE WHEN ev LIKE '%rec%' THEN device END) rec, COUNT(DISTINCT CASE WHEN ev LIKE '%signup%' THEN device END) su, COUNT(DISTINCT CASE WHEN ev LIKE '%upload%' THEN device END) up, COUNT(DISTINCT CASE WHEN ev LIKE '%book%' OR ev LIKE '%todo_click%' THEN device END) book FROM events WHERE day >= ?", day(6)),
+    one("SELECT COUNT(DISTINCT device) v, COUNT(DISTINCT CASE WHEN ev LIKE '%map_open%' THEN device END) map, COUNT(DISTINCT CASE WHEN ev IN ('lv_place_open', 'lv_place_card') THEN device END) place, COUNT(DISTINCT CASE WHEN ev LIKE '%rec%' THEN device END) rec, COUNT(DISTINCT CASE WHEN ev LIKE '%signup%' THEN device END) su, COUNT(DISTINCT CASE WHEN ev = 'lv_upload_ok' THEN device END) up, COUNT(DISTINCT CASE WHEN ev LIKE '%book%' OR ev LIKE '%todo_click%' THEN device END) book FROM events WHERE day >= ?", day(6)),
     one("SELECT COUNT(DISTINCT device) v, COUNT(DISTINCT CASE WHEN ev LIKE '%book%' OR ev LIKE '%todo_click%' THEN device END) book, COUNT(DISTINCT CASE WHEN ev LIKE '%signup%' THEN device END) su FROM events WHERE day >= ? AND day < ?", day(13), day(6)),
     one("SELECT COUNT(*) n FROM users"),
     one("SELECT COUNT(*) n FROM users WHERE created_at >= ?", day(6)),
@@ -2939,10 +2939,16 @@ async function lvKpis(req, env, url) {
     one("SELECT COUNT(*) n FROM lv_hotels"),
     one("SELECT COUNT(DISTINCT city) n FROM lv_hotels WHERE city IS NOT NULL AND city != ''"),
   ]);
+  // U2: orígenes de las visitas, vídeos aprobados y reservas confirmadas de la semana
+  const [srcs, approved7, cj7] = await Promise.all([
+    q("SELECT src, medium, COUNT(*) n FROM lv_src WHERE day >= ? GROUP BY src, medium ORDER BY n DESC LIMIT 15", day(6)),
+    one("SELECT COUNT(*) n FROM lv_videos WHERE status = 'live' AND created_at >= ?", day(6)),
+    one("SELECT COUNT(*) n FROM lv_cj WHERE posted_at >= ?", day(6)),
+  ]);
   const n = (x) => (x && x.n) || 0;
   return json({
     at: new Date().toISOString(), daily, top7, funnel7: funnel7 || {}, funnelPrev: funnelPrev || {},
     users: n(users), newUsers7: n(newUsers7), newUsersPrev: n(newUsersPrev), creators: n(creators), videos: vids, leads: n(leads), leads7: n(leads7),
-    cj, cj30: cjAll || {}, places: n(places), cities: n(cities),
+    cj, cj30: cjAll || {}, places: n(places), cities: n(cities), srcs, approved7: n(approved7), cj7: n(cj7),
   }, 200, { "cache-control": "no-store" });
 }
