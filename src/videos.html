@@ -445,6 +445,7 @@ html.noscroll,html.noscroll body{overflow:hidden}
       <a href="/negocios" data-nav data-tab="biz" data-i18n="nBiz"></a>
     </nav>
     <div class="tright">
+      <button class="ibtn" type="button" id="gsBtn" aria-label="Buscar / Search" title="Buscar (/) · Search (/)">🔍</button>
       <button class="ibtn" type="button" id="langBtn" title="Idioma / Language">EN</button>
       <a class="ibtn hide-m" href="/mapa" data-nav id="recTop">🎥 <span data-i18n="nRec"></span></a>
       <button class="ibtn" type="button" id="acct"></button>
@@ -2338,6 +2339,37 @@ async function renderList(){
 }
 
 // ---------- business ----------
+// U32: búsqueda global con teclado en todas las páginas: botón 🔍, tecla / o Ctrl/Cmd+K; ↑ ↓ y Enter
+let gsAb = null;
+function gSearch(){
+  const es = lang !== 'en';
+  sheet(`<h3 style="margin:0 0 10px">${es ? 'Buscar en Linkveo' : 'Search Linkveo'}</h3><input id="gsQ" type="search" enterkeyhint="go" autocomplete="off" placeholder="${es ? 'Ciudad, barrio, hotel, museo…' : 'City, neighbourhood, hotel, museum…'}" aria-label="${es ? 'Buscar' : 'Search'}" aria-controls="gsR" style="width:100%;box-sizing:border-box;font-size:17px;padding:12px 14px;border-radius:12px;border:1px solid var(--line,#ddd);background:var(--card);color:var(--ink)"><div id="gsR" role="listbox" aria-live="polite" style="margin-top:10px;min-height:20px"></div><p class="muted hide-m" style="font-size:12px;margin:10px 0 0">${es ? '↑ ↓ para moverte · Enter para abrir · Esc para cerrar' : '↑ ↓ to move · Enter to open · Esc to close'}</p>`);
+  const q = $('#gsQ'), R = $('#gsR'); let items = [], sel = 0, tm = 0, last = '';
+  const paint = () => {
+    R.innerHTML = items.length ? items.map((x, i) => `<a href="${x.u}" data-nav role="option" id="gs${i}" aria-selected="${i === sel}" class="gsi" style="display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:10px;text-decoration:none;color:inherit;${i === sel ? 'background:var(--soft)' : ''}"><span style="font-size:20px;width:26px;text-align:center">${x.e}</span><span style="flex:1;min-width:0"><b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(x.t)}</b><small class="muted">${esc(x.s || '')}</small></span></a>`).join('')
+      : (q.value.trim().length >= 2 && last === q.value.trim() ? `<p class="muted" style="padding:4px 12px">${es ? 'Sin resultados. Prueba con el nombre de una ciudad.' : 'No results. Try a city name.'}</p>` : '');
+    if (items.length) q.setAttribute('aria-activedescendant', 'gs' + sel); else q.removeAttribute('aria-activedescendant');
+    $$('.gsi', R).forEach((a) => a.addEventListener('click', () => ev('gs_pick')));
+  };
+  const run = async () => {
+    const v = q.value.trim(); if (v.length < 2) { items = []; last = ''; paint(); return; }
+    if (gsAb) gsAb.abort(); gsAb = new AbortController();
+    try { const j = await (await fetch('/api/lv/qs?q=' + encodeURIComponent(v), {signal: gsAb.signal})).json(), px = es ? '' : '/en';
+      items = [...(j.cities || []).map((c) => ({e: '🏙️', t: c.name, s: es ? 'Guía de la ciudad' : 'City guide', u: px + '/sitios/' + c.slug})),
+        ...(j.barrios || []).map((b) => ({e: '📍', t: b.name, s: b.cityName + (es ? ' · barrio' : ' · neighbourhood'), u: px + '/sitios/' + b.city + '/barrio/' + b.slug})),
+        ...(j.places || []).map((h) => ({e: catE(h.cat), t: h.name, s: [kindTxt(h), h.city].filter(Boolean).join(' · ') + (h.nv ? ` · ${h.nv} 🎥` : ''), u: px + '/hotel/' + h.id}))];
+      sel = 0; last = v; paint(); } catch {}
+  };
+  q.addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(run, 140); });
+  q.addEventListener('keydown', (e) => {
+    if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && items.length) { e.preventDefault(); sel = (sel + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length; paint(); const a = $('#gs' + sel); if (a) a.scrollIntoView({block: 'nearest'}); }
+    else if (e.key === 'Enter' && items[sel]) { e.preventDefault(); ev('gs_pick'); nav(items[sel].u); }
+  });
+  setTimeout(() => q.focus(), 30); ev('gs_open');
+}
+$('#gsBtn').onclick = gSearch;
+document.addEventListener('keydown', (e) => { const tg = e.target, typing = tg && (/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName) || tg.isContentEditable);
+  if (((e.key === 'k' || e.key === 'K') && (e.metaKey || e.ctrlKey)) || (e.key === '/' && !typing && !e.metaKey && !e.ctrlKey && !e.altKey)) { e.preventDefault(); gSearch(); } });
 // U30: casos de uso por sector. El contenido lo pinta el servidor (mismo HTML para Google y para la app)
 function bizSectors(){
   const es = lang !== 'en', px = es ? '' : '/en';

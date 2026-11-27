@@ -611,6 +611,23 @@ async function lvApi(req, env, url, ctx) {
     return out({ ok: db && r2, db, dbMs, r2, lastSeed: last && last.t, lastCj: cj && cj.t, at: new Date().toISOString() }, 200, { "cache-control": "no-store" });
   }
   // Buscar sitios por nombre en toda la base (v14.1): /api/lv/find?q=molina
+  // U32: búsqueda global (ciudades, barrios y sitios) para la paleta de búsqueda de todas las páginas
+  if (p === "/api/lv/qs") {
+    const q = String(url.searchParams.get("q") || "").trim().slice(0, 60), nz = (x) => String(x || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    if (q.length < 2) return out({ cities: [], barrios: [], places: [] });
+    const nq = nz(q), sc = (n) => { const x = nz(n); return x === nq ? 0 : x.startsWith(nq) ? 1 : (" " + x).includes(" " + nq) ? 2 : x.includes(nq) ? 3 : 9; };
+    const cities = SEO_CITIES.map((c) => ({ slug: c[0], name: c[1], r: sc(c[1]) })).filter((c) => c.r < 9).sort((a, b) => a.r - b.r).slice(0, 5).map(({ slug, name }) => ({ slug, name }));
+    const barrios = [];
+    for (const [ck, list] of Object.entries(BARRIOS)) { const cn = (SEO_CITIES.find((c) => c[0] === ck) || [ck, ck])[1]; for (const b of list) { const r = sc(b[1]); if (r < 9) barrios.push({ city: ck, cityName: cn, slug: b[0], name: b[1], r }); } }
+    barrios.sort((a, b) => a.r - b.r);
+    let places = [];
+    if (q.length >= 3) {
+      const like = "%" + q.toLowerCase().replace(/[%_]/g, " ") + "%";
+      places = ((await env.DB.prepare("SELECT h.id, h.name, h.cat, h.kind, h.stars, h.city, (SELECT COUNT(*) FROM lv_videos v WHERE v.hotel_id = h.id AND v.status = 'live') nv FROM lv_hotels h WHERE lower(h.name) LIKE ? AND h.cat != 'closed' LIMIT 40").bind(like).all().catch(() => ({ results: [] }))).results || [])
+        .map((h) => ({ ...h, r: sc(h.name) * 10 - Math.min(9, h.nv || 0) })).sort((a, b) => a.r - b.r).slice(0, 7).map(({ r, ...h }) => h);
+    }
+    return out({ cities, barrios: barrios.slice(0, 5).map(({ r, ...b }) => b), places }, 200, { "cache-control": "public, max-age=300" });
+  }
   if (p === "/api/lv/find") {
     const q = String(url.searchParams.get("q") || "").trim().slice(0, 60);
     if (q.length < 3) return out({ places: [] });
