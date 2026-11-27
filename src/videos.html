@@ -868,7 +868,12 @@ let me = null, myPos = null, posWatch = null;
 const ev = (e) => { try { navigator.sendBeacon ? navigator.sendBeacon('/api/lv/ev', new Blob([JSON.stringify({ev: e})], {type: 'application/json'})) : post('/api/lv/ev', {ev: e}); } catch {} };
 const favs = () => store.get('lv_favs', []);
 const isFav = (id) => favs().some((f) => f.id === id);
-function toggleFav(h){ let f = favs(); if (isFav(h.id)) f = f.filter((x) => x.id !== h.id); else f.unshift({id: h.id, name: h.name, city: h.city || '', lat: h.lat, lng: h.lng, cat: h.cat || 'hotel'}); store.set('lv_favs', f.slice(0, 200)); return isFav(h.id); }
+function toggleFav(h){ let f = favs(); if (isFav(h.id)) f = f.filter((x) => x.id !== h.id); else { f.unshift({id: h.id, name: h.name, city: h.city || '', lat: h.lat, lng: h.lng, cat: h.cat || 'hotel'}); offKeep([h.id]); } store.set('lv_favs', f.slice(0, 200)); return isFav(h.id); }
+// U35: guardados sin conexión. Al guardar (y al abrir Guardados con red) se piden las fichas en segundo plano: el service worker las guarda y la ficha se abre después sin red
+function offKeep(ids){ if (!navigator.onLine || !('caches' in window) || !navigator.serviceWorker || !navigator.serviceWorker.controller) return Promise.resolve();
+  const run = () => Promise.all(ids.slice(0, 40).map((id) => fetch('/api/lv/hotel/' + encodeURIComponent(id), {credentials: 'include'}).catch(() => null)));
+  return new Promise((res) => (window.requestIdleCallback || ((f) => setTimeout(f, 300)))(() => run().then(res), {timeout: 3000})); }
+async function offCount(ids){ if (!('caches' in window)) return -1; let n = 0; for (const id of ids) { try { if (await caches.match('/api/lv/hotel/' + encodeURIComponent(id))) n++; } catch {} } return n; }
 // tema elegido a mano (auto / claro / oscuro)
 const applyTheme = (th) => { if (th === 'light' || th === 'dark') document.documentElement.dataset.theme = th; else delete document.documentElement.dataset.theme; };
 applyTheme(store.get('lv_theme', 'auto'));
@@ -2255,6 +2260,11 @@ function renderSaved(){
     $('#svSh').onclick = () => listBuilder(f); }, 0);
   setView(`<div class="wrap page"><div class="phead"><h1>${t('savedT')}</h1></div>${f.length ? `<div class="card" style="padding:4px 14px">${f.map((h) => `<div class="pv"><span style="font-size:22px">${catE(h.cat)}</span><div class="pvm"><a href="/hotel/${esc(h.id)}" data-nav style="text-decoration:none"><b>${esc(h.name)}</b></a><div class="muted" style="font-size:13px">${esc(h.city || '')}</div></div><a class="btn sm" href="/grabar/${esc(h.id)}" data-nav>🎥</a><button class="ibtn" type="button" data-un="${esc(h.id)}" aria-label="✕">♥</button></div>`).join('')}</div>` : `<div class="card empty"><div class="e">♡</div><p class="muted">${t('savedNone')}</p><a class="btn" href="/mapa" data-nav>${t('finCta')}</a></div>`}</div>${footer()}`, 'panel');
   $$('[data-un]').forEach((b) => b.onclick = () => { toggleFav({id: b.dataset.un}); renderSaved(); });
+  { const es = lang !== 'en', ph = $('.phead', V), ids = f.map((x) => x.id);
+    if (!navigator.onLine && ph) ph.insertAdjacentHTML('afterend', `<div class="card" style="padding:12px 16px;margin:0 0 12px">📴 <b>${es ? 'Sin conexión.' : 'You are offline.'}</b> <span class="muted">${es ? 'Tus guardados siguen aquí; las fichas que ya están en el móvil se abren igual.' : 'Your saved places are still here; places already on your phone open as usual.'}</span></div>`);
+    if (f.length && ph) { const st = document.createElement('p'); st.className = 'muted'; st.id = 'offSt'; st.style.cssText = 'font-size:13px;margin:-4px 0 10px'; ph.after(st);
+      const show = async () => { const n = await offCount(ids); if (n < 0 || !$('#offSt')) return; $('#offSt').textContent = (es ? `📥 ${n} de ${ids.length} disponibles sin conexión` : `📥 ${n} of ${ids.length} available offline`) + (n < ids.length && navigator.onLine ? (es ? ' · guardando el resto…' : ' · saving the rest…') : ''); };
+      show(); offKeep(ids).then(show); } }
   const hist = (store.get('lv_hist', []) || []).filter((x) => !isFav(x.id)).slice(0, 12);
   const wrap = $('.wrap.page', V);
   if (f.length) wrap.insertAdjacentHTML('beforeend', `<div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 0">${f.length >= 2 ? `<button class="btn acc sm" type="button" id="svPlan">✨ ${t('itB')}</button>` : ''}<button class="btn ghost sm" type="button" id="svKml">🗺️ ${t('kmlB')}</button></div><p class="fine">${t('kmlP')}</p><div id="itOut"></div>`);
