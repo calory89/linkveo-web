@@ -2369,7 +2369,7 @@ function gSearch(){
 }
 $('#gsBtn').onclick = gSearch;
 document.addEventListener('keydown', (e) => { const tg = e.target, typing = tg && (/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName) || tg.isContentEditable);
-  if (((e.key === 'k' || e.key === 'K') && (e.metaKey || e.ctrlKey)) || (e.key === '/' && !typing && !e.metaKey && !e.ctrlKey && !e.altKey)) { e.preventDefault(); gSearch(); } });
+  if (((e.key === 'k' || e.key === 'K') && (e.metaKey || e.ctrlKey)) || (e.key === '/' && !typing && !e.metaKey && !e.ctrlKey && !e.altKey && !playerEl && !/^(\/en)?\/mapa\/?$/.test(location.pathname))) { e.preventDefault(); gSearch(); } });
 // U30: casos de uso por sector. El contenido lo pinta el servidor (mismo HTML para Google y para la app)
 function bizSectors(){
   const es = lang !== 'en', px = es ? '' : '/en';
@@ -3426,7 +3426,8 @@ document.addEventListener('click', (e) => { const a = e.target.closest && e.targ
 { const b = document.createElement('button'); b.type = 'button'; b.className = 'totop'; b.textContent = '↑'; b.setAttribute('aria-label', '↑'); b.onclick = () => window.scrollTo({top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'}); document.body.appendChild(b);
   let tt = 0; addEventListener('scroll', () => { if (tt) return; tt = requestAnimationFrame(() => { tt = 0; b.classList.toggle('show', scrollY > 1400 && !$('#mapView:not(.hidden)')); }); }, {passive: true}); }
 // atajo: "/" abre el buscador del mapa
-addEventListener('keydown', (e) => { if (e.key === '/' && !e.target.closest('input,textarea,select') && !playerEl) { e.preventDefault(); if (location.pathname !== '/mapa') nav('/mapa'); setTimeout(() => { const q = $('#q'); if (q) q.focus(); }, 300); } });
+// U32: en el mapa, / sigue enfocando el buscador del mapa; en el resto de páginas abre la búsqueda global
+addEventListener('keydown', (e) => { if (e.key === '/' && !e.target.closest('input,textarea,select') && !playerEl && /^(\/en)?\/mapa\/?$/.test(location.pathname)) { e.preventDefault(); const q = $('#q'); if (q) q.focus(); } });
 let curPath = location.pathname + location.search;
 window.addEventListener('popstate', () => {
   if (skipPop) { skipPop = false; return; }
