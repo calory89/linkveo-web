@@ -384,6 +384,8 @@ footer a:hover{color:var(--ink)}
 .cmpg{display:grid;grid-template-columns:repeat(var(--n),minmax(260px,1fr));gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}.cmpc{padding:0;overflow:hidden;scroll-snap-align:start}
 .cmpv{position:relative;aspect-ratio:4/5;background:#111;display:grid;place-items:center;font-size:44px;cursor:pointer}.cmpv video,.cmpv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.cmpx{position:absolute;top:10px;right:10px;background:rgba(0,0,0,.45)}
 @media (max-width:760px){.cmpg{grid-template-columns:repeat(var(--n),82%)}}
+.cmpdots{display:none;justify-content:center;gap:6px;margin:10px 0 0}.cmpdots i{width:7px;height:7px;border-radius:50%;background:var(--line,#ccc)}.cmpdots i.on{background:var(--acc,#ff385c)}
+@media (max-width:760px){.cmpdots{display:flex}}
 .pci .rk{position:absolute;top:auto;bottom:10px;left:10px;background:var(--ink);color:var(--bg);font-style:normal;font-weight:800;font-size:14px;border-radius:10px;padding:4px 9px}
 .pcb .row{flex-wrap:wrap}.pcb .row .ic{width:44px;height:38px;padding:0;flex:none;justify-content:center;display:inline-flex;align-items:center}.pcb .row .btn.acc{flex:1 1 100%;order:-1;min-width:0;justify-content:center}
 [data-cmp][aria-pressed=true]{background:var(--ink)!important;color:var(--bg)!important}
@@ -1046,67 +1048,6 @@ function bindCards(root, list){
   });
 }
 let playerEl = null, playerPrev = null;
-// U15: vídeo para TikTok/Reels con marca, hecho en el móvil (canvas + MediaRecorder); nada se sube al servidor
-const tagOf = (x) => '#' + String(x || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9 ]+/g, ' ').trim().split(/\s+/).filter(Boolean).slice(0, 4).map((w) => w[0].toUpperCase() + w.slice(1).toLowerCase()).join('');
-function brandDraw(cx, W, H, vd, v){
-  if (vd && vd.videoWidth) { const s = Math.max(W / vd.videoWidth, H / vd.videoHeight), w = vd.videoWidth * s, h = vd.videoHeight * s; cx.drawImage(vd, (W - w) / 2, (H - h) / 2, w, h); } else { cx.fillStyle = '#111'; cx.fillRect(0, 0, W, H); }
-  let g = cx.createLinearGradient(0, 0, 0, 260); g.addColorStop(0, 'rgba(0,0,0,.72)'); g.addColorStop(1, 'rgba(0,0,0,0)'); cx.fillStyle = g; cx.fillRect(0, 0, W, 260);
-  g = cx.createLinearGradient(0, H - 230, 0, H); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.78)'); cx.fillStyle = g; cx.fillRect(0, H - 230, W, 230);
-  cx.fillStyle = '#fff'; cx.textBaseline = 'alphabetic'; cx.shadowColor = 'rgba(0,0,0,.5)'; cx.shadowBlur = 8;
-  let fs = 52; cx.font = `800 ${fs}px Inter, system-ui, sans-serif`; const nm = v.hotel_name || 'Linkveo';
-  while (cx.measureText(nm).width > W - 80 && fs > 30) { fs -= 2; cx.font = `800 ${fs}px Inter, system-ui, sans-serif`; }
-  let t1 = nm; while (cx.measureText(t1).width > W - 80 && t1.length > 4) t1 = t1.slice(0, -2); if (t1 !== nm) t1 = t1.trim() + '…';
-  cx.fillText(t1, 40, 92); cx.font = '600 32px Inter, system-ui, sans-serif'; cx.fillStyle = 'rgba(255,255,255,.9)'; if (v.city) cx.fillText('📍 ' + v.city, 40, 142);
-  const y = H - 70; cx.shadowBlur = 0; cx.fillStyle = '#ff385c'; const r = 14, x0 = 40, y0 = y - 46, sz = 60;
-  cx.beginPath(); cx.moveTo(x0 + r, y0); cx.arcTo(x0 + sz, y0, x0 + sz, y0 + sz, r); cx.arcTo(x0 + sz, y0 + sz, x0, y0 + sz, r); cx.arcTo(x0, y0 + sz, x0, y0, r); cx.arcTo(x0, y0, x0 + sz, y0, r); cx.fill();
-  cx.fillStyle = '#fff'; cx.beginPath(); cx.moveTo(x0 + 23, y0 + 17); cx.lineTo(x0 + 23, y0 + 43); cx.lineTo(x0 + 44, y0 + 30); cx.closePath(); cx.fill();
-  cx.shadowBlur = 8; cx.fillStyle = '#fff'; cx.font = '800 34px Inter, system-ui, sans-serif'; cx.fillText('linkveo.com/v/' + v.id, 116, y - 4);
-  cx.font = '500 24px Inter, system-ui, sans-serif'; cx.fillStyle = 'rgba(255,255,255,.88)'; cx.fillText(lang === 'en' ? 'Real video filmed on site' : 'Vídeo real grabado en el sitio', 116, y + 28); cx.shadowBlur = 0;
-}
-function exportSheet(v){
-  const es = lang !== 'en', W = 720, H = 1280, slug = String(v.hotel_name || 'linkveo').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'linkveo';
-  const cap = (es ? `${v.hotel_name || 'Este sitio'} por dentro 👀 Vídeo real grabado allí mismo.` : `${v.hotel_name || 'This place'} inside 👀 Real video filmed right there.`) + (v.city ? `\n📍 ${v.city}` : '') + `\n👉 linkveo.com/v/${v.id}\n` + [tagOf(v.hotel_name), v.city && tagOf(v.city), '#Linkveo', es ? '#Viajes' : '#Travel'].filter(Boolean).join(' ');
-  const canRec = !!(window.MediaRecorder && HTMLCanvasElement.prototype.captureStream);
-  const mime = canRec ? ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'].find((m) => { try { return MediaRecorder.isTypeSupported(m); } catch { return false; } }) : null;
-  sheet(`<h3 style="margin:0 0 4px">📲 ${es ? 'Descargar para TikTok y Reels' : 'Download for TikTok and Reels'}</h3><p class="muted" style="margin:0 0 12px;font-size:14px">${es ? 'Tu vídeo en vertical con el nombre del sitio arriba y el enlace abajo. Se hace en tu móvil: no se sube nada.' : 'Your video in vertical with the place name on top and the link below. It is made on your phone: nothing is uploaded.'}</p>
-    <canvas id="xC" width="${W}" height="${H}" style="width:100%;max-width:220px;display:block;margin:0 auto 12px;border-radius:14px;background:#111" aria-label="${es ? 'Vista previa' : 'Preview'}"></canvas>
-    <div id="xP" style="height:8px;border-radius:99px;background:var(--line,#eee);overflow:hidden;margin:0 0 10px;display:none"><i style="display:block;height:100%;width:0;background:#ff385c"></i></div>
-    <div style="display:grid;gap:8px">${mime ? `<button class="btn acc block" type="button" id="xGo">🎬 ${es ? 'Crear vídeo con marca' : 'Create branded video'}</button>` : `<p class="muted" style="margin:0;font-size:14px">${es ? 'Este navegador no puede crear el vídeo con marca. Descarga el original y la portada.' : 'This browser cannot create the branded video. Download the original and the cover.'}</p>`}
-    <a class="btn ghost block" id="xO" href="${esc(v.src)}" download="linkveo-${slug}-original.mp4">⬇️ ${es ? 'Vídeo original' : 'Original video'}</a>
-    <button class="btn ghost block" type="button" id="xI">🖼️ ${es ? 'Portada con marca (PNG)' : 'Branded cover (PNG)'}</button></div>
-    <label class="field" style="margin-top:12px"><span>${es ? 'Texto para tu post' : 'Text for your post'}</span><textarea id="xT" rows="5" style="width:100%;box-sizing:border-box">${esc(cap)}</textarea></label>
-    <button class="btn soft block" type="button" id="xTc">📋 ${es ? 'Copiar texto' : 'Copy text'}</button>`);
-  ev('tt_open');
-  const cv = $('#xC'), cx = cv.getContext('2d'), vd = document.createElement('video'); vd.src = v.src; vd.muted = true; vd.playsInline = true; vd.preload = 'auto'; vd.crossOrigin = 'anonymous';
-  let busy = false; const paint = () => brandDraw(cx, W, H, vd, v);
-  vd.addEventListener('loadeddata', () => { try { vd.currentTime = Math.min(0.5, (vd.duration || 1) / 2); } catch {} paint(); }); vd.addEventListener('seeked', () => { if (!busy) paint(); }); paint();
-  const save = (blob, name) => { const u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); };
-  const share = async (blob, name) => { try { const f = new File([blob], name, {type: blob.type}); if (navigator.canShare && navigator.canShare({files: [f]})) { await navigator.share({files: [f], text: $('#xT') ? $('#xT').value : cap}); return true; } } catch {} return false; };
-  $('#xTc').onclick = async () => { try { await navigator.clipboard.writeText($('#xT').value); toast(t('copied')); } catch {} ev('tt_copy'); };
-  $('#xO').addEventListener('click', () => ev('tt_orig'));
-  $('#xI').onclick = () => { paint(); cv.toBlob((b) => { if (b) { save(b, `linkveo-${slug}.png`); ev('tt_png'); } }, 'image/png'); };
-  if ($('#xGo')) $('#xGo').onclick = async () => {
-    if (busy) return; busy = true; const btn = $('#xGo'), pb = $('#xP'), pi = pb.querySelector('i'); btn.disabled = true; btn.textContent = es ? 'Creando… no cierres esta ventana' : 'Creating… keep this window open'; pb.style.display = 'block';
-    try {
-      const st = cv.captureStream(30); let ac = null;
-      try { ac = new (window.AudioContext || window.webkitAudioContext)(); const src = ac.createMediaElementSource(vd), dst = ac.createMediaStreamDestination(); src.connect(dst); vd.muted = false; dst.stream.getAudioTracks().forEach((tr) => st.addTrack(tr)); } catch { vd.muted = true; }
-      const mr = new MediaRecorder(st, {mimeType: mime, videoBitsPerSecond: 4e6}), parts = [];
-      mr.ondataavailable = (e) => { if (e.data && e.data.size) parts.push(e.data); };
-      const done = new Promise((r) => { mr.onstop = r; });
-      vd.loop = false; vd.currentTime = 0; await new Promise((r) => vd.addEventListener('seeked', r, {once: true}));
-      let raf = 0; const loop = () => { paint(); if (vd.duration) pi.style.width = Math.min(100, vd.currentTime / vd.duration * 100) + '%'; raf = requestAnimationFrame(loop); };
-      mr.start(500); loop(); await vd.play();
-      await new Promise((r) => { vd.onended = r; setTimeout(r, Math.min(75, (vd.duration || 60) + 3) * 1000); });
-      cancelAnimationFrame(raf); mr.stop(); await done; try { ac && ac.close(); } catch {}
-      const ext = mime.startsWith('video/mp4') ? 'mp4' : 'webm', blob = new Blob(parts, {type: mime.split(';')[0]}), name = `linkveo-${slug}.${ext}`;
-      pi.style.width = '100%'; ev('tt_made');
-      if (!(await share(blob, name))) save(blob, name);
-      btn.disabled = false; btn.textContent = es ? '✅ Listo · crear otra vez' : '✅ Done · create again';
-      if (ext === 'webm') toast(es ? 'Guardado en WebM. Si tu app no lo acepta, usa el vídeo original.' : 'Saved as WebM. If your app does not accept it, use the original video.');
-    } catch (e) { btn.disabled = false; btn.textContent = es ? 'No se pudo crear: usa el original' : 'Could not create it: use the original'; }
-    busy = false; vd.loop = true;
-  };
-}
 async function openPlayer(v, replace){
   if (!v.src) { const j = await api('/api/lv/video/' + encodeURIComponent(v.id)); if (!j.video) { toast(t('notFound')); return; } v = j.video; }
   closePlayer(true);
@@ -2297,7 +2238,7 @@ const cmpIds = () => store.get('lv_cmp', []);
 function toggleCmp(id){ let l = cmpIds(); if (l.includes(id)) l = l.filter((x) => x !== id); else { if (l.length >= 3) { toast(t('cmpMax')); return false; } l.push(id); } store.set('lv_cmp', l); cmpPill(); return l.includes(id); }
 function cmpPill(){
   let el = $('#cmpPill'); const l = cmpIds();
-  if (!el) { el = document.createElement('a'); el.id = 'cmpPill'; el.className = 'cmpp'; el.setAttribute('data-nav', ''); document.body.appendChild(el); }
+  if (!el) { el = document.createElement('a'); el.id = 'cmpPill'; el.className = 'cmpp'; el.setAttribute('data-nav', ''); document.body.appendChild(el); el.addEventListener('click', () => ev('cmp_open')); }
   const hide = l.length < 1 || /^\/(mapa|comparar|grabar)/.test(location.pathname);
   el.classList.toggle('hidden', hide); el.href = '/comparar?ids=' + l.join(','); el.textContent = '⚖️ ' + t('cmpN')(l.length);
 }
@@ -2317,20 +2258,29 @@ async function renderCompare(){
   document.title = t('cmpT') + ' · Linkveo';
   if (!ids.length) { setView(`<div class="wrap page"><div class="phead"><h1>${t('cmpT')}</h1></div><div class="card empty"><div class="e">⚖️</div><p class="muted">${t('cmpEmpty')}</p><a class="btn acc" href="/mapa?cat=hotel" data-nav>${t('nMap')}</a></div></div>${footer()}`, ''); return; }
   setView(`<div class="wrap page"><div class="sk" style="height:300px"></div></div>`, '');
-  const j = await api('/api/lv/places?ids=' + ids.join(',')); const ps = j.places || [];
+  const [j, cj] = await Promise.all([api('/api/lv/places?ids=' + ids.join(',')), api('/api/lv/cities').catch(() => ({}))]); const ps = j.places || [];
   const yes = (v) => v === 1 ? '✓' : v === 0 ? '✕' : v === 2 ? '½' : '-';
-  const rows = [[t('starsAll'), (h) => h.stars ? '★'.repeat(Math.round(h.stars)) : '-'], [t('vidsOf'), (h) => h.nv ? t('hasV')(h.nv) : '-'], [t('sortP'), (h) => nf(h.hv || 0)], [t('svcWifi'), (h) => yes(h.svc.wifi)], [t('svcParking'), (h) => yes(h.svc.parking)], [t('svcPool'), (h) => yes(h.svc.pool)], [t('svcBreak'), (h) => yes(h.svc.breakfast)], [t('svcPets'), (h) => yes(h.svc.pets)], [t('svcWheel'), (h) => yes(h.svc.wheel)], [t('roomsL'), (h) => h.svc.rooms || '-']];
+  // U20: distancia al centro de su ciudad (centro de la lista de ciudades; si no coincide el nombre, la ciudad más cercana)
+  const cs = (cj.cities || []).filter((c) => c.lat != null);
+  ps.forEach((h) => { if (h.lat == null || !cs.length) return; const c = cs.find((x) => x.name === h.city) || cs.slice().sort((a, b) => hav(h.lat, h.lng, a.lat, a.lng) - hav(h.lat, h.lng, b.lat, b.lng))[0]; const d = hav(h.lat, h.lng, c.lat, c.lng); if (d < 60000) { h._d = d; h._c = cityL(c.name); } });
+  const best = (f, max = true) => { const v = ps.map(f).filter((x) => x != null && x > 0); if (ps.length < 2 || !v.length) return null; return max ? Math.max(...v) : Math.min(...v); };
+  const bS = best((h) => h.stars), bV = best((h) => h.nv), bP = best((h) => h.hv), bD = best((h) => h._d, false);
+  const tag = (on) => on ? ` <span style="color:#008a05;font-size:12px;font-weight:800">✓ ${lang === 'en' ? 'best' : 'mejor'}</span>` : '';
+  const rows = [[lang === 'en' ? 'To the centre' : 'Al centro', (h) => h._d != null ? dist(h._d) + tag(h._d === bD) : '-'], [t('starsAll'), (h) => (h.stars ? '★'.repeat(Math.round(h.stars)) : '-') + tag(h.stars && h.stars === bS)], [t('vidsOf'), (h) => (h.nv ? t('hasV')(h.nv) : '-') + tag(h.nv && h.nv === bV)], [t('sortP'), (h) => nf(h.hv || 0) + tag(h.hv && h.hv === bP)], [t('svcWifi'), (h) => yes(h.svc.wifi)], [t('svcParking'), (h) => yes(h.svc.parking)], [t('svcPool'), (h) => yes(h.svc.pool)], [t('svcBreak'), (h) => yes(h.svc.breakfast)], [t('svcPets'), (h) => yes(h.svc.pets)], [t('svcWheel'), (h) => yes(h.svc.wheel)], [t('roomsL'), (h) => h.svc.rooms || '-']];
   V.innerHTML = `<div class="wrap page"><div class="phead"><div><div class="eyebrow">⚖️ ${t('cmpB')}</div><h1>${t('cmpT')}</h1><p class="lead" style="margin-top:8px">${t('cmpP')}</p></div><button class="btn ghost sm" type="button" id="cmpSh">↗ ${t('share')}</button></div>
     ${tripBox()}
     <div class="cmpg" style="--n:${ps.length}">${ps.map((h) => `<div class="card cmpc"><div class="cmpv">${h.video ? `<video muted playsinline loop preload="metadata" ${h.video.thumb ? `poster="${esc(h.video.thumb)}"` : ''} src="${esc(h.video.src)}#t=0.5" data-vid="${esc(h.video.id)}"></video>` : h.img ? `<img src="${esc(h.img)}" alt="" loading="lazy">` : `<span>${catE(h.cat)}</span>`}<button class="ib cmpx" type="button" data-rm="${esc(h.id)}" aria-label="✕">✕</button></div>
       <div style="padding:14px 16px"><a href="/hotel/${esc(h.id)}" data-nav style="text-decoration:none"><b style="font-size:17px">${esc(h.name)}</b></a><div class="muted" style="font-size:13px;margin:2px 0 10px">${esc(kindTxt(h))}${h.city ? ' · ' + esc(h.city) : ''}</div>
       ${rows.map(([k, f]) => `<div class="irow"><span class="muted">${esc(k)}</span><b>${f(h)}</b></div>`).join('')}
-      ${h.book ? `<a class="btn acc block" style="margin-top:12px" href="${esc(h.book + tripQS())}" target="_blank" rel="sponsored noopener" data-bk>${t('bookS')}</a>` : ''}</div></div>`).join('')}</div>
+      ${h.addr ? `<div class="muted" style="font-size:13px;margin-top:8px">📍 ${esc(h.addr)}</div>` : ''}
+      ${h.book ? `<a class="btn acc block" style="margin-top:12px" href="${esc(h.book + tripQS())}" target="_blank" rel="sponsored noopener" data-bk>${lang === 'en' ? 'See price and book' : 'Ver precio y reservar'}</a><p class="muted" style="font-size:12px;margin:6px 0 0;text-align:center">${lang === 'en' ? 'Live price on the partner site, same as booking direct' : 'Precio en vivo en la web del socio, el mismo que reservando allí'}</p>` : ''}</div></div>`).join('')}</div>
+    ${ps.length > 1 ? `<div class="cmpdots" aria-hidden="true">${ps.map((_, i) => `<i${i ? '' : ' class="on"'}></i>`).join('')}</div>` : ''}
     ${ps.length < 3 ? `<p class="muted" style="margin-top:14px">${t('cmpMore')}</p>` : ''}<p class="fine">${t('fAff')}</p></div>${footer()}`;
   const refresh = () => $$('[data-bk]').forEach((a, i) => { a.href = ps[i].book + tripQS(); });
   bindTripBox(refresh);
   refresh();
-  $$('[data-bk]').forEach((a) => a.addEventListener('click', () => ev('book_click_cmp')));
+  $$('[data-bk]').forEach((a) => a.addEventListener('click', () => { ev('book_click_cmp'); ev('cmp_book'); }));
+  { const g = $('.cmpg'), dots = $$('.cmpdots i'); if (g && dots.length) g.addEventListener('scroll', () => { const w = g.firstElementChild ? g.firstElementChild.getBoundingClientRect().width + 14 : 1, i = Math.round(g.scrollLeft / w); dots.forEach((d, k) => d.classList.toggle('on', k === i)); }, {passive: true}); }
   $$('[data-rm]').forEach((b) => b.onclick = () => { store.set('lv_cmp', cmpIds().filter((x) => x !== b.dataset.rm)); const rest = ids.filter((x) => x !== b.dataset.rm); history.replaceState(null, '', '/comparar?ids=' + rest.join(',')); renderCompare(); });
   $$('.cmpv video').forEach((v) => { v.parentElement.onclick = (e) => { if (e.target.closest('[data-rm]')) return; v.paused ? v.play().catch(() => {}) : v.pause(); }; });
   $('#cmpSh').onclick = () => shareUrl('https://linkveo.com/comparar?ids=' + ids.join(','), t('cmpT') + ': ' + ps.map((h) => h.name).join(' vs '));
@@ -2795,6 +2745,68 @@ async function renderBarrio(city, b){
     <p class="fine">${t('fAff')} · © OpenStreetMap</p></div>${footer()}`;
   bindCmp(V);
 }
+/*@LZ:x:inviteSheet,renderStart,renderEdu,renderAmb,exportSheet*/
+// U15: vídeo para TikTok/Reels con marca, hecho en el móvil (canvas + MediaRecorder); nada se sube al servidor
+const tagOf = (x) => '#' + String(x || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9 ]+/g, ' ').trim().split(/\s+/).filter(Boolean).slice(0, 4).map((w) => w[0].toUpperCase() + w.slice(1).toLowerCase()).join('');
+function brandDraw(cx, W, H, vd, v){
+  if (vd && vd.videoWidth) { const s = Math.max(W / vd.videoWidth, H / vd.videoHeight), w = vd.videoWidth * s, h = vd.videoHeight * s; cx.drawImage(vd, (W - w) / 2, (H - h) / 2, w, h); } else { cx.fillStyle = '#111'; cx.fillRect(0, 0, W, H); }
+  let g = cx.createLinearGradient(0, 0, 0, 260); g.addColorStop(0, 'rgba(0,0,0,.72)'); g.addColorStop(1, 'rgba(0,0,0,0)'); cx.fillStyle = g; cx.fillRect(0, 0, W, 260);
+  g = cx.createLinearGradient(0, H - 230, 0, H); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.78)'); cx.fillStyle = g; cx.fillRect(0, H - 230, W, 230);
+  cx.fillStyle = '#fff'; cx.textBaseline = 'alphabetic'; cx.shadowColor = 'rgba(0,0,0,.5)'; cx.shadowBlur = 8;
+  let fs = 52; cx.font = `800 ${fs}px Inter, system-ui, sans-serif`; const nm = v.hotel_name || 'Linkveo';
+  while (cx.measureText(nm).width > W - 80 && fs > 30) { fs -= 2; cx.font = `800 ${fs}px Inter, system-ui, sans-serif`; }
+  let t1 = nm; while (cx.measureText(t1).width > W - 80 && t1.length > 4) t1 = t1.slice(0, -2); if (t1 !== nm) t1 = t1.trim() + '…';
+  cx.fillText(t1, 40, 92); cx.font = '600 32px Inter, system-ui, sans-serif'; cx.fillStyle = 'rgba(255,255,255,.9)'; if (v.city) cx.fillText('📍 ' + v.city, 40, 142);
+  const y = H - 70; cx.shadowBlur = 0; cx.fillStyle = '#ff385c'; const r = 14, x0 = 40, y0 = y - 46, sz = 60;
+  cx.beginPath(); cx.moveTo(x0 + r, y0); cx.arcTo(x0 + sz, y0, x0 + sz, y0 + sz, r); cx.arcTo(x0 + sz, y0 + sz, x0, y0 + sz, r); cx.arcTo(x0, y0 + sz, x0, y0, r); cx.arcTo(x0, y0, x0 + sz, y0, r); cx.fill();
+  cx.fillStyle = '#fff'; cx.beginPath(); cx.moveTo(x0 + 23, y0 + 17); cx.lineTo(x0 + 23, y0 + 43); cx.lineTo(x0 + 44, y0 + 30); cx.closePath(); cx.fill();
+  cx.shadowBlur = 8; cx.fillStyle = '#fff'; cx.font = '800 34px Inter, system-ui, sans-serif'; cx.fillText('linkveo.com/v/' + v.id, 116, y - 4);
+  cx.font = '500 24px Inter, system-ui, sans-serif'; cx.fillStyle = 'rgba(255,255,255,.88)'; cx.fillText(lang === 'en' ? 'Real video filmed on site' : 'Vídeo real grabado en el sitio', 116, y + 28); cx.shadowBlur = 0;
+}
+function exportSheet(v){
+  const es = lang !== 'en', W = 720, H = 1280, slug = String(v.hotel_name || 'linkveo').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'linkveo';
+  const cap = (es ? `${v.hotel_name || 'Este sitio'} por dentro 👀 Vídeo real grabado allí mismo.` : `${v.hotel_name || 'This place'} inside 👀 Real video filmed right there.`) + (v.city ? `\n📍 ${v.city}` : '') + `\n👉 linkveo.com/v/${v.id}\n` + [tagOf(v.hotel_name), v.city && tagOf(v.city), '#Linkveo', es ? '#Viajes' : '#Travel'].filter(Boolean).join(' ');
+  const canRec = !!(window.MediaRecorder && HTMLCanvasElement.prototype.captureStream);
+  const mime = canRec ? ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'].find((m) => { try { return MediaRecorder.isTypeSupported(m); } catch { return false; } }) : null;
+  sheet(`<h3 style="margin:0 0 4px">📲 ${es ? 'Descargar para TikTok y Reels' : 'Download for TikTok and Reels'}</h3><p class="muted" style="margin:0 0 12px;font-size:14px">${es ? 'Tu vídeo en vertical con el nombre del sitio arriba y el enlace abajo. Se hace en tu móvil: no se sube nada.' : 'Your video in vertical with the place name on top and the link below. It is made on your phone: nothing is uploaded.'}</p>
+    <canvas id="xC" width="${W}" height="${H}" style="width:100%;max-width:220px;display:block;margin:0 auto 12px;border-radius:14px;background:#111" aria-label="${es ? 'Vista previa' : 'Preview'}"></canvas>
+    <div id="xP" style="height:8px;border-radius:99px;background:var(--line,#eee);overflow:hidden;margin:0 0 10px;display:none"><i style="display:block;height:100%;width:0;background:#ff385c"></i></div>
+    <div style="display:grid;gap:8px">${mime ? `<button class="btn acc block" type="button" id="xGo">🎬 ${es ? 'Crear vídeo con marca' : 'Create branded video'}</button>` : `<p class="muted" style="margin:0;font-size:14px">${es ? 'Este navegador no puede crear el vídeo con marca. Descarga el original y la portada.' : 'This browser cannot create the branded video. Download the original and the cover.'}</p>`}
+    <a class="btn ghost block" id="xO" href="${esc(v.src)}" download="linkveo-${slug}-original.mp4">⬇️ ${es ? 'Vídeo original' : 'Original video'}</a>
+    <button class="btn ghost block" type="button" id="xI">🖼️ ${es ? 'Portada con marca (PNG)' : 'Branded cover (PNG)'}</button></div>
+    <label class="field" style="margin-top:12px"><span>${es ? 'Texto para tu post' : 'Text for your post'}</span><textarea id="xT" rows="5" style="width:100%;box-sizing:border-box">${esc(cap)}</textarea></label>
+    <button class="btn soft block" type="button" id="xTc">📋 ${es ? 'Copiar texto' : 'Copy text'}</button>`);
+  ev('tt_open');
+  const cv = $('#xC'), cx = cv.getContext('2d'), vd = document.createElement('video'); vd.src = v.src; vd.muted = true; vd.playsInline = true; vd.preload = 'auto'; vd.crossOrigin = 'anonymous';
+  let busy = false; const paint = () => brandDraw(cx, W, H, vd, v);
+  vd.addEventListener('loadeddata', () => { try { vd.currentTime = Math.min(0.5, (vd.duration || 1) / 2); } catch {} paint(); }); vd.addEventListener('seeked', () => { if (!busy) paint(); }); paint();
+  const save = (blob, name) => { const u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); };
+  const share = async (blob, name) => { try { const f = new File([blob], name, {type: blob.type}); if (navigator.canShare && navigator.canShare({files: [f]})) { await navigator.share({files: [f], text: $('#xT') ? $('#xT').value : cap}); return true; } } catch {} return false; };
+  $('#xTc').onclick = async () => { try { await navigator.clipboard.writeText($('#xT').value); toast(t('copied')); } catch {} ev('tt_copy'); };
+  $('#xO').addEventListener('click', () => ev('tt_orig'));
+  $('#xI').onclick = () => { paint(); cv.toBlob((b) => { if (b) { save(b, `linkveo-${slug}.png`); ev('tt_png'); } }, 'image/png'); };
+  if ($('#xGo')) $('#xGo').onclick = async () => {
+    if (busy) return; busy = true; const btn = $('#xGo'), pb = $('#xP'), pi = pb.querySelector('i'); btn.disabled = true; btn.textContent = es ? 'Creando… no cierres esta ventana' : 'Creating… keep this window open'; pb.style.display = 'block';
+    try {
+      const st = cv.captureStream(30); let ac = null;
+      try { ac = new (window.AudioContext || window.webkitAudioContext)(); const src = ac.createMediaElementSource(vd), dst = ac.createMediaStreamDestination(); src.connect(dst); vd.muted = false; dst.stream.getAudioTracks().forEach((tr) => st.addTrack(tr)); } catch { vd.muted = true; }
+      const mr = new MediaRecorder(st, {mimeType: mime, videoBitsPerSecond: 4e6}), parts = [];
+      mr.ondataavailable = (e) => { if (e.data && e.data.size) parts.push(e.data); };
+      const done = new Promise((r) => { mr.onstop = r; });
+      vd.loop = false; vd.currentTime = 0; await new Promise((r) => vd.addEventListener('seeked', r, {once: true}));
+      let raf = 0; const loop = () => { paint(); if (vd.duration) pi.style.width = Math.min(100, vd.currentTime / vd.duration * 100) + '%'; raf = requestAnimationFrame(loop); };
+      mr.start(500); loop(); await vd.play();
+      await new Promise((r) => { vd.onended = r; setTimeout(r, Math.min(75, (vd.duration || 60) + 3) * 1000); });
+      cancelAnimationFrame(raf); mr.stop(); await done; try { ac && ac.close(); } catch {}
+      const ext = mime.startsWith('video/mp4') ? 'mp4' : 'webm', blob = new Blob(parts, {type: mime.split(';')[0]}), name = `linkveo-${slug}.${ext}`;
+      pi.style.width = '100%'; ev('tt_made');
+      if (!(await share(blob, name))) save(blob, name);
+      btn.disabled = false; btn.textContent = es ? '✅ Listo · crear otra vez' : '✅ Done · create again';
+      if (ext === 'webm') toast(es ? 'Guardado en WebM. Si tu app no lo acepta, usa el vídeo original.' : 'Saved as WebM. If your app does not accept it, use the original video.');
+    } catch (e) { btn.disabled = false; btn.textContent = es ? 'No se pudo crear: usa el original' : 'Could not create it: use the original'; }
+    busy = false; vd.loop = true;
+  };
+}
 // U18: tarjeta para invitar: QR, WhatsApp e Instagram con el enlace de embajador
 function inviteSheet(h){
   const es = lang !== 'en', url = 'https://linkveo.com/?ref=' + h, qr = '/qr.svg?d=' + encodeURIComponent(url);
@@ -2962,6 +2974,7 @@ async function renderAmb(){
   if ($('#ambB')) $('#ambB').onclick = () => { ev('amb_share'); shareUrl('https://linkveo.com/?ref=' + u.handle, plainHero()); };
   if ($('#ambSu')) $('#ambSu').onclick = () => authSheet('signup', renderAmb, es ? 'Crea tu cuenta gratis y tendrás tu enlace de embajador al momento.' : 'Create your free account and get your ambassador link right away.');
 }
+/*@/LZ*/
 // U12: reto de lanzamiento de la ciudad, con el contador real de vídeos publicados (sin premios ni plazos)
 function challengeBlock(ch, cname, missions, slug){
   if (!ch) return '';

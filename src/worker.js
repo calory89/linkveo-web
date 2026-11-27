@@ -249,6 +249,7 @@ async function ldFetch(req, env, ctx, url) {
 }
 
 const LV_ADM = __LV_ADM__;
+const LV_LZ = __LV_LZ__;
 async function route(req, env, ctx, url) {
     try {
       if (url.pathname === "/api/lv/admin/kpis") return await lvKpis(req, env, url);
@@ -344,6 +345,7 @@ async function route(req, env, ctx, url) {
       if (url.pathname === "/lib/gf-a.css" || url.pathname === "/lib/gf-s.css" || url.pathname.startsWith("/lib/gf/")) return await gFonts(url.pathname);
       if (url.pathname === "/ld.js") return new Response(LD_JS, { headers: { "content-type": "application/javascript; charset=utf-8", "cache-control": url.searchParams.get("v") ? "public, max-age=31536000, immutable" : "no-cache", "x-content-type-options": "nosniff" } });
       if (url.pathname === "/app.css") return new Response(LV_CSS, { headers: { "content-type": "text/css; charset=utf-8", "cache-control": url.searchParams.get("v") ? "public, max-age=31536000, immutable" : "no-cache", "x-content-type-options": "nosniff" } });
+      { const lz = url.pathname.match(/^\/lz\/(\w+)\.js$/); if (lz && LV_LZ[lz[1]]) return new Response(LV_LZ[lz[1]], { headers: { "content-type": "text/plain; charset=utf-8", "cache-control": url.searchParams.get("v") ? "public, max-age=31536000, immutable" : "no-cache", "x-content-type-options": "nosniff", "x-robots-tag": "noindex" } }); }
       if (url.pathname === "/lvadmin.js") return new Response(LV_ADM, { headers: { "content-type": "text/plain; charset=utf-8", "cache-control": url.searchParams.get("v") ? "public, max-age=31536000, immutable" : "no-cache", "x-content-type-options": "nosniff", "x-robots-tag": "noindex" } });
       if (url.pathname === "/app.js") return new Response(LV_JS, { headers: { "content-type": "application/javascript; charset=utf-8", "cache-control": url.searchParams.get("v") ? "public, max-age=31536000, immutable" : "no-cache", "x-content-type-options": "nosniff" } });
       if (url.pathname === "/sw.js") {
