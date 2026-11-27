@@ -250,6 +250,7 @@ async function route(req, env, ctx, url) {
     try {
       if (url.pathname === "/api/lv/admin/kpis") return await lvKpis(req, env, url);
       if (url.pathname === "/api/lv/admin/crm") return await lvCrm(req, env);
+      if (url.pathname === "/api/lv/admin/crm/import") return await lvCrmImport(req, env);
       if (url.pathname.startsWith("/api/lv/")) return await lvApi(req, env, url, ctx);
       if (url.pathname.startsWith("/api/")) return await api(req, env, url, ctx);
       if (url.pathname.startsWith("/media/")) return await lvMedia(req, env, url.pathname.slice(7));
@@ -3042,4 +3043,31 @@ async function lvCrm(req, env) {
   for (const r of Object.values(byK)) out.push({ ...r, last: r.updated_at });
   out.sort((a, b) => String(b.last || "").localeCompare(String(a.last || "")));
   return json({ contacts: out }, 200, { "cache-control": "no-store" });
+}
+
+// U7 (v19.9): prospectos B2B desde los datos públicos de OpenStreetMap que ya están en lv_hotels (web, email, teléfono, dirección).
+// Solo crea contactos en el CRM (estado nuevo, source osm); no envía nada. Máximo 50 por importación y sin duplicar (clave m:h<id>).
+async function lvCrmImport(req, env) {
+  if (!isAdmin(req, env)) return json({ error: "admin" }, 401);
+  await env.DB.prepare(CRM_SQL).run().catch(() => {});
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS lv_crm_log (id INTEGER PRIMARY KEY AUTOINCREMENT, k TEXT, at TEXT, kind TEXT, text TEXT)").run().catch(() => {});
+  if (req.method === "GET") {
+    const cities = (await env.DB.prepare("SELECT city, COUNT(*) n, SUM(json_extract(ex, '$.em') IS NOT NULL) em FROM lv_hotels WHERE city IS NOT NULL AND city != '' AND ((web IS NOT NULL AND web != '') OR json_extract(ex, '$.em') IS NOT NULL) GROUP BY city HAVING n >= 5 ORDER BY em DESC, n DESC LIMIT 150").all().catch(() => ({ results: [] }))).results || [];
+    return json({ cities }, 200, { "cache-control": "no-store" });
+  }
+  const b = await req.json().catch(() => ({}));
+  const city = String(b.city || "").slice(0, 80), cat = ["hotel", "food", "museum", "sight", "spa", "night", "boat", "car"].includes(b.cat) ? b.cat : "hotel";
+  const lim = Math.min(50, Math.max(1, +b.limit || 25)), onlyEm = !!b.onlyEmail;
+  if (!city) return json({ error: "ciudad" }, 400);
+  const rows = (await env.DB.prepare(`SELECT id, name, city, web, stars, ex FROM lv_hotels WHERE city = ? AND cat = ? AND ${onlyEm ? "json_extract(ex, '$.em') IS NOT NULL" : "((web IS NOT NULL AND web != '') OR json_extract(ex, '$.em') IS NOT NULL)"} AND ('m:h' || id) NOT IN (SELECT k FROM lv_crm) ORDER BY (json_extract(ex, '$.em') IS NOT NULL) DESC, COALESCE(stars, 0) DESC, COALESCE(views, 0) DESC LIMIT ?`).bind(city, cat, lim).all().catch(() => ({ results: [] }))).results || [];
+  const now = new Date().toISOString(); let n = 0;
+  for (const h of rows) {
+    let ex = {}; try { ex = JSON.parse(h.ex || "{}"); } catch {}
+    const em = /^[^@\s]{1,64}@[^@\s]{1,120}\.[a-z]{2,}$/i.test(ex.em || "") ? ex.em : "";
+    const notes = [ex.p && "Tel. " + ex.p, ex.a && ex.a, h.stars && h.stars + "★", "Ficha: https://linkveo.com/hotel/" + h.id].filter(Boolean).join(" · ");
+    const r = await env.DB.prepare("INSERT OR IGNORE INTO lv_crm (k, type, name, email, city, url, status, notes, next_action, next_date, source, created_at, updated_at) VALUES (?, 'business', ?, ?, ?, ?, 'new', ?, '', NULL, 'osm', ?, ?)")
+      .bind("m:h" + h.id, String(h.name).slice(0, 120), em, String(h.city || "").slice(0, 80), String(h.web || "").slice(0, 300), notes.slice(0, 1000), now, now).run().catch(() => null);
+    if (r && r.meta && r.meta.changes) { n++; await env.DB.prepare("INSERT INTO lv_crm_log (k, at, kind, text) VALUES (?, ?, 'alta', 'Importado de OpenStreetMap como prospecto')").bind("m:h" + h.id, now).run().catch(() => {}); }
+  }
+  return json({ ok: true, added: n, found: rows.length });
 }

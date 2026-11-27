@@ -2428,7 +2428,7 @@ function drawCrm(){
     <div class="kgrid" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))">${Object.entries(CRM_ST).map(([k, [l, col]]) => `<button type="button" class="card kt" data-cst="${k}" style="text-align:left;cursor:pointer;border:${crmF.status === k ? '2px solid ' + col : '1px solid var(--line)'}"><span class="muted">${l}</span><b style="color:${col}">${cnt(k)}</b></button>`).join('')}<div class="card kt" style="${due.length ? 'border-color:#c13515' : ''}"><span class="muted">Acciones para hoy</span><b style="color:${due.length ? '#c13515' : 'inherit'}">${due.length}</b></div></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 10px;align-items:center"><input id="crmQ" type="search" placeholder="Buscar nombre, email, ciudad, notas…" aria-label="Buscar en el CRM" value="${esc(crmF.q)}" style="flex:1;min-width:200px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit">
       <select id="crmT" aria-label="Tipo" style="padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit"><option value="">Todos los tipos</option>${Object.entries(CRM_TY).map(([k, l]) => `<option value="${k}" ${crmF.type === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
-      <button class="btn acc sm" type="button" id="crmNew">+ Añadir contacto</button><button class="btn ghost sm" type="button" id="crmCsv">⬇ CSV</button></div>
+      <button class="btn acc sm" type="button" id="crmNew">+ Añadir contacto</button><button class="btn sm" type="button" id="crmImp">🏨 Importar prospectos</button><button class="btn ghost sm" type="button" id="crmCsv">⬇ CSV</button></div>
     <div class="card" style="padding:4px 12px;overflow:auto"><table class="tbl"><thead><tr><th style="text-align:left">Contacto</th><th style="text-align:left">Tipo · ciudad</th><th style="text-align:left">Estado</th><th style="text-align:left">Próxima acción</th><th></th></tr></thead><tbody>${L.map((c) => { const late = c.next_date && c.next_date <= today && c.status !== 'lost'; return `<tr>
       <td><button type="button" class="lnk" data-co="${esc(c.k)}" style="border:0;background:none;padding:0;font:inherit;font-weight:800;color:var(--ink);cursor:pointer;text-decoration:underline;text-underline-offset:3px">${esc(c.name || '-')}</button>${c.contact ? ` · ${esc(c.contact)}` : ''}<br><span class="muted" style="font-size:13px">${c.email ? `<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : ''}${c.url ? ` · <a href="${esc(c.url)}" target="_blank" rel="noopener">web</a>` : ''}${c.info ? ` · ${esc(c.info)}` : ''}${c.notes ? `<br>📝 ${esc(c.notes.slice(0, 120))}${c.notes.length > 120 ? '…' : ''}` : ''}</span></td>
       <td>${CRM_TY[c.type] || esc(c.type)}<br><span class="muted" style="font-size:13px">${esc(c.city || '')}${c.source ? ' · ' + esc(c.source) : ''}</span></td>
@@ -2442,6 +2442,7 @@ function drawCrm(){
   $$('[data-ce]', box).forEach((b) => b.onclick = () => crmEdit(crmAll.find((x) => x.k === b.dataset.ce)));
   $$('[data-co]', box).forEach((b) => b.onclick = () => crmCard(crmAll.find((x) => x.k === b.dataset.co)));
   $('#crmNew').onclick = () => crmEdit({type: 'business', status: 'new'});
+  $('#crmImp').onclick = crmImport;
   $('#crmCsv').onclick = () => { const cols = ['type', 'name', 'contact', 'email', 'city', 'url', 'status', 'next_action', 'next_date', 'notes', 'source', 'created_at']; const csv = [cols.join(',')].concat(L.map((c) => cols.map((k) => '"' + String(c[k] == null ? '' : c[k]).replace(/"/g, '""') + '"').join(','))).join('\n'); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], {type: 'text/csv'})); a.download = 'linkveo-crm-' + today + '.csv'; a.click(); };
 }
 // U6 (v19.8): ficha del contacto con historial (alta, vídeos, clics de reserva, estados, tareas y notas fechadas)
@@ -2459,6 +2460,22 @@ async function crmCard(c){
     $('#ccT').innerHTML = ev.length ? `<ol style="list-style:none;padding:0;margin:0">${ev.map((e) => `<li style="display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)"><span aria-hidden="true">${IC[e.kind] || '•'}</span><div style="flex:1;min-width:0"><div style="white-space:pre-wrap">${e.id ? `<a href="/v/${esc(e.id)}" data-nav>${esc(e.text)}</a>` : esc(e.text)}</div><span class="muted" style="font-size:12.5px">${esc(new Date(e.at).toLocaleString(lang, {dateStyle: 'medium', timeStyle: e.kind === 'clic' ? undefined : 'short'}))}</span></div></li>`).join('')}</ol>` : '<p class="muted">Aún no hay actividad. Añade la primera nota.</p>'; };
   $('#ccAdd').onclick = async () => { const v = $('#ccN').value.trim(); if (!v) return; $('#ccAdd').disabled = true; const r = await post('/api/lv/admin/crm', {k: c.k, note: v}); $('#ccAdd').disabled = false; if (r && r.ok) { $('#ccN').value = ''; toast('Nota guardada'); load(); } else toast('No se pudo guardar'); };
   load();
+}
+// U7 (v19.9): importar prospectos de negocios desde los datos públicos de OpenStreetMap (web, email, teléfono), sin enviar nada
+async function crmImport(){
+  sheet(`<h3>Importar prospectos</h3><p class="muted" style="margin:0 0 12px;font-size:14px">Crea contactos de negocios (estado Nuevo) con su web, email y teléfono públicos de OpenStreetMap, para que decidas a quién escribir. No se envía nada. Máximo 50 cada vez, sin repetir.</p><div id="ciB"><p class="muted">Cargando ciudades…</p></div>`);
+  const j = await api('/api/lv/admin/crm/import'); const cs = (j && j.cities) || [];
+  const box = $('#ciB'); if (!box) return;
+  box.innerHTML = `<label class="field"><span>Ciudad</span><select id="ciC">${cs.map((c) => `<option value="${esc(c.city)}">${esc(c.city)} · ${nf(c.em)} con email · ${nf(c.n)} con web o email</option>`).join('')}</select></label>
+    <label class="field"><span>Tipo de negocio</span><select id="ciT">${['hotel', 'food', 'museum', 'sight', 'spa', 'night', 'boat', 'car'].map((k) => `<option value="${k}">${t('cats')[k] ? t('cats')[k][0] + ' ' + t('cats')[k][1] : k}</option>`).join('')}</select></label>
+    <label class="field"><span>Cuántos</span><select id="ciN"><option>10</option><option selected>25</option><option>50</option></select></label>
+    <label style="display:flex;gap:8px;align-items:center;margin:6px 0 12px"><input type="checkbox" id="ciE" checked> Solo los que tienen email público</label>
+    <button class="btn acc block" type="button" id="ciGo">Importar</button><p class="muted" id="ciR" style="font-size:14px;margin:10px 0 0"></p>`;
+  $('#ciGo').onclick = async () => { $('#ciGo').disabled = true; $('#ciR').textContent = 'Importando…';
+    const r = await post('/api/lv/admin/crm/import', {city: $('#ciC').value, cat: $('#ciT').value, limit: +$('#ciN').value, onlyEmail: $('#ciE').checked});
+    $('#ciGo').disabled = false;
+    if (r && r.ok) { $('#ciR').textContent = r.added ? `✅ ${r.added} prospectos añadidos al CRM.` : 'No hay prospectos nuevos con esos filtros (ya estaban todos o no hay datos).'; if (r.added) renderCrm(); }
+    else $('#ciR').textContent = 'No se pudo importar.'; };
 }
 function crmEdit(c){
   const fld = (id, l, v, type = 'text') => `<label class="field"><span>${l}</span><input id="${id}" type="${type}" value="${esc(v || '')}"></label>`;
