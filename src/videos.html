@@ -1786,10 +1786,10 @@ async function renderHotel(id, openVid){
   bindTrip(); bindCmp(V);
   // fotos libres de la zona (Wikimedia Commons) cuando aún no hay vídeos (v16.40)
   if (!vs.length && $('#hGal')) (async () => { try {
-    const r = await fetch(`https://commons.wikimedia.org/w/api.php?action=query&generator=geosearch&ggscoord=${h.lat}%7C${h.lng}&ggsradius=70&ggslimit=20&ggsnamespace=6&prop=imageinfo&iiprop=url%7Csize&iiurlwidth=330&format=json&origin=*`); const jj = await r.json();
+    const jj = await api(`/api/lv/gal?lat=${(+h.lat).toFixed(5)}&lng=${(+h.lng).toFixed(5)}`); // v20.5: por el servidor (caché 1 día, sin errores 429 ni cookies de terceros)
     const ps = Object.values((jj.query || {}).pages || {}).filter((pg) => /\.(jpe?g|webp)$/i.test(pg.title) && pg.imageinfo && pg.imageinfo[0].thumburl && (pg.imageinfo[0].width || 0) >= 400 && !/map|plan|logo|coat|flag/i.test(pg.title)).slice(0, 6);
     if (ps.length < 2 || !$('#hGal')) return;
-    $('#hGal').innerHTML = `<h2 style="font-size:22px;margin:28px 0 10px">${t('galH')}</h2><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px">${ps.map((pg) => `<a href="${esc(pg.imageinfo[0].descriptionurl)}" target="_blank" rel="noopener nofollow" style="display:block;aspect-ratio:4/3;border-radius:12px;overflow:hidden;background:var(--soft)"><img src="${esc(pg.imageinfo[0].thumburl)}" alt="${esc(pg.title.replace(/^File:/, '').replace(/\.[a-z]+$/i, ''))}" loading="lazy" style="width:100%;height:100%;object-fit:cover"></a>`).join('')}</div><p class="muted" style="font-size:13px;margin:6px 0 0">${t('galCr')}</p>`;
+    $('#hGal').innerHTML = `<h2 style="font-size:22px;margin:28px 0 10px">${t('galH')}</h2><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px">${ps.map((pg) => `<a href="${esc(pg.imageinfo[0].descriptionurl)}" target="_blank" rel="noopener nofollow" style="display:block;aspect-ratio:4/3;border-radius:12px;overflow:hidden;background:var(--soft)"><img src="${esc(wt(pg.imageinfo[0].thumburl, 330))}" alt="${esc(pg.title.replace(/^File:/, '').replace(/\.[a-z]+$/i, ''))}" loading="lazy" style="width:100%;height:100%;object-fit:cover"></a>`).join('')}</div><p class="muted" style="font-size:13px;margin:6px 0 0">${t('galCr')}</p>`;
   } catch {} })();
   // botón de reservar fijo cuando el principal sale de pantalla
   const st = $('#stick'), hb = $('#hBook');

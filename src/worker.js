@@ -256,6 +256,7 @@ async function route(req, env, ctx, url) {
       if (url.pathname === "/api/lv/admin/crm") return await lvCrm(req, env);
       if (url.pathname === "/api/lv/admin/crm/import") return await lvCrmImport(req, env);
       if (url.pathname === "/api/lv/admin/act") return await lvActAdmin(req, env);
+      if (url.pathname === "/api/lv/gal") return await lvGal(url);
       if (url.pathname === "/api/lv/alert" && req.method === "POST") return await lvAlertSave(req, env);
       if (url.pathname === "/api/lv/edu" && req.method === "POST") return await lvEduLead(req, env);
       if (url.pathname.startsWith("/api/lv/")) return await lvApi(req, env, url, ctx);
@@ -3082,6 +3083,20 @@ async function lvActAdmin(req, env) {
   const sent = await env.DB.prepare("SELECT SUM(k LIKE 'act1:%') a1, SUM(k LIKE 'act2:%') a2, SUM(k LIKE 'act3:%') a3 FROM extras WHERE k LIKE 'act_:%'").first().catch(() => ({}));
   const pv = (en) => [0, 1, 2].map((i) => lvActMail(i, en, en ? "Alex" : "Lucía", "demo"));
   return json({ on, since: st ? st.created_at : null, counts, total, sent: [sent.a1 || 0, sent.a2 || 0, sent.a3 || 0], steps: ["1 hora", "1 día", "3 días"], preview: { es: pv(false), en: pv(true) } }, 200, { "cache-control": "no-store" });
+}
+
+// v20.5: fotos libres de la zona (Wikimedia Commons) pedidas desde el servidor con caché de 1 día
+async function lvGal(url) {
+  const la = Number(url.searchParams.get("lat")), ln = Number(url.searchParams.get("lng"));
+  if (!isFinite(la) || !isFinite(ln) || Math.abs(la) > 90 || Math.abs(ln) > 180) return json({ error: "bad" }, 400);
+  const u = `https://commons.wikimedia.org/w/api.php?action=query&generator=geosearch&ggscoord=${la.toFixed(5)}%7C${ln.toFixed(5)}&ggsradius=70&ggslimit=20&ggsnamespace=6&prop=imageinfo&iiprop=url%7Csize&iiurlwidth=330&format=json`;
+  const key = new Request("https://linkveo.com/__gal?" + la.toFixed(5) + "," + ln.toFixed(5));
+  try { const hit = await caches.default.match(key); if (hit) return new Response(hit.body, { headers: { "content-type": "application/json", "cache-control": "public, max-age=86400" } }); } catch {}
+  let body = "{}";
+  try { const r = await fetch(u, { headers: { "user-agent": "Linkveo/1.0 (https://linkveo.com; hola@linkveo.com)" }, signal: AbortSignal.timeout(5000) }); if (r.ok) body = await r.text(); } catch {}
+  const res = new Response(body, { headers: { "content-type": "application/json", "cache-control": "public, max-age=86400" } });
+  if (body !== "{}") { try { await caches.default.put(key, res.clone()); } catch {} }
+  return res;
 }
 
 // U22: alerta de precio. Solo guarda (no envía nada). Límite: 10 por IP y día.
