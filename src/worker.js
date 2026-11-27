@@ -331,14 +331,21 @@ async function route(req, env, ctx, url) {
       const cv = url.pathname.match(/^\/cartel\/([nwr]\d{1,14})$/);
       if (cv) return lvPoster(env, cv[1], url);
       if (url.pathname === "/manifest.webmanifest") {
+        // U34: manifiesto en el idioma de la página (?lang=en), accesos directos con icono, captura para la ventana de instalación y una sola ventana al abrir enlaces
+        const en = url.searchParams.get("lang") === "en", px = en ? "/en" : "", ic = [{ src: "/icon-192.png", sizes: "192x192", type: "image/png" }];
+        const sc = (en ? [["Film near me", "Missions", "Open places without a video around you", "/mapa?near=1&src=app"], ["Search", "Search", "Cities, neighbourhoods and places", "/?buscar=1&src=app"], ["Saved", "Saved", "Your saved places and lists", "/guardados?src=app"], ["My dashboard", "Dashboard", "Your videos, points and earnings", "/panel?src=app"]]
+          : [["Grabar cerca de mí", "Misiones", "Sitios sin vídeo a tu alrededor", "/mapa?near=1&src=app"], ["Buscar", "Buscar", "Ciudades, barrios y sitios", "/?buscar=1&src=app"], ["Guardados", "Guardados", "Tus sitios y listas guardados", "/guardados?src=app"], ["Mi panel", "Panel", "Tus vídeos, puntos y ganancias", "/panel?src=app"]])
+          .map(([name, short_name, description, u]) => ({ name, short_name, description, url: px + u, icons: ic }));
         return new Response(JSON.stringify({
-          id: "/", name: "Linkveo", short_name: "Linkveo", start_url: "/mapa?src=app", display: "standalone", orientation: "portrait",
-          shortcuts: [{ name: "Grabar cerca de mí", url: "/mapa?near=1" }, { name: "Mapa de misiones", url: "/mapa" }, { name: "Guardados", url: "/guardados" }, { name: "Mi panel", url: "/panel" }],
+          id: "/", name: "Linkveo", short_name: "Linkveo", start_url: px + "/mapa?src=app", scope: "/", display: "standalone", display_override: ["standalone", "minimal-ui"], orientation: "portrait",
+          launch_handler: { client_mode: ["navigate-existing", "auto"] }, prefer_related_applications: false,
+          shortcuts: sc,
           share_target: { action: "/share", method: "GET", params: { title: "title", text: "text", url: "url" } },
           background_color: "#ffffff", theme_color: "#ffffff",
-          description: "Graba hoteles, restaurantes, museos y planes, y gana comisión por cada reserva. Mira cualquier sitio por dentro antes de ir.",
-          lang: "es", dir: "ltr", categories: ["travel", "lifestyle"],
+          description: en ? "Film hotels, restaurants, museums and things to do, and earn a commission on every booking. See any place inside before you go." : "Graba hoteles, restaurantes, museos y planes, y gana comisión por cada reserva. Mira cualquier sitio por dentro antes de ir.",
+          lang: en ? "en" : "es", dir: "ltr", categories: ["travel", "lifestyle"],
           icons: [{ src: "/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" }, { src: "/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" }, { src: "/icon-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" }, { src: "/favicon-v.svg", sizes: "any", type: "image/svg+xml" }],
+          screenshots: [{ src: "/og-videos.png", sizes: "1200x630", type: "image/png", form_factor: "wide", label: en ? "Real videos of places, filmed on site" : "Vídeos reales de sitios, grabados allí" }],
         }), { headers: { "content-type": "application/manifest+json", "cache-control": "public, max-age=86400" } });
       }
       // Miniaturas de Wikimedia servidas desde el propio dominio (v18.3): sin cookies de terceros, caché de 30 días en el borde

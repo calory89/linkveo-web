@@ -1126,6 +1126,9 @@ async function shareUrl(u, txt){
 // ---------- install ----------
 let deferredInstall = null;
 window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredInstall = e; });
+// U34: medir instalaciones y aperturas desde el icono (una vez por sesión); acceso directo Buscar (/?buscar=1) abre la búsqueda global
+window.addEventListener('appinstalled', () => { ev('app_installed'); deferredInstall = null; document.querySelectorAll('.install').forEach((x) => x.remove()); });
+try { const qs0 = new URLSearchParams(location.search); if ((qs0.get('src') === 'app' || matchMedia('(display-mode: standalone)').matches || navigator.standalone) && !sessionStorage.getItem('lv_pwa')) { sessionStorage.setItem('lv_pwa', '1'); ev('app_open'); } if (qs0.get('buscar')) setTimeout(() => { try { history.replaceState(null, '', location.pathname); gSearch(); } catch {} }, 400); } catch {}
 const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone;
 function installCard(){
   if (isStandalone() || (store.get('lv_visits', 1) || 1) < 2) return '';

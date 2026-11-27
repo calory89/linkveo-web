@@ -1422,6 +1422,7 @@ async function lvPageBuild(req, env, url, enPx, ctx) {
     ssr = `<section class="hero"><div class="wrap hgrid"><div><div class="eyebrow">${H[0]}</div><h1>${H[1]}</h1><p class="lead">${H[2]}</p><div class="hcta"><a class="btn" href="/mapa?near=1">📍 ${es ? "Ver misiones cerca de mí" : "See missions near me"}</a><a class="btn ghost" href="/gana">${es ? "Cómo funciona" : "How it works"}</a></div></div></div></section>`;
   }
   if (ssr && !es) ssr = cityEn(ssr);
+  if (!es) html = html.replace('href="/manifest.webmanifest"', 'href="/manifest.webmanifest?lang=en"');
   if (ssr) html = html.replace('<main id="view"></main>', `<main id="view">${ssr}</main>`);
   if (ld) html = html.replace("</head>", `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script></head>`);
   // en el mapa y al grabar, la librería del mapa empieza a bajar desde el primer byte
