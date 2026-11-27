@@ -54,6 +54,8 @@ export default {
     const now = new Date();
     if (now.getUTCHours() === 7) { ctx.waitUntil(lvDaily(env).catch(() => {})); ctx.waitUntil(lvCleanup(env).catch(() => {})); }
     if (now.getUTCHours() === 10 || now.getUTCHours() === 17) ctx.waitUntil(lvCreatorMails(env).catch(() => {}));
+    // U16: emails de activación cada hora entre las 8 y las 20 UTC; no hace nada mientras extras 'act:on' no exista
+    if (now.getUTCHours() >= 8 && now.getUTCHours() <= 20) ctx.waitUntil(lvActivation(env).catch(() => {}));
     if (now.getUTCDay() === 0 && now.getUTCHours() === 3) ctx.waitUntil(lvBackup(env).catch(() => {}));
     if (now.getUTCDate() === 1 && now.getUTCHours() === 9) ctx.waitUntil(lvOwnerReport(env).catch(() => {}));
     if (now.getUTCDay() === 1 && now.getUTCHours() === 8) ctx.waitUntil(lvAdminWeekly(env).catch(() => {}));
@@ -251,6 +253,7 @@ async function route(req, env, ctx, url) {
       if (url.pathname === "/api/lv/admin/kpis") return await lvKpis(req, env, url);
       if (url.pathname === "/api/lv/admin/crm") return await lvCrm(req, env);
       if (url.pathname === "/api/lv/admin/crm/import") return await lvCrmImport(req, env);
+      if (url.pathname === "/api/lv/admin/act") return await lvActAdmin(req, env);
       if (url.pathname === "/api/lv/edu" && req.method === "POST") return await lvEduLead(req, env);
       if (url.pathname.startsWith("/api/lv/")) return await lvApi(req, env, url, ctx);
       if (url.pathname.startsWith("/api/")) return await api(req, env, url, ctx);
@@ -3051,6 +3054,25 @@ async function lvCrm(req, env) {
 
 // U7 (v19.9): prospectos B2B desde los datos públicos de OpenStreetMap que ya están en lv_hotels (web, email, teléfono, dirección).
 // Solo crea contactos en el CRM (estado nuevo, source osm); no envía nada. Máximo 50 por importación y sin duplicar (clave m:h<id>).
+// U16: panel de los emails de activación. GET: estado, candidatos por paso, enviados y vista previa. POST {on, confirm}: encender exige confirmar el número de candidatos que se ve en el panel.
+async function lvActAdmin(req, env) {
+  if (!isAdmin(req, env)) return json({ error: "forbidden" }, 403);
+  const st = await env.DB.prepare("SELECT created_at, json FROM extras WHERE k = 'act:on'").first().catch(() => null);
+  const c = await lvActCandidates(env), counts = c.map((x) => x.length), total = counts.reduce((a, b) => a + b, 0);
+  let on = !!st;
+  if (req.method === "POST") {
+    const b = await req.json().catch(() => ({}));
+    on = !!b.on;
+    if (b.on) {
+      if (Number(b.confirm) !== total) return json({ error: "confirm", total }, 409);
+      await env.DB.prepare("INSERT OR REPLACE INTO extras (k, created_at, json) VALUES ('act:on', ?, ?)").bind(new Date().toISOString(), JSON.stringify({ confirmed: total })).run();
+    } else await env.DB.prepare("DELETE FROM extras WHERE k = 'act:on'").run();
+  }
+  const sent = await env.DB.prepare("SELECT SUM(k LIKE 'act1:%') a1, SUM(k LIKE 'act2:%') a2, SUM(k LIKE 'act3:%') a3 FROM extras WHERE k LIKE 'act_:%'").first().catch(() => ({}));
+  const pv = (en) => [0, 1, 2].map((i) => lvActMail(i, en, en ? "Alex" : "Lucía", "demo"));
+  return json({ on, since: st ? st.created_at : null, counts, total, sent: [sent.a1 || 0, sent.a2 || 0, sent.a3 || 0], steps: ["1 hora", "1 día", "3 días"], preview: { es: pv(false), en: pv(true) } }, 200, { "cache-control": "no-store" });
+}
+
 // U14: formulario de /universidades. Crea un contacto tipo "edu" en el CRM (no envía ningún email). Límite: 3 por IP y día, 60 al día en total.
 async function lvEduLead(req, env) {
   const b = await req.json().catch(() => ({}));

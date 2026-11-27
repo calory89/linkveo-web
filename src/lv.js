@@ -1557,6 +1557,7 @@ async function lvDaily(env) {
 }
 // Emails a creadores: bienvenida con la primera misión y recordatorio a los 3 días sin grabar (una vez cada uno)
 async function lvCreatorMails(env) {
+  if (await env.DB.prepare("SELECT 1 FROM extras WHERE k = 'act:on'").first().catch(() => null)) return 0; // U16: si la serie de activación está encendida, esta se calla para no duplicar
   const rows = (await env.DB.prepare(`SELECT u.id, u.email, u.name, u.lang, c.agreed_at, (SELECT COUNT(*) FROM lv_videos v WHERE v.user_id = u.id) nv,
     (SELECT 1 FROM extras x WHERE x.k = 'cm1:' || u.id) w1, (SELECT 1 FROM extras x WHERE x.k = 'cm3:' || u.id) w3
     FROM lv_creators c JOIN users u ON u.id = c.user_id WHERE c.agreed_at IS NOT NULL AND u.email IS NOT NULL AND u.email_verified = 1 AND c.agreed_at > ? LIMIT 300`).bind(new Date(Date.now() - 20 * 86400e3).toISOString()).all().catch(() => ({ results: [] }))).results || [];
@@ -1566,12 +1567,57 @@ async function lvCreatorMails(env) {
     const wrap = (b) => `<div style="font-family:Arial,sans-serif;font-size:15px;color:#222;max-width:520px"><p>${hi},</p>${b}<p><a href="https://linkveo.com/mapa?near=1" style="display:inline-block;background:#ff385c;color:#fff;padding:12px 18px;border-radius:12px;text-decoration:none;font-weight:bold">${en ? "See missions near me" : "Ver misiones cerca"}</a></p><p style="color:#888;font-size:12px">Linkveo · hola@linkveo.com</p></div>`;
     let k = null, subj = "", body = "";
     if (!r.w1) { k = "cm1:"; subj = en ? "Your first Linkveo mission" : "Tu primera misión en Linkveo"; body = en ? "<p>Welcome! Pink pins on the map have no video yet: go to one, film it vertically for 30-60 s (entrance, room, bathroom, view) and earn 2% of every booking from your video.</p>" : "<p>¡Bienvenido! Los pines rosas del mapa aún no tienen vídeo: ve a uno, grábalo en vertical 30-60 s (entrada, habitación, baño, vistas) y gana el 2 % de cada reserva hecha desde tu vídeo.</p>"; }
-    else if (!r.w3 && !r.nv && age > 3 * 86400e3) { k = "cm3:"; subj = en ? "There's a mission 3 minutes from you" : "Tienes una misión a 3 minutos"; body = en ? "<p>You haven't filmed yet. Tip: hotels near you that are marked 🔥 earn triple points. One video is enough to start appearing in the ranking.</p>" : "<p>Aún no has grabado. Truco: los hoteles cerca de ti marcados con 🔥 dan triple de puntos. Con un vídeo ya sales en el ranking.</p>"; }
+    else if (!r.w3 && !r.nv && age > 3 * 86400e3) { k = "cm3:"; subj = en ? "Your first mission is still waiting" : "Tu primera misión sigue esperando"; body = en ? "<p>You haven't filmed yet. Tip: hotels near you that are marked 🔥 earn triple points. One video is enough to start appearing in the ranking.</p>" : "<p>Aún no has grabado. Truco: los hoteles cerca de ti marcados con 🔥 dan triple de puntos. Con un vídeo ya sales en el ranking.</p>"; }
     if (!k) continue;
     if (await lvMail(env, r.email, subj, wrap(body))) { await env.DB.prepare("INSERT OR IGNORE INTO extras (k, created_at, json) VALUES (?, ?, '{}')").bind(k + r.id, new Date().toISOString()).run(); sent++; }
     if (sent >= 50) break;
   }
   return sent;
+}
+// U16: emails de activación a 1 h, 1 día y 3 días del alta sin vídeo. APAGADOS: solo se envían si existe extras k = 'act:on',
+// que enciende Carlos desde el panel interno. Una sola acción por email, sin promesas de dinero ni urgencias falsas, con baja (lvMail).
+const ACT_STEPS = [{ k: "act1:", min: 3600e3, max: 86400e3 }, { k: "act2:", min: 86400e3, max: 3 * 86400e3 }, { k: "act3:", min: 3 * 86400e3, max: 7 * 86400e3 }];
+function lvActMail(i, en, name, uid) {
+  const E2 = (x) => String(x || "").replace(/[<>&"]/g, "");
+  const hi = (en ? "Hi" : "Hola") + (name ? " " + E2(name) : "");
+  const url = `https://linkveo.com${en ? "/en" : ""}/mapa?near=1&utm_source=email&utm_medium=lifecycle&utm_campaign=act${i + 1}`;
+  const C = [
+    en ? ["Your first video fits in one minute", [`You have an account. The only thing missing is your first video.`, `Open the map and pick a pink pin near you: those are places nobody has filmed yet. Go there and film it vertically, 30 to 60 seconds. GPS confirms you are on site and that is it.`], "See the closest mission"]
+       : ["Tu primer vídeo cabe en un minuto", [`Ya tienes cuenta. Lo único que falta es tu primer vídeo.`, `Abre el mapa y elige un pin rosa cerca de ti: son sitios que nadie ha grabado aún. Ve allí y grábalo en vertical, de 30 a 60 segundos. El GPS confirma que estás y listo.`], "Ver la misión más cercana"],
+    en ? ["What to film in your 60 seconds", [`A script that works almost everywhere, in four shots:`, `<b>1.</b> The entrance, to set the scene.<br><b>2.</b> The main space: room, dining room or hall.<br><b>3.</b> One detail that makes it different.<br><b>4.</b> Views, terrace or the way out.`, `With that, a traveller already knows if they want to go. No faces, no voice-over needed.`], "Find a place to film"]
+       : ["Qué grabar en tus 60 segundos", [`Un guion que funciona casi en cualquier sitio, en cuatro planos:`, `<b>1.</b> La entrada, para situar.<br><b>2.</b> El espacio principal: habitación, comedor o sala.<br><b>3.</b> Un detalle que lo haga distinto.<br><b>4.</b> Vistas, terraza o la salida.`, `Con eso un viajero ya sabe si quiere ir. Sin caras y sin hablar a cámara.`], "Buscar un sitio para grabar"],
+    en ? ["Can we help with the first one?", [`If something stopped you (GPS, not knowing which place to pick, the camera), write to hola@linkveo.com with one line and we will help.`, `Or keep this link for the next time you walk past a hotel, a museum or a restaurant: your first mission will be there.`, `This is the last email in this series.`], "Open the map"]
+       : ["¿Te ayudamos con el primero?", [`Si algo te frenó (el GPS, no saber qué sitio elegir, la cámara), escríbenos a hola@linkveo.com con una línea y te ayudamos.`, `O guarda este enlace para la próxima vez que pases por un hotel, un museo o un restaurante: tu primera misión estará ahí.`, `Es el último email de esta serie.`], "Abrir el mapa"],
+  ][i];
+  const html = `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#222;max-width:520px"><p>${hi},</p>${C[1].map((p) => `<p>${p}</p>`).join("")}<p style="margin:22px 0"><a href="${url}" style="display:inline-block;background:#ff385c;color:#fff;padding:13px 20px;border-radius:12px;text-decoration:none;font-weight:bold">${C[2]}</a></p><p style="color:#666">${en ? "Carlos, from Linkveo" : "Carlos, de Linkveo"}</p></div>`;
+  return { subj: C[0], html };
+}
+async function lvActCandidates(env, lim = 400) {
+  const since = new Date(Date.now() - 7 * 86400e3).toISOString().replace("T", " ").slice(0, 19), since2 = new Date(Date.now() - 7 * 86400e3).toISOString();
+  const rows = (await env.DB.prepare(`SELECT u.id, u.email, u.name, u.lang, u.created_at,
+    (SELECT 1 FROM extras x WHERE x.k = 'act1:' || u.id) s1, (SELECT 1 FROM extras x WHERE x.k = 'act2:' || u.id) s2, (SELECT 1 FROM extras x WHERE x.k = 'act3:' || u.id) s3,
+    (SELECT 1 FROM extras x WHERE x.k = 'unsub:' || lower(u.email)) un
+    FROM users u WHERE u.email IS NOT NULL AND u.email_verified = 1 AND (u.created_at >= ? OR u.created_at >= ?) AND NOT EXISTS (SELECT 1 FROM lv_videos v WHERE v.user_id = u.id) LIMIT ?`).bind(since, since2, lim).all().catch(() => ({ results: [] }))).results || [];
+  const out = [[], [], []];
+  for (const r of rows) {
+    if (r.un) continue;
+    const t = Date.parse(String(r.created_at).replace(" ", "T") + (/Z|[+-]\d\d:?\d\d$/.test(r.created_at) ? "" : "Z")), age = Date.now() - t;
+    if (!isFinite(age)) continue;
+    const i = ACT_STEPS.findIndex((s) => age >= s.min && age < s.max);
+    if (i >= 0 && !r["s" + (i + 1)]) out[i].push(r);
+  }
+  return out;
+}
+async function lvActivation(env) {
+  const on = await env.DB.prepare("SELECT 1 FROM extras WHERE k = 'act:on'").first().catch(() => null);
+  if (!on) return { off: true };
+  const c = await lvActCandidates(env); let sent = 0;
+  for (let i = 0; i < 3; i++) for (const r of c[i]) {
+    if (sent >= 50) break;
+    const m = lvActMail(i, r.lang === "en", r.name, r.id);
+    if (await lvMail(env, r.email, m.subj, m.html)) { await env.DB.prepare("INSERT OR IGNORE INTO extras (k, created_at, json) VALUES (?, ?, '{}')").bind(ACT_STEPS[i].k + r.id, new Date().toISOString()).run(); sent++; }
+  }
+  return { sent };
 }
 // Etiquetas automáticas con IA (v15.2): Claude mira la portada y añade zonas (piscina, vistas…) y servicios detectados a la ficha
 const AUTO_TAGS = ["room", "bath", "view", "pool", "lobby", "food", "terrace", "gym", "inside", "vibe", "menu", "entry"];
