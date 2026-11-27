@@ -256,6 +256,13 @@ async function route(req, env, ctx, url) {
       if (url.pathname === "/api/lv/admin/crm") return await lvCrm(req, env);
       if (url.pathname === "/api/lv/admin/crm/import") return await lvCrmImport(req, env);
       if (url.pathname === "/api/lv/admin/act") return await lvActAdmin(req, env);
+      if (url.pathname === "/api/lv/admin/ownerreport") { // U29: vista previa del informe mensual (no envía nada)
+        if (!isAdmin(req, env)) return json({ error: "forbidden" }, 403);
+        const own = (await env.DB.prepare("SELECT k FROM extras WHERE k LIKE 'own:%' LIMIT 1000").all().catch(() => ({ results: [] }))).results || [];
+        const hid = /^[nwr]\d{1,14}$/.test(url.searchParams.get("h") || "") ? url.searchParams.get("h") : (own[0] ? own[0].k.slice(4) : "w512088970");
+        const m = await lvOwnerReportMail(env, hid, url.searchParams.get("lang") === "en").catch(() => null);
+        return json({ owners: own.length, ids: own.slice(0, 50).map((r) => r.k.slice(4)), hotel: hid, preview: m }, 200, { "cache-control": "no-store" });
+      }
       { const om = url.pathname.match(/^\/api\/lv\/owner\/([nwr]\d{1,14})\/stats$/); if (om) return await lvOwnerStats(req, env, om[1]); }
       if (url.pathname === "/api/lv/req" || url.pathname.startsWith("/api/lv/req/")) return await lvReq(req, env, url);
       if (url.pathname === "/api/lv/gal") return await lvGal(url);
