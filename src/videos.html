@@ -2419,31 +2419,68 @@ async function renderCrm(){
   crmAll = j.contacts || []; drawCrm();
 }
 function drawCrm(){
+  // U9 (v20.1): filtros completos (tipo, estado, ciudad, origen, con email), segmentos guardados, selección y acciones en lote, embudo semanal
   const box = $('#crm'); if (!box) return;
   const today = new Date().toISOString().slice(0, 10), nq = crmF.q.toLowerCase();
-  const L = crmAll.filter((c) => (!crmF.type || c.type === crmF.type) && (!crmF.status || c.status === crmF.status) && (!nq || [c.name, c.email, c.city, c.notes, c.handle, c.contact].join(' ').toLowerCase().includes(nq)));
+  crmF.sel = crmF.sel || new Set();
+  const pass = (c) => (!crmF.type || c.type === crmF.type) && (!crmF.status || c.status === crmF.status) && (!crmF.city || (c.city || '') === crmF.city) && (!crmF.src || (c.source || 'manual') === crmF.src) && (!crmF.em || !!c.email) && (!nq || [c.name, c.email, c.city, c.notes, c.handle, c.contact].join(' ').toLowerCase().includes(nq));
+  const L = crmAll.filter(pass);
   const due = crmAll.filter((c) => c.next_date && c.next_date <= today && c.status !== 'lost');
   const cnt = (st) => crmAll.filter((c) => c.status === st).length;
+  const cities = [...new Set(crmAll.map((c) => c.city).filter(Boolean))].sort();
+  const srcs = [...new Set(crmAll.map((c) => c.source || 'manual'))].sort();
+  const segs = store.get('lv_crm_seg', []) || [];
+  const sel = crmAll.filter((c) => crmF.sel.has(c.k));
+  // embudo por semana de alta (últimas 6): añadidos, contactados o más, activos
+  const wk = (d) => { const x = new Date(d); if (isNaN(x)) return ''; const m = new Date(x); m.setUTCDate(x.getUTCDate() - ((x.getUTCDay() + 6) % 7)); return m.toISOString().slice(0, 10); };
+  const weeks = {}; crmAll.forEach((c) => { const w = wk(c.created_at || c.last); if (!w) return; const o = weeks[w] = weeks[w] || {n: 0, c: 0, a: 0}; o.n++; if (c.status === 'contacted' || c.status === 'active') o.c++; if (c.status === 'active') o.a++; });
+  const W = Object.entries(weeks).sort((a, b) => b[0].localeCompare(a[0])).slice(0, 6);
+  const sl = 'padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit';
   box.innerHTML = `<h2 style="font-size:24px;margin:22px 0 12px">👥 CRM <span class="muted" style="font-size:15px;font-weight:600">${nf(crmAll.length)} ${crmAll.length === 1 ? 'contacto' : 'contactos'}</span></h2>
     <div class="kgrid" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))">${Object.entries(CRM_ST).map(([k, [l, col]]) => `<button type="button" class="card kt" data-cst="${k}" style="text-align:left;cursor:pointer;border:${crmF.status === k ? '2px solid ' + col : '1px solid var(--line)'}"><span class="muted">${l}</span><b style="color:${col}">${cnt(k)}</b></button>`).join('')}<div class="card kt" style="${due.length ? 'border-color:#c13515' : ''}"><span class="muted">Acciones para hoy</span><b style="color:${due.length ? '#c13515' : 'inherit'}">${due.length}</b></div></div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 10px;align-items:center"><input id="crmQ" type="search" placeholder="Buscar nombre, email, ciudad, notas…" aria-label="Buscar en el CRM" value="${esc(crmF.q)}" style="flex:1;min-width:200px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit">
-      <select id="crmT" aria-label="Tipo" style="padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit"><option value="">Todos los tipos</option>${Object.entries(CRM_TY).map(([k, l]) => `<option value="${k}" ${crmF.type === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
-      <button class="btn acc sm" type="button" id="crmNew">+ Añadir contacto</button><button class="btn sm" type="button" id="crmImp">🏨 Importar prospectos</button><button class="btn ghost sm" type="button" id="crmCsv">⬇ CSV</button></div>
-    <div class="card" style="padding:4px 12px;overflow:auto"><table class="tbl"><thead><tr><th style="text-align:left">Contacto</th><th style="text-align:left">Tipo · ciudad</th><th style="text-align:left">Estado</th><th style="text-align:left">Próxima acción</th><th></th></tr></thead><tbody>${L.map((c) => { const late = c.next_date && c.next_date <= today && c.status !== 'lost'; return `<tr>
+    ${W.length ? `<details class="card" style="padding:10px 16px;margin:12px 0"><summary style="cursor:pointer;font-weight:700">Embudo por semana de alta</summary><table class="tbl" style="margin-top:8px"><thead><tr><th style="text-align:left">Semana</th><th>Añadidos</th><th>Contactados</th><th>Activos</th><th>Conversión</th></tr></thead><tbody>${W.map(([w, o]) => `<tr><td>${esc(w)}</td><td style="text-align:center">${o.n}</td><td style="text-align:center">${o.c}</td><td style="text-align:center">${o.a}</td><td style="text-align:center">${o.n ? Math.round(o.a * 100 / o.n) + ' %' : '-'}</td></tr>`).join('')}</tbody></table></details>` : ''}
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 8px;align-items:center"><input id="crmQ" type="search" placeholder="Buscar nombre, email, ciudad, notas…" aria-label="Buscar en el CRM" value="${esc(crmF.q)}" style="flex:1;min-width:200px;${sl};padding:10px 14px">
+      <select id="crmT" aria-label="Tipo" style="${sl}"><option value="">Todos los tipos</option>${Object.entries(CRM_TY).map(([k, l]) => `<option value="${k}" ${crmF.type === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
+      <select id="crmCi" aria-label="Ciudad" style="${sl}"><option value="">Todas las ciudades</option>${cities.map((c) => `<option ${crmF.city === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>
+      <select id="crmSr" aria-label="Origen" style="${sl}"><option value="">Todos los orígenes</option>${srcs.map((c) => `<option ${crmF.src === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>
+      <label style="display:flex;gap:6px;align-items:center;font-size:14px"><input type="checkbox" id="crmEm" ${crmF.em ? 'checked' : ''}> Con email</label></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px;align-items:center"><span class="muted" style="font-size:14px"><b style="color:var(--ink)">${nf(L.length)}</b> en este filtro</span>
+      ${segs.map((g, i) => `<button type="button" class="chip" data-sg="${i}" style="cursor:pointer;border:0">🔖 ${esc(g.n)}</button><button type="button" data-sgx="${i}" aria-label="Borrar segmento ${esc(g.n)}" style="border:0;background:none;cursor:pointer;color:var(--muted)">✕</button>`).join('')}
+      <button class="btn ghost sm" type="button" id="crmSave">🔖 Guardar segmento</button><button class="btn acc sm" type="button" id="crmNew">+ Añadir contacto</button><button class="btn sm" type="button" id="crmImp">🏨 Importar prospectos</button><button class="btn ghost sm" type="button" id="crmCsv">⬇ CSV</button></div>
+    ${sel.length ? `<div class="card" style="padding:10px 14px;margin:0 0 10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;border-color:var(--acc)"><b>${sel.length} seleccionados</b><select id="crmBs" aria-label="Cambiar estado" style="${sl};padding:6px"><option value="">Cambiar estado…</option>${Object.entries(CRM_ST).map(([k, [l]]) => `<option value="${k}">${l}</option>`).join('')}</select><button class="btn ghost sm" type="button" id="crmBa">📌 Próxima acción</button><button class="btn ghost sm" type="button" id="crmBc">⬇ CSV de la selección</button><button class="btn ghost sm" type="button" id="crmBx">Quitar selección</button><span class="muted" id="crmBp" style="font-size:13px"></span></div>` : ''}
+    <div class="card" style="padding:4px 12px;overflow:auto"><table class="tbl"><thead><tr><th><input type="checkbox" id="crmAll" aria-label="Seleccionar todos los del filtro" ${L.length && L.every((c) => crmF.sel.has(c.k)) ? 'checked' : ''}></th><th style="text-align:left">Contacto</th><th style="text-align:left">Tipo · ciudad</th><th style="text-align:left">Estado</th><th style="text-align:left">Próxima acción</th><th></th></tr></thead><tbody>${L.slice(0, 300).map((c) => { const late = c.next_date && c.next_date <= today && c.status !== 'lost'; return `<tr>
+      <td><input type="checkbox" data-sel="${esc(c.k)}" aria-label="Seleccionar ${esc(c.name || '')}" ${crmF.sel.has(c.k) ? 'checked' : ''}></td>
       <td><button type="button" class="lnk" data-co="${esc(c.k)}" style="border:0;background:none;padding:0;font:inherit;font-weight:800;color:var(--ink);cursor:pointer;text-decoration:underline;text-underline-offset:3px">${esc(c.name || '-')}</button>${c.contact ? ` · ${esc(c.contact)}` : ''}<br><span class="muted" style="font-size:13px">${c.email ? `<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : ''}${c.url ? ` · <a href="${esc(c.url)}" target="_blank" rel="noopener">web</a>` : ''}${c.info ? ` · ${esc(c.info)}` : ''}${c.notes ? `<br>📝 ${esc(c.notes.slice(0, 120))}${c.notes.length > 120 ? '…' : ''}` : ''}</span></td>
       <td>${CRM_TY[c.type] || esc(c.type)}<br><span class="muted" style="font-size:13px">${esc(c.city || '')}${c.source ? ' · ' + esc(c.source) : ''}</span></td>
       <td><select data-cs="${esc(c.k)}" aria-label="Estado de ${esc(c.name || '')}" style="padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:${(CRM_ST[c.status] || [])[1] || 'inherit'};font-weight:700">${Object.entries(CRM_ST).map(([k, [l]]) => `<option value="${k}" ${c.status === k ? 'selected' : ''}>${l}</option>`).join('')}</select></td>
       <td style="${late ? 'color:#c13515;font-weight:700' : ''}">${esc(c.next_action || '-')}${c.next_date ? `<br><span style="font-size:13px">${late ? '⏰ ' : ''}${esc(c.next_date)}</span>` : ''}</td>
-      <td><button class="btn ghost sm" type="button" data-ce="${esc(c.k)}">Editar</button></td></tr>`; }).join('') || '<tr><td colspan="5" class="muted">Sin contactos con estos filtros.</td></tr>'}</tbody></table></div>`;
+      <td><button class="btn ghost sm" type="button" data-ce="${esc(c.k)}">Editar</button></td></tr>`; }).join('') || '<tr><td colspan="6" class="muted">Sin contactos con estos filtros.</td></tr>'}</tbody></table>${L.length > 300 ? `<p class="muted" style="font-size:13px">Se muestran 300 de ${nf(L.length)}: afina el filtro o exporta el CSV.</p>` : ''}</div>`;
+  const csv = (rows, name) => { const cols = ['type', 'name', 'contact', 'email', 'city', 'url', 'status', 'next_action', 'next_date', 'notes', 'source', 'created_at']; const t = [cols.join(',')].concat(rows.map((c) => cols.map((k) => '"' + String(c[k] == null ? '' : c[k]).replace(/"/g, '""') + '"').join(','))).join('\n'); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([t], {type: 'text/csv'})); a.download = 'linkveo-crm-' + name + '-' + today + '.csv'; a.click(); };
   $('#crmQ').oninput = (e) => { crmF.q = e.target.value; const pos = e.target.selectionStart; drawCrm(); const q = $('#crmQ'); q.focus(); q.setSelectionRange(pos, pos); };
   $('#crmT').onchange = (e) => { crmF.type = e.target.value; drawCrm(); };
+  $('#crmCi').onchange = (e) => { crmF.city = e.target.value; drawCrm(); };
+  $('#crmSr').onchange = (e) => { crmF.src = e.target.value; drawCrm(); };
+  $('#crmEm').onchange = (e) => { crmF.em = e.target.checked; drawCrm(); };
   $$('[data-cst]', box).forEach((b) => b.onclick = () => { crmF.status = crmF.status === b.dataset.cst ? '' : b.dataset.cst; drawCrm(); });
-  $$('[data-cs]', box).forEach((sel) => sel.onchange = async () => { const c = crmAll.find((x) => x.k === sel.dataset.cs); c.status = sel.value; await post('/api/lv/admin/crm', c); toast('Guardado'); drawCrm(); });
+  $$('[data-cs]', box).forEach((sel2) => sel2.onchange = async () => { const c = crmAll.find((x) => x.k === sel2.dataset.cs); c.status = sel2.value; await post('/api/lv/admin/crm', c); toast('Guardado'); drawCrm(); });
   $$('[data-ce]', box).forEach((b) => b.onclick = () => crmEdit(crmAll.find((x) => x.k === b.dataset.ce)));
   $$('[data-co]', box).forEach((b) => b.onclick = () => crmCard(crmAll.find((x) => x.k === b.dataset.co)));
+  $$('[data-sel]', box).forEach((cb) => cb.onchange = () => { cb.checked ? crmF.sel.add(cb.dataset.sel) : crmF.sel.delete(cb.dataset.sel); drawCrm(); });
+  $('#crmAll').onchange = (e) => { L.forEach((c) => e.target.checked ? crmF.sel.add(c.k) : crmF.sel.delete(c.k)); drawCrm(); };
+  $$('[data-sg]', box).forEach((b) => b.onclick = () => { const g = segs[+b.dataset.sg]; Object.assign(crmF, {q: '', type: '', status: '', city: '', src: '', em: false}, g.f); drawCrm(); });
+  $$('[data-sgx]', box).forEach((b) => b.onclick = () => { segs.splice(+b.dataset.sgx, 1); store.set('lv_crm_seg', segs); drawCrm(); });
+  $('#crmSave').onclick = () => { const n = prompt('Nombre del segmento (p. ej. "Hoteles de Budapest con email")'); if (!n) return; segs.push({n: n.slice(0, 40), f: {q: crmF.q, type: crmF.type, status: crmF.status, city: crmF.city, src: crmF.src, em: crmF.em}}); store.set('lv_crm_seg', segs.slice(-12)); drawCrm(); };
   $('#crmNew').onclick = () => crmEdit({type: 'business', status: 'new'});
   $('#crmImp').onclick = crmImport;
-  $('#crmCsv').onclick = () => { const cols = ['type', 'name', 'contact', 'email', 'city', 'url', 'status', 'next_action', 'next_date', 'notes', 'source', 'created_at']; const csv = [cols.join(',')].concat(L.map((c) => cols.map((k) => '"' + String(c[k] == null ? '' : c[k]).replace(/"/g, '""') + '"').join(','))).join('\n'); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], {type: 'text/csv'})); a.download = 'linkveo-crm-' + today + '.csv'; a.click(); };
+  $('#crmCsv').onclick = () => csv(L, 'filtro');
+  // acciones en lote (uno a uno contra la API, con progreso; nunca envía emails)
+  const bulk = async (fn, label) => { const list = sel.slice(0, 300); let i = 0; for (const c of list) { fn(c); await post('/api/lv/admin/crm', c); i++; const pr = $('#crmBp'); if (pr) pr.textContent = `${label}: ${i}/${list.length}`; } toast(`${label}: ${i} guardados`); crmF.sel.clear(); drawCrm(); };
+  if (sel.length) {
+    $('#crmBs').onchange = (e) => { const v = e.target.value; if (v) bulk((c) => { c.status = v; }, 'Estado'); };
+    $('#crmBa').onclick = () => { sheet(`<h3>Próxima acción para ${sel.length} contactos</h3><label class="field"><span>Acción</span><input id="baA" placeholder="p. ej. Escribir con la plantilla de hotel"></label><label class="field"><span>Fecha</span><input id="baD" type="date" value="${today}"></label><button class="btn acc block" type="button" id="baGo">Aplicar</button>`); $('#baGo').onclick = () => { const a = $('#baA').value.trim(), d = $('#baD').value; if (!a) { toast('Escribe la acción'); return; } closeSheet(); bulk((c) => { c.next_action = a; c.next_date = d; }, 'Próxima acción'); }; };
+    $('#crmBc').onclick = () => csv(sel, 'seleccion');
+    $('#crmBx').onclick = () => { crmF.sel.clear(); drawCrm(); };
+  }
 }
 // U8 (v20.0): plantillas de email del CRM (ES/EN). Cortas, personales, un beneficio claro y una sola petición. Sin promesas de ganancias.
 // {name} nombre del contacto, {city} ciudad, {link} su ficha en Linkveo, {widget} su widget. Las manda Carlos desde su correo, una a una.
