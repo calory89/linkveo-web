@@ -315,6 +315,7 @@ async function route(req, env, ctx, url) {
       if (url.pathname === "/baja") { const em = String(url.searchParams.get("e") || "").toLowerCase().slice(0, 190), ok = em && url.searchParams.get("t") === await unsubToken(env, em);
         if (ok) await env.DB.prepare("INSERT OR REPLACE INTO extras (k, created_at, json) VALUES (?, ?, '{}')").bind("unsub:" + em, new Date().toISOString()).run();
         return new Response(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Linkveo</title><body style="font-family:system-ui,sans-serif;max-width:480px;margin:60px auto;padding:0 20px;text-align:center"><h1 style="font-size:24px">${ok ? "Listo: ya no recibirás estos emails" : "Enlace no válido"}</h1><p style="color:#666">${ok ? "Done: you will no longer receive these emails. Seguirás recibiendo solo los de acceso a tu cuenta." : "Invalid link."}</p><p><a href="https://linkveo.com/">linkveo.com</a></p></body>`, { status: ok ? 200 : 400, headers: { "content-type": "text/html; charset=utf-8" } }); }
+      { const wc = url.pathname.match(/^\/w\/c\/([a-z0-9-]{2,40})$/); if (wc) return lvWidgetCity(env, wc[1], url); }
       const wv = url.pathname.match(/^\/w\/([nwr]\d{1,14})$/);
       if (wv) return lvWidget(env, wv[1], url);
       const cv = url.pathname.match(/^\/cartel\/([nwr]\d{1,14})$/);
@@ -2984,7 +2985,8 @@ async function lvKpis(req, env, url) {
 async function lvLogClick(req, env, url, kind, videoId, hotelId) {
   try {
     if (req.method !== "GET" || /bot|crawl|spider|slurp|preview|facebookexternalhit|headless|lighthouse/i.test(req.headers.get("user-agent") || "")) return;
-    const dev = cookie(req, "lv_d") || "", to = String(url.searchParams.get("to") || "book").replace(/[^a-z0-9_]/g, "").slice(0, 20);
+    const wref = String(url.searchParams.get("w") || "").toLowerCase().replace(/[^a-z0-9_.]/g, "").slice(0, 20); // U24: clic desde el widget de un blogger
+    const dev = cookie(req, "lv_d") || "", to = wref ? "w_" + wref : String(url.searchParams.get("to") || "book").replace(/[^a-z0-9_]/g, "").slice(0, 20);
     const ins = () => env.DB.prepare("INSERT INTO lv_clicks (at, day, kind, video_id, hotel_id, dest, device) VALUES (?, ?, ?, ?, ?, ?, ?)").bind(new Date().toISOString(), new Date().toISOString().slice(0, 10), kind, videoId, hotelId, to, dev.slice(0, 40)).run();
     await ins().catch(async () => {
       await env.DB.prepare("CREATE TABLE IF NOT EXISTS lv_clicks (id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT, day TEXT, kind TEXT, video_id TEXT, hotel_id TEXT, dest TEXT, device TEXT)").run();
