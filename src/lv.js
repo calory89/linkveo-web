@@ -465,6 +465,7 @@ async function lvApi(req, env, url, ctx) {
       geo: cf.latitude ? { lat: Number(cf.latitude), lng: Number(cf.longitude), city: cf.city || "", country: cf.country || "" } : null, r2: !!env.VIDEOS });
   }
 
+  if (p === "/api/lv/press") return out(await lvPress(env, url.searchParams.get("lang") !== "en"), 200, { "cache-control": "public, max-age=300" });
   if (p === "/api/lv/stats") {
     const r = await env.DB.prepare("SELECT COUNT(*) videos, COUNT(DISTINCT user_id) creators, COUNT(DISTINCT hotel_id) hotels FROM lv_videos WHERE status = 'live'").first();
     const c = await env.DB.prepare("SELECT COUNT(DISTINCT h.city) n FROM lv_videos v JOIN lv_hotels h ON h.id = v.hotel_id WHERE v.status = 'live' AND h.city != ''").first();
@@ -1288,6 +1289,13 @@ async function lvPageBuild(req, env, url, enPx, ctx) {
       const T = es ? "Cadenas hoteleras en vídeo" : "Hotel chains on video";
       set(T + " · Linkveo", es ? "NH, Meliá, Barceló, Iberostar, RIU y más: mira sus hoteles por dentro antes de reservar." : "NH, Meliá, Barceló, Iberostar, RIU and more: see their hotels inside before you book.", null, "https://linkveo.com/cadenas");
       ssr = `<div class="wrap page"><h1>${E(T)}</h1><ul>${Object.entries(CHAINS).map(([k, v]) => `<li><a href="/cadena/${k}">${E(v[0])}</a></li>`).join("")}</ul></div>`;
+    }
+    // U42: /prensa con cifras reales y notas de prensa listas (se rehacen solas con los datos del momento)
+    if (/^\/prensa\/?$/.test(P)) {
+      const pr = await lvPress(env, es).catch(() => null);
+      const T = es ? "Prensa · Linkveo: cifras en vivo y notas de prensa" : "Press · Linkveo: live figures and press releases";
+      set(T, es ? "Cifras reales de Linkveo actualizadas solas, notas de prensa listas para usar, logo e imágenes." : "Real Linkveo figures updated automatically, ready-to-use press releases, logo and images.", null, "https://linkveo.com/prensa");
+      if (pr) ssr = `<div class="wrap page"><h1>${es ? "Prensa" : "Press"}</h1><ul>${pr.facts.map((f) => `<li>${E(f)}</li>`).join("")}</ul>${pr.notes.map((n) => `<article><h2>${E(n.t)}</h2><p><b>${E(n.d)}</b></p>${n.body.map((x) => `<p>${E(x)}</p>`).join("")}</article>`).join("")}<p>hola@linkveo.com</p></div>`;
     }
     // /sitios: todas las ciudades
     if (/^\/sitios\/?$/.test(P)) {
@@ -2166,3 +2174,41 @@ async function lvIntl(req, env, url) {
   return new Response(html, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=600", "x-content-type-options": "nosniff", "content-language": l } });
 }
 const lvIntlSeo = () => ["de", "fr"].flatMap((l) => { const T = INTL_T[l]; return [`/${l}/`, `/${l}/${T.earn}`].concat(SEO_CITIES.map((c) => `/${l}/${T.city}/${c[0]}`)); }).map((u) => `<url><loc>https://linkveo.com${u}</loc><changefreq>weekly</changefreq></url>`);
+
+// U42: cifras reales y notas de prensa generadas con los datos del momento (sin inventar: lo que es 0 no se menciona)
+async function lvPress(env, es) {
+  const v = await env.DB.prepare("SELECT COUNT(*) videos, COUNT(DISTINCT user_id) creators, COUNT(DISTINCT hotel_id) filmed FROM lv_videos WHERE status = 'live'").first().catch(() => ({ videos: 0, creators: 0, filmed: 0 }));
+  const pl = await env.DB.prepare("SELECT COUNT(*) n FROM lv_hotels WHERE cat != 'closed'").first().catch(() => ({ n: 0 }));
+  const places = pl ? pl.n || 0 : 0, cities = SEO_CITIES.length, videos = v.videos || 0, creators = v.creators || 0, filmed = v.filmed || 0;
+  const nf = (n) => Number(n).toLocaleString(es ? "es-ES" : "en-GB");
+  const d = new Date().toISOString().slice(0, 10), dd = new Date().toLocaleDateString(es ? "es-ES" : "en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+  const facts = (es ? [
+    `${nf(places)} sitios en el mapa (hoteles, restaurantes, museos y planes)`, `${cities} ciudades con guía propia`,
+    videos ? `${nf(videos)} vídeos publicados de ${nf(filmed)} sitios, grabados por ${nf(creators)} creadores` : "", "Vídeos de hasta 60 s, verificados por GPS a menos de 150 m del sitio", "El creador recibe el 2 % de cada reserva que sale de su vídeo"
+  ] : [
+    `${nf(places)} places on the map (hotels, restaurants, museums and things to do)`, `${cities} cities with their own guide`,
+    videos ? `${nf(videos)} videos published of ${nf(filmed)} places, filmed by ${nf(creators)} creators` : "", "Videos up to 60 s, GPS-verified within 150 m of the place", "Creators get 2% of every booking that comes from their video"
+  ]).filter(Boolean);
+  const notes = es ? [
+    { t: "Linkveo lanza un mapa para ver hoteles, restaurantes y museos por dentro antes de ir", d: dd, body: [
+      `Linkveo (linkveo.com) es un mapa de vídeos reales y sin retocar de hoteles, restaurantes, museos y planes, grabados en el propio sitio por viajeros. Cada vídeo dura hasta 60 segundos y se verifica por GPS: quien graba tiene que estar a menos de 150 metros.`,
+      `El mapa reúne ${nf(places)} sitios y ${cities} ciudades con guía propia${videos ? `, con ${nf(videos)} vídeos ya publicados por ${nf(creators)} creadores` : ""}. Los sitios que aún no tienen vídeo aparecen como misiones abiertas.`,
+      "Linkveo es gratis para viajeros y creadores. Gana una comisión de afiliado de los socios de reserva, sin coste extra para quien reserva, y comparte el 2 % de cada reserva con quien grabó el vídeo.",
+      "Linkveo es un producto de Equinox Investment Group LLC. Contacto de prensa: hola@linkveo.com." ] },
+    { t: "Linkveo abre misiones para que cualquiera grabe su ciudad con el móvil", d: dd, body: [
+      `${nf(Math.max(0, places - filmed))} sitios del mapa de Linkveo todavía no tienen vídeo. Cualquiera puede elegir uno, ir allí y grabarlo con el móvil en menos de un minuto, sin necesidad de seguidores.`,
+      "Si alguien reserva desde ese vídeo, quien lo grabó recibe el 2 % del importe. No hay sueldo ni mínimo garantizado: muchos vídeos no generan ninguna reserva. El GPS confirma que el vídeo se grabó en el sitio.",
+      "Linkveo es un producto de Equinox Investment Group LLC. Contacto de prensa: hola@linkveo.com." ] }
+  ] : [
+    { t: "Linkveo launches a map to see hotels, restaurants and museums inside before you go", d: dd, body: [
+      "Linkveo (linkveo.com) is a map of real, unretouched videos of hotels, restaurants, museums and things to do, filmed on site by travelers. Each video is up to 60 seconds long and GPS-verified: the person filming must be within 150 metres.",
+      `The map covers ${nf(places)} places and ${cities} cities with their own guide${videos ? `, with ${nf(videos)} videos already published by ${nf(creators)} creators` : ""}. Places without a video show up as open missions.`,
+      "Linkveo is free for travelers and creators. It earns an affiliate commission from booking partners, at no extra cost to whoever books, and shares 2% of each booking with the person who filmed the video.",
+      "Linkveo is a product of Equinox Investment Group LLC. Press contact: hola@linkveo.com." ] },
+    { t: "Linkveo opens missions so anyone can film their city on their phone", d: dd, body: [
+      `${nf(Math.max(0, places - filmed))} places on the Linkveo map still have no video. Anyone can pick one, go there and film it on their phone in under a minute, no followers needed.`,
+      "If someone books from that video, the person who filmed it gets 2% of the amount. There is no salary or guaranteed minimum: many videos bring no bookings at all. GPS confirms the video was filmed on site.",
+      "Linkveo is a product of Equinox Investment Group LLC. Press contact: hola@linkveo.com." ] }
+  ];
+  return { date: d, stats: { places, cities, videos, creators, filmed }, facts, notes };
+}
