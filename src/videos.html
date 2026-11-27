@@ -1605,7 +1605,7 @@ async function renderMap(){
   try { await initMap(); } catch { updStat(t('err')); return; }
   const q = new URLSearchParams(location.search);
   // bienvenida (v18.1): no tapa el mapa en el primer pintado ni a quien llega buscando algo concreto (búsqueda, punto, cerca de mí o desde Google)
-  if (!['q', 'lat', 'near', 'h', 'cat'].some((k) => q.get(k)) && !/google\.|bing\.|duckduckgo\.|yahoo\./.test(document.referrer)) setTimeout(() => { if (location.pathname === '/mapa' && !$('#scrim').classList.contains('show')) welcome(); }, 1200);
+  if (!['q', 'lat', 'near', 'h', 'cat'].some((k) => q.get(k)) && !/google\.|bing\.|duckduckgo\.|yahoo\./.test(document.referrer)) setTimeout(() => { if (/^\/(en\/)?mapa\/?$/.test(location.pathname) && !$('#scrim').classList.contains('show')) welcome(); }, 1200);
   if (q.get('near')) { history.replaceState(null, '', '/mapa'); showNear(); }
   else if (q.get('lat')) { map.jumpTo({center: [+q.get('lng'), +q.get('lat')], zoom: +q.get('z') || 15}); if (q.get('h')) { const hid = q.get('h'); const tryOpen = () => { const h = hotels.get(hid); if (h) showHotel(h); }; setTimeout(tryOpen, 1500); } }
   else if (q.get('q')) { $('#q').value = q.get('q'); doSearch(true); }
