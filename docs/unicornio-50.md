@@ -1,4 +1,4 @@
-# Linkveo: 50 mejoras de crecimiento (26-nov 21:44), una cada 30 min
+# Linkveo: 100 mejoras de crecimiento (antes 50) (26-nov 21:44), una cada 30 min
 
 Pedido de Carlos: "vamos a ser un unicornio en 1 año": más funcionalidad, velocidad y UX, pensando como los mejores marketers, copywriters y gente de negocio, con CRM interno y dashboard.
 
@@ -71,6 +71,79 @@ U47. [ ] Copias de seguridad de D1 comprobadas y restauración probada
 U48. [ ] Protección anti-fraude de clics y altas (límites, señales)
 U49. [ ] Pruebas automáticas de los flujos clave en CI (barato)
 U50. [ ] Revisión final: auditoría de todo, informe a Carlos y siguiente plan
+
+## Ampliación a 100 (Carlos, 27-nov 12:37: "mejora todo")
+Tras la U50 se sigue con estas, una cada ~30 min, con las mismas reglas. (C) = necesita a Carlos (dinero, cuenta o firma): dejarlo preparado y listo para activar, sin cobrar ni pagar nada real.
+
+### I. Economía y confianza del creador
+U51. [ ] Página /cuanto-se-gana con el cálculo honesto: comisión de Booking vía CJ, parte del creador, ejemplos con reservas reales medias por ciudad (sin prometer ingresos)
+U52. [ ] Modelo híbrido preparado: cantidad fija por vídeo aprobado + % de reservas, con interruptor en el panel (apagado hasta que Carlos lo apruebe) (C)
+U53. [ ] Verificación de identidad antes del primer cobro con Didit (flujo listo, llamada solo si hay clave) (C)
+U54. [ ] Historial de pagos y "pendiente / confirmado / pagado" en el panel del creador con fechas
+U55. [ ] Página pública /transparencia: vídeos, creadores, clics a socios y comisiones confirmadas del mes, leídas de D1
+U56. [ ] Rachas semanales y niveles visibles en el perfil (sin dinero, solo visibilidad y orden en el mapa)
+
+### J. Privacidad y legal (lo que puede tumbar el proyecto)
+U57. [ ] Difuminado automático de caras y matrículas antes de publicar (en el navegador, sin servicios de pago)
+U58. [ ] Normas de grabación obligatorias en la cámara la primera vez: sin huéspedes, sin niños, sin zonas privadas
+U59. [ ] "No me graben": formulario para que un negocio pida no aparecer; el sitio sale del mapa de misiones en 24 h y queda registrado
+U60. [ ] Retirada de vídeo a petición en un clic desde la ficha con cola en /moderar
+U61. [ ] Términos de cesión de licencia del vídeo revisados y aceptados con fecha y versión guardadas por usuario
+U62. [ ] Bloqueo de sitios sensibles (hospitales, colegios, guarderías, centros religiosos) como misiones
+
+### K. Producto con IA (barato: Haiku, solo con lo que ya hay)
+U63. [ ] Etiquetas automáticas de cada vídeo aprobado a partir de 3 fotogramas (piscina, vistas, terraza, baño reformado)
+U64. [ ] Filtros del mapa y de las páginas por esas etiquetas
+U65. [ ] Resumen en una línea de lo que se ve en los vídeos de cada sitio
+U66. [ ] Índice de "lo que ves es lo que hay": fotos oficiales frente a vídeos reales cuando haya 2+ vídeos
+U67. [ ] Comprobación de calidad antes de subir (oscuridad, temblor, duración) con consejo concreto
+
+### L. Distribución
+U68. [ ] Bloque "Míralo por dentro" para Happy Low Cost: tarjeta embebible en cada chollo de hotel (código listo para su web)
+U69. [ ] Campaña de captación de creadores en Happy Low Cost: textos de 5 publicaciones y landing /hlc con UTM (C: publicar)
+U70. [ ] Bot de WhatsApp (Zernio): mandas un hotel y te devuelve sus vídeos o la misión para grabarlo (C: número)
+U71. [ ] Extensión de Chrome mínima: en Booking muestra si ese hotel tiene vídeo en Linkveo (código y ficha de la tienda listos) (C: cuenta de desarrollador)
+U72. [ ] Kit de Product Hunt: textos, imágenes y fecha propuesta (C: lanzar)
+U73. [ ] Notas de prensa con datos propios ("X % de hoteles de Málaga sin vídeo real") listas para enviar (C: enviar)
+U74. [ ] Shorts automáticos: montaje vertical semanal "Hoteles de <ciudad> por dentro" con los vídeos aprobados (C: publicar)
+
+### M. Negocios (ingresos B2B)
+U75. [ ] "Vídeo en 48 h": un hotel pide su vídeo y la misión sale destacada con aviso a creadores cercanos (sin pago aún) (C: precio)
+U76. [ ] Misiones patrocinadas: el negocio marca su misión como prioritaria (preparado, apagado) (C)
+U77. [ ] Paquete para oficinas de turismo: página /destinos con propuesta "toda tu ciudad grabada" y formulario
+U78. [ ] Página /datos para OTAs y empresas de IA: qué ofrecemos (vídeo verificado con GPS y fecha, licenciado) y formulario de contacto
+U79. [ ] Informe en PDF por ciudad para enviar a hoteles (vistas, búsquedas, competidores con vídeo)
+
+### N. Internacional
+U80. [ ] Portugués /pt/ de las páginas clave
+U81. [ ] Italiano /it/ de las páginas clave
+U82. [ ] Monedas EUR/USD/GBP en estimaciones según país del visitante
+U83. [ ] Landings por país de creadores (México, Argentina, Colombia, EE. UU.)
+
+### O. Inversión y escala
+U84. [ ] Página /inversores (noindex) con métricas reales en vivo, tesis y contacto
+U85. [ ] Deck de 10 diapositivas con datos reales de D1 (doc en docs/, para Carlos) (C: enviar)
+U86. [ ] Métrica estrella "sitios con vídeo verificado" en portada, panel y email semanal
+U87. [ ] Cohortes de creadores (semana de alta → vídeos a 7 y 30 días) en el panel
+U88. [ ] Previsión simple: a este ritmo, cuándo llegamos a 1.000 vídeos y 100 creadores
+
+### P. Calidad y velocidad
+U89. [ ] /mapa: Lighthouse móvil por encima de 80 (TBT bajo 1 s)
+U90. [ ] Titulares pintados en el servidor en todas las páginas que aún salen solo con JS
+U91. [ ] Pruebas de extremo a extremo de grabar → publicar → moderar → ver, en CI
+U92. [ ] Copia de seguridad semanal de D1 a R2 con restauración probada
+U93. [ ] Antifraude de GPS (saltos imposibles, emuladores) y de clics repetidos
+U94. [ ] Página de estado con historial de caídas y tiempos
+
+### Q. Retención
+U95. [ ] Email "un sitio cerca de ti no tiene vídeo" a creadores inactivos (C: proveedor y envío)
+U96. [ ] Notificaciones push web con permiso (misión cerca, vídeo aprobado) (C: claves VAPID)
+U97. [ ] Resumen mensual para el creador con su mapa de conquistas
+U98. [ ] Retos de fin de semana por ciudad con ranking
+
+### R. Cierre
+U99. [ ] Auditoría completa: enlaces, 404, rendimiento, accesibilidad, SEO, móvil y escritorio, ES y EN
+U100. [ ] Informe final a Carlos: qué se hizo, métricas antes y después, lo que necesita de él, y siguiente plan
 
 ## Registro
 - 26-nov 22:10 U1 (v19.3, ab92e16 + b): dashboard de KPIs arriba de /moderar (título Panel interno), solo con la clave de administración (API /api/lv/admin/kpis, 401 sin clave). Visitantes únicos, clics de reserva, altas, vídeos, comisiones CJ, negocios interesados, sitios y ciudades, North Star aproximada; semana contra semana con ▲▼; gráfico de 30 días con puntos de días con clics de reserva; embudo de 7 días con conversión por paso; eventos de la semana. Probado en vivo con datos simulados (sin errores); los datos reales los ve Carlos al entrar con su clave.
