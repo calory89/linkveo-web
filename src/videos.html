@@ -3160,8 +3160,8 @@ async function renderExplore(city, catSlug){
   const CR = {'hoteles-piscina': ['tienen piscina', 'have a pool'], 'hoteles-mascotas': ['admiten mascotas', 'allow pets'], 'hoteles-parking': ['tienen parking', 'have parking'], 'hoteles-accesibles': ['son accesibles en silla de ruedas (total o parcialmente)', 'are wheelchair accessible (fully or partly)'], 'hoteles-lujo': ['tienen 5 estrellas', 'have 5 stars'], 'hoteles-baratos': ['son hostales, pensiones o de 1 a 2 estrellas', 'are hostels, guest houses or 1 to 2 stars']}[j.filter] || ['', ''];
   const fLead = !j.filter ? '' : few ? (es ? `Aún no tenemos datos fiables de hoteles que ${CR[0]} en ${cn}: en OpenStreetMap casi ningún hotel de la ciudad lo indica. Mira todos los hoteles de ${cn} por dentro antes de reservar.` : `We do not have reliable data yet on hotels in ${cn} that ${CR[1]}: almost no hotel in the city lists it on OpenStreetMap. See all ${cn} hotels inside before you book.`) : (es ? `${nf(j.count)} hoteles de ${cn} ${CR[0]} según los datos de OpenStreetMap (puede faltar alguno). Los ordenamos por vídeos reales grabados allí, búsquedas en Linkveo y estrellas.` : `${nf(j.count)} hotels in ${cn} ${CR[1]} according to OpenStreetMap data (some may be missing). Ranked by real videos filmed there, searches on Linkveo and stars.`);
   // U25: se reutilizan los nodos que pintó el servidor (titular, entradilla e intro) para no repintarlos (LCP)
-  const ssrN = V.querySelector('[data-ssr="filt:' + city + ':' + catSlug + '"]'), keep = ssrN ? ['h1', '.lead', '.intro'].map((q) => ssrN.querySelector('.phead ' + q)) : [];
-  V.innerHTML = `<div class="wrap page">
+  const ssrN = V.querySelector('[data-ssr="filt:' + city + ':' + catSlug + '"]');
+  const html = `<div class="wrap page">
     <div class="phead"><div><div class="eyebrow">${catE(c)} ${esc(cn)}</div><h1>${esc(title)}</h1><p class="lead" style="margin-top:8px">${j.filter ? esc(fLead) : t('expP')(esc(cn))}</p><div class="hcta" style="margin:14px 0 4px"><a class="btn acc" href="/mapa?lat=${j.city.lat}&lng=${j.city.lng}&z=14" data-nav>🗺️ ${t('expMap')}</a>${ps.length ? `<a class="btn ghost" href="#lista">${ps.length} ${esc(t('cats')[c][1].toLowerCase())}</a>` : ''}</div>${j.intro ? (() => { const pp = j.intro.split(/\n+/).filter(Boolean); return `<div class="intro"><p>${esc(pp[0])}</p>${pp.length > 1 ? `<details class="imore"><summary>${lang === 'es' ? 'Leer más' : 'Read more'}</summary>${pp.slice(1).map((x) => `<p>${esc(x)}</p>`).join('')}</details>` : ''}</div>`; })() : ''}</div></div>
     <div class="filters" style="position:static;margin:0 0 10px;max-width:none">${CAT_KEYS.map((k) => `<a class="fl ${k === c && !j.filter ? 'on' : ''}" href="/sitios/${esc(city)}/${SEO_SLUG[k]}" data-nav>${t('cats')[k][0]} ${t('cats')[k][1]}</a>`).join('')}</div>
     ${c === 'hotel' ? `<div class="filters" style="position:static;margin:0 0 16px;max-width:none">${Object.entries(t('hFilt')).filter(([k]) => !fc || j.filter === k || (fc[k] || 0) >= 3).map(([k, l]) => `<a class="fl ${j.filter === k ? 'on' : ''}" href="/sitios/${esc(city)}/${k}" data-nav>${l}${fc && fc[k] >= 3 ? ` <span style="font-weight:600;opacity:.8">${nf(fc[k])}</span>` : ''}</a>`).join('')}</div>` : ''}
@@ -3169,7 +3169,15 @@ async function renderExplore(city, catSlug){
       : `<div class="card empty"><div class="e">${catE(c)}</div><p class="muted">${t('expNone')}</p><a class="btn acc" href="/mapa?lat=${j.city.lat}&lng=${j.city.lng}&z=14" data-nav>${t('expMap')}</a></div>`}
     <h2 style="font-size:22px;margin:30px 0 10px">${t('expMore')}</h2><div class="xrow">${SEO_TOP.filter((x) => x[0] !== city).map((x) => `<a class="btn soft sm" href="/sitios/${x[0]}/${catSlug}" data-nav>${esc(cityL(x[1]))}</a>`).join('')}</div>
     <p class="fine">${t('fAff')} · © OpenStreetMap</p></div>${footer()}`;
-  if (keep.length) ['h1', '.lead', '.intro'].forEach((q, i) => { const n = V.querySelector('.phead ' + q); if (keep[i] && n) n.replaceWith(keep[i]); });
+  // U25: si el servidor ya pintó la cabecera, se deja tal cual (sin repintar titular ni intro) y solo se cambia lo de debajo
+  const sp = ssrN && ssrN.querySelector('.phead');
+  if (sp) { const tmp = document.createElement('div'); tmp.innerHTML = html; const wrap = tmp.firstElementChild, np = wrap.querySelector('.phead'), hc = np && np.querySelector('.hcta'), spd = sp.firstElementChild;
+    if (hc && spd) spd.appendChild(hc);
+    let x = sp.nextSibling; while (x) { const nx = x.nextSibling; x.remove(); x = nx; }
+    [...wrap.children].forEach((ch) => { if (ch !== np) ssrN.appendChild(ch); });
+    let y = ssrN.nextSibling; while (y) { const ny = y.nextSibling; y.remove(); y = ny; }
+    [...tmp.children].slice(1).forEach((ch) => V.appendChild(ch)); }
+  else V.innerHTML = html;
   bindCmp(V);
 }
 function renderNotFound(){
