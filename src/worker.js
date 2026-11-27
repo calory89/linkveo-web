@@ -2942,6 +2942,7 @@ async function lvKpis(req, env, url) {
     one("SELECT COUNT(DISTINCT city) n FROM lv_hotels WHERE city IS NOT NULL AND city != ''"),
   ]);
   // U2: orígenes de las visitas, vídeos aprobados y reservas confirmadas de la semana
+  const rec = await one("SELECT COUNT(DISTINCT CASE WHEN ev = 'lv_rec_tap' THEN device END) tap, COUNT(DISTINCT CASE WHEN ev = 'lv_rec_open' THEN device END) open, COUNT(DISTINCT CASE WHEN ev = 'lv_rec_start' THEN device END) start, COUNT(DISTINCT CASE WHEN ev = 'lv_rec_auth_shown' THEN device END) auth, COUNT(DISTINCT CASE WHEN ev = 'lv_rec_auth_ok' THEN device END) authok, COUNT(DISTINCT CASE WHEN ev = 'lv_upload_ok' THEN device END) up FROM events WHERE day >= ?", day(6));
   const [srcs, approved7, cj7, ns7, nsPrev, clk7, topV, topH, dest7] = await Promise.all([
     q("SELECT src, medium, COUNT(*) n FROM lv_src WHERE day >= ? GROUP BY src, medium ORDER BY n DESC LIMIT 15", day(6)),
     one("SELECT COUNT(*) n FROM lv_videos WHERE status = 'live' AND created_at >= ?", day(6)),
@@ -2957,7 +2958,7 @@ async function lvKpis(req, env, url) {
   return json({
     at: new Date().toISOString(), daily, top7, funnel7: funnel7 || {}, funnelPrev: funnelPrev || {},
     users: n(users), newUsers7: n(newUsers7), newUsersPrev: n(newUsersPrev), creators: n(creators), videos: vids, leads: n(leads), leads7: n(leads7),
-    cj, cj30: cjAll || {}, places: n(places), cities: n(cities), srcs, approved7: n(approved7), cj7: n(cj7), ns7: n(ns7), nsPrev: n(nsPrev), clk7: clk7 || {}, topV, topH, dest7,
+    cj, cj30: cjAll || {}, places: n(places), cities: n(cities), rec: rec || null, srcs, approved7: n(approved7), cj7: n(cj7), ns7: n(ns7), nsPrev: n(nsPrev), clk7: clk7 || {}, topV, topH, dest7,
   }, 200, { "cache-control": "no-store" });
 }
 
