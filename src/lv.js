@@ -860,7 +860,8 @@ async function lvApi(req, env, url, ctx) {
     // reportes por vídeo (extras rp:<vídeo>:<dispositivo>)
     const reps = new Map(); for (const r of ((await env.DB.prepare("SELECT k, json FROM extras WHERE k LIKE 'rp:%' ORDER BY created_at DESC LIMIT 2000").all()).results || [])) { const vid = r.k.split(":")[1]; let reason = "other"; try { reason = JSON.parse(r.json).reason; } catch {} const x = reps.get(vid) || { n: 0, reasons: {} }; x.n++; x.reasons[reason] = (x.reasons[reason] || 0) + 1; reps.set(vid, x); }
     const fixes = ((await env.DB.prepare("SELECT x.k, x.created_at, x.json, h.name FROM extras x LEFT JOIN lv_hotels h ON h.id = substr(x.k, 4, instr(substr(x.k, 4), ':') - 1) WHERE x.k LIKE 'fx:%' ORDER BY x.created_at DESC LIMIT 60").all().catch(() => ({ results: [] }))).results || []).map((r) => { let j = {}; try { j = JSON.parse(r.json); } catch {} return { hid: r.k.split(":")[1], name: r.name, at: r.created_at, ...j }; });
-    return out({ fixes, videos: rows.map((r) => ({ ...pubVideo(r), status: r.status, acc: r.acc, bytes: r.bytes, vlat: r.vlat, vlng: r.vlng, dist: r.dist, reports: reps.get(r.id) || null })), leads, bookings: bk, funnel, cj, cjLast, cities: SEO_CITIES.map((c) => ({ slug: c[0], name: c[1], lat: c[2], lng: c[3] })) });
+    const rjm = await lvRjMap(env);
+    return out({ fixes, videos: rows.map((r) => ({ ...pubVideo(r), status: r.status, acc: r.acc, bytes: r.bytes, vlat: r.vlat, vlng: r.vlng, dist: r.dist, reports: reps.get(r.id) || null, rj: rjm.get(r.id) || null })), leads, bookings: bk, funnel, cj, cjLast, cities: SEO_CITIES.map((c) => ({ slug: c[0], name: c[1], lat: c[2], lng: c[3] })) });
   }
   if (p === "/api/lv/admin/seed") { // precarga una zona completa: ?bbox=s,w,n,e (máx. 0,4° x 0,4°)
     const b = (url.searchParams.get("bbox") || "").split(",").map(Number);
@@ -921,6 +922,9 @@ async function lvApi(req, env, url, ctx) {
     const b = await req.json().catch(() => ({}));
     if (!["live", "hidden"].includes(b.status)) return out({ error: "status" }, 400);
     await env.DB.prepare("UPDATE lv_videos SET status = ? WHERE id = ?").bind(b.status, String(b.id || "")).run();
+    // U44: motivo de rechazo (lo ve el creador en su panel); al volver a publicar se borra
+    if (b.status === "hidden" && LV_RJ.includes(b.reason)) await env.DB.prepare("INSERT OR REPLACE INTO extras (k, created_at, json) VALUES (?, ?, ?)").bind("rj:" + String(b.id || ""), new Date().toISOString(), JSON.stringify({ r: b.reason })).run();
+    if (b.status === "live") await env.DB.prepare("DELETE FROM extras WHERE k = ?").bind("rj:" + String(b.id || "")).run();
     return out({ ok: true });
   }
   if (p === "/api/lv/admin/cj") { // sincroniza comisiones de CJ ahora: ?days=30
@@ -1035,7 +1039,8 @@ async function lvApi(req, env, url, ctx) {
     const rows = (await env.DB.prepare(`SELECT ${VCOLS}, v.status, h.name hname, h.city hcity, h.lat hlat, h.lng hlng, h.cat hcat, CAST(${POINTS} AS INTEGER) pts,
       (SELECT COALESCE(SUM(b.amount),0) FROM lv_bookings b WHERE b.video_id = v.id) amount
       FROM lv_videos v JOIN users u ON u.id = v.user_id JOIN lv_hotels h ON h.id = v.hotel_id WHERE v.user_id = ? ORDER BY v.created_at DESC LIMIT 200`).bind(me.id).all()).results || [];
-    const vids = rows.map((r) => ({ ...pubVideo(r), status: r.status, points: r.pts, bookings: r.bookings, earned: Math.round(r.amount * LV_SHARE * 100) / 100 }));
+    const rjm = rows.some((r) => r.status === "hidden") ? await lvRjMap(env) : new Map();
+    const vids = rows.map((r) => ({ ...pubVideo(r), status: r.status, points: r.pts, bookings: r.bookings, earned: Math.round(r.amount * LV_SHARE * 100) / 100, ...(r.status === "hidden" && rjm.get(r.id) ? { rj: rjm.get(r.id) } : {}) }));
     const tot = vids.reduce((a, v) => ({ videos: a.videos + 1, views: a.views + v.views, clicks: a.clicks + v.clicks, bookings: a.bookings + v.bookings, earned: a.earned + v.earned, points: a.points + v.points }), { videos: 0, views: 0, clicks: 0, bookings: 0, earned: 0, points: 0 });
     tot.earned = Math.round(tot.earned * 100) / 100;
     const rank = await env.DB.prepare(`SELECT COUNT(*) + 1 n FROM (SELECT v.user_id, SUM(${POINTS}) pts FROM lv_videos v WHERE v.status = 'live' GROUP BY v.user_id) t WHERE t.pts > ?`).bind(tot.points).first();
@@ -2247,4 +2252,11 @@ async function lvNumbers(env, es) {
   const note = videos ? (es ? "Cifras en directo de la base de datos de Linkveo, sin redondear." : "Live figures from the Linkveo database, not rounded.") : (es ? "Cifras en directo de la base de datos de Linkveo, sin redondear. Linkveo acaba de abrir: el mapa ya está completo y los primeros vídeos todavía no se han publicado." : "Live figures from the Linkveo database, not rounded. Linkveo has just opened: the map is complete and the first videos have not been published yet.");
   // lo que está a 0 no se enseña (la nota ya explica que los vídeos aún no han empezado)
   return { at: new Date().toISOString(), rows: rows.filter((r) => r.n > 0), byCat, note };
+}
+
+// U44: motivos de rechazo de vídeos (extras rj:<vídeo>)
+const LV_RJ = ["far", "faces", "quality", "wrong", "content", "dup"];
+async function lvRjMap(env) {
+  const rs = (await env.DB.prepare("SELECT k, json FROM extras WHERE k LIKE 'rj:%'").all().catch(() => ({ results: [] }))).results || [];
+  return new Map(rs.map((r) => { try { return [r.k.slice(3), JSON.parse(r.json).r]; } catch { return [r.k.slice(3), null]; } }));
 }
