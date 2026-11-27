@@ -526,6 +526,11 @@ async function lvApi(req, env, url, ctx) {
     if (!c) return out({ error: "not_found" }, 404);
     return out({ city: { slug: c[0], name: c[1] }, challenge: await lvChallenge(env, c) }, 200, { "cache-control": "public, max-age=120" });
   }
+  if (p === "/api/lv/guide") {
+    const c = SEO_CITIES.find((x) => x[0] === url.searchParams.get("city"));
+    if (!c) return out({ error: "not_found" }, 404);
+    return out(await lvGuide(env, c), 200, { "cache-control": "public, max-age=1800" });
+  }
   // U13: embajadores. Ranking real: invitados (users.ref_by) que han publicado vídeo; con ?city= solo cuentan vídeos de esa ciudad. Público: solo handle y números.
   if (p === "/api/lv/ambassadors") {
     const cs = url.searchParams.get("city"), c = cs ? SEO_CITIES.find((x) => x[0] === cs) : null;
@@ -1303,6 +1308,32 @@ async function lvPageBuild(req, env, url, enPx, ctx) {
     } else if (/^\/embajadores\/?$/.test(P)) {
       set(es ? "Embajadores de Linkveo: lleva tu ciudad al mapa en vídeo" : "Linkveo ambassadors: put your city on the map on video",
         es ? "Invita a creadores y sitios de tu ciudad con tu enlace. Ranking real por ciudad de los embajadores cuyos invitados ya graban. Gratis." : "Invite creators and places in your city with your link. Real city ranking of ambassadors whose invites are already filming. Free.", null, (enPx ? "https://linkveo.com/en" : "https://linkveo.com") + "/embajadores");
+    } else if (/^\/sitios\/[a-z0-9-]{2,40}\/?$/.test(P) && SEO_CITIES.some((x) => x[0] === P.split("/")[2])) {
+      // U21: guía de ciudad pintada en el servidor (titular, cifras, barrios, top 10, qué ver y preguntas con datos reales)
+      const c = SEO_CITIES.find((x) => x[0] === P.split("/")[2]), g = await lvGuide(env, c), Y = new Date().getFullYear(), N = (n) => Number(n || 0).toLocaleString(es ? "es-ES" : "en-GB");
+      const H = es ? `Guía de ${c[1]}: dónde dormir, qué ver y hoteles por dentro` : `${c[1]} guide: where to stay, what to see and hotels inside`;
+      const L = es ? `${N(g.stats.places)} sitios de ${c[1]} en el mapa: ${N(g.stats.hotels)} hoteles, ${N(g.stats.culture)} museos y monumentos y ${N(g.stats.food)} restaurantes. Los barrios con más hoteles, los 10 hoteles más buscados y qué ver, con vídeos reales grabados allí.` : `${N(g.stats.places)} places in ${c[1]} on the map: ${N(g.stats.hotels)} hotels, ${N(g.stats.culture)} museums and sights and ${N(g.stats.food)} restaurants. The neighbourhoods with the most hotels, the 10 most searched hotels and what to see, with real videos filmed there.`;
+      set(es ? `Guía de ${c[1]} (${Y}): dónde dormir, qué ver y hoteles en vídeo · Linkveo` : `${c[1]} guide (${Y}): where to stay, what to see and hotels on video · Linkveo`, L.slice(0, 158), g.top.find((h) => h.img) ? g.top.find((h) => h.img).img : null, (enPx ? "https://linkveo.com/en" : "https://linkveo.com") + "/sitios/" + c[0]);
+      const bTop = g.barrios.filter((b) => b.n > 0), hTop = g.top[0];
+      const faq = (es ? [
+        bTop.length ? [`¿Dónde dormir en ${c[1]}?`, `Por número de hoteles, los barrios con más oferta son ${bTop.slice(0, 3).map((b) => `${b.name} (${N(b.n)})`).join(", ")}. Cada barrio tiene su página con los hoteles a menos de 900 m de su centro.`] : null,
+        hTop ? [`¿Cuál es el hotel más buscado de ${c[1]} en Linkveo?`, `${hTop.name}${hTop.nv ? `, con ${hTop.nv} ${hTop.nv === 1 ? "vídeo" : "vídeos"} grabados allí` : ""}. La lista de los 10 más buscados se ordena por vídeos publicados, búsquedas y estrellas.`] : null,
+        [`¿Cuántos sitios de ${c[1]} hay en Linkveo?`, `${N(g.stats.places)}: ${N(g.stats.hotels)} hoteles, ${N(g.stats.culture)} museos y monumentos y ${N(g.stats.food)} restaurantes, con datos de OpenStreetMap y vídeos grabados por viajeros.`],
+        [`¿Puedo grabar sitios de ${c[1]} y ganar dinero?`, `Sí. Los sitios sin vídeo son misiones: lo grabas allí con el móvil (el GPS lo confirma) y te llevas el 2 % de cada reserva hecha desde tu vídeo. Muchos vídeos no generan ninguna reserva.`],
+      ] : [
+        bTop.length ? [`Where to stay in ${c[1]}?`, `By number of hotels, the neighbourhoods with the most choice are ${bTop.slice(0, 3).map((b) => `${b.name} (${N(b.n)})`).join(", ")}. Each one has its own page with the hotels within 900 m of its centre.`] : null,
+        hTop ? [`What is the most searched hotel in ${c[1]} on Linkveo?`, `${hTop.name}${hTop.nv ? `, with ${hTop.nv} ${hTop.nv === 1 ? "video" : "videos"} filmed there` : ""}. The top 10 is ranked by published videos, searches and stars.`] : null,
+        [`How many places in ${c[1]} are on Linkveo?`, `${N(g.stats.places)}: ${N(g.stats.hotels)} hotels, ${N(g.stats.culture)} museums and sights and ${N(g.stats.food)} restaurants, from OpenStreetMap data and videos filmed by travellers.`],
+        [`Can I film places in ${c[1]} and earn money?`, `Yes. Places with no video are missions: film it there on your phone (GPS confirms it) and earn 2% of every booking made from your video. Many videos bring no bookings at all.`],
+      ]).filter(Boolean);
+      ssr = `<div class="wrap page" data-ssr="city:${c[0]}"><nav class="bc"><a href="/">Linkveo</a> › <a href="/sitios">${es ? "Ciudades" : "Cities"}</a> › <span>${E(c[1])}</span></nav><div class="phead"><div><h1>${E(H)}</h1><p class="lead" style="margin-top:8px">${E(L)}</p></div></div>
+        ${bTop.length ? `<h2>${es ? `Dónde dormir en ${E(c[1])}` : `Where to stay in ${E(c[1])}`}</h2><ul>${bTop.map((b) => `<li><a href="/sitios/${c[0]}/barrio/${b.slug}">${E(b.name)}</a>: ${N(b.n)} ${es ? "hoteles" : "hotels"}</li>`).join("")}</ul>` : ""}
+        ${g.top.length ? `<h2>${es ? `Los 10 hoteles más buscados de ${E(c[1])}` : `The 10 most searched hotels in ${E(c[1])}`}</h2><ol>${g.top.map((h) => `<li><a href="/hotel/${h.id}">${E(h.name)}</a>${h.stars ? " " + "★".repeat(Math.min(5, Math.round(h.stars))) : ""}${h.nv ? ` · ${h.nv} ${es ? "vídeos" : "videos"}` : ""}</li>`).join("")}</ol>` : ""}
+        ${g.sights.length ? `<h2>${es ? `Qué ver en ${E(c[1])}` : `What to see in ${E(c[1])}`}</h2><ul>${g.sights.map((h) => `<li><a href="/hotel/${h.id}">${E(h.name)}</a></li>`).join("")}</ul>` : ""}
+        <h2>${es ? "Preguntas frecuentes" : "FAQ"}</h2>${faq.map(([q, a]) => `<h3>${E(q)}</h3><p>${E(a)}</p>`).join("")}</div>`;
+      ld = [{ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) },
+        { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [["Linkveo", "https://linkveo.com/"], [es ? "Ciudades" : "Cities", "https://linkveo.com/sitios"], [c[1], "https://linkveo.com/sitios/" + c[0]]].map(([n, u], i) => ({ "@type": "ListItem", position: i + 1, name: n, item: u })) },
+        ...(g.top.length ? [{ "@context": "https://schema.org", "@type": "ItemList", name: es ? `Hoteles más buscados de ${c[1]}` : `Most searched hotels in ${c[1]}`, itemListElement: g.top.map((h, i) => ({ "@type": "ListItem", position: i + 1, name: h.name, url: "https://linkveo.com/hotel/" + h.id })) }] : [])];
     } else if (/^\/creadores\/empezar\/?$/.test(P)) {
       set(es ? "Cómo grabar tu primer vídeo en Linkveo: guía en 5 pasos" : "How to film your first Linkveo video: a 5-step guide",
         es ? "Elige una misión, llega y activa el GPS, graba 4 planos en 60 segundos, evita los errores típicos y comparte tu vídeo. Guía gratis con lista para imprimir." : "Pick a mission, arrive and turn on GPS, film 4 shots in 60 seconds, avoid the usual mistakes and share your video. Free guide with a printable checklist.", null, (enPx ? "https://linkveo.com/en" : "https://linkveo.com") + "/creadores/empezar");
@@ -1454,6 +1485,20 @@ async function lvChallenge(env, c) {
   const reached = LV_GOALS.filter((g) => g <= videos).pop() || 0;
   const ambassadors = await lvAmbassadors(env, c, 6).catch(() => []);
   return { videos, goal, reached, pioneers: rows.slice(0, 24).map((r) => ({ handle: r.handle, videos: r.n || 0 })), ambassadors };
+}
+// U21: guía de ciudad con datos reales de D1: cifras, barrios para dormir (hoteles a menos de ~900 m de su centro), top 10 hoteles y qué ver con foto
+async function lvGuide(env, c) {
+  const d = 0.06, bb = [c[2] - d, c[2] + d, c[3] - d, c[3] + d];
+  const NV = "(SELECT COUNT(*) FROM lv_videos v WHERE v.hotel_id = h.id AND v.status = 'live')";
+  const [st, top, sights, ...bs] = await Promise.all([
+    env.DB.prepare("SELECT COUNT(*) n, SUM(cat = 'hotel') hotels, SUM(cat IN ('museum', 'sight')) culture, SUM(cat = 'food') food FROM lv_hotels WHERE cat != 'closed' AND lat BETWEEN ? AND ? AND lng BETWEEN ? AND ?").bind(...bb).first().catch(() => ({})),
+    env.DB.prepare(`SELECT h.id, h.name, h.stars, h.lat, h.lng, h.cat, h.kind, h.city, COALESCE(h.views, 0) hv, json_extract(h.ex, '$.img') img, ${NV} nv FROM lv_hotels h WHERE h.cat = 'hotel' AND h.lat BETWEEN ? AND ? AND h.lng BETWEEN ? AND ? ORDER BY nv DESC, hv DESC, (h.stars IS NULL), h.stars DESC LIMIT 10`).bind(...bb).all().then((r) => r.results || []).catch(() => []),
+    env.DB.prepare(`SELECT h.id, h.name, h.cat, h.kind, h.city, COALESCE(h.views, 0) hv, json_extract(h.ex, '$.img') img, ${NV} nv FROM lv_hotels h WHERE h.cat IN ('museum', 'sight') AND json_extract(h.ex, '$.img') IS NOT NULL AND h.lat BETWEEN ? AND ? AND h.lng BETWEEN ? AND ? ORDER BY nv DESC, hv DESC LIMIT 8`).bind(...bb).all().then((r) => r.results || []).catch(() => []),
+    ...(BARRIOS[c[0]] || []).map((b) => { const dl = 0.0081, dg = 0.0081 / Math.cos(b[2] * Math.PI / 180); return env.DB.prepare("SELECT COUNT(*) n FROM lv_hotels WHERE cat = 'hotel' AND lat BETWEEN ? AND ? AND lng BETWEEN ? AND ?").bind(b[2] - dl, b[2] + dl, b[3] - dg, b[3] + dg).first().then((r) => (r && r.n) || 0).catch(() => 0); }),
+  ]);
+  const barrios = (BARRIOS[c[0]] || []).map((b, i) => ({ slug: b[0], name: b[1], n: bs[i] || 0 })).sort((a, b) => b.n - a.n);
+  return { city: { slug: c[0], name: c[1], lat: c[2], lng: c[3] }, stats: { places: (st && st.n) || 0, hotels: (st && st.hotels) || 0, culture: (st && st.culture) || 0, food: (st && st.food) || 0 }, barrios,
+    top: top.map((r) => ({ ...r, img: r.img ? wthumb(r.img, 330) : null })), sights: sights.map((r) => ({ ...r, img: r.img ? wthumb(r.img, 330) : null })) };
 }
 // U13: embajadores = usuarios cuyos invitados publican vídeos. Orden: invitados activos, luego vídeos traídos.
 async function lvAmbassadors(env, c, lim) {
