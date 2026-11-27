@@ -258,6 +258,7 @@ async function route(req, env, ctx, url) {
       if (url.pathname === "/api/lv/admin/act") return await lvActAdmin(req, env);
       if (url.pathname === "/api/lv/gal") return await lvGal(url);
       if (url.pathname === "/api/lv/alert" && req.method === "POST") return await lvAlertSave(req, env);
+      if (url.pathname === "/api/lv/biz" && req.method === "POST") return await lvBizInterest(req, env);
       if (url.pathname === "/api/lv/edu" && req.method === "POST") return await lvEduLead(req, env);
       if (url.pathname.startsWith("/api/lv/")) return await lvApi(req, env, url, ctx);
       if (url.pathname.startsWith("/api/")) return await api(req, env, url, ctx);
@@ -3121,6 +3122,27 @@ async function lvAlertSave(req, env) {
   const d8 = (x) => /^\d{4}-\d{2}-\d{2}$/.test(x || "") ? x : "";
   const dup = await env.DB.prepare("SELECT 1 FROM lv_alerts WHERE email = ? AND hotel_id = ? AND ci = ?").bind(email, hid, d8(b.ci)).first().catch(() => null);
   if (!dup) await env.DB.prepare("INSERT INTO lv_alerts (created_at, email, hotel_id, city, ci, co, lang, consent, iph) VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?)").bind(new Date().toISOString(), email, hid, h.city || "", d8(b.ci), d8(b.co), b.lang === "en" ? "en" : "es", iph).run();
+  return json({ ok: true });
+}
+
+// U26: interés en un plan de pago para negocios (los planes aún no existen; no se cobra ni se envía nada). Crea un contacto tipo business en el CRM.
+async function lvBizInterest(req, env) {
+  const b = await req.json().catch(() => ({}));
+  if (b.website) return json({ ok: true });
+  const email = String(b.email || "").trim().toLowerCase().slice(0, 120), biz = String(b.business || "").trim().slice(0, 120), plan = ["featured", "pro"].includes(b.plan) ? b.plan : "featured";
+  if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/.test(email)) return json({ error: "email" }, 400);
+  if (!biz) return json({ error: "business" }, 400);
+  await env.DB.prepare(CRM_SQL).run().catch(() => {});
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS lv_crm_log (id INTEGER PRIMARY KEY AUTOINCREMENT, k TEXT, at TEXT, kind TEXT, text TEXT)").run().catch(() => {});
+  const day = new Date().toISOString().slice(0, 10), ip = req.headers.get("cf-connecting-ip") || "-";
+  const ipH = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(ip + day)))].slice(0, 6).map((x) => x.toString(16).padStart(2, "0")).join("");
+  const lim = await env.DB.prepare("SELECT COUNT(*) n, SUM(instr(notes, ?) > 0) mine FROM lv_crm WHERE type = 'business' AND source = 'web-plan' AND created_at >= ?").bind("ip:" + ipH, day).first().catch(() => ({ n: 0, mine: 0 }));
+  if ((lim.mine || 0) >= 3 || (lim.n || 0) >= 60) return json({ error: "too_many" }, 429);
+  const now = new Date().toISOString(), k = "m:biz" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const notes = ["Interés en plan: " + (plan === "pro" ? "Profesional (49 €/mes orientativo)" : "Destacado (19 €/mes orientativo)"), b.name && "Nombre: " + String(b.name).slice(0, 80), "Idioma: " + (b.lang === "en" ? "en" : "es"), "ip:" + ipH].filter(Boolean).join("\n");
+  await env.DB.prepare("INSERT INTO lv_crm (k, type, name, email, city, url, status, notes, next_action, next_date, source, created_at, updated_at) VALUES (?, 'business', ?, ?, ?, '', 'new', ?, ?, ?, 'web-plan', ?, ?)")
+    .bind(k, biz, email, String(b.city || "").slice(0, 80), notes, "Avisar cuando exista el plan (no se cobra nada todavía)", new Date(Date.now() + 7 * 86400e3).toISOString().slice(0, 10), now, now).run();
+  await env.DB.prepare("INSERT INTO lv_crm_log (k, at, kind, text) VALUES (?, ?, 'alta', ?)").bind(k, now, "Interés en plan " + plan + " desde /negocios").run().catch(() => {});
   return json({ ok: true });
 }
 

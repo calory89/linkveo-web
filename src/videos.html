@@ -557,8 +557,8 @@ es: {
   pHow:'Cómo se cuentan los puntos: 10 por vídeo, +10 si eres el primero del sitio, +10 si está muy buscado, +1 cada 20 vistas, +3 por clic a reservar y +50 por reserva.',
   tH:'Ranking de creadores', tP:'Los que más sitios graban y más reservas generan.', tWeek:'Esta semana', tAll:'Siempre',
   trH:'Mira cualquier sitio <span class="mark">por dentro</span> antes de ir.', trP:'Hoteles, restaurantes, museos y planes grabados allí mismo por viajeros. Sin fotos retocadas ni sorpresas al llegar.', trQ:'¿A dónde vas?', trGo:'Buscar', trLatest:'Últimos vídeos', trEmpty:'Todavía no hay vídeos publicados. ¡Los primeros llegan estos días!',
-  bH:'Tu negocio ya está en Linkveo.', bP:'Los viajeros graban vídeos reales de hoteles, restaurantes, museos y planes de todo el mundo, y reservan desde ellos. Reclama tu ficha para estar al tanto y destacar lo mejor de tu negocio.',
-  b1h:'Contenido nuevo sin producirlo', b1p:'Vídeos verticales de tu local, grabados por clientes reales.', b2h:'Más confianza, más reservas', b2p:'Lo que ves es lo que hay: el cliente llega sabiendo qué se va a encontrar.', b3h:'Sin cuotas', b3p:'Linkveo es gratis para los negocios. Si quieres algo más, hablamos.',
+  bH:'Que te vean por dentro antes de elegirte.', bP:'Tu hotel, restaurante o museo ya está en el mapa de Linkveo. Los viajeros graban vídeos reales de sitios como el tuyo y otros los ven antes de reservar. Reclama tu ficha gratis: corrige tus datos, responde a cada vídeo y llévate el widget y el cartel QR.',
+  b1h:'Contenido nuevo sin producirlo', b1p:'Vídeos verticales de tu local, grabados por clientes reales.', b2h:'Más confianza, más reservas', b2p:'Lo que ves es lo que hay: el cliente llega sabiendo qué se va a encontrar.', b3h:'Gratis para empezar', b3p:'Reclamar la ficha, el widget, el cartel y el informe no cuestan nada. Los planes de pago aún no existen: abajo ves lo que estamos preparando.',
   bForm:'Reclamar mi ficha', bHotel:'Nombre del negocio', bCityF:'Ciudad', bMsg:'Mensaje (opcional)', bSend:'Enviar', bOk:'¡Recibido! Te escribimos en breve.',
   cH:(n) => `Sitios grabados por ${n}`, cSince:'Creador desde',
   termsH:'Condiciones de Linkveo',
@@ -647,8 +647,8 @@ en: {
   pHow:'How points work: 10 per video, +10 if you are first at the place, +10 if it is hot, +1 every 20 views, +3 per booking click and +50 per booking.',
   tH:'Creator ranking', tP:'Those who film the most places and drive the most bookings.', tWeek:'This week', tAll:'All time',
   trH:'See any place <span class="mark">inside</span> before you go.', trP:'Hotels, restaurants, museums and plans filmed right there by travelers. No retouched photos, no surprises on arrival.', trQ:'Where are you going?', trGo:'Search', trLatest:'Latest videos', trEmpty:'No videos published yet. The first ones are coming these days!',
-  bH:'Your business is already on Linkveo.', bP:'Travelers film real videos of hotels, restaurants, museums and plans all over the world, and book from them. Claim your page to stay in the loop and show the best of your business.',
-  b1h:'Fresh content you do not produce', b1p:'Vertical videos of your place, filmed by real customers.', b2h:'More trust, more bookings', b2p:'What you see is what you get: customers arrive knowing what to expect.', b3h:'No fees', b3p:'Linkveo is free for businesses. If you want more, let\'s talk.',
+  bH:'Let them see you inside before they choose you.', bP:'Your hotel, restaurant or museum is already on the Linkveo map. Travellers film real videos of places like yours and others watch them before booking. Claim your page for free: fix your details, reply to every video and get the widget and the QR poster.',
+  b1h:'Fresh content you do not produce', b1p:'Vertical videos of your place, filmed by real customers.', b2h:'More trust, more bookings', b2p:'What you see is what you get: customers arrive knowing what to expect.', b3h:'Free to start', b3p:'Claiming your page, the widget, the poster and the report cost nothing. Paid plans do not exist yet: below you can see what we are preparing.',
   bForm:'Claim my page', bHotel:'Business name', bCityF:'City', bMsg:'Message (optional)', bSend:'Send', bOk:'Received! We will write to you shortly.',
   cH:(n) => `Places filmed by ${n}`, cSince:'Creator since',
   termsH:'Linkveo terms',
@@ -2322,10 +2322,36 @@ async function renderList(){
 }
 
 // ---------- business ----------
+// U26: planes ORIENTATIVOS para negocios (aún no se cobra nada) con formulario de interés que crea un lead en el CRM, sin enviar emails
+function bizPlans(){
+  const es = lang !== 'en';
+  const P = es ? [['Gratis', 'Siempre gratis', ['Reclamar y corregir tu ficha', 'Responder a cada vídeo', 'Widget para tu web', 'Cartel A4 con QR', 'Informe mensual de vistas'], 'free'], ['Destacado', '19 € al mes · orientativo', ['Todo lo gratis', 'Tu ficha destacada en el mapa y en la guía de tu ciudad', 'Eliges el vídeo principal de tu ficha', 'Informe con comparación con tu zona'], 'featured'], ['Profesional', '49 € al mes · orientativo', ['Todo lo de Destacado', 'Encargar un vídeo a un creador local', 'Varios locales en una cuenta', 'Soporte por email'], 'pro']]
+    : [['Free', 'Always free', ['Claim and fix your page', 'Reply to every video', 'Widget for your website', 'A4 poster with QR', 'Monthly views report'], 'free'], ['Featured', '€19 a month · indicative', ['Everything in Free', 'Your page featured on the map and in your city guide', 'You choose your page\'s main video', 'Report compared with your area'], 'featured'], ['Professional', '€49 a month · indicative', ['Everything in Featured', 'Order a video from a local creator', 'Several venues in one account', 'Email support'], 'pro']];
+  return `<section class="sec" id="planes" style="padding-top:8px;scroll-margin-top:80px"><div class="wrap"><div class="eyebrow">💡 ${es ? 'Planes' : 'Plans'}</div><h2>${es ? 'Lo que estamos preparando' : 'What we are preparing'}</h2>
+    <p class="muted" style="margin:6px 0 14px">${es ? 'Los planes de pago todavía <b>no existen y no se cobra nada</b>. Los precios son orientativos: si te interesa alguno, dínoslo y te avisamos cuando esté listo, sin compromiso.' : 'Paid plans <b>do not exist yet and nothing is charged</b>. Prices are indicative: if one interests you, tell us and we will let you know when it is ready, no commitment.'}</p>
+    <div class="steps" style="grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px">${P.map(([h, pr, li, k], i) => `<div class="card" style="padding:18px;${i === 1 ? 'border:2px solid var(--acc,#ff385c)' : ''}"><h3 style="margin:0">${h}</h3><p style="margin:4px 0 10px;font-weight:700">${pr}</p><ul style="margin:0 0 12px;padding-left:18px">${li.map((x) => `<li style="margin:4px 0">${x}</li>`).join('')}</ul>${k === 'free' ? `<a class="btn ghost block" href="/mapa" data-nav>${es ? 'Buscar mi ficha' : 'Find my page'}</a>` : `<button class="btn ${i === 1 ? 'acc ' : ''}block" type="button" data-plan="${k}">${es ? 'Me interesa' : 'I am interested'}</button>`}</div>`).join('')}</div>
+    <p class="muted" style="font-size:13px;margin:10px 0 0">${es ? 'Precios sin IVA. Pueden cambiar antes del lanzamiento.' : 'Prices exclude VAT. They may change before launch.'}</p></div></section>`;
+}
+function bindBizPlans(np){
+  const es = lang !== 'en';
+  if (np && $('#bStats')) $('#bStats').insertAdjacentHTML('beforebegin', `<div class="card" style="padding:12px 16px;margin-bottom:12px"><b style="font-size:22px">${nf(np)}</b> <span class="muted">${es ? 'hoteles, restaurantes, museos y planes en el mapa' : 'hotels, restaurants, museums and things to do on the map'}</span></div>`);
+  $$('[data-plan]').forEach((b) => b.onclick = () => { const plan = b.dataset.plan; ev('biz_plan_' + plan);
+    sheet(`<h3 style="margin:0 0 6px">${es ? 'Avísame cuando esté listo' : 'Let me know when it is ready'}</h3><p class="muted" style="margin:0 0 12px;font-size:14px">${es ? 'No se cobra nada ni te comprometes a nada. Solo guardamos tu interés para escribirte cuando el plan exista.' : 'Nothing is charged and you commit to nothing. We only save your interest to write to you when the plan exists.'}</p>
+      <form id="bpF" novalidate><label class="field"><span>${es ? 'Negocio' : 'Business'} *</span><input id="bpB" maxlength="120" style="width:100%;box-sizing:border-box"></label><label class="field"><span>${es ? 'Ciudad' : 'City'}</span><input id="bpC" maxlength="80" style="width:100%;box-sizing:border-box"></label><label class="field"><span>Email *</span><input id="bpE" type="email" autocomplete="email" style="width:100%;box-sizing:border-box"></label><label class="field"><span>${es ? 'Tu nombre' : 'Your name'}</span><input id="bpN" maxlength="80" autocomplete="name" style="width:100%;box-sizing:border-box"></label>
+      <input type="text" id="bpW" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
+      <p id="bpErr" role="alert" style="color:#c13515;margin:6px 0;min-height:1em;font-size:14px"></p><button class="btn acc block" type="submit" id="bpGo">${es ? 'Guardar mi interés' : 'Save my interest'}</button></form>`);
+    $('#bpF').onsubmit = async (e) => { e.preventDefault(); const err = $('#bpErr'); err.textContent = ''; const bz = {plan, lang, business: $('#bpB').value.trim(), city: $('#bpC').value.trim(), email: $('#bpE').value.trim(), name: $('#bpN').value.trim(), website: $('#bpW').value};
+      if (!bz.business) { err.textContent = es ? 'Falta el nombre del negocio.' : 'The business name is missing.'; return; }
+      if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(bz.email)) { err.textContent = es ? 'Revisa el email.' : 'Check the email.'; return; }
+      $('#bpGo').disabled = true; const r = await post('/api/lv/biz', bz).catch(() => ({error: 'net'}));
+      if (r && r.ok) { ev('biz_interest'); $('#bpF').innerHTML = `<p><b>✅ ${es ? 'Guardado.' : 'Saved.'}</b> ${es ? 'Te escribiremos cuando el plan exista. Mientras, reclamar tu ficha es gratis.' : 'We will write to you when the plan exists. In the meantime, claiming your page is free.'}</p>`; return; }
+      $('#bpGo').disabled = false; err.textContent = r && r.error === 'too_many' ? (es ? 'Demasiados envíos hoy.' : 'Too many requests today.') : t('err'); }; });
+}
 function renderBiz(){
-  setView(`<section class="hero"><div class="wrap hgrid" style="align-items:start">
-    <div><div class="eyebrow">${t('nBiz')}</div><h1>${t('bH')}</h1><p class="lead">${t('bP')}</p>
-      <div class="steps" style="grid-template-columns:1fr;gap:10px;margin-top:22px">${[['🎬', 'b1'], ['🤝', 'b2'], ['🆓', 'b3']].map(([e, k]) => `<div class="card ben"><span class="e">${e}</span><h2>${t(k + 'h')}</h2><p>${t(k + 'p')}</p></div>`).join('')}</div></div>
+  const es = lang !== 'en';
+  const H1 = `<div class="eyebrow">${t('nBiz')}</div><h1>${t('bH')}</h1><p class="lead">${t('bP')}</p>`;
+  const STEPS = `      <div class="steps" style="grid-template-columns:1fr;gap:10px;margin-top:22px">${[['🎬', 'b1'], ['🤝', 'b2'], ['🆓', 'b3']].map(([e, k]) => `<div class="card ben"><span class="e">${e}</span><h2>${t(k + 'h')}</h2><p>${t(k + 'p')}</p></div>`).join('')}</div>`;
+  const FORM = `
     <form class="card" id="bf" style="padding:24px"><h2 style="font-size:24px;margin-bottom:14px">${t('bForm')}</h2>
       <label class="field"><span>${t('bHotel')}</span><input id="bh" required maxlength="120"></label>
       <label class="field"><span>${t('bCityF')}</span><input id="bc" maxlength="80"></label>
@@ -2333,12 +2359,17 @@ function renderBiz(){
       <label class="field"><span>${t('fEmail')}</span><input id="be" type="email" required autocomplete="email"></label>
       <label class="field"><span>${t('bMsg')}</span><textarea id="bm" rows="3" maxlength="1000"></textarea></label>
       <button class="btn block" type="submit" id="bgo">${t('bSend')}</button><p class="fine" style="text-align:center">${t('bResp')}</p></form>
-  </div></section>
-  <section class="sec" style="padding-top:8px"><div class="wrap"><div class="hstats" id="bStats" style="margin-bottom:18px"></div>
+`;
+  const PLANS = bizPlans();
+  const REST = `  <section class="sec" style="padding-top:8px"><div class="wrap"><div class="hstats" id="bStats" style="margin-bottom:18px"></div>
     <div class="eyebrow">🧰 ${t('bKitEy')}</div><h2>${t('bKitH')}</h2>
     <div class="steps" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:16px">${[['🖼️', 'bk1'], ['🖨️', 'bk2'], ['⭐', 'bk3'], ['💬', 'bk4'], ['📈', 'bk5'], ['📩', 'bk6']].map(([e, k]) => `<div class="card ben"><span class="e">${e}</span><h3>${t(k + 'h')}</h3><p>${t(k + 'p')}</p></div>`).join('')}</div>
     <div class="two" style="margin-top:26px"><div><div class="eyebrow">FAQ</div><h2>${t('bFaqH')}</h2>${[1, 2, 3, 4, 5].map((i) => `<details><summary>${t('bq' + i)}</summary><p>${t('ba' + i)}</p></details>`).join('')}<p style="margin-top:14px"><a href="/negocios/condiciones" data-nav>${t('bTerms')}</a> · <a href="/como-ganamos" data-nav>${lang === 'es' ? 'Cómo ganamos dinero' : 'How we make money'}</a></p></div>
-    <div class="card" style="padding:20px"><h3 style="font-size:20px;margin:0 0 6px">${t('bFindH')}</h3><p class="muted" style="margin:0 0 12px">${t('bFindP')}</p><a class="btn acc" href="/mapa" data-nav>🗺️ ${t('bFindB')}</a></div></div></div></section>${footer()}`, 'biz');
+    <div class="card" style="padding:20px"><h3 style="font-size:20px;margin:0 0 6px">${t('bFindH')}</h3><p class="muted" style="margin:0 0 12px">${t('bFindP')}</p><a class="btn acc" href="/mapa" data-nav>🗺️ ${t('bFindB')}</a></div></div></div></section>${footer()}`;
+  const ssrB = V.querySelector('[data-ssr="biz"]');
+  if (ssrB) { const hl = ssrB.querySelector('.hl'), hg = ssrB.querySelector('.hgrid'); hl.insertAdjacentHTML('beforeend', STEPS); hg.insertAdjacentHTML('beforeend', FORM); let x = ssrB.nextSibling; while (x) { const nx = x.nextSibling; x.remove(); x = nx; } ssrB.insertAdjacentHTML('afterend', PLANS + REST); $$('[data-tab]').forEach((a) => a.classList.toggle('on', a.dataset.tab === 'biz')); }
+  else setView(`<section class="hero"><div class="wrap hgrid" style="align-items:start"><div class="hl">${H1}${STEPS}</div>${FORM}</div></section>${PLANS}${REST}`, 'biz');
+  bindBizPlans(ssrB ? +ssrB.dataset.np || 0 : 0);
   api('/api/lv/stats').then((st) => { if (st && $('#bStats')) $('#bStats').innerHTML = [[st.hotels || 0, t('bsP')], [st.videos || 0, t('stV')(st.videos || 0)], [st.verified || 0, t('bsV')], [st.cities || 0, t('stC')(st.cities || 0)]].filter(([n]) => n > 0).map(([n, l]) => `<span><b>${nf(n)}</b> ${l}</span>`).join(''); });
   document.title = t('bH') + ' · Linkveo';
   { const q = new URLSearchParams(location.search); if (q.get('n')) $('#bh').value = q.get('n').slice(0, 120); if (q.get('c')) $('#bc').value = q.get('c').slice(0, 80); if (q.get('h')) $('#bf').dataset.hid = q.get('h'); }
