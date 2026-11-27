@@ -1321,15 +1321,34 @@ async function lvPageBuild(req, env, url, enPx, ctx) {
         ld = [ld, { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: items.map(([n, u], i) => ({ "@type": "ListItem", position: i + 1, name: n, item: u })) }]; }
       if (!h && !url.searchParams.get("n")) notFound = true;
       if (h && ld) { const rr = (await env.DB.prepare("SELECT x.json FROM extras x JOIN lv_videos v ON x.k = 'vm:' || v.id WHERE v.hotel_id = ? AND v.status = 'live'").bind(hm[1]).all().catch(() => ({ results: [] }))).results || []; const rs = rr.map((r) => { try { return JSON.parse(r.json).rate; } catch { return 0; } }).filter((x) => x >= 1 && x <= 5);
-        if (rs.length >= 3) ld.aggregateRating = { "@type": "AggregateRating", ratingValue: Math.round(rs.reduce((a, b) => a + b, 0) / rs.length * 10) / 10, ratingCount: rs.length, bestRating: 5, worstRating: 1 }; }
+        if (rs.length >= 3) (Array.isArray(ld) ? ld[0] : ld).aggregateRating = { "@type": "AggregateRating", ratingValue: Math.round(rs.reduce((a, b) => a + b, 0) / rs.length * 10) / 10, ratingCount: rs.length, bestRating: 5, worstRating: 1 }; }
       if (h) {
         const nv = (await env.DB.prepare("SELECT COUNT(*) n FROM lv_videos WHERE hotel_id = ? AND status = 'live'").bind(hm[1]).first()).n;
+        // U41: VideoObject de cada vídeo (hasta 5) y FAQPage con preguntas que también salen en el HTML
+        const hv = nv ? ((await env.DB.prepare("SELECT v.id, v.thumb_key, v.r2_key, v.created_at, v.dur, v.views, u.handle FROM lv_videos v JOIN users u ON u.id = v.user_id WHERE v.hotel_id = ? AND v.status = 'live' ORDER BY v.views DESC LIMIT 5").bind(hm[1]).all().catch(() => ({ results: [] }))).results || []) : [];
+        const where = [hx.a, h.city].filter(Boolean).join(", ");
+        const hfaq = (es ? [
+          [`¿Hay vídeos de ${h.name} por dentro?`, nv ? `Sí. En Linkveo hay ${nv} ${nv === 1 ? "vídeo real grabado" : "vídeos reales grabados"} en ${h.name} por viajeros, verificados por GPS en el sitio y sin retocar.` : `Todavía no. Es una misión abierta: si estás allí, puedes grabarlo con tu móvil y ganar una comisión si alguien reserva desde tu vídeo.`],
+          where ? [`¿Dónde está ${h.name}?`, `${h.name} está en ${where}. En la ficha tienes el mapa y la ruta andando con Google Maps, Apple Maps o Waze.`] : null,
+          hx.h && h.cat !== "hotel" ? [`¿Qué horario tiene ${h.name}?`, `Horario publicado: ${hx.h}. Puede cambiar en festivos; confírmalo antes de ir.`] : null,
+          h.cat === "hotel" ? [`¿Cuesta más reservar ${h.name} desde Linkveo?`, `No. Pagas el mismo precio que en Booking.com o el socio de reserva. Linkveo cobra una comisión al socio, no a ti.`] : null
+        ] : [
+          [`Are there videos of ${h.name} inside?`, nv ? `Yes. Linkveo has ${nv} real ${nv === 1 ? "video" : "videos"} filmed at ${h.name} by travelers, GPS-verified on site and unretouched.` : `Not yet. It is an open mission: if you are there, you can film it on your phone and earn a commission if someone books from your video.`],
+          where ? [`Where is ${h.name}?`, `${h.name} is in ${where}. The page has the map and walking directions with Google Maps, Apple Maps or Waze.`] : null,
+          hx.h && h.cat !== "hotel" ? [`What are the opening hours of ${h.name}?`, `Published hours: ${hx.h}. They may change on holidays; check before you go.`] : null,
+          h.cat === "hotel" ? [`Does it cost more to book ${h.name} through Linkveo?`, `No. You pay the same price as on Booking.com or the booking partner. Linkveo earns a commission from the partner, not from you.`] : null
+        ]).filter(Boolean);
+        if (Array.isArray(ld)) {
+          ld.push({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: hfaq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) });
+          for (const v of hv) ld.push({ "@context": "https://schema.org", "@type": "VideoObject", name: es ? `${h.name} por dentro (@${v.handle})` : `${h.name} inside (@${v.handle})`, description: es ? `Vídeo real grabado en ${h.name}${h.city ? ", " + h.city : ""} por @${v.handle}, verificado por GPS.` : `Real video filmed at ${h.name}${h.city ? ", " + h.city : ""} by @${v.handle}, GPS-verified.`, thumbnailUrl: v.thumb_key ? "https://linkveo.com/media/" + v.thumb_key : "https://linkveo.com/og-videos.png", uploadDate: v.created_at, contentUrl: "https://linkveo.com/media/" + v.r2_key, embedUrl: "https://linkveo.com/e/" + v.id, url: "https://linkveo.com/v/" + v.id, ...(v.dur ? { duration: "PT" + Math.max(1, Math.round(v.dur)) + "S" } : {}), interactionStatistic: { "@type": "InteractionCounter", interactionType: { "@type": "WatchAction" }, userInteractionCount: v.views || 0 } });
+        }
         const near = [...new Map(((await env.DB.prepare("SELECT id, name, cat FROM lv_hotels WHERE id != ? AND cat != 'closed' AND lat BETWEEN ? AND ? AND lng BETWEEN ? AND ? ORDER BY (lat - ?) * (lat - ?) + (lng - ?) * (lng - ?) LIMIT 20").bind(hm[1], h.lat - 0.01, h.lat + 0.01, h.lng - 0.01, h.lng + 0.01, h.lat, h.lat, h.lng, h.lng).all()).results || []).map((r) => [r.name.toLowerCase(), r])).values()].slice(0, 12);
         const cs = slug(h.city), sc = SEO_CITIES.find((x) => x[0] === cs), ck = Object.keys(SEO_CATS).find((x) => SEO_CATS[x] === (h.cat || "hotel"));
         const facts = [hx.a ? (es ? "Dirección: " : "Address: ") + hx.a : "", hx.h ? (es ? "Horario: " : "Hours: ") + hx.h : "", hx.rm ? (es ? `${hx.rm} habitaciones` : `${hx.rm} rooms`) : "", hx.wf ? "Wifi" : "", hx.pk ? "Parking" : "", hx.sp ? (es ? "Piscina" : "Pool") : ""].filter(Boolean);
         ssr = `<div class="wrap page"><nav class="bc"><a href="/">Linkveo</a>${sc ? ` › <a href="/sitios/${cs}">${E(sc[1])}</a> › <a href="/sitios/${cs}/${ck}">${E(ck.charAt(0).toUpperCase() + ck.slice(1).replace(/-/g, " "))}</a>` : ""} › <span>${E(h.name)}</span></nav>
           <h1>${E(h.name)}</h1><p class="lead">${E(es ? `${h.name}${h.city ? " (" + h.city + ")" : ""} por dentro: ${nv ? nv + " vídeos reales grabados en el sitio por viajeros verificados por GPS" : "aún sin vídeo. Grábalo tú y gana comisión con cada reserva"}.` : `${h.name}${h.city ? " (" + h.city + ")" : ""} inside: ${nv ? nv + " real videos filmed on site by GPS-verified travelers" : "no video yet. Film it and earn on every booking"}.`)}</p>
           ${hx.d ? `<p>${E(hx.d)}</p>` : ""}${facts.length ? `<ul>${facts.map((f) => `<li>${E(f)}</li>`).join("")}</ul>` : ""}
+          ${hfaq.length ? `<h2>${es ? "Preguntas frecuentes" : "FAQ"}</h2>${hfaq.map(([q, a]) => `<h3>${E(q)}</h3><p>${E(a)}</p>`).join("")}` : ""}
           ${near.length ? `<h2>${es ? "Cerca de aquí" : "Nearby"}</h2><ul>${near.map((n) => `<li><a href="/hotel/${n.id}">${E(n.name)}</a></li>`).join("")}</ul>` : ""}</div>`;
       }
       if (h) set(es ? `${h.name}${h.city ? ", " + h.city : ""}: vídeos reales por dentro · Linkveo` : `${h.name}${h.city ? ", " + h.city : ""}: real videos inside · Linkveo`,
