@@ -2187,7 +2187,7 @@ async function renderPanel(){
     <p class="fine" style="margin-top:0">${t('pHow')}</p>
     ${installCard()}
     <h2 style="font-size:24px;margin:22px 0 10px">${t('pVids')}</h2>
-    ${j.videos.length ? `<div class="card" style="padding:4px 14px">${j.videos.map((v) => `<div class="pv"><a href="/v/${esc(v.id)}" data-v="${esc(v.id)}">${v.thumb ? `<img class="mini" src="${esc(v.thumb)}" alt="">` : '<span class="mini"></span>'}</a><div class="pvm"><a href="/v/${esc(v.id)}" data-v="${esc(v.id)}" style="text-decoration:none"><b>${esc(v.hotel_name)}</b></a><div class="muted" style="font-size:13px">${esc(v.city || '')}${v.city ? ' · ' : ''}${new Date(v.at).toLocaleDateString(lang)} · ${v.status === 'live' ? t('pLive') : t('pHidden')}${v.first ? ' · ' + t('firstB') : ''}</div><div class="pvn"><span>👁 ${nf(v.views)}</span><span>🖱 ${nf(v.clicks)}</span><span>🛏 ${nf(v.bookings)}</span><b>${eur(v.earned)}</b></div></div>${v.status === 'live' ? `<button class="ibtn" type="button" data-tt="${esc(v.id)}" title="${lang === 'en' ? 'Download for TikTok and Reels' : 'Descargar para TikTok y Reels'}" aria-label="${lang === 'en' ? 'Download for TikTok and Reels' : 'Descargar para TikTok y Reels'}">📲</button>` : ''}<button class="ibtn" type="button" data-del="${esc(v.id)}" title="${t('pDel')}">🗑</button></div>`).join('')}</div>` : `<div class="card empty"><div class="e">🎯</div><h3 style="margin:8px 0">${t('pNone')}</h3><p class="muted">${t('pNoneP')}</p><a class="btn" href="/mapa?near=1" data-nav>${t('finCta')}</a></div>`}
+    ${j.videos.length ? `<div class="card" style="padding:4px 14px">${j.videos.map((v) => `<div class="pv"><a href="/v/${esc(v.id)}" data-v="${esc(v.id)}">${v.thumb ? `<img class="mini" src="${esc(v.thumb)}" alt="">` : '<span class="mini"></span>'}</a><div class="pvm"><a href="/v/${esc(v.id)}" data-v="${esc(v.id)}" style="text-decoration:none"><b>${esc(v.hotel_name)}</b></a><div class="muted" style="font-size:13px">${esc(v.city || '')}${v.city ? ' · ' : ''}${new Date(v.at).toLocaleDateString(lang)} · ${v.status === 'live' ? t('pLive') : t('pHidden')}${v.first ? ' · ' + t('firstB') : ''}</div><div class="pvn"><span>👁 ${nf(v.views)}</span><span>🖱 ${nf(v.clicks)}</span><span>🛏 ${nf(v.bookings)}</span><b>${eur(v.earned)}</b></div></div>${v.status === 'live' ? `<button class="ibtn" type="button" data-tt="${esc(v.id)}" title="${lang === 'en' ? 'Download for TikTok and Reels' : 'Descargar para TikTok y Reels'}" aria-label="${lang === 'en' ? 'Download for TikTok and Reels' : 'Descargar para TikTok y Reels'}">📲</button>` : ''}<button class="ibtn" type="button" data-del="${esc(v.id)}" title="${t('pDel')}">🗑</button></div>`).join('')}</div>` : `<div class="card empty"><div class="e">🎯</div><h3 style="margin:8px 0">${t('pNone')}</h3><p class="muted">${t('pNoneP')}</p><a class="btn" href="/mapa?near=1" data-nav>${t('finCta')}</a><p style="margin:10px 0 0"><a href="/creadores/empezar" data-nav>${lang === 'es' ? 'Guía: tu primer vídeo en 5 pasos' : 'Guide: your first video in 5 steps'} ›</a></p></div>`}
     <div class="two" style="margin-top:22px">
       <div class="card" style="padding:20px"><h3 style="font-size:20px;margin-bottom:6px">${t('pPay')}</h3><p class="muted" style="margin:0 0 12px;font-size:14.5px">${t('pPayP')}</p><label class="field" style="margin:0 0 10px"><input id="pay" value="${esc((j.creator && j.creator.payout) || '')}" maxlength="120" placeholder="PayPal / IBAN"></label><button class="btn sm" type="button" id="paySave">${t('pSave')}</button></div>
       <div class="card" style="padding:20px"><h3 style="font-size:20px;margin-bottom:10px">${t('profH')}</h3><label class="field" style="margin-bottom:8px"><span>${t('profName')}</span><input id="pfN" value="${esc(u.name || '')}" maxlength="40"></label><label class="field" style="margin-bottom:8px"><span>${t('profHandle')}</span><input id="pfH" value="${esc(u.handle)}" maxlength="20" autocapitalize="off" spellcheck="false"></label><button class="btn sm" type="button" id="pfS" style="margin-bottom:12px">${t('pSave')}</button><p class="muted" style="margin:0 0 12px;font-size:14.5px">linkveo.com/c/${esc(u.handle)}</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" type="button" id="pSh">↗ ${t('share')}</button><button class="btn ghost sm" type="button" id="pOut">${t('pOut')}</button>${me.admin ? '<a class="btn ghost sm" href="/moderar" data-nav>🛡️ Admin</a>' : ''}</div></div>
@@ -2217,7 +2217,7 @@ async function renderPanel(){
 async function renderTop(scope = 'week', city = ''){
   setView(`<div class="wrap page"><div class="phead"><div><div class="eyebrow">🏆</div><h1>${t('tH')}</h1><p class="lead" style="margin-top:8px">${t('tP')}</p></div><div class="tabs"><button type="button" data-s="week" class="${scope === 'week' ? 'on' : ''}">${t('tWeek')}</button><button type="button" data-s="all" class="${scope === 'all' ? 'on' : ''}">${t('tAll')}</button></div></div>
     <div class="filters" id="tc" style="position:static;margin:0 0 12px;max-width:none"></div><div id="tking"></div>
-    <div class="card" style="padding:6px 16px" id="tl"><p class="muted">…</p></div><p class="fine">${t('pHow')}</p></div>${footer()}`, 'top');
+    <div class="card" style="padding:6px 16px" id="tl"><p class="muted">…</p></div><p class="fine">${t('pHow')} · <a href="/creadores/empezar" data-nav>${lang === 'es' ? 'Cómo grabar tu primer vídeo' : 'How to film your first video'} ›</a></p></div>${footer()}`, 'top');
   document.title = t('tH') + ' · Linkveo';
   $$('.tabs button').forEach((b) => b.onclick = () => renderTop(b.dataset.s, city));
   const [j, cs] = await Promise.all([api('/api/lv/top?scope=' + scope + (city ? '&city=' + encodeURIComponent(city) : '')), api('/api/lv/cities')]);
@@ -2454,6 +2454,7 @@ function renderLegal(kind){
 
 // ---------- moderation ----------
 // U1 (v19.3): dashboard de KPIs de Linkveo para Carlos, arriba de /moderar
+/*@ADM*/
 // U16: tarjeta del panel interno con la serie de activación (apagada por defecto, la enciende Carlos)
 async function actBoxLoad(){
   const box = $('#actBox'); if (!box) return;
@@ -2684,6 +2685,7 @@ async function renderMod(){
   document.addEventListener('keydown', modKey);
   rows.forEach((r, i) => r.addEventListener('focus', () => { ri = i; }));
 }
+/*@/ADM*/
 
 // ---------- prensa y estado ----------
 async function renderPress(){
@@ -2773,6 +2775,55 @@ async function renderBarrio(city, b){
     <h2 style="font-size:22px;margin:30px 0 10px">${t('barriosH')(esc(c.name))}</h2><div class="xrow">${j.others.map((x) => `<a class="btn soft sm" href="/sitios/${esc(c.slug)}/barrio/${esc(x.slug)}" data-nav>📍 ${esc(x.name)}</a>`).join('')}</div>
     <p class="fine">${t('fAff')} · © OpenStreetMap</p></div>${footer()}`;
   bindCmp(V);
+}
+// U17: /creadores/empezar, guía de grabación en 5 pasos con ejemplos dibujados (sin fotos de personas) y lista imprimible
+function shotSvg(i){
+  const scenes = [
+    '<rect x="22" y="40" width="36" height="58" rx="3" fill="#d11650" opacity=".85"/><circle cx="51" cy="70" r="2.5" fill="#fff"/><rect x="14" y="98" width="52" height="4" fill="#999"/>',
+    '<rect x="12" y="66" width="56" height="20" rx="4" fill="#d11650" opacity=".85"/><rect x="12" y="58" width="16" height="12" rx="3" fill="#ffb3c6"/><rect x="12" y="86" width="4" height="10" fill="#999"/><rect x="64" y="86" width="4" height="10" fill="#999"/><rect x="44" y="30" width="20" height="16" rx="2" fill="none" stroke="#999" stroke-width="2"/>',
+    '<circle cx="40" cy="64" r="22" fill="#ffb3c6"/><path d="M40 50l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z" fill="#d11650"/>',
+    '<rect x="14" y="34" width="52" height="40" rx="3" fill="#bde3ff"/><circle cx="54" cy="46" r="7" fill="#ffc83d"/><path d="M14 74l16-16 12 10 10-8 14 14z" fill="#2f9e44"/><rect x="14" y="74" width="52" height="24" fill="#d9c7a7"/>'];
+  return `<svg viewBox="0 0 80 128" width="80" height="128" role="img" aria-hidden="true" style="flex:none"><rect x="2" y="2" width="76" height="124" rx="12" fill="var(--card,#fff)" stroke="currentColor" stroke-opacity=".25" stroke-width="2"/><rect x="30" y="8" width="20" height="4" rx="2" fill="currentColor" opacity=".25"/>${scenes[i]}<text x="40" y="118" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor" opacity=".6">${['0-10 s', '10-35 s', '35-50 s', '50-60 s'][i]}</text></svg>`;
+}
+async function renderStart(){
+  const es = lang !== 'en';
+  document.title = (es ? 'Cómo grabar tu primer vídeo' : 'How to film your first video') + ' · Linkveo';
+  const S = es ? [
+    ['Elige una misión', 'Abre el mapa: los pines rosas son sitios sin vídeo. Empieza por uno cerca de ti y que esté abierto. Los marcados con 🔥 son los que más gente busca.'],
+    ['Llega y activa el GPS', 'Abre Linkveo ya en el sitio. El GPS tiene que marcar menos de 150 m; si no, sal a la puerta o acércate a una ventana y espera unos segundos.'],
+    ['Graba 4 planos en 60 segundos', 'Móvil en vertical y movimientos lentos. Sigue el guion de abajo: entrada, espacio principal, un detalle y vistas o salida.'],
+    ['Evita los errores típicos', 'Nada de caras de otras personas, ni zonas privadas sin permiso, ni vídeos de la galería. Si el negocio te dice que no grabes, respétalo.'],
+    ['Publica y compártelo', 'Pon tu email al guardar (sin contraseña). Luego, desde Mis vídeos, descarga la versión vertical con marca para TikTok o Reels.']] : [
+    ['Pick a mission', 'Open the map: pink pins are places with no video. Start with one near you that is open. The ones marked 🔥 are the most searched.'],
+    ['Arrive and turn on GPS', 'Open Linkveo once you are there. GPS must show less than 150 m; if not, step outside or near a window and wait a few seconds.'],
+    ['Film 4 shots in 60 seconds', 'Phone vertical and slow movements. Follow the script below: entrance, main space, one detail and views or way out.'],
+    ['Avoid the usual mistakes', 'No faces of other people, no private areas without permission, no gallery videos. If the business asks you not to film, respect it.'],
+    ['Publish and share it', 'Add your email when saving (no password). Then, from My videos, download the branded vertical version for TikTok or Reels.']];
+  const SH = es ? [['Entrada', 'La fachada o la puerta, para situar.'], ['Espacio principal', 'Habitación, comedor o sala: un giro lento.'], ['Un detalle', 'Lo que lo hace distinto: baño, carta, una pieza.'], ['Vistas o salida', 'Terraza, ventana o el camino de salida.']]
+    : [['Entrance', 'The facade or the door, to set the scene.'], ['Main space', 'Room, dining room or hall: one slow turn.'], ['A detail', 'What makes it different: bathroom, menu, a piece.'], ['Views or way out', 'Terrace, window or the way out.']];
+  const ER = es ? [['Grabar en horizontal', 'Gira el móvil: se ve en vertical, como en las stories.'], ['Ir demasiado rápido', 'Muévete la mitad de lo que crees. Lo lento se entiende.'], ['Contraluz', 'Ponte de espaldas a la ventana para que el sitio no salga oscuro.'], ['Gente reconocible', 'Espera a que pasen o graba otra zona.'], ['Más de 60 s', 'No hace falta: 30 a 60 segundos bastan para decidir.']]
+    : [['Filming horizontally', 'Turn your phone: it plays vertically, like stories.'], ['Going too fast', 'Move half as fast as you think. Slow is clear.'], ['Backlight', 'Keep the window behind you so the place does not look dark.'], ['Recognisable people', 'Wait for them to pass or film another area.'], ['Over 60 s', 'Not needed: 30 to 60 seconds are enough to decide.']];
+  const CK = es ? ['Móvil con batería y espacio', 'Ubicación activada en el navegador', 'Estoy a menos de 150 m del sitio', 'Móvil en vertical', '4 planos: entrada, espacio, detalle, vistas', 'Sin caras ni datos personales', 'Entre 30 y 60 segundos', 'Email puesto al guardar']
+    : ['Phone with battery and space', 'Location on in the browser', 'Within 150 m of the place', 'Phone vertical', '4 shots: entrance, space, detail, views', 'No faces or personal data', 'Between 30 and 60 seconds', 'Email added when saving'];
+  setView(`<style>@media print{body *{visibility:hidden!important}#ckl,#ckl *{visibility:visible!important}#ckl{position:absolute;left:0;top:0;width:100%;border:0;box-shadow:none}#ckl .noprint{display:none!important}@page{margin:16mm}}</style>
+  <div class="wrap page"><nav class="bc" aria-label="breadcrumb"><a href="/" data-nav>${t('homeBc')}</a><span aria-hidden="true">›</span><a href="/creadores" data-nav>${es ? 'Creadores' : 'Creators'}</a><span aria-hidden="true">›</span><span aria-current="page">${es ? 'Empezar' : 'Get started'}</span></nav>
+    <div class="phead"><div><div class="eyebrow">🎬 ${es ? 'Guía para creadores' : 'Creator guide'}</div><h1>${es ? 'Tu primer vídeo, en 5 pasos' : 'Your first video, in 5 steps'}</h1><p class="lead" style="margin-top:8px">${es ? 'Lo que necesitas saber para grabar un sitio en menos de un minuto, que se entienda bien y que ayude a quien lo busca.' : 'What you need to know to film a place in under a minute, clearly, so it helps whoever is looking for it.'}</p></div>
+    <div class="hcta"><a class="btn acc" href="/mapa?near=1" data-nav>📍 ${es ? 'Ver la misión más cercana' : 'See the closest mission'}</a><a class="btn ghost" href="#ckl" id="ckGo">✅ ${es ? 'Lista para imprimir' : 'Printable checklist'}</a></div></div>
+    <ol class="card" style="padding:16px 18px 16px 40px;margin:0 0 24px">${S.map(([h, x]) => `<li style="margin:10px 0"><h2 style="font-size:19px;margin:0 0 2px">${h}</h2><p class="muted" style="margin:0">${x}</p></li>`).join('')}</ol>
+    <h2 style="font-size:22px;margin:0 0 12px">${es ? 'El guion de 60 segundos' : 'The 60-second script'}</h2>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:0 0 24px">${SH.map(([h, x], i) => `<div class="card" style="padding:14px;display:flex;gap:14px;align-items:center">${shotSvg(i)}<div><b>${i + 1}. ${h}</b><p class="muted" style="margin:4px 0 0;font-size:15px">${x}</p></div></div>`).join('')}</div>
+    <h2 style="font-size:22px;margin:0 0 12px">${es ? 'Errores típicos (y cómo evitarlos)' : 'Usual mistakes (and how to avoid them)'}</h2>
+    <div class="card" style="padding:6px 18px;margin:0 0 24px">${ER.map(([h, x]) => `<p style="margin:10px 0"><b>✗ ${h}.</b> <span class="muted">${x}</span></p>`).join('')}</div>
+    <div class="card" id="ckl" style="padding:18px 20px;margin:0 0 24px;scroll-margin-top:80px"><h2 style="font-size:22px;margin:0 0 8px">✅ ${es ? 'Lista antes de grabar' : 'Checklist before filming'}</h2>
+      <ul style="list-style:none;padding:0;margin:0">${CK.map((x, i) => `<li style="margin:8px 0"><label style="display:flex;gap:10px;align-items:center;cursor:pointer"><input type="checkbox" data-ck="${i}" style="width:20px;height:20px"> ${x}</label></li>`).join('')}</ul>
+      <p class="muted noprint" style="margin:10px 0 0;font-size:14px"><span id="ckN">0</span>/${CK.length} · <button class="btn soft sm" type="button" id="ckP">🖨️ ${es ? 'Imprimir o guardar PDF' : 'Print or save PDF'}</button></p></div>
+    <div class="card" style="padding:16px 18px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between"><b>${es ? '¿Y después?' : 'What next?'}</b><div class="xrow" style="margin:0"><a class="btn soft sm" href="/gana" data-nav>💸 ${es ? 'Cómo se gana' : 'How earning works'}</a><a class="btn soft sm" href="/embajadores" data-nav>🤝 ${es ? 'Invita a tu ciudad' : 'Invite your city'}</a><a class="btn sm" href="/mapa?near=1" data-nav>🎥 ${es ? 'Grabar ahora' : 'Film now'}</a></div></div>
+  </div>${footer()}`, '');
+  ev('start_view');
+  const ck = store.get('lv_ck_start', []); $$('[data-ck]').forEach((c) => { c.checked = ck.includes(+c.dataset.ck); c.onchange = () => { const v = $$('[data-ck]').filter((x) => x.checked).map((x) => +x.dataset.ck); store.set('lv_ck_start', v); $('#ckN').textContent = v.length; }; });
+  $('#ckN').textContent = ck.length;
+  $('#ckP').onclick = () => { ev('start_print'); print(); };
+  $('#ckGo').onclick = (e) => { e.preventDefault(); $('#ckl').scrollIntoView({behavior: 'smooth'}); };
 }
 // U14: kit para universidades y escuelas (página, guía del profesor, kit imprimible como PDF y formulario que crea un contacto en el CRM)
 const EDU = {
@@ -2896,7 +2947,7 @@ async function renderEarn(city){
   setView(`<div class="wrap page"><div class="sk" style="height:140px"></div><div class="pgrid" style="margin-top:18px">${'<div class="sk" style="aspect-ratio:4/5"></div>'.repeat(4)}</div></div>`, '');
   if (!city) { const j = await api('/api/lv/cities'); const cs = (j.cities || []).sort((a, b) => b.places - a.places);
     document.title = t('earnIdxH') + ' · Linkveo';
-    V.innerHTML = `<div class="wrap page"><div class="phead"><div><div class="eyebrow">💸 ${t('earnEy')}</div><h1>${t('earnIdxH')}</h1><p class="lead" style="margin-top:8px">${t('earnIdxP')}</p></div></div><div class="cgrid">${cs.map((c) => `<a class="card cc" href="/gana/${esc(c.slug)}" data-nav><b>${esc(cityL(c.name))}</b><span class="muted">${c.places ? nf(c.places) + ' ' + t('earnOpenW') : t('soon')}</span></a>`).join('')}</div></div>${footer()}`; return; }
+    V.innerHTML = `<div class="wrap page"><div class="phead"><div><div class="eyebrow">💸 ${t('earnEy')}</div><h1>${t('earnIdxH')}</h1><p class="lead" style="margin-top:8px">${t('earnIdxP')}</p></div><div class="hcta"><a class="btn ghost" href="/creadores/empezar" data-nav>🎬 ${lang === 'es' ? 'Cómo grabar' : 'How to film'}</a></div></div><div class="cgrid">${cs.map((c) => `<a class="card cc" href="/gana/${esc(c.slug)}" data-nav><b>${esc(cityL(c.name))}</b><span class="muted">${c.places ? nf(c.places) + ' ' + t('earnOpenW') : t('soon')}</span></a>`).join('')}</div></div>${footer()}`; return; }
   const j = await api('/api/lv/earn?city=' + encodeURIComponent(city));
   if (!j.city) { renderNotFound(); return; }
   const c = {...j.city, name: cityL(j.city.name)}, open = Math.max(0, j.places - j.filmed);
@@ -2906,6 +2957,7 @@ async function renderEarn(city){
     <p class="fine" style="margin:-8px 0 16px">${lang === 'es' ? 'Ejemplo para hacer cuentas, no una previsión: 5 reservas al mes de 120 € con tu vídeo son 12 € al mes. Muchos vídeos no generan ninguna reserva.' : 'Example to do the maths, not a forecast: 5 bookings a month of €120 from your video make €12 a month. Many videos bring no bookings at all.'}</p>
     ${challengeBlock(j.challenge, c.name, j.missions, city)}
     <div class="steps" style="margin:6px 0 22px">${[1, 2, 3].map((i) => `<div class="card step"><div class="n">${i}</div><h2 style="font-size:20px;margin:0 0 6px">${t('earnS' + i + 'h')}</h2><p>${t('earnS' + i + 'p')}</p></div>`).join('')}</div>
+    <p style="margin:-12px 0 20px"><a href="/creadores/empezar" data-nav>🎬 ${lang === 'es' ? 'Guía completa: cómo grabar tu primer vídeo' : 'Full guide: how to film your first video'} ›</a></p>
     ${j.missions.length ? `<h2 style="font-size:22px;margin:0 0 12px">${t('earnTopH')(esc(c.name))}</h2><div class="pgrid">${j.missions.map((h) => `<div class="card pc"><a class="pci" href="/hotel/${esc(h.id)}" data-nav tabindex="-1" aria-hidden="true">${h.img ? `<img loading="lazy" decoding="async" src="${esc(wt(h.img, 330))}" alt="" onerror="this.remove()">` : ''}<span class="pph" style="--h:${phHue(h.id)}" aria-hidden="true"><b>${esc(ini(h.name))}</b><small>${catE(h.cat)} ${esc(catOne(h.cat))}</small></span><span class="badge" style="background:#d11650;color:#fff;z-index:2;position:absolute;top:10px;left:10px;font-size:12px;font-weight:700;padding:4px 9px;border-radius:999px;line-height:1.3">🎯 ${t('openS')}</span></a><div class="pcb"><b><a href="/hotel/${esc(h.id)}" data-nav>${esc(h.name)}</a></b><span class="muted">${esc(catOne(h.cat))}${h.stars ? ' · ' + '★'.repeat(Math.min(5, Math.round(h.stars))) : ''}</span><a class="btn sm block" style="margin-top:8px" href="/grabar/${esc(h.id)}" data-nav>${t('recMis')}</a></div></div>`).join('')}</div>` : ''}
     <div class="card" style="padding:18px 20px;margin-top:22px"><h3 style="margin:0 0 6px">${t('earnFaqH')}</h3>${t('earnFaq').map(([q, a]) => `<details style="margin:8px 0"><summary style="cursor:pointer;font-weight:700">${q}</summary><p class="muted" style="margin:6px 0 0">${a}</p></details>`).join('')}</div>
     <h2 style="font-size:22px;margin:30px 0 10px">${t('expMore')}</h2><div class="xrow">${SEO_TOP.filter((x) => x[0] !== city).map((x) => `<a class="btn soft sm" href="/gana/${x[0]}" data-nav>${esc(cityL(x[1]))}</a>`).join('')}</div></div>${footer()}`;
@@ -2998,6 +3050,7 @@ async function routeInner(){ setTimeout(cmpPill, 0);
   if (p === '/') { document.title = 'Linkveo · ' + (lang === 'es' ? 'Graba sitios y gana con cada reserva' : 'Film places and earn on every booking'); return renderHome(); }
   if (p === '/mapa') return renderMap();
   if (p === '/panel') return renderPanel();
+  if (p === '/creadores/empezar') return renderStart();
   if (p === '/creadores') return renderTop();
   if (p === '/viajeros' || p === '/explorar-hoteles') return renderTravel();
   if (p === '/negocios') return renderBiz();

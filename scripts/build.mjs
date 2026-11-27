@@ -6,7 +6,15 @@ const lvHtml = readFileSync(new URL("../src/videos.html", import.meta.url), "utf
 // La app (script principal) sale del HTML a /app.js?v=<versión> con caché de 1 año: el HTML pasa de ~340 KB a ~90 KB
 const sA = lvHtml.indexOf("\n<script>\n"), sB = lvHtml.lastIndexOf("</script>");
 if (sA < 0 || sB < sA) throw new Error("videos.html: no encuentro el script principal");
-const lvJs = lvHtml.slice(sA + 10, sB);
+let lvJs = lvHtml.slice(sA + 10, sB);
+// U17: el panel interno (KPIs, CRM, emails, moderación) sale a /lvadmin.js y solo se baja al abrir /moderar.
+// Se evalúa dentro de la app (eval directo) para que siga viendo sus funciones (api, esc, sheet...).
+let lvAdm = "";
+const ADM_STUB = `let _adm = null;
+async function lvAdm(){ if (!_adm) { const r = await fetch('/lvadmin.js?v=__VER__'); if (!r.ok) throw new Error('lvadmin ' + r.status); const code = await r.text(); _adm = eval(code + '\\n;({renderMod})'); } return _adm; }
+async function renderMod(){ setView('<div class="wrap page"><p class="muted">…</p></div>', ''); try { return (await lvAdm()).renderMod(); } catch (e) { V.innerHTML = '<div class="wrap page"><p>' + t('err') + '</p></div>'; } }`;
+lvJs = lvJs.replace(/\/\*@ADM\*\/([\s\S]*?)\/\*@\/ADM\*\//, (m, code) => { lvAdm = code; return ADM_STUB; });
+if (!lvAdm) throw new Error("videos.html: no encuentro el bloque del panel interno");
 let lvShell = lvHtml.slice(0, sA) + '\n<script src="/app.js?v=__VER__" defer></script>\n' + lvHtml.slice(sB + 9);
 // Los estilos también salen a /app.css?v=<versión> (v16.11): el HTML baja otros ~43 KB y las visitas repetidas los tienen en caché
 const cA = lvShell.indexOf("<style>"), cB = lvShell.indexOf("</style>");
@@ -30,6 +38,7 @@ js = js.replace("__HTML__", () => JSON.stringify(htmlShell.replaceAll("__VER__",
   .replace("__LV_HTML__", () => JSON.stringify(lvShell.replaceAll("__VER__", ver)))
   .replace("__LV_JS__", () => JSON.stringify(lvJs.replaceAll("__VER__", ver)))
   .replace("__LV_CSS__", () => JSON.stringify(lvCss))
+  .replace("__LV_ADM__", () => JSON.stringify(lvAdm.replaceAll("__VER__", ver)))
   .replaceAll("__VER__", ver)
   .replace("__OG_PNG__", () => png("og.png"))
   .replace("__OGV_PNG__", () => png("og-videos.png"))
@@ -39,4 +48,4 @@ js = js.replace("__HTML__", () => JSON.stringify(htmlShell.replaceAll("__VER__",
   .replace("__EBC_JPG__", () => png("ebc.jpg"));
 mkdirSync(new URL("../dist/", import.meta.url), { recursive: true });
 writeFileSync(new URL("../dist/worker.js", import.meta.url), js);
-console.log("dist/worker.js", (js.length / 1024).toFixed(1) + " KB");
+console.log("dist/worker.js", (js.length / 1024).toFixed(1) + " KB · app " + (lvJs.length / 1024).toFixed(1) + " KB · panel interno aparte " + (lvAdm.length / 1024).toFixed(1) + " KB");
