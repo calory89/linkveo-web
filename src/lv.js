@@ -546,7 +546,8 @@ async function lvApi(req, env, url, ctx) {
         (SELECT thumb_key FROM lv_videos v WHERE v.hotel_id = h.id AND v.status = 'live' AND thumb_key IS NOT NULL ORDER BY views DESC LIMIT 1) t
         FROM lv_hotels h WHERE h.cat = 'hotel' AND ${flt.w} AND h.lat BETWEEN ? AND ? AND h.lng BETWEEN ? AND ? ORDER BY nv DESC, hv DESC, (h.stars IS NULL), h.stars DESC LIMIT 60`).bind(c[2] - d, c[2] + d, c[3] - d, c[3] + d).all()).results || [];
       const it = await env.DB.prepare("SELECT json FROM extras WHERE k = ?").bind(`ct:${c[0]}:${fk}:${es ? "es" : "en"}`).first();
-      return out({ intro: it ? JSON.parse(it.json).t : null, city: { slug: c[0], name: c[1], lat: c[2], lng: c[3] }, cat: "hotel", filter: fk, title: es ? `${flt.es[0]} en ${c[1]} en vídeo` : `${c[1]} ${flt.en[0].toLowerCase()} on video`, places: rows.map((r) => ({ ...r, thumb: r.t ? "/media/" + r.t : null, t: undefined })) }, 200, { "cache-control": "public, max-age=600" }); }
+      const [fcn, fco] = await Promise.all([env.DB.prepare(`SELECT COUNT(*) n FROM lv_hotels h WHERE h.cat = 'hotel' AND ${flt.w} AND h.lat BETWEEN ? AND ? AND h.lng BETWEEN ? AND ?`).bind(c[2] - d, c[2] + d, c[3] - d, c[3] + d).first().catch(() => ({ n: 0 })), lvFiltCounts(env).then((o) => o[c[0]] || {}).catch(() => ({}))]);
+      return out({ count: (fcn && fcn.n) || 0, fcounts: fco, intro: it ? JSON.parse(it.json).t : null, city: { slug: c[0], name: c[1], lat: c[2], lng: c[3] }, cat: "hotel", filter: fk, title: es ? `${flt.es[0]} en ${c[1]} en vídeo` : `${c[1]} ${flt.en[0].toLowerCase()} on video`, places: rows.map((r) => ({ ...r, thumb: r.t ? "/media/" + r.t : null, t: undefined })) }, 200, { "cache-control": "public, max-age=600" }); }
     const d = 0.06;
     const rows = (await env.DB.prepare(`SELECT h.id, h.name, h.lat, h.lng, h.kind, h.cat, h.stars, h.city, COALESCE(h.views, 0) hv, json_extract(h.ex, '$.img') img, (SELECT COUNT(*) FROM lv_videos v WHERE v.hotel_id = h.id AND v.status = 'live') nv,
       (SELECT thumb_key FROM lv_videos v WHERE v.hotel_id = h.id AND v.status = 'live' AND thumb_key IS NOT NULL ORDER BY views DESC LIMIT 1) t
@@ -556,7 +557,8 @@ async function lvApi(req, env, url, ctx) {
     if (ctx && ["museum", "sight", "hotel"].includes(cat)) { const ids = rows.filter((r) => !r.img).slice(0, 24).map((r) => r.id);
       if (ids.length) ctx.waitUntil((async () => { const hs = (await env.DB.prepare(`SELECT * FROM lv_hotels WHERE id IN (${ids.map(() => "?").join(",")}) AND (ex IS NULL OR json_extract(ex, '$.pt') IS NULL) LIMIT 4`).bind(...ids).all()).results || []; for (const h of hs) await ensureWiki(env, h).catch(() => {}); })().catch(() => {})); }
     const it = await env.DB.prepare("SELECT json FROM extras WHERE k = ?").bind(`ct:${c[0]}:${fk}:${url.searchParams.get("lang") === "en" ? "en" : "es"}`).first();
-    return out({ intro: it ? JSON.parse(it.json).t : null, city: { slug: c[0], name: c[1], lat: c[2], lng: c[3] }, cat, places: rows.map((r) => ({ ...r, thumb: r.t ? "/media/" + r.t : null, t: undefined })) }, 200, { "cache-control": "public, max-age=600" });
+    const fco = cat === "hotel" ? await lvFiltCounts(env).then((o) => o[c[0]] || {}).catch(() => ({})) : null;
+    return out({ ...(fco ? { fcounts: fco } : {}), intro: it ? JSON.parse(it.json).t : null, city: { slug: c[0], name: c[1], lat: c[2], lng: c[3] }, cat, places: rows.map((r) => ({ ...r, thumb: r.t ? "/media/" + r.t : null, t: undefined })) }, 200, { "cache-control": "public, max-age=600" });
   }
 
   // Varios sitios a la vez (comparar hoteles, listas compartidas): /api/lv/places?ids=n1,w2,n3 (máx. 12)
@@ -1164,16 +1166,30 @@ async function lvPageBuild(req, env, url, enPx, ctx) {
     // /sitios/<ciudad>/hoteles-piscina … (filtros de hotel)
     const fl = sm && SEO_FILT[sm[2]], fc = sm && SEO_CITIES.find((x) => x[0] === sm[1]);
     if (fl && fc) {
-      const d = 0.08, rows = (await env.DB.prepare(`SELECT h.id, h.name, h.stars, (SELECT COUNT(*) FROM lv_videos v WHERE v.hotel_id = h.id AND v.status = 'live') nv FROM lv_hotels h WHERE h.cat = 'hotel' AND ${fl.w} AND h.lat BETWEEN ? AND ? AND h.lng BETWEEN ? AND ? ORDER BY nv DESC, h.views DESC LIMIT 60`).bind(fc[2] - d, fc[2] + d, fc[3] - d, fc[3] + d).all()).results || [];
-      const intro = await cityText(env, ctx, fc, sm[2], es, rows.length).catch(() => "");
+      // U25: cifras reales, criterio explicado, top 10, FAQ y noindex si hay menos de 3 hoteles con ese dato
+      const d = 0.08, bb = [fc[2] - d, fc[2] + d, fc[3] - d, fc[3] + d];
+      const [cnt, rows, fcs] = await Promise.all([
+        env.DB.prepare(`SELECT COUNT(*) n FROM lv_hotels h WHERE h.cat = 'hotel' AND ${fl.w} AND h.lat BETWEEN ? AND ? AND h.lng BETWEEN ? AND ?`).bind(...bb).first().catch(() => ({ n: 0 })),
+        env.DB.prepare(`SELECT h.id, h.name, h.stars, COALESCE(h.views, 0) hv, (SELECT COUNT(*) FROM lv_videos v WHERE v.hotel_id = h.id AND v.status = 'live') nv FROM lv_hotels h WHERE h.cat = 'hotel' AND ${fl.w} AND h.lat BETWEEN ? AND ? AND h.lng BETWEEN ? AND ? ORDER BY nv DESC, hv DESC, (h.stars IS NULL), h.stars DESC LIMIT 60`).bind(...bb).all().then((r) => r.results || []).catch(() => []),
+        lvFiltCounts(env).then((o) => o[fc[0]] || {}).catch(() => ({})),
+      ]);
+      const n = (cnt && cnt.n) || 0, N = (x) => Number(x || 0).toLocaleString(es ? "es-ES" : "en-GB"), few = n < 3;
+      const CRIT = { "hoteles-piscina": ["tienen piscina", "have a pool"], "hoteles-mascotas": ["admiten mascotas", "allow pets"], "hoteles-parking": ["tienen parking", "have parking"], "hoteles-accesibles": ["son accesibles en silla de ruedas (total o parcialmente)", "are wheelchair accessible (fully or partly)"], "hoteles-lujo": ["tienen 5 estrellas", "have 5 stars"], "hoteles-baratos": ["son hostales, pensiones o de 1 a 2 estrellas", "are hostels, guest houses or 1 to 2 stars"] }[sm[2]] || ["", ""];
       const T = es ? `${fl.es[0]} en ${fc[1]} (${Y}): míralos por dentro en vídeo` : `${fl.en[0]} in ${fc[1]} (${Y}): see them inside on video`;
-      set(T + " · Linkveo", es ? `${rows.length} ${fl.es[0].toLowerCase()} en ${fc[1]}. Vídeos reales grabados por viajeros: mira la habitación antes de reservar.` : `${rows.length} ${fl.en[0].toLowerCase()} in ${fc[1]}. Real videos by travelers: see the room before you book.`, null, `https://linkveo.com/sitios/${fc[0]}/${sm[2]}`);
-      ssr = `<div class="wrap page"><nav class="bc"><a href="/">Linkveo</a> › <a href="/sitios/${fc[0]}">${E(fc[1])}</a> › <a href="/sitios/${fc[0]}/hoteles">${es ? "Hoteles" : "Hotels"}</a> › <span>${E(es ? fl.es[1] : fl.en[1])}</span></nav><h1>${E(T)}</h1>${intro ? intro.split(/\n+/).map((x) => `<p>${E(x)}</p>`).join("") : ""}
-        <ol>${rows.map((r) => `<li><a href="/hotel/${r.id}">${E(r.name)}</a>${r.stars ? " " + "★".repeat(Math.min(5, Math.round(r.stars))) : ""}${r.nv ? ` · ${r.nv} ${es ? "vídeos" : "videos"}` : ""}</li>`).join("") || `<li>${es ? "Aún no hay datos: los estamos cargando." : "No data yet: loading."}</li>`}</ol>
-        <p>${Object.keys(SEO_FILT).filter((x) => x !== sm[2]).map((x) => `<a href="/sitios/${fc[0]}/${x}">${E(es ? SEO_FILT[x].es[0] : SEO_FILT[x].en[0])}</a>`).join(" · ")}</p></div>`;
-      if (rows.length) ld = { "@context": "https://schema.org", "@type": "ItemList", name: T, itemListElement: rows.slice(0, 20).map((r, i) => ({ "@type": "ListItem", position: i + 1, name: r.name, url: "https://linkveo.com/hotel/" + r.id })) }
-      const bcl = (items) => ({ "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: items.map(([n, u], i) => ({ "@type": "ListItem", position: i + 1, name: n, item: u })) });
-      ld = [...(ld ? [ld] : []), bcl([["Linkveo", "https://linkveo.com/"], [es ? "Aeropuertos y estaciones" : "Airports and stations", "https://linkveo.com/cerca"], [nm, "https://linkveo.com/cerca/" + npp[1]]])];
+      const L = few ? (es ? `Aún no tenemos datos fiables de hoteles que ${CRIT[0]} en ${fc[1]}: en OpenStreetMap casi ningún hotel de la ciudad lo indica. Mira todos los hoteles de ${fc[1]} por dentro antes de reservar.` : `We do not have reliable data yet on hotels in ${fc[1]} that ${CRIT[1]}: almost no hotel in the city lists it on OpenStreetMap. See all ${fc[1]} hotels inside before you book.`)
+        : (es ? `${N(n)} hoteles de ${fc[1]} ${CRIT[0]} según los datos de OpenStreetMap (puede faltar alguno). Los ordenamos por vídeos reales grabados allí, búsquedas en Linkveo y estrellas.` : `${N(n)} hotels in ${fc[1]} ${CRIT[1]} according to OpenStreetMap data (some may be missing). Ranked by real videos filmed there, searches on Linkveo and stars.`);
+      set(T + " · Linkveo", L.slice(0, 158), null, `https://linkveo.com/sitios/${fc[0]}/${sm[2]}`);
+      if (few) html = html.replace("</head>", '<meta name="robots" content="noindex,follow"></head>');
+      const other = Object.keys(SEO_FILT).filter((x) => x !== sm[2] && (fcs[x] || 0) >= 3);
+      const faq = few ? [] : (es ? [[`¿Cuántos ${fl.es[0].toLowerCase()} hay en ${fc[1]}?`, `${N(n)} según OpenStreetMap, dentro de unos 9 km del centro. Puede faltar alguno que no lo tenga indicado.`], rows[0] ? [`¿Cuál es el más buscado?`, `${rows[0].name}${rows[0].nv ? `, con ${rows[0].nv} vídeos reales` : ""}. La lista se ordena por vídeos, búsquedas en Linkveo y estrellas.`] : null, [`¿Cómo sé que es verdad?`, `El dato sale de OpenStreetMap y lo indica cada hotel o sus visitantes. Antes de reservar, confírmalo en la web del hotel o del socio de reservas.`]] : [[`How many ${fl.en[0].toLowerCase()} are there in ${fc[1]}?`, `${N(n)} according to OpenStreetMap, within about 9 km of the centre. Some may be missing if they do not list it.`], rows[0] ? [`Which is the most searched?`, `${rows[0].name}${rows[0].nv ? `, with ${rows[0].nv} real videos` : ""}. The list is ranked by videos, searches on Linkveo and stars.`] : null, [`How do I know it is true?`, `The data comes from OpenStreetMap, added by each hotel or its visitors. Before booking, confirm it on the hotel's or the booking partner's site.`]]).filter(Boolean);
+      ssr = `<div class="wrap page" data-ssr="filt:${fc[0]}:${sm[2]}"><nav class="bc"><a href="/">Linkveo</a> › <a href="/sitios/${fc[0]}">${E(fc[1])}</a> › <a href="/sitios/${fc[0]}/hoteles">${es ? "Hoteles" : "Hotels"}</a> › <span>${E(es ? fl.es[1] : fl.en[1])}</span></nav><div class="phead"><div><h1>${E(T)}</h1><p class="lead" style="margin-top:8px">${E(L)}</p></div></div>
+        ${few ? `<p><a href="/sitios/${fc[0]}/hoteles">${es ? `Todos los hoteles de ${E(fc[1])}` : `All ${E(fc[1])} hotels`}</a> · <a href="/sitios/${fc[0]}">${es ? `Guía de ${E(fc[1])}` : `${E(fc[1])} guide`}</a></p>` : `<h2>${es ? `Los 10 más buscados` : `The 10 most searched`}</h2><ol>${rows.slice(0, 10).map((r) => `<li><a href="/hotel/${r.id}">${E(r.name)}</a>${r.stars ? " " + "★".repeat(Math.min(5, Math.round(r.stars))) : ""}${r.nv ? ` · ${r.nv} ${es ? "vídeos" : "videos"}` : ""}</li>`).join("")}</ol>
+        <h2>${es ? "Preguntas frecuentes" : "FAQ"}</h2>${faq.map(([q, a]) => `<h3>${E(q)}</h3><p>${E(a)}</p>`).join("")}`}
+        <p>${other.map((x) => `<a href="/sitios/${fc[0]}/${x}">${E(es ? SEO_FILT[x].es[0] : SEO_FILT[x].en[0])}</a>`).join(" · ")}${other.length ? " · " : ""}<a href="/sitios/${fc[0]}">${es ? `Guía de ${E(fc[1])}` : `${E(fc[1])} guide`}</a>${(BARRIOS[fc[0]] || []).map((b) => ` · <a href="/sitios/${fc[0]}/barrio/${b[0]}">${E(b[1])}</a>`).join("")}</p></div>`;
+      const bcl = (items) => ({ "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: items.map(([nm2, u], i) => ({ "@type": "ListItem", position: i + 1, name: nm2, item: u })) });
+      ld = [bcl([["Linkveo", "https://linkveo.com/"], [fc[1], "https://linkveo.com/sitios/" + fc[0]], [es ? "Hoteles" : "Hotels", `https://linkveo.com/sitios/${fc[0]}/hoteles`], [es ? fl.es[0] : fl.en[0], `https://linkveo.com/sitios/${fc[0]}/${sm[2]}`]])];
+      if (!few && rows.length) ld.push({ "@context": "https://schema.org", "@type": "ItemList", name: T, itemListElement: rows.slice(0, 10).map((r, i) => ({ "@type": "ListItem", position: i + 1, name: r.name, url: "https://linkveo.com/hotel/" + r.id })) });
+      if (faq.length) ld.push({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) });
     }
     // /sitios/<ciudad>/barrio/<barrio>
     const bm = P.match(/^\/sitios\/([a-z0-9-]{2,40})\/barrio\/([a-z0-9-]{2,40})\/?$/), bc = bm && SEO_CITIES.find((x) => x[0] === bm[1]), bb = bc && (BARRIOS[bc[0]] || []).find((x) => x[0] === bm[2]);
@@ -1509,8 +1525,22 @@ async function lvGuide(env, c) {
     ...(BARRIOS[c[0]] || []).map((b) => { const dl = 0.0081, dg = 0.0081 / Math.cos(b[2] * Math.PI / 180); return env.DB.prepare("SELECT COUNT(*) n FROM lv_hotels WHERE cat = 'hotel' AND lat BETWEEN ? AND ? AND lng BETWEEN ? AND ?").bind(b[2] - dl, b[2] + dl, b[3] - dg, b[3] + dg).first().then((r) => (r && r.n) || 0).catch(() => 0); }),
   ]);
   const barrios = (BARRIOS[c[0]] || []).map((b, i) => ({ slug: b[0], name: b[1], n: bs[i] || 0 })).sort((a, b) => b.n - a.n);
-  return { city: { slug: c[0], name: c[1], lat: c[2], lng: c[3] }, stats: { places: (st && st.n) || 0, hotels: (st && st.hotels) || 0, culture: (st && st.culture) || 0, food: (st && st.food) || 0 }, barrios,
+  const fcounts = await lvFiltCounts(env).then((o) => o[c[0]] || {}).catch(() => ({}));
+  return { fcounts, city: { slug: c[0], name: c[1], lat: c[2], lng: c[3] }, stats: { places: (st && st.n) || 0, hotels: (st && st.hotels) || 0, culture: (st && st.culture) || 0, food: (st && st.food) || 0 }, barrios,
     top: top.map((r) => ({ ...r, img: r.img ? wthumb(r.img, 330) : null })), sights: sights.map((r) => ({ ...r, img: r.img ? wthumb(r.img, 330) : null })) };
+}
+// U25: hoteles que cumplen cada filtro en cada ciudad (misma caja que la página: ±0,08°), en caché 24 h en extras.
+// Sirve para no indexar ni enlazar filtros sin datos (menos de 3 hoteles) y para dar cifras reales.
+async function lvFiltCounts(env) {
+  const row = await env.DB.prepare("SELECT created_at, json FROM extras WHERE k = 'filt:counts'").first().catch(() => null);
+  if (row && Date.now() - Date.parse(row.created_at) < 86400e3) { try { return JSON.parse(row.json); } catch {} }
+  const out = {}, d = 0.08;
+  for (const [k, f] of Object.entries(SEO_FILT)) {
+    const rows = (await env.DB.prepare(`SELECT h.lat, h.lng FROM lv_hotels h WHERE h.cat = 'hotel' AND ${f.w}`).all().catch(() => ({ results: [] }))).results || [];
+    for (const c of SEO_CITIES) { let n = 0; for (const r of rows) if (Math.abs(r.lat - c[2]) <= d && Math.abs(r.lng - c[3]) <= d) n++; (out[c[0]] = out[c[0]] || {})[k] = n; }
+  }
+  await env.DB.prepare("INSERT OR REPLACE INTO extras (k, created_at, json) VALUES ('filt:counts', ?, ?)").bind(new Date().toISOString(), JSON.stringify(out)).run().catch(() => {});
+  return out;
 }
 // U13: embajadores = usuarios cuyos invitados publican vídeos. Orden: invitados activos, luego vídeos traídos.
 async function lvAmbassadors(env, c, lim) {

@@ -1664,7 +1664,10 @@ async function sitemap(env) {
   const lvh = (await env.DB.prepare("SELECT hotel_id id, NULL img FROM lv_videos WHERE status = 'live' UNION SELECT id, json_extract(ex, '$.img') img FROM lv_hotels WHERE COALESCE(views, 0) >= 3 OR (cat = 'hotel' AND ex LIKE '%\"w\"%') OR (cat != 'closed' AND json_extract(ex, '$.img') IS NOT NULL) LIMIT 30000").all().catch(() => ({ results: [] }))).results || [];
   const urls = ['<url><loc>https://linkveo.com/</loc><changefreq>daily</changefreq></url>', '<url><loc>https://linkveo.com/mapa</loc><changefreq>daily</changefreq></url>', '<url><loc>https://linkveo.com/viajeros</loc><changefreq>daily</changefreq></url>', '<url><loc>https://linkveo.com/creadores</loc><changefreq>daily</changefreq></url>', '<url><loc>https://linkveo.com/negocios</loc></url>', '<url><loc>https://linkveo.com/como-ganamos</loc></url>', '<url><loc>https://linkveo.com/explorar</loc><changefreq>daily</changefreq></url>']
     .concat([...new Map(lvh.map((r) => [r.id, r])).values()].map((r) => `<url><loc>https://linkveo.com/hotel/${r.id}</loc><changefreq>weekly</changefreq>${r.img && /^https:\/\//.test(r.img) ? `<image:image><image:loc>${String(r.img).replace(/&/g, "&amp;").replace(/</g, "")}</image:loc></image:image>` : ""}</url>`)).concat(typeof lvSeoUrls === 'function' ? lvSeoUrls() : []);
-  return new Response('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">' + urls.join("") + "</urlset>",
+  // U25: fuera del sitemap los filtros de hotel con menos de 3 hoteles en esa ciudad (páginas sin datos, noindex)
+  const fcn = await lvFiltCounts(env).catch(() => null);
+  const urlsOk = fcn ? urls.filter((u) => { const m = u.match(/\/sitios\/([a-z0-9-]+)\/(hoteles-[a-z]+)<\/loc>/); return !m || !SEO_FILT[m[2]] || ((fcn[m[1]] || {})[m[2]] || 0) >= 3; }) : urls;
+  return new Response('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">' + urlsOk.join("") + "</urlset>",
     { headers: { "content-type": "application/xml", "cache-control": "public, max-age=3600" } });
 }
 
