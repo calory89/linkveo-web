@@ -276,6 +276,7 @@ async function route(req, env, ctx, url) {
       if (go) { ctx.waitUntil(lvLogClick(req, env, url, "go", go[1], null)); return await lvGo(req, env, go[1], ctx); }
       const goh = url.pathname.match(/^\/goh\/([nwr]\d{1,14})$/);
       if (goh) { ctx.waitUntil(lvLogClick(req, env, url, "goh", null, goh[1])); return await lvGoHotel(req, env, goh[1]); }
+      if (/^\/(de|fr)(\/|$)/.test(url.pathname) && intlIsPath(url.pathname.replace(/\/$/, "") || "/")) { const ir = await lvIntl(req, env, url); if (ir) return ir; }
       if (url.pathname.startsWith("/en/") && lvIsPath(url.pathname.slice(3))) return await lvPage(req, env, url, true, ctx);
       if (lvIsPath(url.pathname)) return await lvPage(req, env, url, false, ctx);
       if (url.pathname === "/youtube/") return Response.redirect("https://linkveo.com/youtube", 301);
