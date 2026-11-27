@@ -1046,6 +1046,67 @@ function bindCards(root, list){
   });
 }
 let playerEl = null, playerPrev = null;
+// U15: vídeo para TikTok/Reels con marca, hecho en el móvil (canvas + MediaRecorder); nada se sube al servidor
+const tagOf = (x) => '#' + String(x || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9 ]+/g, ' ').trim().split(/\s+/).filter(Boolean).slice(0, 4).map((w) => w[0].toUpperCase() + w.slice(1).toLowerCase()).join('');
+function brandDraw(cx, W, H, vd, v){
+  if (vd && vd.videoWidth) { const s = Math.max(W / vd.videoWidth, H / vd.videoHeight), w = vd.videoWidth * s, h = vd.videoHeight * s; cx.drawImage(vd, (W - w) / 2, (H - h) / 2, w, h); } else { cx.fillStyle = '#111'; cx.fillRect(0, 0, W, H); }
+  let g = cx.createLinearGradient(0, 0, 0, 260); g.addColorStop(0, 'rgba(0,0,0,.72)'); g.addColorStop(1, 'rgba(0,0,0,0)'); cx.fillStyle = g; cx.fillRect(0, 0, W, 260);
+  g = cx.createLinearGradient(0, H - 230, 0, H); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.78)'); cx.fillStyle = g; cx.fillRect(0, H - 230, W, 230);
+  cx.fillStyle = '#fff'; cx.textBaseline = 'alphabetic'; cx.shadowColor = 'rgba(0,0,0,.5)'; cx.shadowBlur = 8;
+  let fs = 52; cx.font = `800 ${fs}px Inter, system-ui, sans-serif`; const nm = v.hotel_name || 'Linkveo';
+  while (cx.measureText(nm).width > W - 80 && fs > 30) { fs -= 2; cx.font = `800 ${fs}px Inter, system-ui, sans-serif`; }
+  let t1 = nm; while (cx.measureText(t1).width > W - 80 && t1.length > 4) t1 = t1.slice(0, -2); if (t1 !== nm) t1 = t1.trim() + '…';
+  cx.fillText(t1, 40, 92); cx.font = '600 32px Inter, system-ui, sans-serif'; cx.fillStyle = 'rgba(255,255,255,.9)'; if (v.city) cx.fillText('📍 ' + v.city, 40, 142);
+  const y = H - 70; cx.shadowBlur = 0; cx.fillStyle = '#ff385c'; const r = 14, x0 = 40, y0 = y - 46, sz = 60;
+  cx.beginPath(); cx.moveTo(x0 + r, y0); cx.arcTo(x0 + sz, y0, x0 + sz, y0 + sz, r); cx.arcTo(x0 + sz, y0 + sz, x0, y0 + sz, r); cx.arcTo(x0, y0 + sz, x0, y0, r); cx.arcTo(x0, y0, x0 + sz, y0, r); cx.fill();
+  cx.fillStyle = '#fff'; cx.beginPath(); cx.moveTo(x0 + 23, y0 + 17); cx.lineTo(x0 + 23, y0 + 43); cx.lineTo(x0 + 44, y0 + 30); cx.closePath(); cx.fill();
+  cx.shadowBlur = 8; cx.fillStyle = '#fff'; cx.font = '800 34px Inter, system-ui, sans-serif'; cx.fillText('linkveo.com/v/' + v.id, 116, y - 4);
+  cx.font = '500 24px Inter, system-ui, sans-serif'; cx.fillStyle = 'rgba(255,255,255,.88)'; cx.fillText(lang === 'en' ? 'Real video filmed on site' : 'Vídeo real grabado en el sitio', 116, y + 28); cx.shadowBlur = 0;
+}
+function exportSheet(v){
+  const es = lang !== 'en', W = 720, H = 1280, slug = String(v.hotel_name || 'linkveo').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'linkveo';
+  const cap = (es ? `${v.hotel_name || 'Este sitio'} por dentro 👀 Vídeo real grabado allí mismo.` : `${v.hotel_name || 'This place'} inside 👀 Real video filmed right there.`) + (v.city ? `\n📍 ${v.city}` : '') + `\n👉 linkveo.com/v/${v.id}\n` + [tagOf(v.hotel_name), v.city && tagOf(v.city), '#Linkveo', es ? '#Viajes' : '#Travel'].filter(Boolean).join(' ');
+  const canRec = !!(window.MediaRecorder && HTMLCanvasElement.prototype.captureStream);
+  const mime = canRec ? ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'].find((m) => { try { return MediaRecorder.isTypeSupported(m); } catch { return false; } }) : null;
+  sheet(`<h3 style="margin:0 0 4px">📲 ${es ? 'Descargar para TikTok y Reels' : 'Download for TikTok and Reels'}</h3><p class="muted" style="margin:0 0 12px;font-size:14px">${es ? 'Tu vídeo en vertical con el nombre del sitio arriba y el enlace abajo. Se hace en tu móvil: no se sube nada.' : 'Your video in vertical with the place name on top and the link below. It is made on your phone: nothing is uploaded.'}</p>
+    <canvas id="xC" width="${W}" height="${H}" style="width:100%;max-width:220px;display:block;margin:0 auto 12px;border-radius:14px;background:#111" aria-label="${es ? 'Vista previa' : 'Preview'}"></canvas>
+    <div id="xP" style="height:8px;border-radius:99px;background:var(--line,#eee);overflow:hidden;margin:0 0 10px;display:none"><i style="display:block;height:100%;width:0;background:#ff385c"></i></div>
+    <div style="display:grid;gap:8px">${mime ? `<button class="btn acc block" type="button" id="xGo">🎬 ${es ? 'Crear vídeo con marca' : 'Create branded video'}</button>` : `<p class="muted" style="margin:0;font-size:14px">${es ? 'Este navegador no puede crear el vídeo con marca. Descarga el original y la portada.' : 'This browser cannot create the branded video. Download the original and the cover.'}</p>`}
+    <a class="btn ghost block" id="xO" href="${esc(v.src)}" download="linkveo-${slug}-original.mp4">⬇️ ${es ? 'Vídeo original' : 'Original video'}</a>
+    <button class="btn ghost block" type="button" id="xI">🖼️ ${es ? 'Portada con marca (PNG)' : 'Branded cover (PNG)'}</button></div>
+    <label class="field" style="margin-top:12px"><span>${es ? 'Texto para tu post' : 'Text for your post'}</span><textarea id="xT" rows="5" style="width:100%;box-sizing:border-box">${esc(cap)}</textarea></label>
+    <button class="btn soft block" type="button" id="xTc">📋 ${es ? 'Copiar texto' : 'Copy text'}</button>`);
+  ev('tt_open');
+  const cv = $('#xC'), cx = cv.getContext('2d'), vd = document.createElement('video'); vd.src = v.src; vd.muted = true; vd.playsInline = true; vd.preload = 'auto'; vd.crossOrigin = 'anonymous';
+  let busy = false; const paint = () => brandDraw(cx, W, H, vd, v);
+  vd.addEventListener('loadeddata', () => { try { vd.currentTime = Math.min(0.5, (vd.duration || 1) / 2); } catch {} paint(); }); vd.addEventListener('seeked', () => { if (!busy) paint(); }); paint();
+  const save = (blob, name) => { const u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); };
+  const share = async (blob, name) => { try { const f = new File([blob], name, {type: blob.type}); if (navigator.canShare && navigator.canShare({files: [f]})) { await navigator.share({files: [f], text: $('#xT') ? $('#xT').value : cap}); return true; } } catch {} return false; };
+  $('#xTc').onclick = async () => { try { await navigator.clipboard.writeText($('#xT').value); toast(t('copied')); } catch {} ev('tt_copy'); };
+  $('#xO').addEventListener('click', () => ev('tt_orig'));
+  $('#xI').onclick = () => { paint(); cv.toBlob((b) => { if (b) { save(b, `linkveo-${slug}.png`); ev('tt_png'); } }, 'image/png'); };
+  if ($('#xGo')) $('#xGo').onclick = async () => {
+    if (busy) return; busy = true; const btn = $('#xGo'), pb = $('#xP'), pi = pb.querySelector('i'); btn.disabled = true; btn.textContent = es ? 'Creando… no cierres esta ventana' : 'Creating… keep this window open'; pb.style.display = 'block';
+    try {
+      const st = cv.captureStream(30); let ac = null;
+      try { ac = new (window.AudioContext || window.webkitAudioContext)(); const src = ac.createMediaElementSource(vd), dst = ac.createMediaStreamDestination(); src.connect(dst); vd.muted = false; dst.stream.getAudioTracks().forEach((tr) => st.addTrack(tr)); } catch { vd.muted = true; }
+      const mr = new MediaRecorder(st, {mimeType: mime, videoBitsPerSecond: 4e6}), parts = [];
+      mr.ondataavailable = (e) => { if (e.data && e.data.size) parts.push(e.data); };
+      const done = new Promise((r) => { mr.onstop = r; });
+      vd.loop = false; vd.currentTime = 0; await new Promise((r) => vd.addEventListener('seeked', r, {once: true}));
+      let raf = 0; const loop = () => { paint(); if (vd.duration) pi.style.width = Math.min(100, vd.currentTime / vd.duration * 100) + '%'; raf = requestAnimationFrame(loop); };
+      mr.start(500); loop(); await vd.play();
+      await new Promise((r) => { vd.onended = r; setTimeout(r, Math.min(75, (vd.duration || 60) + 3) * 1000); });
+      cancelAnimationFrame(raf); mr.stop(); await done; try { ac && ac.close(); } catch {}
+      const ext = mime.startsWith('video/mp4') ? 'mp4' : 'webm', blob = new Blob(parts, {type: mime.split(';')[0]}), name = `linkveo-${slug}.${ext}`;
+      pi.style.width = '100%'; ev('tt_made');
+      if (!(await share(blob, name))) save(blob, name);
+      btn.disabled = false; btn.textContent = es ? '✅ Listo · crear otra vez' : '✅ Done · create again';
+      if (ext === 'webm') toast(es ? 'Guardado en WebM. Si tu app no lo acepta, usa el vídeo original.' : 'Saved as WebM. If your app does not accept it, use the original video.');
+    } catch (e) { btn.disabled = false; btn.textContent = es ? 'No se pudo crear: usa el original' : 'Could not create it: use the original'; }
+    busy = false; vd.loop = true;
+  };
+}
 async function openPlayer(v, replace){
   if (!v.src) { const j = await api('/api/lv/video/' + encodeURIComponent(v.id)); if (!j.video) { toast(t('notFound')); return; } v = j.video; }
   closePlayer(true);
@@ -1064,6 +1125,7 @@ async function openPlayer(v, replace){
   el.querySelector('#pShare').onclick = () => shareUrl('https://linkveo.com/v/' + v.id + (v.by && v.by.handle ? '?ref=' + v.by.handle : ''), t('shareTxt')(v.hotel_name || t('thisPlace')));
   { const eb = document.createElement('button'); eb.className = 'pn'; eb.type = 'button'; eb.textContent = '</>'; eb.style.fontSize = '12px'; eb.setAttribute('aria-label', t('embedB')); el.querySelector('.pctl').appendChild(eb);
     eb.onclick = () => { vd.pause(); const code = `<iframe src="https://linkveo.com/e/${v.id}" width="360" height="640" style="border:0;border-radius:16px;max-width:100%" allow="autoplay" loading="lazy" title="${esc(v.hotel_name || 'Linkveo')}"></iframe>`; sheet(`<h3 style="margin:0 0 6px">${t('embedB')}</h3><p class="muted" style="margin:0 0 10px">${t('embedP')}</p><textarea readonly rows="4" style="width:100%;box-sizing:border-box;font:13px ui-monospace,monospace;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--soft);color:var(--ink)">${esc(code)}</textarea><button class="btn block" type="button" id="ebC" style="margin-top:10px">📋 ${t('widCopy')}</button>`); $('#ebC').onclick = async () => { try { await navigator.clipboard.writeText(code); toast(t('copied')); } catch {} ev('embed_copy'); }; }; }
+  if (me && me.user && v.by && v.by.handle === me.user.handle) { const xb = document.createElement('button'); xb.className = 'pn'; xb.type = 'button'; xb.textContent = '📲'; xb.setAttribute('aria-label', lang === 'en' ? 'Download for TikTok and Reels' : 'Descargar para TikTok y Reels'); xb.title = xb.getAttribute('aria-label'); el.querySelector('.pctl').appendChild(xb); xb.onclick = () => { vd.pause(); exportSheet(v); }; }
   el.querySelector('#pBook').addEventListener('click', () => ev('book_click'));
   const likes = store.get('lv_likes', []), lb = el.querySelector('#pLike');
   const paintL = (on, n) => { lb.innerHTML = (on ? '♥' : '♡') + ` <span>${nf(n)}</span>`; lb.setAttribute('aria-pressed', on ? 'true' : 'false'); lb.style.color = on ? '#ff385c' : ''; lb.style.borderColor = on ? '#ff385c' : ''; };
@@ -2125,7 +2187,7 @@ async function renderPanel(){
     <p class="fine" style="margin-top:0">${t('pHow')}</p>
     ${installCard()}
     <h2 style="font-size:24px;margin:22px 0 10px">${t('pVids')}</h2>
-    ${j.videos.length ? `<div class="card" style="padding:4px 14px">${j.videos.map((v) => `<div class="pv"><a href="/v/${esc(v.id)}" data-v="${esc(v.id)}">${v.thumb ? `<img class="mini" src="${esc(v.thumb)}" alt="">` : '<span class="mini"></span>'}</a><div class="pvm"><a href="/v/${esc(v.id)}" data-v="${esc(v.id)}" style="text-decoration:none"><b>${esc(v.hotel_name)}</b></a><div class="muted" style="font-size:13px">${esc(v.city || '')}${v.city ? ' · ' : ''}${new Date(v.at).toLocaleDateString(lang)} · ${v.status === 'live' ? t('pLive') : t('pHidden')}${v.first ? ' · ' + t('firstB') : ''}</div><div class="pvn"><span>👁 ${nf(v.views)}</span><span>🖱 ${nf(v.clicks)}</span><span>🛏 ${nf(v.bookings)}</span><b>${eur(v.earned)}</b></div></div><button class="ibtn" type="button" data-del="${esc(v.id)}" title="${t('pDel')}">🗑</button></div>`).join('')}</div>` : `<div class="card empty"><div class="e">🎯</div><h3 style="margin:8px 0">${t('pNone')}</h3><p class="muted">${t('pNoneP')}</p><a class="btn" href="/mapa?near=1" data-nav>${t('finCta')}</a></div>`}
+    ${j.videos.length ? `<div class="card" style="padding:4px 14px">${j.videos.map((v) => `<div class="pv"><a href="/v/${esc(v.id)}" data-v="${esc(v.id)}">${v.thumb ? `<img class="mini" src="${esc(v.thumb)}" alt="">` : '<span class="mini"></span>'}</a><div class="pvm"><a href="/v/${esc(v.id)}" data-v="${esc(v.id)}" style="text-decoration:none"><b>${esc(v.hotel_name)}</b></a><div class="muted" style="font-size:13px">${esc(v.city || '')}${v.city ? ' · ' : ''}${new Date(v.at).toLocaleDateString(lang)} · ${v.status === 'live' ? t('pLive') : t('pHidden')}${v.first ? ' · ' + t('firstB') : ''}</div><div class="pvn"><span>👁 ${nf(v.views)}</span><span>🖱 ${nf(v.clicks)}</span><span>🛏 ${nf(v.bookings)}</span><b>${eur(v.earned)}</b></div></div>${v.status === 'live' ? `<button class="ibtn" type="button" data-tt="${esc(v.id)}" title="${lang === 'en' ? 'Download for TikTok and Reels' : 'Descargar para TikTok y Reels'}" aria-label="${lang === 'en' ? 'Download for TikTok and Reels' : 'Descargar para TikTok y Reels'}">📲</button>` : ''}<button class="ibtn" type="button" data-del="${esc(v.id)}" title="${t('pDel')}">🗑</button></div>`).join('')}</div>` : `<div class="card empty"><div class="e">🎯</div><h3 style="margin:8px 0">${t('pNone')}</h3><p class="muted">${t('pNoneP')}</p><a class="btn" href="/mapa?near=1" data-nav>${t('finCta')}</a></div>`}
     <div class="two" style="margin-top:22px">
       <div class="card" style="padding:20px"><h3 style="font-size:20px;margin-bottom:6px">${t('pPay')}</h3><p class="muted" style="margin:0 0 12px;font-size:14.5px">${t('pPayP')}</p><label class="field" style="margin:0 0 10px"><input id="pay" value="${esc((j.creator && j.creator.payout) || '')}" maxlength="120" placeholder="PayPal / IBAN"></label><button class="btn sm" type="button" id="paySave">${t('pSave')}</button></div>
       <div class="card" style="padding:20px"><h3 style="font-size:20px;margin-bottom:10px">${t('profH')}</h3><label class="field" style="margin-bottom:8px"><span>${t('profName')}</span><input id="pfN" value="${esc(u.name || '')}" maxlength="40"></label><label class="field" style="margin-bottom:8px"><span>${t('profHandle')}</span><input id="pfH" value="${esc(u.handle)}" maxlength="20" autocapitalize="off" spellcheck="false"></label><button class="btn sm" type="button" id="pfS" style="margin-bottom:12px">${t('pSave')}</button><p class="muted" style="margin:0 0 12px;font-size:14.5px">linkveo.com/c/${esc(u.handle)}</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" type="button" id="pSh">↗ ${t('share')}</button><button class="btn ghost sm" type="button" id="pOut">${t('pOut')}</button>${me.admin ? '<a class="btn ghost sm" href="/moderar" data-nav>🛡️ Admin</a>' : ''}</div></div>
@@ -2147,6 +2209,7 @@ async function renderPanel(){
   $('#pDelAcc').onclick = async (e) => { e.preventDefault(); if (!confirm(t('gdprDelQ'))) return; const r = await post('/api/lv/me/delete', {}); toast(r.ok ? t('gdprDelOk') : t('err')); };
   $('#pOut').onclick = async () => { await post('/api/logout', {}); try { if (window.caches) for (const k of await caches.keys()) await caches.delete(k); } catch {} try { ['lv_hist', 'lv_draft_meta'].forEach((k) => localStorage.removeItem(k)); } catch {} await loadMe(); nav('/'); };
   $$('[data-v]').forEach((a) => a.onclick = (e) => { e.preventDefault(); openPlayer({id: a.dataset.v}); });
+  $$('[data-tt]').forEach((b) => b.onclick = async () => { const v0 = j.videos.find((x) => x.id === b.dataset.tt); let v = v0; if (!v || !v.src) { const r = await api('/api/lv/video/' + encodeURIComponent(b.dataset.tt)); v = r.video ? {...v0, ...r.video} : v0; } if (v && v.src) exportSheet(v); });
   $$('[data-del]').forEach((b) => b.onclick = async () => { if (!confirm(t('pDelQ'))) return; const r = await post('/api/lv/delete', {id: b.dataset.del}); if (r.ok) renderPanel(); else toast(t('err')); });
 }
 
