@@ -849,7 +849,10 @@ const mapsOf = (h) => `https://www.google.com/maps/search/?api=1&query=${encodeU
 
 // ---------- API ----------
 const hdrs = (extra = {}) => { const h = {...extra}; const k = store.get('lv_admin', ''); if (k) h['x-admin-key'] = k; return h; };
+// U33: navegación instantánea. Al pasar el ratón (65 ms) o tocar un enlace interno se piden ya los datos de esa página; api() los reutiliza una vez si tienen menos de 30 s
+const pfC = new Map();
 async function api(path, opts = {}) {
+  if (!opts.method && !opts.body) { const c = pfC.get(path); if (c) { pfC.delete(path); if (Date.now() - c.t < 30000) return c.p; } }
   try {
     const r = await fetch(path, {credentials:'include', ...opts, headers: hdrs(opts.body && typeof opts.body === 'string' ? {'content-type':'application/json'} : {})});
     const j = await r.json().catch(() => ({}));
@@ -2339,6 +2342,31 @@ async function renderList(){
 }
 
 // ---------- business ----------
+function pfUrls(href){
+  let u; try { u = new URL(href, location.href); } catch { return []; }
+  if (u.origin !== location.origin) return [];
+  const p = u.pathname.replace(/^\/en(?=\/|$)/, '').replace(/\/$/, '') || '/', E = encodeURIComponent; let m;
+  if ((m = p.match(/^\/hotel\/([nwr]\d+)$/))) { const hh = hotels.get(m[1]); return hh && hh.src === 'v' ? [] : ['/api/lv/hotel/' + E(m[1])]; }
+  if ((m = p.match(/^\/v\/([A-Za-z0-9]{8,14})$/))) return ['/api/lv/video/' + E(m[1])];
+  if ((m = p.match(/^\/c\/([A-Za-z0-9_.]{3,20})$/))) return ['/api/lv/c/' + E(m[1].toLowerCase())];
+  if ((m = p.match(/^\/sitios\/([a-z0-9-]{2,40})\/barrio\/([a-z0-9-]{2,40})$/))) return ['/api/lv/barrio?city=' + E(m[1]) + '&b=' + E(m[2])];
+  if ((m = p.match(/^\/sitios\/([a-z0-9-]{2,40})$/))) return ['/api/lv/cities', '/api/lv/guide?city=' + E(m[1])];
+  if ((m = p.match(/^\/sitios\/([a-z0-9-]{2,40})\/([a-z-]{3,20})$/))) return ['/api/lv/explore?city=' + E(m[1]) + '&cat=' + E(m[2]) + '&lang=' + lang];
+  if (p === '/viajeros') return ['/api/lv/feed'];
+  if (p === '/sitios' || p === '/pais' || /^\/pais\//.test(p)) return ['/api/lv/cities'];
+  return [];
+}
+function prefetchLink(a){
+  const c = navigator.connection; if (c && (c.saveData || /2g/.test(c.effectiveType || ''))) return;
+  pfUrls(a.getAttribute('href')).forEach((u) => { const x = pfC.get(u); if (x && Date.now() - x.t < 30000) return; if (pfC.size > 30) pfC.delete(pfC.keys().next().value);
+    const pr = fetch(u, {credentials: 'include', headers: hdrs()}).then(async (r) => { const j = await r.json().catch(() => ({})); if (!r.ok) { pfC.delete(u); if (!j.error) j.error = 'http' + r.status; } return j; }).catch(() => { pfC.delete(u); return {error: 'net'}; });
+    pfC.set(u, {t: Date.now(), p: pr}); });
+}
+{ let hT = 0, hA = null;
+  const pick = (e) => { const a = e.target.closest && e.target.closest('a[href]'); return a && !a.target && a.origin === location.origin ? a : null; };
+  addEventListener('pointerover', (e) => { if (e.pointerType === 'touch') return; const a = pick(e); if (!a || a === hA) return; hA = a; clearTimeout(hT); hT = setTimeout(() => prefetchLink(a), 65); }, {passive: true});
+  addEventListener('pointerout', (e) => { const a = pick(e); if (a && a === hA) { clearTimeout(hT); hA = null; } }, {passive: true});
+  addEventListener('touchstart', (e) => { const a = pick(e); if (a) prefetchLink(a); }, {passive: true}); }
 // U32: búsqueda global con teclado en todas las páginas: botón 🔍, tecla / o Ctrl/Cmd+K; ↑ ↓ y Enter
 let gsAb = null;
 function gSearch(){
