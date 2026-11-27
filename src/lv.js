@@ -381,10 +381,10 @@ async function placeOut(env, h, sid, tr) {
   return `https://www.kqzyfj.com/click-${LV_CJ.pid}-${a.aid}?sid=${encodeURIComponent(sid)}&url=${encodeURIComponent(dest)}`;
 }
 
-const VCOLS = "v.id, v.hotel_id, v.r2_key, v.thumb_key, v.dur, v.zones, v.created_at, v.views, v.clicks, v.bookings, v.verified, v.first, v.dist, v.likes, u.handle, u.name";
+const VCOLS = "v.id, v.hotel_id, v.r2_key, v.thumb_key, v.dur, v.zones, v.created_at, v.views, v.clicks, v.bookings, v.verified, v.first, v.dist, v.likes, u.handle, u.name, (SELECT r.handle FROM users r WHERE r.id = u.ref_by) refh";
 function pubVideo(v) {
   return { id: v.id, hotel: v.hotel_id, src: "/media/" + v.r2_key, thumb: v.thumb_key ? "/media/" + v.thumb_key : null, dur: v.dur, zones: (v.zones || "").split(",").filter(Boolean),
-    at: v.created_at, views: v.views || 0, clicks: v.clicks || 0, books: v.bookings || 0, verified: !!v.verified, first: !!v.first, likes: v.likes || 0, by: { handle: v.handle, name: v.name || v.handle },
+    at: v.created_at, views: v.views || 0, clicks: v.clicks || 0, books: v.bookings || 0, verified: !!v.verified, first: !!v.first, likes: v.likes || 0, by: { handle: v.handle, name: v.name || v.handle, ...(v.refh ? { ref: v.refh } : {}) },
     hotel_name: v.hname, city: v.hcity, lat: v.hlat, lng: v.hlng, cat: v.hcat || "hotel" };
 }
 const POINTS = "(10 + 10 * v.first + 10 * COALESCE(v.hot, 0) + v.views / 20 + 3 * v.clicks + 50 * v.bookings + 2 * COALESCE(v.likes, 0))";
@@ -715,7 +715,10 @@ async function lvApi(req, env, url, ctx) {
     const fol = await env.DB.prepare("SELECT (SELECT COUNT(*) FROM follows WHERE followee = ?) followers, (SELECT COUNT(*) FROM follows WHERE followee = ? AND follower = ?) me").bind(u.id, u.id, me ? me.id : "").first();
     const cities = new Set(rows.map((r) => r.hcity).filter(Boolean)).size;
     const so = await env.DB.prepare("SELECT json FROM extras WHERE k = ?").bind("so:" + u.id).first(); let soc = {}; try { soc = so ? JSON.parse(so.json) : {}; } catch {}
-    return out({ user: { handle: u.handle, name: u.name || u.handle, since: u.created_at, points: pts.points, views: pts.views, firsts: pts.firsts, cities, followers: fol.followers, following: !!fol.me, own: !!(me && me.id === u.id), bio: soc.bio || "", ig: soc.ig || "", tt: soc.tt || "", yt: soc.yt || "", web: soc.web || "" }, videos: rows.map(pubVideo) });
+    // U18: a quién trajo (solo invitados que ya publican; solo handle y nº de vídeos) y quién le trajo a él
+    const brought = ((await env.DB.prepare("SELECT r.handle, COUNT(v.id) n FROM users r JOIN lv_videos v ON v.user_id = r.id AND v.status = 'live' WHERE r.ref_by = ? GROUP BY r.id ORDER BY MIN(v.created_at) LIMIT 30").bind(u.id).all().catch(() => ({ results: [] }))).results || []).map((r) => ({ handle: r.handle, videos: r.n }));
+    const by = await env.DB.prepare("SELECT r.handle FROM users r JOIN users x ON x.ref_by = r.id WHERE x.id = ?").bind(u.id).first().catch(() => null);
+    return out({ brought, ...(by && rows.length ? { refBy: by.handle } : {}), user: { handle: u.handle, name: u.name || u.handle, since: u.created_at, points: pts.points, views: pts.views, firsts: pts.firsts, cities, followers: fol.followers, following: !!fol.me, own: !!(me && me.id === u.id), bio: soc.bio || "", ig: soc.ig || "", tt: soc.tt || "", yt: soc.yt || "", web: soc.web || "" }, videos: rows.map(pubVideo) });
   }
 
   const vm = p.match(/^\/api\/lv\/view\/([A-Za-z0-9]{8,14})$/);
