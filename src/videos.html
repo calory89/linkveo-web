@@ -3043,7 +3043,7 @@ async function renderWidgetGen(){
   </div>${footer()}`, '');
   ev('widget_gen');
   const src = () => { const p = new URLSearchParams(); if (wl === 'en') p.set('lang', 'en'); if (theme) p.set('theme', theme); if (ref) p.set('ref', ref); if (fmt !== 'city') p.set('f', fmt); const qs = p.toString(); return 'https://linkveo.com' + (fmt === 'city' ? '/w/c/' + city : '/w/' + sel.id) + (qs ? '?' + qs : ''); };
-  const H = () => fmt === 'button' ? 52 : fmt === 'city' ? 470 : 170;
+  const H = () => fmt === 'button' ? 52 : fmt === 'city' ? 420 : 170;
   const draw = () => { const u = src(), code = `<iframe src="${u}" width="100%" height="${H()}" style="border:0;max-width:520px" loading="lazy" title="${esc(fmt === 'city' ? 'Linkveo · ' + cityL((SEO_TOP.find((x) => x[0] === city) || [])[1] || '') : 'Linkveo · ' + sel.name)}"></iframe>`;
     $('#wgCode').value = code; $('#wgPrev').innerHTML = `<iframe src="${u.replace('https://linkveo.com', '')}" width="100%" height="${H()}" style="border:0;max-width:520px;display:block" loading="lazy" title="${es ? 'Vista previa del widget' : 'Widget preview'}"></iframe>`;
     $('#wgPlace').hidden = fmt === 'city'; $('#wgCity').hidden = fmt !== 'city'; };
