@@ -256,6 +256,7 @@ async function route(req, env, ctx, url) {
       if (url.pathname === "/api/lv/admin/crm") return await lvCrm(req, env);
       if (url.pathname === "/api/lv/admin/crm/import") return await lvCrmImport(req, env);
       if (url.pathname === "/api/lv/admin/act") return await lvActAdmin(req, env);
+      if (url.pathname === "/api/lv/alert" && req.method === "POST") return await lvAlertSave(req, env);
       if (url.pathname === "/api/lv/edu" && req.method === "POST") return await lvEduLead(req, env);
       if (url.pathname.startsWith("/api/lv/")) return await lvApi(req, env, url, ctx);
       if (url.pathname.startsWith("/api/")) return await api(req, env, url, ctx);
@@ -2962,6 +2963,10 @@ async function lvKpis(req, env, url) {
     q("SELECT c.hotel_id id, h.name, h.city, h.cat, COUNT(*) n FROM lv_clicks c LEFT JOIN lv_hotels h ON h.id = c.hotel_id WHERE c.kind = 'goh' AND c.day >= ? GROUP BY c.hotel_id ORDER BY n DESC LIMIT 10", day(29)),
     q("SELECT dest, COUNT(*) n FROM lv_clicks WHERE day >= ? GROUP BY dest ORDER BY n DESC LIMIT 10", day(6)),
   ]);
+  // U22: alertas de precio guardadas (no se envían)
+  await env.DB.prepare(ALERT_SQL).run().catch(() => {});
+  const alN = await one("SELECT COUNT(*) n FROM lv_alerts");
+  const alerts = { n: (alN && alN.n) || 0, byHotel: await q("SELECT a.hotel_id, h.name, COUNT(*) n FROM lv_alerts a LEFT JOIN lv_hotels h ON h.id = a.hotel_id GROUP BY a.hotel_id ORDER BY n DESC LIMIT 10"), byCity: await q("SELECT city, COUNT(*) n FROM lv_alerts GROUP BY city ORDER BY n DESC LIMIT 10") };
   // U19: test A/B del titular de la portada (dispositivos únicos por evento, 7 días)
   const ab = await q("SELECT ev, COUNT(DISTINCT device) d FROM events WHERE day >= ? AND ev LIKE 'lv_ab_%' GROUP BY ev", day(6));
   // U13: embajadores (usuarios con invitados), para seguirlos desde el CRM
@@ -2970,7 +2975,7 @@ async function lvKpis(req, env, url) {
   return json({
     at: new Date().toISOString(), daily, top7, funnel7: funnel7 || {}, funnelPrev: funnelPrev || {},
     users: n(users), newUsers7: n(newUsers7), newUsersPrev: n(newUsersPrev), creators: n(creators), videos: vids, leads: n(leads), leads7: n(leads7),
-    cj, cj30: cjAll || {}, places: n(places), cities: n(cities), rec: rec || null, srcs, approved7: n(approved7), cj7: n(cj7), ns7: n(ns7), nsPrev: n(nsPrev), clk7: clk7 || {}, topV, topH, dest7, amb, ab,
+    cj, cj30: cjAll || {}, places: n(places), cities: n(cities), rec: rec || null, srcs, approved7: n(approved7), cj7: n(cj7), ns7: n(ns7), nsPrev: n(nsPrev), clk7: clk7 || {}, topV, topH, dest7, amb, ab, alerts,
   }, 200, { "cache-control": "no-store" });
 }
 
@@ -3077,6 +3082,26 @@ async function lvActAdmin(req, env) {
   const sent = await env.DB.prepare("SELECT SUM(k LIKE 'act1:%') a1, SUM(k LIKE 'act2:%') a2, SUM(k LIKE 'act3:%') a3 FROM extras WHERE k LIKE 'act_:%'").first().catch(() => ({}));
   const pv = (en) => [0, 1, 2].map((i) => lvActMail(i, en, en ? "Alex" : "Lucía", "demo"));
   return json({ on, since: st ? st.created_at : null, counts, total, sent: [sent.a1 || 0, sent.a2 || 0, sent.a3 || 0], steps: ["1 hora", "1 día", "3 días"], preview: { es: pv(false), en: pv(true) } }, 200, { "cache-control": "no-store" });
+}
+
+// U22: alerta de precio. Solo guarda (no envía nada). Límite: 10 por IP y día.
+const ALERT_SQL = "CREATE TABLE IF NOT EXISTS lv_alerts (id INTEGER PRIMARY KEY AUTOINCREMENT, created_at TEXT, email TEXT, hotel_id TEXT, city TEXT, ci TEXT, co TEXT, lang TEXT, consent INTEGER, iph TEXT, status TEXT DEFAULT 'saved')";
+async function lvAlertSave(req, env) {
+  const b = await req.json().catch(() => ({}));
+  const email = String(b.email || "").trim().toLowerCase().slice(0, 120), hid = String(b.hotel || "");
+  if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/.test(email)) return json({ error: "email" }, 400);
+  if (!/^[nwr]\d{1,14}$/.test(hid) || !b.consent) return json({ error: "bad" }, 400);
+  await env.DB.prepare(ALERT_SQL).run().catch(() => {});
+  const day = new Date().toISOString().slice(0, 10), ip = req.headers.get("cf-connecting-ip") || "-";
+  const iph = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(ip + day)))].slice(0, 6).map((x) => x.toString(16).padStart(2, "0")).join("");
+  const n = await env.DB.prepare("SELECT COUNT(*) n FROM lv_alerts WHERE iph = ? AND created_at >= ?").bind(iph, day).first().catch(() => ({ n: 0 }));
+  if ((n && n.n) >= 10) return json({ error: "too_many" }, 429);
+  const h = await env.DB.prepare("SELECT city FROM lv_hotels WHERE id = ?").bind(hid).first().catch(() => null);
+  if (!h) return json({ error: "bad" }, 400);
+  const d8 = (x) => /^\d{4}-\d{2}-\d{2}$/.test(x || "") ? x : "";
+  const dup = await env.DB.prepare("SELECT 1 FROM lv_alerts WHERE email = ? AND hotel_id = ? AND ci = ?").bind(email, hid, d8(b.ci)).first().catch(() => null);
+  if (!dup) await env.DB.prepare("INSERT INTO lv_alerts (created_at, email, hotel_id, city, ci, co, lang, consent, iph) VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?)").bind(new Date().toISOString(), email, hid, h.city || "", d8(b.ci), d8(b.co), b.lang === "en" ? "en" : "es", iph).run();
+  return json({ ok: true });
 }
 
 // U14: formulario de /universidades. Crea un contacto tipo "edu" en el CRM (no envía ningún email). Límite: 3 por IP y día, 60 al día en total.
