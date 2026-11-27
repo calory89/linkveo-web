@@ -221,6 +221,7 @@ footer a:hover{color:var(--ink)}
 .earn{margin-top:10px;background:var(--acc-soft);border-radius:12px;padding:10px 12px;font-size:14px;color:var(--ink)}
 .nlist{position:absolute;left:12px;right:12px;bottom:calc(var(--nav) + 12px);z-index:4;max-width:460px;max-height:58vh;overflow:auto;padding:8px 6px;animation:up .22s ease}
 .nlist h3{font-size:19px;padding:8px 44px 6px 10px}
+@media (min-width:1100px){.nlist.dock{max-height:calc(100vh - 190px);animation:none}}
 .nlist .it{display:flex;gap:12px;align-items:center;padding:11px 10px;border-radius:12px;cursor:pointer}
 .nlist .it:hover{background:var(--soft)}
 .nlist .it b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1352,10 +1353,12 @@ async function initMap(){
   if (map) { map.resize(); return; }
   if (!me) await loadMe();
   const last = store.get('lv_map', null), g = me && me.geo;
-  const start = last ? [last.lng, last.lat] : g ? [g.lng, g.lat] : [-4.42, 36.72];
+  // U31: si el enlace trae lat/lng, el mapa nace ahí (antes nacía en la última posición o por IP, pedía sitios y teselas de esa zona y luego saltaba)
+  const uq = new URLSearchParams(location.search), urlStart = /^(\/en)?\/mapa\/?$/.test(location.pathname) && uq.get('lat') && uq.get('lng') && isFinite(+uq.get('lat')) && isFinite(+uq.get('lng')) ? [+uq.get('lng'), +uq.get('lat')] : null;
+  const start = urlStart || (last ? [last.lng, last.lat] : g ? [g.lng, g.lat] : [-4.42, 36.72]);
   const dk = document.documentElement.dataset.theme === 'dark' || (!document.documentElement.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches);
   // mapa oscuro con el tema oscuro (v18.1); zoom mínimo 2 para no ver el mundo repetido
-  map = new maplibregl.Map({container: 'map', style: 'https://tiles.openfreemap.org/styles/' + (dk ? 'dark' : 'positron'), center: start, zoom: last ? last.z : 13, minZoom: 2, pixelRatio: Math.min(devicePixelRatio || 1, 1.5), fadeDuration: 0, renderWorldCopies: false, // v19.1: menos trabajo de dibujo en móviles
+  map = new maplibregl.Map({container: 'map', style: 'https://tiles.openfreemap.org/styles/' + (dk ? 'dark' : 'positron'), center: start, zoom: urlStart ? (+uq.get('z') || 15) : last ? last.z : 13, minZoom: 2, pixelRatio: Math.min(devicePixelRatio || 1, 1.5), fadeDuration: 0, renderWorldCopies: false, // v19.1: menos trabajo de dibujo en móviles
     attributionControl: {compact: true}, pitchWithRotate: false, dragRotate: false, maxZoom: 19});
   map.touchZoomRotate.disableRotation();
   if (innerWidth > 760 && maplibregl.FullscreenControl) map.addControl(new maplibregl.FullscreenControl({container: $('#mapView')}), 'bottom-right');
@@ -1374,8 +1377,8 @@ async function initMap(){
   map.on('click', 'cl', (e) => { const f = e.features[0]; map.getSource('hotels').getClusterExpansionZoom(f.properties.cluster_id).then((z) => map.easeTo({center: f.geometry.coordinates, zoom: z + .3})); });
   map.on('click', 'pt', (e) => { const f = e.features[0]; showHotel(hotels.get(f.properties.id)); });
   ['cl', 'pt'].forEach((l) => { map.on('mouseenter', l, () => { map.getCanvas().style.cursor = 'pointer'; }); map.on('mouseleave', l, () => { map.getCanvas().style.cursor = ''; }); });
-  map.on('click', (e) => { if (!map.queryRenderedFeatures(e.point, {layers: ['pt', 'cl']}).length) { $('#hcard').classList.add('hidden'); $('#nlist').classList.add('hidden'); setSel(null); } });
-  map.on('moveend', () => { const c = map.getCenter(); store.set('lv_map', {lat: +c.lat.toFixed(5), lng: +c.lng.toFixed(5), z: +map.getZoom().toFixed(2)}); loadBox(); renderCatsSoon(); });
+  map.on('click', (e) => { if (!map.queryRenderedFeatures(e.point, {layers: ['pt', 'cl']}).length) { $('#hcard').classList.add('hidden'); if (!$('#nlist').classList.contains('dock')) $('#nlist').classList.add('hidden'); setSel(null); dockList(); } });
+  map.on('moveend', () => { const c = map.getCenter(); store.set('lv_map', {lat: +c.lat.toFixed(5), lng: +c.lng.toFixed(5), z: +map.getZoom().toFixed(2)}); loadBox(); renderCatsSoon(); dockList(); });
   map.on('idle', harvestSoon);
   const wv = await api('/api/lv/hotels?withvideo=1');
   (wv.hotels || []).forEach((h) => hotels.set(h.id, h));
@@ -1424,6 +1427,7 @@ async function loadBox(force){
   if (j.partial && boxTries < 4) { boxTries++; lastBox = null; retryT = setTimeout(() => loadBox(true), [3000, 6000, 12000, 20000][boxTries - 1]); const v = inView(); if (v.length) updStat(t('hereN')(nf(v.length), nf(v.filter((h) => !h.nv).length)) + ' · ' + t('loadingMore'), true); }
   else { lastBox = box; updStat(); }
   if (selected && $('#nlist').classList.contains('hidden') === false) showList();
+  dockList();
 }
 function kindTxt(h){ const c = h.cat || 'hotel'; return (c === 'hotel' ? (t('kinds')[h.kind] || t('kinds').hotel) : t('cats')[c][0] + ' ' + t('cats')[c][2]) + (h.stars ? ' · ' + '★'.repeat(Math.min(5, Math.round(h.stars))) : ''); }
 // Pines tipo app de viajes: círculo blanco con el icono, aro rosa = misión, negro = con vídeo, naranja = muy buscado
@@ -1467,14 +1471,25 @@ function listHtml(list, title){
     : `<p class="muted" style="padding:0 10px">${t('nearNone')}</p><p class="muted" style="padding:0 10px;margin:8px 0 4px;font-size:13px">${t('tryCity')}</p><div class="cities">${CITIES.map((c, i) => `<button type="button" data-c="${i}">${esc(c[0])}</button>`).join('')}</div>`);
 }
 function bindList(el){
-  el.querySelector('.x').onclick = () => el.classList.add('hidden');
+  el.querySelector('.x').onclick = () => { if (el.classList.contains('dock')) { store.set('lv_dock', 0); el.classList.remove('dock'); ev('dock_off'); } el.classList.add('hidden'); };
   $$('.it', el).forEach((it) => { it.onclick = () => { const h = hotels.get(it.dataset.id); map.easeTo({center: [h.lng, h.lat], zoom: Math.max(16, map.getZoom())}); showHotel(h); };
     it.addEventListener('mouseenter', () => { const h = hotels.get(it.dataset.id); if (h) setSel(h); }); });
   $$('[data-c]', el).forEach((b) => b.onclick = () => { const c = CITIES[+b.dataset.c]; el.classList.add('hidden'); map.jumpTo({center: [c[2], c[1]], zoom: 14.5}); });
 }
 let listSort = store.get('lv_sort', 'd');
 const SORTS = {d: (a, b) => a.d - b.d, v: (a, b) => (b.nv || 0) - (a.nv || 0) || a.d - b.d, p: (a, b) => (b.hv || 0) - (a.hv || 0) || (b.nv || 0) - (a.nv || 0) || a.d - b.d, s: (a, b) => (+b.stars || 0) - (+a.stars || 0) || a.d - b.d};
-function showList(){
+// U31: en escritorio (1100 px o más) la lista de lo que se ve en el mapa queda fija a la izquierda y se rehace al mover el mapa, cuando el navegador está libre (no bloquea el arrastre). Se cierra con ✕ y se recuerda.
+let dockT = 0;
+const dockOn = () => innerWidth >= 1100 && store.get('lv_dock', 1) !== 0;
+function dockList(){
+  if (!map || !dockOn() || location.pathname.replace(/^\/en(?=\/|$)/, '') !== '/mapa') return;
+  const el = $('#nlist'), hc = $('#hcard');
+  if (hc && !hc.classList.contains('hidden')) return;
+  if (!el.classList.contains('hidden') && !el.classList.contains('dock')) return;
+  clearTimeout(dockT);
+  dockT = setTimeout(() => (window.requestIdleCallback || ((f) => setTimeout(f, 1)))(() => { if (!dockOn() || (hc && !hc.classList.contains('hidden'))) return; const st = el.scrollTop, was = !el.classList.contains('hidden'); showList(true); el.classList.add('dock'); if (was) el.scrollTop = st; }, {timeout: 900}), 400);
+}
+function showList(keep){
   const c = map.getCenter(), ref = myPos || {lat: c.lat, lng: c.lng};
   const list = inView().map((h) => ({...h, d: hav(ref.lat, ref.lng, h.lat, h.lng)})).sort(SORTS[listSort] || SORTS.d).slice(0, 40);
   const el = $('#nlist'); $('#hcard').classList.add('hidden');
@@ -1485,7 +1500,7 @@ function showList(){
 async function showNear(pos, useCenter){
   let p = pos && pos.lat ? pos : null;
   if (!p && !useCenter) { updStat(t('rGps'), true); p = await locate(true); if (!p) { updStat(); locHelp((pp, c) => showNear(pp, c)); return; } }
-  { const el0 = $('#nlist'); $('#hcard').classList.add('hidden'); el0.innerHTML = `<button class="x" type="button" aria-label="✕">✕</button><h3>${esc(t('nearT'))}</h3><p class="muted" style="padding:0 10px;display:flex;gap:8px;align-items:center"><span class="spin"></span>${esc(t('loadingS'))}</p>`; el0.classList.remove('hidden'); el0.querySelector('.x').onclick = () => el0.classList.add('hidden'); }
+  { const el0 = $('#nlist'); el0.classList.remove('dock'); $('#hcard').classList.add('hidden'); el0.innerHTML = `<button class="x" type="button" aria-label="✕">✕</button><h3>${esc(t('nearT'))}</h3><p class="muted" style="padding:0 10px;display:flex;gap:8px;align-items:center"><span class="spin"></span>${esc(t('loadingS'))}</p>`; el0.classList.remove('hidden'); el0.querySelector('.x').onclick = () => el0.classList.add('hidden'); }
   if (p) {
     setUserMarker(p);
     if (map.getZoom() < 14 || hav(p.lat, p.lng, map.getCenter().lat, map.getCenter().lng) > 2500) { map.jumpTo({center: [p.lng, p.lat], zoom: 15}); await loadBox(true); }
@@ -1522,7 +1537,7 @@ function showRoute(){
   const c = map.getCenter(), ref = myPos || {lat: c.lat, lng: c.lng};
   let pool = [...hotels.values()].filter((h) => !h.nv && passes(h) && hav(ref.lat, ref.lng, h.lat, h.lng) < 3000), cur = ref, route = [], total = 0;
   while (route.length < 5 && pool.length) { pool.sort((a, b) => hav(cur.lat, cur.lng, a.lat, a.lng) - hav(cur.lat, cur.lng, b.lat, b.lng)); const n = pool.shift(); total += hav(cur.lat, cur.lng, n.lat, n.lng); route.push(n); cur = n; }
-  const el = $('#nlist'); $('#hcard').classList.add('hidden');
+  const el = $('#nlist'); el.classList.remove('dock'); $('#hcard').classList.add('hidden');
   if (!route.length) { el.innerHTML = listHtml([], t('routeNone')); el.classList.remove('hidden'); bindList(el); return; }
   const coords = [[ref.lng, ref.lat], ...route.map((h) => [h.lng, h.lat])];
   const data = {type: 'FeatureCollection', features: [{type: 'Feature', geometry: {type: 'LineString', coordinates: coords}, properties: {}}]};
@@ -1592,7 +1607,7 @@ $('#mInfo').onclick = () => {
 };
 $('#locBtn').onclick = async () => { $('#locBtn').classList.add('busy'); const p = await locate(true); $('#locBtn').classList.remove('busy'); if (!p) { locHelp((pp) => { if (pp) { setUserMarker(pp); map.flyTo({center: [pp.lng, pp.lat], zoom: 15.5}); } }); return; } setUserMarker(p); map.flyTo({center: [p.lng, p.lat], zoom: 15.5}); };
 $('#nearBtn').onclick = showNear;
-$('#listBtn').onclick = showList;
+$('#listBtn').onclick = () => { if (innerWidth >= 1100) { store.set('lv_dock', 1); showList(true); $('#nlist').classList.add('dock'); ev('dock_on'); } else showList(); };
 
 let sT = 0;
 const recents = () => store.get('lv_recent', []);
