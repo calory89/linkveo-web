@@ -2245,5 +2245,6 @@ async function lvNumbers(env, es) {
   ];
   const byCat = cats.filter((c) => CN[c.cat]).map((c) => ({ k: c.cat, n: c.n, v: nf(c.n), l: CN[c.cat] }));
   const note = videos ? (es ? "Cifras en directo de la base de datos de Linkveo, sin redondear." : "Live figures from the Linkveo database, not rounded.") : (es ? "Cifras en directo de la base de datos de Linkveo, sin redondear. Linkveo acaba de abrir: el mapa ya está completo y los primeros vídeos todavía no se han publicado." : "Live figures from the Linkveo database, not rounded. Linkveo has just opened: the map is complete and the first videos have not been published yet.");
-  return { at: new Date().toISOString(), rows, byCat, note };
+  // lo que está a 0 no se enseña (la nota ya explica que los vídeos aún no han empezado)
+  return { at: new Date().toISOString(), rows: rows.filter((r) => r.n > 0), byCat, note };
 }
