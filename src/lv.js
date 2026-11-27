@@ -517,8 +517,14 @@ async function lvApi(req, env, url, ctx) {
   if (p === "/api/lv/earn") {
     const c = SEO_CITIES.find((x) => x[0] === url.searchParams.get("city"));
     if (!c) return out({ error: "not_found" }, 404);
-    const r = await lvEarnRows(env, c);
-    return out({ city: { slug: c[0], name: c[1], lat: c[2], lng: c[3] }, ...r }, 200, { "cache-control": "public, max-age=900" });
+    const [r, ch] = await Promise.all([lvEarnRows(env, c), lvChallenge(env, c).catch(() => null)]);
+    return out({ city: { slug: c[0], name: c[1], lat: c[2], lng: c[3] }, ...r, challenge: ch }, 200, { "cache-control": "public, max-age=300" });
+  }
+  // U12: reto de lanzamiento por ciudad, dato real (vídeos publicados en la ciudad). Público, sin datos personales: solo handle y nº de vídeos.
+  if (p === "/api/lv/challenge") {
+    const c = SEO_CITIES.find((x) => x[0] === url.searchParams.get("city"));
+    if (!c) return out({ error: "not_found" }, 404);
+    return out({ city: { slug: c[0], name: c[1] }, challenge: await lvChallenge(env, c) }, 200, { "cache-control": "public, max-age=120" });
   }
   if (p === "/api/lv/explore") {
     const fk = url.searchParams.get("cat") || "", flt = SEO_FILT[fk];
@@ -1402,6 +1408,16 @@ async function lvEarnRows(env, c) {
   const st = await env.DB.prepare("SELECT COUNT(*) n, SUM(EXISTS (SELECT 1 FROM lv_videos v WHERE v.hotel_id = h.id AND v.status = 'live')) wv FROM lv_hotels h WHERE h.cat != 'closed' AND h.lat BETWEEN ? AND ? AND h.lng BETWEEN ? AND ?").bind(c[2] - d, c[2] + d, c[3] - d, c[3] + d).first().catch(() => ({ n: 0, wv: 0 }));
   const top = (await env.DB.prepare(`SELECT h.id, h.name, h.cat, h.stars, h.lat, h.lng, COALESCE(h.views, 0) hv, json_extract(h.ex, '$.img') img FROM lv_hotels h WHERE h.cat IN ('hotel', 'museum', 'sight', 'food') AND COALESCE(json_extract(h.ex, '$.nr'), 0) != 1 AND h.lat BETWEEN ? AND ? AND h.lng BETWEEN ? AND ? AND NOT EXISTS (SELECT 1 FROM lv_videos v WHERE v.hotel_id = h.id AND v.status = 'live') ORDER BY (json_extract(h.ex, '$.img') IS NULL), hv DESC, (h.cat = 'hotel') DESC, COALESCE(h.stars, 0) DESC LIMIT 12`).bind(c[2] - d, c[2] + d, c[3] - d, c[3] + d).all().catch(() => ({ results: [] }))).results || [];
   return { places: st ? st.n || 0 : 0, filmed: st ? st.wv || 0 : 0, missions: top.map((r) => ({ ...r, img: r.img ? wthumb(r.img, 330) : null })) };
+}
+// U12: reto de la ciudad. Cuenta solo vídeos publicados (status live) dentro de la zona de la ciudad; meta = siguiente escalón.
+const LV_GOALS = [10, 25, 50, 100, 250, 500, 1000, 2500, 5000, 10000];
+async function lvChallenge(env, c) {
+  const d = 0.05;
+  const rows = (await env.DB.prepare("SELECT u.handle, COUNT(v.id) n, MIN(v.created_at) f FROM lv_videos v JOIN lv_hotels h ON h.id = v.hotel_id JOIN users u ON u.id = v.user_id WHERE v.status = 'live' AND h.lat BETWEEN ? AND ? AND h.lng BETWEEN ? AND ? GROUP BY u.id ORDER BY f LIMIT 50").bind(c[2] - d, c[2] + d, c[3] - d, c[3] + d).all()).results || [];
+  const videos = rows.reduce((a, r) => a + (r.n || 0), 0);
+  const goal = LV_GOALS.find((g) => g > videos) || (Math.floor(videos / 10000) + 1) * 10000;
+  const reached = LV_GOALS.filter((g) => g <= videos).pop() || 0;
+  return { videos, goal, reached, pioneers: rows.slice(0, 24).map((r) => ({ handle: r.handle, videos: r.n || 0 })) };
 }
 // Feed RSS de vídeos nuevos (v16.1): /feed.xml (es) y /en/feed.xml
 async function lvFeed(env, en) {
