@@ -2960,13 +2960,15 @@ async function lvKpis(req, env, url) {
     q("SELECT c.hotel_id id, h.name, h.city, h.cat, COUNT(*) n FROM lv_clicks c LEFT JOIN lv_hotels h ON h.id = c.hotel_id WHERE c.kind = 'goh' AND c.day >= ? GROUP BY c.hotel_id ORDER BY n DESC LIMIT 10", day(29)),
     q("SELECT dest, COUNT(*) n FROM lv_clicks WHERE day >= ? GROUP BY dest ORDER BY n DESC LIMIT 10", day(6)),
   ]);
+  // U19: test A/B del titular de la portada (dispositivos únicos por evento, 7 días)
+  const ab = await q("SELECT ev, COUNT(DISTINCT device) d FROM events WHERE day >= ? AND ev LIKE 'lv_ab_%' GROUP BY ev", day(6));
   // U13: embajadores (usuarios con invitados), para seguirlos desde el CRM
   const amb = await q("SELECT a.id, a.handle, a.created_at, COUNT(r.id) invited, SUM(EXISTS (SELECT 1 FROM lv_videos x WHERE x.user_id = r.id AND x.status = 'live')) active, SUM((SELECT COUNT(*) FROM lv_videos x WHERE x.user_id = r.id AND x.status = 'live')) videos FROM users a JOIN users r ON r.ref_by = a.id GROUP BY a.id ORDER BY active DESC, invited DESC LIMIT 50");
   const n = (x) => (x && x.n) || 0;
   return json({
     at: new Date().toISOString(), daily, top7, funnel7: funnel7 || {}, funnelPrev: funnelPrev || {},
     users: n(users), newUsers7: n(newUsers7), newUsersPrev: n(newUsersPrev), creators: n(creators), videos: vids, leads: n(leads), leads7: n(leads7),
-    cj, cj30: cjAll || {}, places: n(places), cities: n(cities), rec: rec || null, srcs, approved7: n(approved7), cj7: n(cj7), ns7: n(ns7), nsPrev: n(nsPrev), clk7: clk7 || {}, topV, topH, dest7, amb,
+    cj, cj30: cjAll || {}, places: n(places), cities: n(cities), rec: rec || null, srcs, approved7: n(approved7), cj7: n(cj7), ns7: n(ns7), nsPrev: n(nsPrev), clk7: clk7 || {}, topV, topH, dest7, amb, ab,
   }, 200, { "cache-control": "no-store" });
 }
 

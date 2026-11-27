@@ -1093,6 +1093,15 @@ async function lvGo(req, env, vid, ctx) {
   return new Response(null, { status: 302, headers: { location: await placeOut(env, v, "lv_" + vid, tripOf(new URL(req.url).searchParams)), "cache-control": "no-store", "referrer-policy": "no-referrer-when-downgrade" } });
 }
 
+// U19: variantes del titular de la portada (la app tiene las mismas en LV_HERO_C de videos.html). Sin promesas de dinero ni urgencias.
+const LV_HERO = {
+  a: { es: ["Gratis · sin seguidores", 'Graba <span class="rw">hoteles</span>.<br>Gana con cada reserva.', "Hoteles, museos, excursiones, barcos, restaurantes… Elige un sitio en el mapa, grábalo con tu móvil y cobra comisión cada vez que alguien reserve gracias a tu vídeo."],
+       en: ["Free · no followers needed", 'Film <span class="rw">hotels</span>.<br>Earn on every booking.', "Hotels, museums, tours, boats, restaurants… Pick a place on the map, film it with your phone and earn commission every time someone books thanks to your video."] },
+  b: { es: ["Vídeos reales · verificados por GPS", "Míralo por dentro<br>antes de ir.", "Hoteles, restaurantes y museos grabados allí mismo por viajeros, sin fotos retocadas. ¿Estás en uno que nadie ha grabado? Grábalo tú y llévate comisión si alguien reserva."],
+       en: ["Real videos · GPS-verified", "See it inside<br>before you go.", "Hotels, restaurants and museums filmed right there by travellers, no retouched photos. At one nobody has filmed? Film it and earn a commission if someone books."] },
+  c: { es: ["Gratis · solo tu móvil", "60 segundos.<br>Un sitio más en el mapa.", "Elige un hotel, museo o restaurante sin vídeo, grábalo allí y ayuda a quien lo está buscando. Si alguien reserva desde tu vídeo, te llevas una comisión."],
+       en: ["Free · just your phone", "60 seconds.<br>One more place on the map.", "Pick a hotel, museum or restaurant with no video, film it there and help whoever is looking for it. If someone books from your video, you get a commission."] },
+};
 // Páginas de la app con título y vista previa reales (WhatsApp, Google)
 async function lvPage(req, env, url, enPx = false, ctx = null) {
   // HTML público en caché del borde 10 min (sin cookies; la cookie de dispositivo se pone después)
@@ -1306,9 +1315,14 @@ async function lvPageBuild(req, env, url, enPx, ctx) {
     }
   } catch {}
   // portada pintada ya en el HTML (v16.33): el titular sale sin esperar a la app, mejor LCP en móviles lentos
-  if (P === "/" && !ssr) ssr = es
-    ? `<section class="hero"><div class="wrap hgrid"><div><div class="eyebrow">Gratis · sin seguidores</div><h1>Graba <span class="rw">hoteles</span>.<br>Gana con cada reserva.</h1><p class="lead">Hoteles, museos, excursiones, barcos, restaurantes… Elige un sitio en el mapa, grábalo con tu móvil y cobra comisión cada vez que alguien reserve gracias a tu vídeo.</p><div class="hcta"><a class="btn" href="/mapa?near=1">📍 Ver misiones cerca de mí</a><a class="btn ghost" href="/gana">Cómo funciona</a></div></div></div></section>`
-    : `<section class="hero"><div class="wrap hgrid"><div><div class="eyebrow">Free · no followers needed</div><h1>Film <span class="rw">hotels</span>.<br>Earn on every booking.</h1><p class="lead">Hotels, museums, tours, boats, restaurants… Pick a place on the map, film it with your phone and earn commission every time someone books thanks to your video.</p><div class="hcta"><a class="btn" href="/mapa?near=1">📍 See missions near me</a><a class="btn ghost" href="/gana">How it works</a></div></div></div></section>`;
+  // U19: test A/B del titular. Variante estable por navegador (cookie lv_ab, legible por la app para que pinte lo mismo y lo mida)
+  let abSet = null;
+  if (P === "/" && !ssr) {
+    const ck = (req.headers.get("cookie") || "").match(/(?:^|;\s*)lv_ab=([abc])/), bot = /bot|crawl|spider|slurp|lighthouse|headless|preview/i.test(req.headers.get("user-agent") || "");
+    const v = ck ? ck[1] : bot ? "a" : (abSet =["a", "b", "c"][crypto.getRandomValues(new Uint8Array(1))[0] % 3]);
+    const H = LV_HERO[v][es ? "es" : "en"];
+    ssr = `<section class="hero"><div class="wrap hgrid"><div><div class="eyebrow">${H[0]}</div><h1>${H[1]}</h1><p class="lead">${H[2]}</p><div class="hcta"><a class="btn" href="/mapa?near=1">📍 ${es ? "Ver misiones cerca de mí" : "See missions near me"}</a><a class="btn ghost" href="/gana">${es ? "Cómo funciona" : "How it works"}</a></div></div></div></section>`;
+  }
   if (ssr && !es) ssr = cityEn(ssr);
   if (ssr) html = html.replace('<main id="view"></main>', `<main id="view">${ssr}</main>`);
   if (ld) html = html.replace("</head>", `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script></head>`);
@@ -1326,6 +1340,7 @@ async function lvPageBuild(req, env, url, enPx, ctx) {
   // home: WebSite con buscador + Organization
   if (P === "/") html = html.replace("</head>", `<script type="application/ld+json">${JSON.stringify([{ "@context": "https://schema.org", "@type": "WebSite", name: "Linkveo", url: "https://linkveo.com/", potentialAction: { "@type": "SearchAction", target: "https://linkveo.com/mapa?q={search_term_string}", "query-input": "required name=search_term_string" } }, { "@context": "https://schema.org", "@type": "Organization", name: "Linkveo", legalName: "Equinox Investment Group LLC", url: "https://linkveo.com/", logo: "https://linkveo.com/icon-512.png", email: "hola@linkveo.com", address: { "@type": "PostalAddress", addressRegion: "WY", addressCountry: "US" } }])}</script></head>`);
   const res = page(req, html);
+  if (abSet) { try { res.headers.append("set-cookie", `lv_ab=${abSet}; Path=/; Max-Age=7776000; Secure; SameSite=Lax`); } catch {} }
   // ficha o vídeo que no existe: 404 de verdad para Google (la app enseña su propia página)
   if (notFound) return new Response(res.body, { status: 404, headers: res.headers });
   return res;
