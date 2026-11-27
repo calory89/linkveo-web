@@ -256,6 +256,7 @@ async function route(req, env, ctx, url) {
       if (url.pathname === "/api/lv/admin/crm") return await lvCrm(req, env);
       if (url.pathname === "/api/lv/admin/crm/import") return await lvCrmImport(req, env);
       if (url.pathname === "/api/lv/admin/act") return await lvActAdmin(req, env);
+      { const om = url.pathname.match(/^\/api\/lv\/owner\/([nwr]\d{1,14})\/stats$/); if (om) return await lvOwnerStats(req, env, om[1]); }
       if (url.pathname === "/api/lv/gal") return await lvGal(url);
       if (url.pathname === "/api/lv/alert" && req.method === "POST") return await lvAlertSave(req, env);
       if (url.pathname === "/api/lv/biz" && req.method === "POST") return await lvBizInterest(req, env);
@@ -3103,6 +3104,29 @@ async function lvGal(url) {
   const res = new Response(body, { headers: { "content-type": "application/json", "cache-control": "public, max-age=86400" } });
   if (body !== "{}") { try { await caches.default.put(key, res.clone()); } catch {} }
   return res;
+}
+
+// U27: panel del negocio (solo el dueño verificado de la ficha o el admin). Datos reales: vistas únicas por día (usage lvh:<id>:<disp>),
+// clics a reservar (lv_clicks), vídeos y comparación con la zona (mismo tipo a ~1 km, solo medias y percentil; nunca nombres de otros negocios).
+async function lvOwnerStats(req, env, hid) {
+  const id = await identity(req, env), me = id.user, admin = isAdmin(req, env) || !!(me && me.is_admin);
+  const em = await ownerOf(env, hid);
+  if (!admin && (!me || !em || em !== String(me.email || "").toLowerCase() || !me.email_verified)) return json({ error: me ? "forbidden" : "auth" }, me ? 403 : 401);
+  const h = await env.DB.prepare("SELECT id, name, city, cat, lat, lng, COALESCE(views, 0) views FROM lv_hotels WHERE id = ?").bind(hid).first();
+  if (!h) return json({ error: "not_found" }, 404);
+  const d0 = new Date(Date.now() - 29 * 86400e3).toISOString().slice(0, 10);
+  const [vw, vids, cl, zone] = await Promise.all([
+    env.DB.prepare("SELECT day, COUNT(*) n FROM usage WHERE day >= ? AND k >= ? AND k < ? GROUP BY day").bind(d0, "lvh:" + hid + ":", "lvh:" + hid + ";").all().then((r) => r.results || []).catch(() => []),
+    env.DB.prepare("SELECT id, thumb_key, created_at, COALESCE(views, 0) views, COALESCE(clicks, 0) clicks, COALESCE(bookings, 0) bookings, (SELECT json_extract(json, '$.t') FROM extras WHERE k = 'or:' || lv_videos.id) reply FROM lv_videos WHERE hotel_id = ? AND status = 'live' ORDER BY created_at DESC LIMIT 50").bind(hid).all().then((r) => r.results || []).catch(() => []),
+    env.DB.prepare("SELECT c.day, COUNT(*) n FROM lv_clicks c WHERE c.day >= ? AND (c.hotel_id = ? OR c.video_id IN (SELECT id FROM lv_videos WHERE hotel_id = ?)) GROUP BY c.day").bind(d0, hid, hid).all().then((r) => r.results || []).catch(() => []),
+    env.DB.prepare("SELECT COUNT(*) n, AVG(COALESCE(views, 0)) av, SUM(COALESCE(views, 0) < ?) below, AVG((SELECT COUNT(*) FROM lv_videos v WHERE v.hotel_id = h.id AND v.status = 'live')) avid FROM lv_hotels h WHERE h.cat = ? AND h.id != ? AND h.lat BETWEEN ? AND ? AND h.lng BETWEEN ? AND ?")
+      .bind(h.views, h.cat, hid, h.lat - 0.009, h.lat + 0.009, h.lng - 0.009 / Math.cos(h.lat * Math.PI / 180), h.lng + 0.009 / Math.cos(h.lat * Math.PI / 180)).first().catch(() => null),
+  ]);
+  const V = new Map(vw.map((r) => [r.day, r.n])), C = new Map(cl.map((r) => [r.day, r.n])), days = [];
+  for (let i = 29; i >= 0; i--) { const d = new Date(Date.now() - i * 86400e3).toISOString().slice(0, 10); days.push({ day: d, v: V.get(d) || 0, c: C.get(d) || 0 }); }
+  const z = zone && zone.n >= 3 ? { n: zone.n, avgViews: Math.round(zone.av || 0), avgVideos: Math.round((zone.avid || 0) * 10) / 10, pct: Math.round((zone.below || 0) * 100 / zone.n) } : null;
+  return json({ hotel: { id: h.id, name: h.name, city: h.city, cat: h.cat, views: h.views }, days, videos: vids.map((v) => ({ ...v, thumb: v.thumb_key ? "/media/" + v.thumb_key : null, thumb_key: undefined })), zone: z,
+    totals: { v30: days.reduce((a, x) => a + x.v, 0), c30: days.reduce((a, x) => a + x.c, 0), videos: vids.length, plays: vids.reduce((a, x) => a + x.views, 0) } }, 200, { "cache-control": "no-store" });
 }
 
 // U22: alerta de precio. Solo guarda (no envía nada). Límite: 10 por IP y día.
