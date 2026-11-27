@@ -610,7 +610,8 @@ async function lvApi(req, env, url, ctx) {
     const dbMs = Date.now() - t0;
     try { r2 = !!env.VIDEOS && (await env.VIDEOS.list({ limit: 1 })) != null; } catch {}
     const last = await env.DB.prepare("SELECT MAX(fetched_at) t FROM lv_tiles2").first().catch(() => ({}));
-    return out({ ok: db && r2, db, dbMs, r2, lastSeed: last && last.t, at: new Date().toISOString() }, 200, { "cache-control": "no-store" });
+    const bk = await env.DB.prepare("SELECT json FROM extras WHERE k = 'bk:last'").first().catch(() => null); let backup = null; try { const b = bk ? JSON.parse(bk.json) : null; backup = b ? { at: b.at, ok: !!b.ok } : null; } catch {}
+    return out({ ok: db && r2, db, dbMs, r2, lastSeed: last && last.t, backup, at: new Date().toISOString() }, 200, { "cache-control": "no-store" });
   }
   // Buscar sitios por nombre en toda la base (v14.1): /api/lv/find?q=molina
   // U32: búsqueda global (ciudades, barrios y sitios) para la paleta de búsqueda de todas las páginas
@@ -901,6 +902,7 @@ async function lvApi(req, env, url, ctx) {
     const tot = daily.reduce((a, r) => ({ n: a.n + r.n, c: a.c + (r.c || 0), s: a.s + (r.s || 0) }), { n: 0, c: 0, s: 0 });
     return out({ since, daily, byAdv, byCity, byCat, clicks, total: { n: tot.n, c: Math.round(tot.c * 100) / 100, s: Math.round(tot.s * 100) / 100 } });
   }
+  if (p === "/api/lv/admin/backups") return out(await lvBackupList(env));
   if (p === "/api/lv/admin/run") { // lanzar una tarea de la máquina a mano: ?task=daily|mails|backup|cleanup|seed
     const tk = url.searchParams.get("task");
     const r = tk === "cjavail" ? await lvCjAvailable(env, true) : tk === "weekly" ? await lvAdminWeekly(env) : tk === "watch" ? await lvWatchdog(env) : tk === "watch" ? await lvWatchdog(env) : tk === "photos" ? await lvPhotoSeed(env) : tk === "cjprog" ? await lvCjPrograms(env, true) : tk === "owners" ? await lvOwnerReport(env) : tk === "daily" ? await lvDaily(env) : tk === "mails" ? await lvCreatorMails(env) : tk === "backup" ? await lvBackup(env) : tk === "cleanup" ? await lvCleanup(env) : tk === "seed" ? await lvAutoSeed(env, url.searchParams.get("city") || undefined) : "unknown";
@@ -1931,13 +1933,35 @@ async function lvOwnerReport(env) {
   }
   return sent;
 }
-// Copia de seguridad semanal de las tablas de negocio a R2 (backup/AAAA-MM-DD/<tabla>.json); no es público (/media solo sirve v/ y t/)
+// U47: copia de seguridad DIARIA de las tablas que no se pueden regenerar, a R2 (backup/AAAA-MM-DD/<tabla>.json, privado:
+// /media solo sirve v/ y t/). Después de escribir, cada fichero se vuelve a leer de R2 y se cuentan sus filas (prueba de lectura).
+// Resultado en backup/AAAA-MM-DD/manifest.json y en extras 'bk:last'. lv_hotels (sitios de OSM) se puede volver a sembrar y además
+// lo cubre D1 Time Travel; ver docs/copias-de-seguridad.md. Nunca borra copias antiguas.
+const LV_BK_TABLES = ["users", "lv_videos", "lv_creators", "lv_bookings", "lv_leads", "lv_cj", "lv_likes", "extras", "follows", "lv_crm", "lv_crm_log", "lv_requests", "lv_req_offers", "lv_alerts"];
 async function lvBackup(env) {
-  if (!env.VIDEOS) return;
-  const d = new Date().toISOString().slice(0, 10);
-  for (const t of ["users", "lv_videos", "lv_creators", "lv_bookings", "lv_leads", "lv_cj", "lv_likes", "extras", "follows"]) {
-    try { const rows = (await env.DB.prepare(`SELECT * FROM ${t} LIMIT 200000`).all()).results || []; await env.VIDEOS.put(`backup/${d}/${t}.json`, JSON.stringify(rows), { httpMetadata: { contentType: "application/json" } }); } catch {}
+  if (!env.VIDEOS) return { ok: false, err: "no_r2" };
+  const t0 = Date.now(), d = new Date().toISOString().slice(0, 10), tables = {};
+  for (const t of LV_BK_TABLES) {
+    try {
+      const rows = (await env.DB.prepare(`SELECT * FROM ${t} LIMIT 200000`).all()).results || [];
+      const body = JSON.stringify(rows), key = `backup/${d}/${t}.json`;
+      await env.VIDEOS.put(key, body, { httpMetadata: { contentType: "application/json" } });
+      const back = await env.VIDEOS.get(key); const n = back ? (JSON.parse(await back.text()) || []).length : -1;
+      tables[t] = { rows: rows.length, bytes: body.length, verified: n === rows.length, capped: rows.length >= 200000 };
+    } catch (e) { const m = String(e && e.message || e); tables[t] = /no such table/i.test(m) ? { missing: true } : { error: m.slice(0, 200) }; }
   }
+  const bad = Object.entries(tables).filter(([, v]) => v.error || v.verified === false || v.capped).map(([k]) => k);
+  const man = { date: d, at: new Date().toISOString(), ms: Date.now() - t0, ok: bad.length === 0, bad, tables };
+  await env.VIDEOS.put(`backup/${d}/manifest.json`, JSON.stringify(man, null, 1), { httpMetadata: { contentType: "application/json" } }).catch(() => {});
+  await env.DB.prepare("INSERT OR REPLACE INTO extras (k, created_at, json) VALUES (?, ?, ?)").bind("bk:last", man.at, JSON.stringify({ date: d, at: man.at, ok: man.ok, bad })).run().catch(() => {});
+  return man;
+}
+async function lvBackupList(env) {
+  if (!env.VIDEOS) return { backups: [] };
+  const l = await env.VIDEOS.list({ prefix: "backup/", delimiter: "/", limit: 1000 });
+  const days = (l.delimitedPrefixes || []).map((p) => p.slice(7, 17)).sort().reverse();
+  const last = days[0] ? await env.VIDEOS.get(`backup/${days[0]}/manifest.json`).then((o) => o ? o.json() : null).catch(() => null) : null;
+  return { backups: days, last };
 }
 // Limpieza: contadores diarios de más de 60 días (los del panel de creadores, 400 días)
 async function lvCleanup(env) {
