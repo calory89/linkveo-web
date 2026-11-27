@@ -3015,7 +3015,7 @@ async function lvCrm(req, env) {
     const k = c(b.k, 60) || "m:" + crypto.randomUUID().slice(0, 12);
     if (!/^(u|l|m):[A-Za-z0-9_-]{1,50}$/.test(k)) return json({ error: "clave" }, 400);
     // solo una nota para el historial
-    if (b.note != null && b.name == null) { if (c(b.note, 2000)) await log(k, "nota", c(b.note, 2000)); return json({ ok: true, k }); }
+    if (b.note != null && b.name == null) { if (c(b.note, 2000)) await log(k, b.kind === "email" ? "email" : "nota", c(b.note, 2000)); return json({ ok: true, k }); }
     const prev = await env.DB.prepare("SELECT status, next_action, next_date FROM lv_crm WHERE k = ?").bind(k).first().catch(() => null);
     const st = ["new", "contacted", "active", "lost"].includes(b.status) ? b.status : "new";
     const ty = ["creator", "business", "press", "partner"].includes(b.type) ? b.type : "business";
