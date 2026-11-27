@@ -384,7 +384,7 @@ async function placeOut(env, h, sid, tr) {
 const VCOLS = "v.id, v.hotel_id, v.r2_key, v.thumb_key, v.dur, v.zones, v.created_at, v.views, v.clicks, v.bookings, v.verified, v.first, v.dist, v.likes, u.handle, u.name, (SELECT r.handle FROM users r WHERE r.id = u.ref_by) refh";
 function pubVideo(v) {
   return { id: v.id, hotel: v.hotel_id, src: "/media/" + v.r2_key, thumb: v.thumb_key ? "/media/" + v.thumb_key : null, dur: v.dur, zones: (v.zones || "").split(",").filter(Boolean),
-    at: v.created_at, views: v.views || 0, clicks: v.clicks || 0, books: v.bookings || 0, verified: !!v.verified, first: !!v.first, likes: v.likes || 0, by: { handle: v.handle, name: v.name || v.handle, ...(v.refh ? { ref: v.refh } : {}) },
+    at: v.created_at, views: v.views || 0, clicks: v.clicks || 0, books: v.bookings || 0, verified: !!v.verified, gps: v.verified && v.dist != null ? Math.max(1, Math.round(v.dist)) : null, first: !!v.first, likes: v.likes || 0, by: { handle: v.handle, name: v.name || v.handle, ...(v.refh ? { ref: v.refh } : {}) },
     hotel_name: v.hname, city: v.hcity, lat: v.hlat, lng: v.hlng, cat: v.hcat || "hotel" };
 }
 const POINTS = "(10 + 10 * v.first + 10 * COALESCE(v.hot, 0) + v.views / 20 + 3 * v.clicks + 50 * v.bookings + 2 * COALESCE(v.likes, 0))";
@@ -1317,12 +1317,13 @@ async function lvPageBuild(req, env, url, enPx, ctx) {
       ssr = `<div class="wrap page"><h1>${E(T)}</h1><ul>${SEO_CITIES.map((c) => `<li><a href="/sitios/${c[0]}">${E(c[1])}</a></li>`).join("")}</ul></div>`;
     }
     if (vm) {
-      const v = await env.DB.prepare("SELECT v.thumb_key, v.r2_key, v.created_at, v.dur, v.views, v.zones, v.hotel_id, h.name, h.city, u.handle FROM lv_videos v JOIN lv_hotels h ON h.id = v.hotel_id JOIN users u ON u.id = v.user_id WHERE v.id = ? AND v.status = 'live'").bind(vm[1]).first();
+      const v = await env.DB.prepare("SELECT v.thumb_key, v.r2_key, v.created_at, v.dur, v.views, v.zones, v.verified, v.dist, v.hotel_id, h.name, h.city, u.handle FROM lv_videos v JOIN lv_hotels h ON h.id = v.hotel_id JOIN users u ON u.id = v.user_id WHERE v.id = ? AND v.status = 'live'").bind(vm[1]).first();
       if (!v) notFound = true;
       if (v) {
         const vmeta = await env.DB.prepare("SELECT json FROM extras WHERE k = ?").bind("vm:" + vm[1]).first(); let mt = {}; try { mt = vmeta ? JSON.parse(vmeta.json) : {}; } catch {}
         ssr = `<div class="wrap page"><nav class="bc"><a href="/">Linkveo</a> › <a href="/hotel/${v.hotel_id}">${E(v.name)}</a> › <span>${es ? "Vídeo" : "Video"}</span></nav><h1>${E(es ? `${v.name} por dentro` : `${v.name} inside`)}</h1>
-          <p>${E(es ? `Vídeo real de ${Math.round(v.dur || 0)} s grabado en ${v.name}${v.city ? " (" + v.city + ")" : ""} por @${v.handle} el ${String(v.created_at).slice(0, 10)}, verificado por GPS en el sitio.` : `Real ${Math.round(v.dur || 0)} s video filmed at ${v.name}${v.city ? " (" + v.city + ")" : ""} by @${v.handle} on ${String(v.created_at).slice(0, 10)}, GPS-verified on site.`)}</p>
+          <p>${E(es ? `Vídeo real de ${Math.round(v.dur || 0)} s grabado en ${v.name}${v.city ? " (" + v.city + ")" : ""} por @${v.handle} el ${String(v.created_at).slice(0, 10)}${v.verified ? `, verificado por GPS${v.dist != null ? ` a ${Math.max(1, Math.round(v.dist))} m del sitio` : " en el sitio"}` : ""}.` : `Real ${Math.round(v.dur || 0)} s video filmed at ${v.name}${v.city ? " (" + v.city + ")" : ""} by @${v.handle} on ${String(v.created_at).slice(0, 10)}${v.verified ? `, GPS-verified${v.dist != null ? ` ${Math.max(1, Math.round(v.dist))} m from the place` : " on site"}` : ""}.`)}</p>
+          <p>${E(es ? "Cómo verifica Linkveo: al grabar, el móvil envía su posición GPS y la comparamos con la del sitio. Solo marcamos como verificados los vídeos grabados a menos de 150 m. No guardamos ni enseñamos tu ubicación exacta, solo la distancia." : "How Linkveo verifies: when filming, the phone sends its GPS position and we compare it with the place. Only videos filmed within 150 m are marked as verified. We do not store or show your exact location, only the distance.")}</p>
           ${mt.note ? `<blockquote>${mt.rate ? "★".repeat(mt.rate) + " " : ""}${E(mt.note)}</blockquote>` : ""}${v.zones ? `<p>${es ? "Se ve" : "Shows"}: ${E(v.zones.split(",").join(", "))}</p>` : ""}
           <p><a href="/hotel/${v.hotel_id}">${es ? "Ver todos los vídeos y reservar" : "See all videos and book"}: ${E(v.name)}</a> · <a href="/c/${E(v.handle)}">@${E(v.handle)}</a></p></div>`;
       }
