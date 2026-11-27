@@ -251,6 +251,7 @@ async function route(req, env, ctx, url) {
       if (url.pathname === "/api/lv/admin/kpis") return await lvKpis(req, env, url);
       if (url.pathname === "/api/lv/admin/crm") return await lvCrm(req, env);
       if (url.pathname === "/api/lv/admin/crm/import") return await lvCrmImport(req, env);
+      if (url.pathname === "/api/lv/edu" && req.method === "POST") return await lvEduLead(req, env);
       if (url.pathname.startsWith("/api/lv/")) return await lvApi(req, env, url, ctx);
       if (url.pathname.startsWith("/api/")) return await api(req, env, url, ctx);
       if (url.pathname.startsWith("/media/")) return await lvMedia(req, env, url.pathname.slice(7));
@@ -3050,6 +3051,28 @@ async function lvCrm(req, env) {
 
 // U7 (v19.9): prospectos B2B desde los datos públicos de OpenStreetMap que ya están en lv_hotels (web, email, teléfono, dirección).
 // Solo crea contactos en el CRM (estado nuevo, source osm); no envía nada. Máximo 50 por importación y sin duplicar (clave m:h<id>).
+// U14: formulario de /universidades. Crea un contacto tipo "edu" en el CRM (no envía ningún email). Límite: 3 por IP y día, 60 al día en total.
+async function lvEduLead(req, env) {
+  const b = await req.json().catch(() => ({}));
+  if (b.website) return json({ ok: true }); // trampa para bots
+  const email = String(b.email || "").trim().toLowerCase().slice(0, 120);
+  if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/.test(email)) return json({ error: "email" }, 400);
+  const name = String(b.name || "").trim().slice(0, 120), org = String(b.org || "").trim().slice(0, 160);
+  if (!org) return json({ error: "org" }, 400);
+  await env.DB.prepare(CRM_SQL).run().catch(() => {});
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS lv_crm_log (id INTEGER PRIMARY KEY AUTOINCREMENT, k TEXT, at TEXT, kind TEXT, text TEXT)").run().catch(() => {});
+  const day = new Date().toISOString().slice(0, 10), ip = req.headers.get("cf-connecting-ip") || "-";
+  const ipH = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(ip + day)))].slice(0, 6).map((x) => x.toString(16).padStart(2, "0")).join("");
+  const lim = await env.DB.prepare("SELECT COUNT(*) n, SUM(instr(notes, ?) > 0) mine FROM lv_crm WHERE type = 'edu' AND source = 'web' AND created_at >= ?").bind("ip:" + ipH, day).first().catch(() => ({ n: 0, mine: 0 }));
+  if ((lim.mine || 0) >= 3 || (lim.n || 0) >= 60) return json({ error: "too_many" }, 429);
+  const now = new Date().toISOString(), k = "m:edu" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const notes = [b.role && "Rol: " + String(b.role).slice(0, 60), b.subject && "Asignatura: " + String(b.subject).slice(0, 120), b.students && "Alumnos: " + String(b.students).slice(0, 20), b.msg && "Mensaje: " + String(b.msg).slice(0, 800), "Idioma: " + (b.lang === "en" ? "en" : "es"), "ip:" + ipH].filter(Boolean).join("\n");
+  await env.DB.prepare("INSERT INTO lv_crm (k, type, name, email, city, url, status, notes, next_action, next_date, source, created_at, updated_at) VALUES (?, 'edu', ?, ?, ?, '', 'new', ?, ?, ?, 'web', ?, ?)")
+    .bind(k, (name ? name + " · " : "") + org, email, String(b.city || "").slice(0, 80), notes, "Responder con el kit (plantilla Universidad)", new Date(Date.now() + 2 * 86400e3).toISOString().slice(0, 10), now, now).run();
+  await env.DB.prepare("INSERT INTO lv_crm_log (k, at, kind, text) VALUES (?, ?, 'alta', ?)").bind(k, now, "Pide el kit desde /universidades").run().catch(() => {});
+  return json({ ok: true });
+}
+
 async function lvCrmImport(req, env) {
   if (!isAdmin(req, env)) return json({ error: "admin" }, 401);
   await env.DB.prepare(CRM_SQL).run().catch(() => {});
