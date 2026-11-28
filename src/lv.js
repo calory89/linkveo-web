@@ -976,8 +976,39 @@ async function lvApi(req, env, url, ctx) {
   }
   }
 
+  // U53: aviso de Didit con el resultado de una verificación (sin cuenta; firmado)
+  if (p === "/api/lv/kyc/webhook" && req.method === "POST") {
+    if (!lvKycOn(env) || !env.DIDIT_WEBHOOK_SECRET) return out({ error: "off" }, 404);
+    const raw = await req.text(), ts = +req.headers.get("x-timestamp") || 0, sig = String(req.headers.get("x-signature") || "").toLowerCase();
+    if (Math.abs(Date.now() / 1000 - ts) > 300) return out({ error: "stale" }, 401);
+    const exp = await lvHmacHex(env.DIDIT_WEBHOOK_SECRET, raw);
+    let diff = exp.length ^ sig.length;
+    for (let i = 0; i < exp.length; i++) diff |= exp.charCodeAt(i) ^ (sig.charCodeAt(i) || 0);
+    if (diff) return out({ error: "sig" }, 401);
+    let ev = {};
+    try { ev = JSON.parse(raw); } catch {}
+    const um = String(ev.vendor_data || "").match(/^lv_([A-Za-z0-9_-]{1,64})$/), sid = String(ev.session_id || "");
+    if (!um || !/^[0-9a-f-]{36}$/i.test(sid)) return out({ ok: true, ignored: true });
+    const dr = await fetch(DIDIT + sid + "/decision/", { headers: { "x-api-key": env.DIDIT_API_KEY }, signal: AbortSignal.timeout(15000) }).then((r) => r.ok ? r.json() : null).catch(() => null);
+    const st = String((dr && dr.status) || "").slice(0, 30);
+    if (st) await lvKycSet(env, um[1], sid, st);
+    return out({ ok: true });
+  }
+
   // ---- a partir de aquí, con cuenta ----
   if (!me) return out({ error: "login" }, 401);
+
+  // U53: empezar la verificación de identidad (solo si Linkveo la ha activado con las claves de Didit)
+  if (p === "/api/lv/kyc/start" && req.method === "POST") {
+    if (!lvKycOn(env)) return out({ error: "off" }, 404);
+    const cur = await lvKycGet(env, me.id);
+    if (cur.status === "Approved") return out({ ok: true, status: cur.status });
+    const r = await fetch(DIDIT, { method: "POST", headers: { "x-api-key": env.DIDIT_API_KEY, "content-type": "application/json" }, body: JSON.stringify({ workflow_id: env.DIDIT_WORKFLOW_ID, vendor_data: "lv_" + me.id, callback: "https://linkveo.com/panel", language: url.searchParams.get("lang") === "en" ? "en" : "es" }), signal: AbortSignal.timeout(15000) }).catch(() => null);
+    const j = r && r.ok ? await r.json().catch(() => null) : null;
+    if (!j || !j.url) return out({ error: "didit" }, 502);
+    await lvKycSet(env, me.id, j.session_id || "", j.status || "Not Started");
+    return out({ ok: true, url: j.url });
+  }
 
   if (p === "/api/lv/creator" && req.method === "POST") {
     const b = await req.json().catch(() => ({}));
@@ -1095,7 +1126,7 @@ async function lvApi(req, env, url, ctx) {
     const avg = await env.DB.prepare("SELECT AVG(views) v, AVG(clicks) c FROM lv_videos WHERE status = 'live'").first();
     const so = await env.DB.prepare("SELECT json FROM extras WHERE k = ?").bind("so:" + me.id).first(); let social = {}; try { social = so ? JSON.parse(so.json) : {}; } catch {}
     const pio = await env.DB.prepare("SELECT COUNT(*) n FROM users WHERE created_at < ?").bind(me.created_at || "9999").first().catch(() => ({ n: 99999 }));
-    return out({ pioneer: !!(pio && pio.n < 1000), social, daily, avg: { views: Math.round(avg && avg.v || 0), clicks: Math.round((avg && avg.c || 0) * 10) / 10 }, payMin: 20, user: { ...pubUser(me), email: me.email || "", verified: !!me.email_verified }, creator: cr ? { adult: !!cr.adult, payout: cr.payout || "", agreed: !!cr.agreed_at } : null, totals: tot, rank: tot.videos ? rank.n : null, videos: vids, share: LV_SHARE, hybrid: hybOk.size || (hyb.on && hyb.fixed > 0) ? { fixed: hyb.fixed, cap: hyb.cap } : null });
+    return out({ pioneer: !!(pio && pio.n < 1000), social, daily, avg: { views: Math.round(avg && avg.v || 0), clicks: Math.round((avg && avg.c || 0) * 10) / 10 }, payMin: 20, user: { ...pubUser(me), email: me.email || "", verified: !!me.email_verified }, creator: cr ? { adult: !!cr.adult, payout: cr.payout || "", agreed: !!cr.agreed_at } : null, totals: tot, rank: tot.videos ? rank.n : null, videos: vids, share: LV_SHARE, hybrid: hybOk.size || (hyb.on && hyb.fixed > 0) ? { fixed: hyb.fixed, cap: hyb.cap } : null, kyc: lvKycOn(env) ? await lvKycGet(env, me.id) : null });
   }
 
   if (p === "/api/lv/delete" && req.method === "POST") {
@@ -2308,6 +2339,25 @@ async function lvPress(env, es) {
 }
 
 // U43: Linkveo en números. Todo sale de la base de datos en el momento; nada se redondea hacia arriba.
+// U53 (C): verificación de identidad con Didit antes del primer cobro. INERTE sin DIDIT_API_KEY y DIDIT_WORKFLOW_ID
+// (secretos del Worker): no se llama a Didit, no se enseña nada y no se bloquea a nadie. El webhook necesita además
+// DIDIT_WEBHOOK_SECRET. API: POST https://verification.didit.me/v3/session/ (x-api-key; workflow_id, vendor_data, callback,
+// language) y GET /v3/session/{id}/decision/. Webhook: X-Signature = HMAC-SHA256 hex del cuerpo tal cual, X-Timestamp ±300 s;
+// aun con la firma bien, el estado que se guarda es el que devuelve Didit al pedir la decisión. Estado por usuario en extras kyc:<id>.
+const DIDIT = "https://verification.didit.me/v3/session/";
+const lvKycOn = (env) => !!(env.DIDIT_API_KEY && env.DIDIT_WORKFLOW_ID);
+async function lvKycGet(env, uid) {
+  const r = await env.DB.prepare("SELECT json FROM extras WHERE k = ?").bind("kyc:" + uid).first().catch(() => null);
+  try { const j = r ? JSON.parse(r.json) : {}; return { status: j.s || "none", at: j.at || null }; } catch { return { status: "none", at: null }; }
+}
+async function lvKycSet(env, uid, sid, st) {
+  const now = new Date().toISOString();
+  await env.DB.prepare("INSERT OR REPLACE INTO extras (k, created_at, json) VALUES (?, ?, ?)").bind("kyc:" + uid, now, JSON.stringify({ sid, s: st, at: now })).run();
+}
+async function lvHmacHex(secret, text) {
+  const k = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  return [...new Uint8Array(await crypto.subtle.sign("HMAC", k, new TextEncoder().encode(text)))].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
 // U52: modelo híbrido (C). APAGADO por defecto: solo un admin lo enciende en /moderar y tiene que escribir ACTIVAR.
 // Apagado no se enseña en ningún sitio ni se acumula nada. Encendido: cada vídeo publicado desde "since" suma "fixed" €
 // (máx. 20 €), hasta "cap" vídeos por creador y mes natural. No paga nada por sí solo: sale en el panel como un saldo más.
