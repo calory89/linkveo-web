@@ -721,7 +721,7 @@ async function lvApi(req, env, url, ctx) {
     return out({ hotel: { id: h.id, name: h.name, lat: h.lat, lng: h.lng, kind: h.kind, stars: h.stars, city: h.city, country: h.country, web: h.web, maps: mapsUrl(h), cat: h.cat || "hotel", hot: (h.views || 0) >= HOT, book: AFF[h.cat || "hotel"] ? "/goh/" + h.id : null, aff: AFF[h.cat || "hotel"] ? AFF[h.cat || "hotel"].name : null, exact: (h.cat || "hotel") === "hotel",
       hours: ex.h || null, phone: ex.p || null, cuisine: ex.c || null, addr: ex.a || null, desc: ex.d || null, img: ex.img || ex.i || null, imgSrc: ex.ws && ex.img ? ex.ws : ex.img && ex.w ? "https://" + ex.w.split(":")[0] + ".wikipedia.org/wiki/" + encodeURIComponent(ex.w.split(":").slice(1).join(":").replace(/ /g, "_")) : null, free: !!ex.f, norec: !!ex.nr,
       svc: { wifi: ex.wf, parking: ex.pk, pets: ex.dg, wheel: ex.wc, rooms: ex.rm, beds: ex.bd, pool: ex.sp, ac: ex.ac, breakfast: ex.bf, ci: ex.ci, co: ex.co },
-      wa: ex.wa || null, email: ex.em || null, menu: ex.mn || null, views: (h.views || 0) + 1, claimed: !!ex.cl, seen: lvSeen(vids.map((v) => v.zones)),
+      wa: ex.wa || null, email: ex.em || null, menu: ex.mn || null, views: (h.views || 0) + 1, claimed: !!ex.cl, seen: lvSeen(vids.map((v) => v.zones)), look: vids.length >= 2 ? await lvLook(env, h.id) : null,
       firstBy: vids.length ? (() => { const f = vids.reduce((a, b) => (a.created_at < b.created_at ? a : b)); return { handle: f.handle, at: f.created_at }; })() : null,
       bookings: vids.reduce((a, v) => a + (v.bookings || 0), 0), rating: rates.length ? { avg: Math.round(rates.reduce((a, b) => a + b, 0) / rates.length * 10) / 10, n: rates.length } : null }, partners: partnersFor(h), center: (() => { const k = nearCity(h.lat, h.lng), c = k && SEO_CITIES.find((x) => x[0] === k); return c ? { slug: c[0], name: c[1], d: Math.round(haversine(h.lat, h.lng, c[2], c[3])) } : null; })(), todo, videos: vids.map((v) => ({ ...pubVideo(v), ...(meta.get(v.id) || {}), ...(reps.get(v.id) ? { reply: reps.get(v.id) } : {}), ...(v.id === fvId ? { featured: true } : {}) })), owner: isOwner, near });
   }
@@ -788,6 +788,18 @@ async function lvApi(req, env, url, ctx) {
     return out({ brought, ...(by && rows.length ? { refBy: by.handle } : {}), user: { handle: u.handle, name: u.name || u.handle, since: u.created_at, points: pts.points, wks: lvWeekStreak(rows.map((r) => r.created_at)), views: pts.views, firsts: pts.firsts, cities, followers: fol.followers, following: !!fol.me, own: !!(me && me.id === u.id), bio: soc.bio || "", ig: soc.ig || "", tt: soc.tt || "", yt: soc.yt || "", web: soc.web || "" }, videos: rows.map(pubVideo) });
   }
 
+  // U66: "¿Se parece a las fotos oficiales?". Un voto por IP y sitio (se guarda solo un hash corto de la IP, nunca la IP),
+  // solo en sitios con 2+ vídeos publicados. Los porcentajes se enseñan a partir de 5 votos (lvLook).
+  const lkm = p.match(/^\/api\/lv\/look\/([nwr]\d{1,14})$/);
+  if (lkm && req.method === "POST") {
+    const b = await req.json().catch(() => ({}));
+    if (b.v !== 0 && b.v !== 1) return out({ error: "v" }, 400);
+    const nv = await env.DB.prepare("SELECT COUNT(*) n FROM lv_videos WHERE hotel_id = ? AND status = 'live'").bind(lkm[1]).first();
+    if (!nv || nv.n < 2) return out({ error: "few" }, 409);
+    const ih = (await sha("look:" + (req.headers.get("cf-connecting-ip") || "-"))).slice(0, 16);
+    await env.DB.prepare("INSERT OR REPLACE INTO extras (k, created_at, json) VALUES (?, ?, ?)").bind(`look:${lkm[1]}:${ih}`, new Date().toISOString(), JSON.stringify({ v: b.v })).run();
+    return out({ ok: true, look: await lvLook(env, lkm[1]) });
+  }
   const vm = p.match(/^\/api\/lv\/view\/([A-Za-z0-9]{8,14})$/);
   if (vm && req.method === "POST") {
     const k = "lvv:" + vm[1] + ":" + id.device;
@@ -2056,6 +2068,12 @@ function lvSeen(zonesList) {
   const c = {};
   for (const zs of zonesList) for (const z of new Set(String(zs || "").split(","))) if (LV_VT.includes(z)) c[z] = (c[z] || 0) + 1;
   return Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, 5);
+}
+// U66: votos "¿se parece?" de un sitio. null con menos de 5 votos (no se enseña nada)
+async function lvLook(env, hid) {
+  const rs = (await env.DB.prepare("SELECT json FROM extras WHERE k LIKE ?").bind("look:" + hid + ":%").all().catch(() => ({ results: [] }))).results || [];
+  let y = 0, n = 0; for (const r of rs) { try { JSON.parse(r.json).v ? y++ : n++; } catch {} }
+  return y + n >= 5 ? { y, n } : null;
 }
 function lvSeenLine(seen, es) {
   const L = es ? LV_VT_L.es : LV_VT_L.en, w = [...new Set(seen.map(([k]) => L[k]).filter(Boolean))];
