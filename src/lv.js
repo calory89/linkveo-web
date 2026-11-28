@@ -1708,6 +1708,12 @@ async function lvPageBuild(req, env, url, enPx, ctx) {
       html = html.replace(/(<link rel="canonical" href=")[^"]*"/, `$1https://linkveo.com${P.replace(/\/$/, "")}"`);
     }
   } catch {}
+  // U90: titular (h1) y entradilla pintados en el servidor en las páginas de la app que aún salían solo con JS; la app los sustituye al pintar
+  if (!ssr && /^\/(mapa|embajadores|creadores\/empezar|widget|universidades(\/kit)?)\/?$/.test(P)) {
+    const tm = html.match(/<title>([^<]*)<\/title>/), dm = html.match(/<meta name="description" content="([^"]*)"/);
+    const h1 = /^\/mapa/.test(P) ? (es ? "Mapa de misiones de Linkveo" : "Linkveo mission map") : tm ? tm[1].replace(/\s*·\s*Linkveo\s*$/, "") : "";
+    if (h1) ssr = `<div class="wrap page" data-ssr="h1"><h1>${h1}</h1>${dm && dm[1] ? `<p class="lead">${dm[1]}</p>` : ""}</div>`;
+  }
   // portada pintada ya en el HTML (v16.33): el titular sale sin esperar a la app, mejor LCP en móviles lentos
   // U19: test A/B del titular. Variante estable por navegador (cookie lv_ab, legible por la app para que pinte lo mismo y lo mida)
   let abSet = null;
