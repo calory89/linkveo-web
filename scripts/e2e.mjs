@@ -156,6 +156,30 @@ check(st.json && st.json.videos === 1 && st.json.sitesV === 1, "estadísticas: 1
   delete env.PROXY_SECRET; globalThis.fetch = realFetch;
 }
 
+// U96: avisos push. Sin claves VAPID: botón oculto, suscribirse no guarda nada y aprobar no envía. Con claves de prueba: 1 aviso firmado (ES256) y texto en /push/last.
+{
+  const PUSH = "https://fcm.googleapis.com/fcm/send/e2e-endpoint-0001";
+  const realFetch = globalThis.fetch; const pushes = [];
+  globalThis.fetch = async (u, o) => { if (String(u).startsWith("https://fcm.googleapis.com/")) { pushes.push({ u: String(u), h: new Headers((o || {}).headers) }); return new Response("", { status: 201 }); } return realFetch(u, o); };
+  const g0 = await call("/api/lv/push", { device: DEV });
+  const s0 = await call("/api/lv/push", { method: "POST", device: DEV, body: { endpoint: PUSH } });
+  await call("/api/lv/admin/video", { method: "POST", admin: true, body: { id: VID, status: "live" } });
+  let rows0 = 0; try { rows0 = db.prepare("SELECT COUNT(*) n FROM lv_push").get().n; } catch {}
+  check(g0.json && g0.json.on === false && g0.json.key === null && s0.json && s0.json.off === true && rows0 === 0 && pushes.length === 0, "push sin claves VAPID: apagado, no guarda suscripción y aprobar no envía", `${g0.txt.slice(0, 60)} ${s0.txt.slice(0, 60)} rows=${rows0} push=${pushes.length}`);
+  const kp = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
+  const jw = await crypto.subtle.exportKey("jwk", kp.privateKey); const rawPub = new Uint8Array(await crypto.subtle.exportKey("raw", kp.publicKey));
+  env.VAPID_PUBLIC = Buffer.from(rawPub).toString("base64url"); env.VAPID_PRIVATE = jw.d;
+  const bad = await call("/api/lv/push", { method: "POST", device: DEV, body: { endpoint: "https://evil.example.com/x/12345678" } });
+  const s1 = await call("/api/lv/push", { method: "POST", device: DEV, body: { endpoint: PUSH } });
+  await call("/api/lv/admin/video", { method: "POST", admin: true, body: { id: VID, status: "live" } });
+  const auth = pushes[0] ? pushes[0].h.get("authorization") || "" : "";
+  const jwt = (auth.match(/t=([^,\s]+)/) || [])[1] || ""; const [h64, p64, s64] = jwt.split(".");
+  let sigOk = false; try { sigOk = await crypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, kp.publicKey, Buffer.from(s64, "base64url"), new TextEncoder().encode(h64 + "." + p64)); } catch {}
+  const last = await call("/api/lv/push/last", { device: DEV });
+  check(bad.status === 400 && s1.json && s1.json.ok && pushes.length === 1 && sigOk && /k=/.test(auth) && last.json && /publicado|live/.test(last.json.t || "") && last.json.u === "/v/" + VID, "push con claves de prueba: solo servicios push reales, 1 aviso firmado y su texto", `bad=${bad.status} push=${pushes.length} sig=${sigOk} ${last.txt.slice(0, 80)}`);
+  delete env.VAPID_PUBLIC; delete env.VAPID_PRIVATE; globalThis.fetch = realFetch;
+}
+
 // U92: simulacro de copia de seguridad y restauración (solo en memoria; nunca contra producción)
 // 1) copia como la del cron diario (lvBackup) al R2 falso, 2) se baja a una carpeta temporal, 3) scripts/d1-restore.mjs la pasa a SQL,
 // 4) se carga en una D1 nueva y vacía (schema.sql) y 5) se comparan filas por tabla y el vídeo de la prueba.

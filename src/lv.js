@@ -641,6 +641,18 @@ async function lvApi(req, env, url, ctx) {
   // Estado del servicio (v14.8): base de datos, vídeos y último cron
   if (p === "/api/lv/changes") return out({ changes: LV_CHANGES }, 200, { "cache-control": "public, max-age=3600" });
   if (p === "/api/lv/uptime") return out(await lvUptime(env), 200, { "cache-control": "public, max-age=120" }); // U94
+  if (p === "/api/lv/push") { // U96: suscripción a avisos push (apagado sin claves VAPID)
+    if (req.method !== "POST") return out({ on: lvPushOn(env), key: lvPushOn(env) ? env.VAPID_PUBLIC : null }, 200, { "cache-control": "no-store" });
+    if (!lvPushOn(env)) return out({ ok: true, off: true });
+    if (!me) return out({ error: "login" }, 401);
+    const b = await req.json().catch(() => ({})); const ep = String(b.endpoint || "");
+    if (!LV_PUSH_RE.test(ep)) return out({ error: "endpoint" }, 400);
+    await env.DB.prepare(LV_PUSH_SQL).run().catch(() => {});
+    if (b.off) await env.DB.prepare("DELETE FROM lv_push WHERE endpoint = ? AND user_id = ?").bind(ep, me.id).run();
+    else await env.DB.prepare("INSERT OR REPLACE INTO lv_push (endpoint, user_id, created_at, fails) VALUES (?, ?, ?, 0)").bind(ep, me.id, new Date().toISOString()).run();
+    return out({ ok: true });
+  }
+  if (p === "/api/lv/push/last") { const r = me ? await env.DB.prepare("SELECT json FROM extras WHERE k = ?").bind("pl:" + me.id).first().catch(() => null) : null; let m = {}; try { m = JSON.parse(r ? r.json : "{}"); } catch {} return out(m, 200, { "cache-control": "no-store" }); }
   if (p === "/api/lv/status") {
     const t0 = Date.now(); let db = false, r2 = false;
     try { await env.DB.prepare("SELECT 1").first(); db = true; } catch {}
@@ -1084,6 +1096,7 @@ async function lvApi(req, env, url, ctx) {
     // U44: motivo de rechazo (lo ve el creador en su panel); al volver a publicar se borra
     if (b.status === "hidden" && LV_RJ.includes(b.reason)) await env.DB.prepare("INSERT OR REPLACE INTO extras (k, created_at, json) VALUES (?, ?, ?)").bind("rj:" + String(b.id || ""), new Date().toISOString(), JSON.stringify({ r: b.reason })).run();
     if (b.status === "live") await env.DB.prepare("DELETE FROM extras WHERE k = ?").bind("rj:" + String(b.id || "")).run();
+    if (b.status === "live" && ctx && lvPushOn(env)) ctx.waitUntil(lvPushVideo(env, String(b.id || "")).catch(() => {})); // U96
     // U63: al aprobar, etiquetas con la tira de 3 fotogramas si existe y aún no se ha etiquetado con ella (sin volver a mandarlo a revisión)
     if (b.status === "live" && ctx && env.VIDEOS) ctx.waitUntil((async () => {
       const v = await env.DB.prepare("SELECT id, hotel_id FROM lv_videos WHERE id = ?").bind(String(b.id || "")).first(); if (!v) return;
@@ -2321,7 +2334,7 @@ async function lvNearRun(env) {
   for (const r of await lvNearCandidates(env, 80)) {
     if (sent >= 50) break;
     const m = lvNearMail(r.lang === "en", r.name || r.handle, r.place);
-    if (await lvMail(env, r.email, m.subj, m.html)) { await env.DB.prepare("INSERT OR REPLACE INTO extras (k, created_at, json) VALUES (?, ?, ?)").bind("near:" + r.id, new Date().toISOString(), JSON.stringify({ h: r.place.id })).run(); sent++; }
+    if (await lvMail(env, r.email, m.subj, m.html)) { await lvPushSend(env, r.id, { t: m.subj, b: r.place.name || "", u: "/hotel/" + r.place.id }).catch(() => 0); await env.DB.prepare("INSERT OR REPLACE INTO extras (k, created_at, json) VALUES (?, ?, ?)").bind("near:" + r.id, new Date().toISOString(), JSON.stringify({ h: r.place.id })).run(); sent++; }
   }
   return { sent };
 }
@@ -2338,6 +2351,43 @@ async function lvNearAdmin(req, env) {
   const sentN = await env.DB.prepare("SELECT COUNT(*) n FROM extras WHERE k LIKE 'near:%' AND k != 'near:on'").first().catch(() => ({ n: 0 }));
   const preview = c.slice(0, 5).map((r) => ({ to: r.email, user: r.handle, last: r.last, place: r.place, ...lvNearMail(r.lang === "en", r.name || r.handle, r.place) }));
   return new Response(JSON.stringify({ on, since: st ? st.created_at : null, total: c.length, sent: sentN ? sentN.n : 0, preview }), { status: 200, headers: { "content-type": "application/json", "cache-control": "no-store" } });
+}
+// U96 (C, apagado): avisos push del navegador (vídeo aprobado, sitio cerca). Sin VAPID_PUBLIC y VAPID_PRIVATE no se guarda ni se envía nada.
+// El aviso va vacío (sin cifrar contenido): el service worker pide el texto a /api/lv/push/last con la sesión del usuario.
+const LV_PUSH_SQL = "CREATE TABLE IF NOT EXISTS lv_push (endpoint TEXT PRIMARY KEY, user_id TEXT, created_at TEXT, fails INTEGER DEFAULT 0)";
+const LV_PUSH_RE = /^https:\/\/(fcm\.googleapis\.com|updates\.push\.services\.mozilla\.com|web\.push\.apple\.com|[a-z0-9-]+\.notify\.windows\.com)\/[^\s]{8,600}$/;
+const lvPushOn = (env) => !!(env.VAPID_PUBLIC && env.VAPID_PRIVATE);
+const lvB64u = (b) => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const lvUb64 = (s) => { s = String(s).replace(/-/g, "+").replace(/_/g, "/"); return Uint8Array.from(atob(s + "===".slice((s.length + 3) % 4)), (c) => c.charCodeAt(0)); };
+async function lvVapidJwt(env, aud) {
+  const pub = lvUb64(env.VAPID_PUBLIC);
+  const k = await crypto.subtle.importKey("jwk", { kty: "EC", crv: "P-256", x: lvB64u(pub.slice(1, 33)), y: lvB64u(pub.slice(33, 65)), d: env.VAPID_PRIVATE, ext: true }, { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]);
+  const enc = (o) => lvB64u(new TextEncoder().encode(JSON.stringify(o)));
+  const un = enc({ typ: "JWT", alg: "ES256" }) + "." + enc({ aud, exp: Math.floor(Date.now() / 1000) + 12 * 3600, sub: "mailto:hello@linkveo.com" });
+  return un + "." + lvB64u(await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, k, new TextEncoder().encode(un)));
+}
+async function lvPushSend(env, uid, msg) {
+  if (!lvPushOn(env) || !uid) return 0;
+  await env.DB.prepare(LV_PUSH_SQL).run().catch(() => {});
+  const subs = (await env.DB.prepare("SELECT endpoint FROM lv_push WHERE user_id = ? AND fails < 3 LIMIT 5").bind(uid).all().catch(() => ({ results: [] }))).results || [];
+  if (!subs.length) return 0;
+  await env.DB.prepare("INSERT OR REPLACE INTO extras (k, created_at, json) VALUES (?, ?, ?)").bind("pl:" + uid, new Date().toISOString(), JSON.stringify(msg)).run();
+  let n = 0;
+  for (const s of subs) {
+    try {
+      const jwt = await lvVapidJwt(env, new URL(s.endpoint).origin);
+      const r = await fetch(s.endpoint, { method: "POST", headers: { TTL: "86400", Urgency: "normal", Authorization: `vapid t=${jwt}, k=${env.VAPID_PUBLIC}`, "content-length": "0" } });
+      if (r.ok) n++; else if (r.status === 404 || r.status === 410) await env.DB.prepare("UPDATE lv_push SET fails = 3 WHERE endpoint = ?").bind(s.endpoint).run();
+    } catch {}
+  }
+  return n;
+}
+async function lvPushVideo(env, vid) {
+  if (!lvPushOn(env)) return 0;
+  const v = await env.DB.prepare("SELECT v.id, v.user_id, h.name, u.lang FROM lv_videos v JOIN lv_hotels h ON h.id = v.hotel_id JOIN users u ON u.id = v.user_id WHERE v.id = ?").bind(vid).first().catch(() => null);
+  if (!v) return 0;
+  const en = v.lang === "en";
+  return lvPushSend(env, v.user_id, { t: en ? "Your video is live" : "Tu vídeo ya está publicado", b: v.name || "", u: "/v/" + v.id });
 }
 // U13: embajadores = usuarios cuyos invitados publican vídeos. Orden: invitados activos, luego vídeos traídos.
 async function lvAmbassadors(env, c, lim) {

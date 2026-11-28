@@ -453,7 +453,9 @@ self.addEventListener("fetch", (e) => {
     if (r.ok) { const cp = r.clone(); caches.open(C).then((c) => c.put(e.request.mode === "navigate" ? u.pathname : e.request, cp)); }
     return r;
   }).catch(() => caches.match(e.request.mode === "navigate" ? u.pathname : e.request).then((m) => m || caches.match(/^\\/(youtube|s\\/|@|i\\/|amigos|explorar$)/.test(u.pathname) ? "/youtube" : /^\\/(hotel|v)\\//.test(u.pathname) ? "/guardados" : "/mapa").then((x) => x || caches.match("/")))));
-});`;
+});
+self.addEventListener("push", (e) => e.waitUntil(fetch("/api/lv/push/last", { credentials: "include" }).then((r) => r.json()).catch(() => ({})).then((m) => self.registration.showNotification(m.t || "Linkveo", { body: m.b || "", icon: "/icon-192.png", data: { u: m.u || "/panel" } }))));
+self.addEventListener("notificationclick", (e) => { e.notification.close(); e.waitUntil(self.clients.openWindow((e.notification.data && e.notification.data.u) || "/panel")); });`;
 
 // Página de un resumen compartido: título y descripción reales para WhatsApp, X, Google...
 function notFoundApp(req, html) {
