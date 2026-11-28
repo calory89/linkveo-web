@@ -2521,7 +2521,8 @@ const LV_CHANGES = [
     ["Nueva página Cuánto se gana: de dónde sale el dinero, ejemplos con números, una calculadora y lo que no prometemos.", "New How much you earn page: where the money comes from, worked examples, a calculator and what we do not promise."],
     ["Nueva página Transparencia: cada mes, vídeos publicados, clics a socios, comisiones confirmadas y lo que va a los creadores, con datos en directo.", "New Transparency page: every month, videos published, clicks to partners, confirmed commissions and what goes to creators, with live data."],
     ["Los creadores tienen en su panel el historial de cobros: pendiente, confirmado y pagado, con fechas.", "Creators now have a payout history in their dashboard: pending, confirmed and paid, with dates."],
-    ["Los perfiles de creador enseñan su nivel y su racha de semanas seguidas publicando.", "Creator profiles now show their level and their streak of weeks in a row publishing."]
+    ["Los perfiles de creador enseñan su nivel y su racha de semanas seguidas publicando.", "Creator profiles now show their level and their streak of weeks in a row publishing."],
+    ["Al grabar, toca la pantalla para difuminar una cara o una matrícula: sale ya difuminada en el vídeo. En los móviles que lo permiten, las caras se difuminan solas.", "While filming, tap the screen to blur a face or a number plate: it comes out blurred in the video. On phones that support it, faces are blurred automatically."]
   ] },
   { d: "2026-11-27", items: [
     ["Cada vídeo dice si está verificado por GPS y a cuántos metros del sitio se grabó. Toca la insignia para ver qué significa.", "Each video shows whether it is GPS-verified and how many metres from the place it was filmed. Tap the badge to see what it means."],
