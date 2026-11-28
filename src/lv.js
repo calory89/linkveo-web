@@ -849,7 +849,7 @@ async function lvApi(req, env, url, ctx) {
   if (p.startsWith("/api/lv/admin/")) {
   if (!admin) return out({ error: "forbidden" }, 403);
   if (p === "/api/lv/admin/videos") {
-    const rows = (await env.DB.prepare(`SELECT ${VCOLS}, v.status, v.acc, v.bytes, v.lat vlat, v.lng vlng, h.name hname, h.city hcity, h.lat hlat, h.lng hlng, h.cat hcat FROM lv_videos v JOIN users u ON u.id = v.user_id JOIN lv_hotels h ON h.id = v.hotel_id
+    const rows = (await env.DB.prepare(`SELECT ${VCOLS}, v.user_id, v.status, v.acc, v.bytes, v.lat vlat, v.lng vlng, h.name hname, h.city hcity, h.lat hlat, h.lng hlng, h.cat hcat FROM lv_videos v JOIN users u ON u.id = v.user_id JOIN lv_hotels h ON h.id = v.hotel_id
       WHERE v.status IN ('live', 'review', 'hidden') ORDER BY (v.status = 'review') DESC, v.created_at DESC LIMIT 300`).all()).results || [];
     const leads0 = (await env.DB.prepare("SELECT * FROM lv_leads ORDER BY id DESC LIMIT 100").all()).results || [];
     const lst = new Map(((await env.DB.prepare("SELECT k, json FROM extras WHERE k LIKE 'ls:%'").all()).results || []).map((r) => { try { return [+r.k.slice(3), JSON.parse(r.json).status]; } catch { return [0, "new"]; } }));
@@ -861,8 +861,9 @@ async function lvApi(req, env, url, ctx) {
     // reportes por vídeo (extras rp:<vídeo>:<dispositivo>)
     const reps = new Map(); for (const r of ((await env.DB.prepare("SELECT k, json FROM extras WHERE k LIKE 'rp:%' ORDER BY created_at DESC LIMIT 2000").all()).results || [])) { const vid = r.k.split(":")[1]; let reason = "other"; try { reason = JSON.parse(r.json).reason; } catch {} const x = reps.get(vid) || { n: 0, reasons: {} }; x.n++; x.reasons[reason] = (x.reasons[reason] || 0) + 1; reps.set(vid, x); }
     const fixes = ((await env.DB.prepare("SELECT x.k, x.created_at, x.json, h.name FROM extras x LEFT JOIN lv_hotels h ON h.id = substr(x.k, 4, instr(substr(x.k, 4), ':') - 1) WHERE x.k LIKE 'fx:%' ORDER BY x.created_at DESC LIMIT 60").all().catch(() => ({ results: [] }))).results || []).map((r) => { let j = {}; try { j = JSON.parse(r.json); } catch {} return { hid: r.k.split(":")[1], name: r.name, at: r.created_at, ...j }; });
-    const rjm = await lvRjMap(env);
-    return out({ fixes, videos: rows.map((r) => ({ ...pubVideo(r), status: r.status, acc: r.acc, bytes: r.bytes, vlat: r.vlat, vlng: r.vlng, dist: r.dist, reports: reps.get(r.id) || null, rj: rjm.get(r.id) || null })), leads, bookings: bk, funnel, cj, cjLast, cities: SEO_CITIES.map((c) => ({ slug: c[0], name: c[1], lat: c[2], lng: c[3] })) });
+    const rjm = await lvRjMap(env), frm = await lvFraudMap(env);
+    const flu = new Map(((await env.DB.prepare("SELECT k, json FROM extras WHERE k LIKE 'flu:%'").all().catch(() => ({ results: [] }))).results || []).map((r) => { try { return [r.k.slice(4), JSON.parse(r.json).r]; } catch { return [r.k.slice(4), []]; } }));
+    return out({ fixes, videos: rows.map((r) => ({ ...pubVideo(r), status: r.status, acc: r.acc, bytes: r.bytes, vlat: r.vlat, vlng: r.vlng, dist: r.dist, reports: reps.get(r.id) || null, rj: rjm.get(r.id) || null, fraud: frm.get(r.id) || null, uflags: flu.get(r.user_id) || null })), leads, bookings: bk, funnel, cj, cjLast, cities: SEO_CITIES.map((c) => ({ slug: c[0], name: c[1], lat: c[2], lng: c[3] })) });
   }
   if (p === "/api/lv/admin/seed") { // precarga una zona completa: ?bbox=s,w,n,e (máx. 0,4° x 0,4°)
     const b = (url.searchParams.get("bbox") || "").split(",").map(Number);
@@ -1122,9 +1123,14 @@ async function lvGo(req, env, vid, ctx) {
   if (!v) return Response.redirect("https://linkveo.com/", 302);
   const id = await identity(req, env);
   ctx.waitUntil((async () => {
-    const k = "lvc:" + vid + ":" + id.ip;
-    if (await usedKey(env, today(), k)) return;
-    await bumpKey(env, today(), k, 1);
+    const k = "lvc:" + vid + ":" + id.ip, d0 = today();
+    if (await usedKey(env, d0, k)) return;
+    // U48: anti-fraude. La reserva siempre funciona; lo que cambia es si el clic suma (puntos y estadísticas del creador)
+    if (LV_BOT_RE.test(req.headers.get("user-agent") || "")) { await bumpKey(env, d0, "frb:" + vid, 1); return; }
+    if (id.user && id.user.id === v.vuid) { await bumpKey(env, d0, "frs:" + vid, 1); return; }
+    if ((await usedKey(env, d0, "lvci:" + id.ip)) >= LV_CLICK_IP_DAY) { await bumpKey(env, d0, "frc:" + vid, 1); await bumpKey(env, d0, "frip:" + id.ip, 1); return; }
+    await bumpKey(env, d0, "lvci:" + id.ip, 1);
+    await bumpKey(env, d0, k, 1);
     await env.DB.prepare("UPDATE lv_videos SET clicks = clicks + 1 WHERE id = ?").bind(vid).run();
     if (v.vuid) await bumpKey(env, today(), "cc:" + v.vuid, 1); // clics por día del creador (panel)
   })().catch(() => {}));
@@ -2315,3 +2321,15 @@ const LV_CHANGES = [
     ["Páginas para negocios por sector: hoteles, restaurantes, museos y excursiones.", "Business pages by sector: hotels, restaurants, museums and tours."]
   ] }
 ];
+
+// U48: anti-fraude de clics y altas. Solo marca y limita; no bloquea cuentas ni reservas.
+const LV_BOT_RE = /bot|crawl|spider|slurp|preview|facebookexternalhit|headless|lighthouse|python-requests|curl\/|wget|httpclient|okhttp|go-http|axios|node-fetch|phantom|selenium|puppeteer|playwright/i;
+const LV_CLICK_IP_DAY = 15; // vídeos distintos por IP y día que cuentan como clic
+const LV_TEMP_MAIL = /@(mailinator|guerrillamail|10minutemail|tempmail|temp-mail|yopmail|trashmail|sharklasers|getnada|dispostable|maildrop|throwawaymail|fakeinbox|mohmal|emailondeck|moakt|tmail|minuteinbox)\./i;
+// señales de un vídeo en los últimos 30 días: clics de bots, del propio creador y por encima del límite por IP
+async function lvFraudMap(env) {
+  const d30 = new Date(Date.now() - 30 * 86400e3).toISOString().slice(0, 10);
+  const rs = (await env.DB.prepare("SELECT k, SUM(n) n FROM usage WHERE day >= ? AND (k LIKE 'frb:%' OR k LIKE 'frs:%' OR k LIKE 'frc:%') GROUP BY k").bind(d30).all().catch(() => ({ results: [] }))).results || [];
+  const m = new Map(); for (const r of rs) { const [t, vid] = [r.k.slice(0, 3), r.k.slice(4)]; const o = m.get(vid) || { bot: 0, self: 0, cap: 0 }; o[t === "frb" ? "bot" : t === "frs" ? "self" : "cap"] += r.n || 0; m.set(vid, o); }
+  return m;
+}

@@ -1482,6 +1482,8 @@ async function social(req, env, url, ctx, admin) {
         env.DB.prepare("INSERT OR IGNORE INTO follows (follower, followee, created_at) VALUES (?, ?, ?)").bind(ref.id, uid, now)] : []),
     ]);
     await bumpKey(env, today(), "signup:" + id.ip, 1);
+    // U48: señales de alta sospechosa (no bloquea; lo ve la moderación)
+    try { const fl = [], nIp = await usedKey(env, today(), "signup:" + id.ip); if (email && LV_TEMP_MAIL.test(email)) fl.push("temp_mail"); if (email && /\+[^@]*@/.test(email)) fl.push("alias"); if (nIp >= 3) fl.push("ip_" + nIp); if (fl.length) await env.DB.prepare("INSERT OR REPLACE INTO extras (k, created_at, json) VALUES (?, ?, ?)").bind("flu:" + uid, now, JSON.stringify({ r: fl })).run(); } catch {}
     // lo que ya resumió en este dispositivo pasa a su perfil
     const mine = Array.isArray(body.library) ? body.library.filter((x) => /^[A-Za-z0-9]{6,20}$/.test(x)).slice(0, 60) : [];
     if (mine.length) {
