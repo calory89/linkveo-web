@@ -1317,11 +1317,21 @@ const CAT_KEYS = ['hotel', 'museum', 'sight', 'food', 'night', 'beach', 'spa', '
 let catSel = new Set((store.get('lv_cats', null) || CAT_KEYS).filter((k) => CAT_KEYS.includes(k))); if (!catSel.size) catSel = new Set(CAT_KEYS); // v19.2: todas las categorías por defecto
 let openNowF = false;
 let starsF = +store.get('lv_stars', 0) || 0, freeF = false; // 0 = todas, 3 = 3★ o más…
-const passes = (h) => !h.nr && (!freeF || h.fr == 1) && catSel.has(h.cat || 'hotel') && (filter === 'all' || (filter === 'open' ? !h.nv : h.nv > 0)) && (!openNowF || isOpen(h.oh) === true) && (!starsF || (h.cat || 'hotel') !== 'hotel' || (+h.stars || 0) >= starsF);
+// U64: vtSel = filtrar por lo que se ve en los vídeos (h.vt: zonas y etiquetas de sus vídeos publicados)
+let vtSel = '';
+const vtL = (k) => (t('zones') || {})[k] || (t('zonesGen') || {})[k] || k;
+const passes = (h) => !h.nr && (!vtSel || (',' + (h.vt || '') + ',').includes(',' + vtSel + ',')) && (!freeF || h.fr == 1) && catSel.has(h.cat || 'hotel') && (filter === 'all' || (filter === 'open' ? !h.nv : h.nv > 0)) && (!openNowF || isOpen(h.oh) === true) && (!starsF || (h.cat || 'hotel') !== 'hotel' || (+h.stars || 0) >= starsF);
 function renderCats(){
   const el = $('#cats'); if (!el) return; const all = catSel.size === CAT_KEYS.length;
   const cnt = catCounts();
   el.innerHTML = `<button type="button" data-m="1" class="${filter === 'open' ? 'on' : ''}">🎯 ${t('fOpen')}</button><button type="button" data-o="1" class="${openNowF ? 'on' : ''}">🟢 ${t('openNow')}</button><button type="button" data-r="1">${t('route')}</button>${catSel.has('museum') || catSel.has('sight') ? `<button type="button" data-fr="1" class="${freeF ? 'on' : ''}">🆓 ${t('freeL')}</button>` : ''}${catSel.has('hotel') ? `<button type="button" data-s="1" class="${starsF ? 'on' : ''}">⭐ ${starsF ? starsF + '+' : t('starsAll')}</button>` : ''}<i class="fsep"></i><button type="button" data-c="*" class="${all ? 'on' : ''}">✨ ${t('catAll')}</button>` + [...CAT_KEYS].sort((x, y) => (all ? 0 : (catSel.has(y) ? 1 : 0) - (catSel.has(x) ? 1 : 0))).filter((k) => !cnt || cnt[k] || catSel.has(k) && !all).map((k) => `<button type="button" data-c="${k}" class="${!all && catSel.has(k) ? 'on' : ''}">${t('cats')[k][0]} ${t('cats')[k][1]}${cnt && cnt[k] ? ` <small>${nf(cnt[k])}</small>` : ''}</button>`).join('');
+  // U64: chips "🎥 Piscina 3" solo con etiquetas que de verdad salen en vídeos de sitios en pantalla; sin vídeos no sale nada
+  if (map && map.getZoom() >= 11) { const b = map.getBounds(), vc = {};
+    for (const h of hotels.values()) if (h.vt && !h.nr && b.contains([h.lng, h.lat])) for (const z of new Set(h.vt.split(','))) vc[z] = (vc[z] || 0) + 1;
+    if (vtSel && !vc[vtSel]) vc[vtSel] = 0;
+    const ks = Object.keys(vc).sort((x, y) => vc[y] - vc[x]).slice(0, 8);
+    if (ks.length) el.insertAdjacentHTML('beforeend', '<i class="fsep"></i>' + ks.map((k) => `<button type="button" data-vt="${esc(k)}" class="${vtSel === k ? 'on' : ''}">🎥 ${esc(vtL(k))}${vc[k] ? ` <small>${nf(vc[k])}</small>` : ''}</button>`).join(''));
+    $$('button[data-vt]', el).forEach((b2) => b2.onclick = () => { vtSel = vtSel === b2.dataset.vt ? '' : b2.dataset.vt; renderCats(); refreshSource(); if (!$('#nlist').classList.contains('hidden')) showList(); ev('f_vt'); }); }
   $('[data-m]', el).onclick = () => { filter = filter === 'open' ? 'all' : 'open'; store.set('lv_filter', filter); renderCats(); refreshSource(); if (!$('#nlist').classList.contains('hidden')) showList(); };
   $('[data-r]', el).onclick = showRoute;
   if ($('[data-fr]', el)) $('[data-fr]', el).onclick = () => { freeF = !freeF; renderCats(); refreshSource(); if (!$('#nlist').classList.contains('hidden')) showList(); ev('f_free'); };
@@ -3565,7 +3575,8 @@ const SEO_TOP = [['malaga', 'Málaga'], ['madrid', 'Madrid'], ['barcelona', 'Bar
 async function renderExplore(city, catSlug){
   // U25: si el servidor ya pintó la página de filtro, no se tapa con un esqueleto
   if (!V.querySelector('[data-ssr="filt:' + city + ':' + catSlug + '"]')) setView(`<div class="wrap page"><div class="sk" style="height:120px"></div><div class="vgrid" style="margin-top:18px">${'<div class="sk" style="aspect-ratio:4/5"></div>'.repeat(6)}</div></div>`, '');
-  const j = await api('/api/lv/explore?city=' + encodeURIComponent(city) + '&cat=' + encodeURIComponent(catSlug) + '&lang=' + lang);
+  const vtQ = (new URLSearchParams(location.search).get('vt') || '').replace(/[^a-z]/g, '').slice(0, 12);
+  const j = await api('/api/lv/explore?city=' + encodeURIComponent(city) + '&cat=' + encodeURIComponent(catSlug) + '&lang=' + lang + (vtQ ? '&vt=' + vtQ : ''));
   if (!j.city) { renderNotFound(); return; }
   const c = j.cat, ps = j.places || [], cn = cityL(j.city.name);
   const title = j.title || t('expH')(t('cats')[c][1], cn);
@@ -3579,6 +3590,7 @@ async function renderExplore(city, catSlug){
     <div class="phead"><div><div class="eyebrow">${catE(c)} ${esc(cn)}</div><h1>${esc(title)}</h1><p class="lead" style="margin-top:8px">${j.filter ? esc(fLead) : t('expP')(esc(cn))}</p><div class="hcta" style="margin:14px 0 4px"><a class="btn acc" href="/mapa?lat=${j.city.lat}&lng=${j.city.lng}&z=14" data-nav>🗺️ ${t('expMap')}</a>${ps.length ? `<a class="btn ghost" href="#lista">${ps.length} ${esc(t('cats')[c][1].toLowerCase())}</a>` : ''}</div>${j.intro ? (() => { const pp = j.intro.split(/\n+/).filter(Boolean); return `<div class="intro"><p>${esc(pp[0])}</p>${pp.length > 1 ? `<details class="imore"><summary>${lang === 'es' ? 'Leer más' : 'Read more'}</summary>${pp.slice(1).map((x) => `<p>${esc(x)}</p>`).join('')}</details>` : ''}</div>`; })() : ''}</div></div>
     <div class="filters" style="position:static;margin:0 0 10px;max-width:none">${CAT_KEYS.map((k) => `<a class="fl ${k === c && !j.filter ? 'on' : ''}" href="/sitios/${esc(city)}/${SEO_SLUG[k]}" data-nav>${t('cats')[k][0]} ${t('cats')[k][1]}</a>`).join('')}</div>
     ${c === 'hotel' ? `<div class="filters" style="position:static;margin:0 0 16px;max-width:none">${Object.entries(t('hFilt')).filter(([k]) => !fc || j.filter === k || (fc[k] || 0) >= 3).map(([k, l]) => `<a class="fl ${j.filter === k ? 'on' : ''}" href="/sitios/${esc(city)}/${k}" data-nav>${l}${fc && fc[k] >= 3 ? ` <span style="font-weight:600;opacity:.8">${nf(fc[k])}</span>` : ''}</a>`).join('')}</div>` : ''}
+    ${j.vtc || j.vt ? `<div class="filters" style="position:static;margin:0 0 16px;max-width:none">${Object.entries({...(j.vt ? {[j.vt]: 0} : {}), ...(j.vtc || {})}).sort((x, y) => y[1] - x[1]).map(([k, n]) => `<a class="fl ${j.vt === k ? 'on' : ''}" href="/sitios/${esc(city)}/${esc(catSlug)}${j.vt === k ? '' : '?vt=' + esc(k)}" data-nav>🎥 ${esc(vtL(k))}${n ? ` <small>${nf(n)}</small>` : ''}</a>`).join('')}</div>` : ''}
     ${few ? `<div class="card empty"><div class="e">🔎</div><p class="muted">${esc(fLead)}</p><a class="btn acc" href="/sitios/${esc(city)}/hoteles" data-nav>${es ? `Ver todos los hoteles de ${esc(cn)}` : `See all ${esc(cn)} hotels`}</a></div>` : ps.length ? `${ps.some((h) => h.nv) ? `<h2 style="font-size:22px;margin:4px 0 12px">${t('top10')(t('cats')[c][1], cn)}</h2>` : ''}<div class="pgrid" id="lista" style="scroll-margin-top:80px">${ps.map((h, i) => placeCard(h, h.nv && i < 10 ? i : null, i)).join('')}</div>`
       : `<div class="card empty"><div class="e">${catE(c)}</div><p class="muted">${t('expNone')}</p><a class="btn acc" href="/mapa?lat=${j.city.lat}&lng=${j.city.lng}&z=14" data-nav>${t('expMap')}</a></div>`}
     <h2 style="font-size:22px;margin:30px 0 10px">${t('expMore')}</h2><div class="xrow">${SEO_TOP.filter((x) => x[0] !== city).map((x) => `<a class="btn soft sm" href="/sitios/${x[0]}/${catSlug}" data-nav>${esc(cityL(x[1]))}</a>`).join('')}</div>

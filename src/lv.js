@@ -528,10 +528,11 @@ async function lvApi(req, env, url, ctx) {
         if (ctx) ctx.waitUntil(Promise.all([light, ph]));
       }
     }
-    const rows = (await env.DB.prepare(`SELECT h.id, h.name, h.lat, h.lng, h.kind, h.cat, h.stars, h.city, COALESCE(h.views, 0) hv, (COALESCE(h.web, '') != '') w, json_extract(h.ex, '$.h') oh, json_extract(h.ex, '$.nr') nr, json_extract(h.ex, '$.f') fr, json_extract(h.ex, '$.img') im, (SELECT COUNT(*) FROM lv_videos v WHERE v.hotel_id = h.id AND v.status = 'live') nv
+    const rows = (await env.DB.prepare(`SELECT h.id, h.name, h.lat, h.lng, h.kind, h.cat, h.stars, h.city, COALESCE(h.views, 0) hv, (COALESCE(h.web, '') != '') w, json_extract(h.ex, '$.h') oh, json_extract(h.ex, '$.nr') nr, json_extract(h.ex, '$.f') fr, json_extract(h.ex, '$.img') im, (SELECT COUNT(*) FROM lv_videos v WHERE v.hotel_id = h.id AND v.status = 'live') nv,
+      (SELECT GROUP_CONCAT(v.zones) FROM lv_videos v WHERE v.hotel_id = h.id AND v.status = 'live' AND COALESCE(v.zones, '') != '') vt
       FROM lv_hotels h WHERE h.lat BETWEEN ? AND ? AND h.lng BETWEEN ? AND ? LIMIT 4000`).bind(s, n, w, e).all()).results || [];
     // respuesta compacta (v16.23): sin campos vacíos ni ceros y coordenadas a 5 decimales (≈1 m); el mapa trata lo que falta como 0
-    for (const r of rows) { if (r.im != null) r.im = wthumb(r.im, 120); r.lat = Math.round(r.lat * 1e5) / 1e5; r.lng = Math.round(r.lng * 1e5) / 1e5; for (const k in r) if (k !== "id" && k !== "name" && (r[k] == null || r[k] === 0 || r[k] === "")) delete r[k]; }
+    for (const r of rows) { if (r.im != null) r.im = wthumb(r.im, 120); r.lat = Math.round(r.lat * 1e5) / 1e5; r.lng = Math.round(r.lng * 1e5) / 1e5; if (r.vt) r.vt = [...new Set(String(r.vt).split(","))].filter(Boolean).join(","); for (const k in r) if (k !== "id" && k !== "name" && (r[k] == null || r[k] === 0 || r[k] === "")) delete r[k]; }
     return out({ hotels: rows, ...(partial ? { partial: true } : {}) });
   }
 
@@ -581,16 +582,22 @@ async function lvApi(req, env, url, ctx) {
       const [fcn, fco] = await Promise.all([env.DB.prepare(`SELECT COUNT(*) n FROM lv_hotels h WHERE h.cat = 'hotel' AND ${flt.w} AND h.lat BETWEEN ? AND ? AND h.lng BETWEEN ? AND ?`).bind(c[2] - d, c[2] + d, c[3] - d, c[3] + d).first().catch(() => ({ n: 0 })), lvFiltCounts(env).then((o) => o[c[0]] || {}).catch(() => ({}))]);
       return out({ count: (fcn && fcn.n) || 0, fcounts: fco, intro: it ? JSON.parse(it.json).t : null, city: { slug: c[0], name: c[1], lat: c[2], lng: c[3] }, cat: "hotel", filter: fk, title: es ? `${flt.es[0]} en ${c[1]} (${new Date().getFullYear()}): míralos por dentro en vídeo` : `${flt.en[0]} in ${c[1]} (${new Date().getFullYear()}): see them inside on video`, places: rows.map((r) => ({ ...r, thumb: r.t ? "/media/" + r.t : null, t: undefined })) }, 200, { "cache-control": "public, max-age=600" }); }
     const d = 0.06;
+    // U64: filtro por lo que se ve en los vídeos (zonas que marca el creador y etiquetas de la IA). Solo vídeos publicados.
+    const vt = LV_VT.includes(url.searchParams.get("vt") || "") ? url.searchParams.get("vt") : "";
     const rows = (await env.DB.prepare(`SELECT h.id, h.name, h.lat, h.lng, h.kind, h.cat, h.stars, h.city, COALESCE(h.views, 0) hv, json_extract(h.ex, '$.img') img, (SELECT COUNT(*) FROM lv_videos v WHERE v.hotel_id = h.id AND v.status = 'live') nv,
       (SELECT thumb_key FROM lv_videos v WHERE v.hotel_id = h.id AND v.status = 'live' AND thumb_key IS NOT NULL ORDER BY views DESC LIMIT 1) t
-      FROM lv_hotels h WHERE h.cat = ? AND h.lat BETWEEN ? AND ? AND h.lng BETWEEN ? AND ? ORDER BY nv DESC, hv DESC, (h.stars IS NULL), h.stars DESC LIMIT 60`).bind(cat, c[2] - d, c[2] + d, c[3] - d, c[3] + d).all()).results || [];
+      FROM lv_hotels h WHERE h.cat = ? AND h.lat BETWEEN ? AND ? AND h.lng BETWEEN ? AND ?${vt ? " AND EXISTS (SELECT 1 FROM lv_videos v WHERE v.hotel_id = h.id AND v.status = 'live' AND (',' || COALESCE(v.zones, '') || ',') LIKE ?)" : ""} ORDER BY nv DESC, hv DESC, (h.stars IS NULL), h.stars DESC LIMIT 60`).bind(cat, c[2] - d, c[2] + d, c[3] - d, c[3] + d, ...(vt ? ["%," + vt + ",%"] : [])).all()).results || [];
+    const vtc = {};
+    for (const r of ((await env.DB.prepare("SELECT v.hotel_id, v.zones FROM lv_videos v JOIN lv_hotels h ON h.id = v.hotel_id WHERE v.status = 'live' AND COALESCE(v.zones, '') != '' AND h.cat = ? AND h.lat BETWEEN ? AND ? AND h.lng BETWEEN ? AND ?").bind(cat, c[2] - d, c[2] + d, c[3] - d, c[3] + d).all().catch(() => ({ results: [] }))).results || []))
+      for (const z of new Set(String(r.zones).split(","))) if (LV_VT.includes(z)) (vtc[z] = vtc[z] || new Set()).add(r.hotel_id);
+    for (const k in vtc) vtc[k] = vtc[k].size;
     if (!rows.length && ctx) ctx.waitUntil(lvAutoSeed(env, c[0]).catch(() => {}));
     // fotos al vuelo (v16.28): los 4 primeros sitios sin foto ni búsqueda previa se enriquecen en segundo plano para la próxima visita
     if (ctx && ["museum", "sight", "hotel"].includes(cat)) { const ids = rows.filter((r) => !r.img).slice(0, 24).map((r) => r.id);
       if (ids.length) ctx.waitUntil((async () => { const hs = (await env.DB.prepare(`SELECT * FROM lv_hotels WHERE id IN (${ids.map(() => "?").join(",")}) AND (ex IS NULL OR json_extract(ex, '$.pt') IS NULL) LIMIT 4`).bind(...ids).all()).results || []; for (const h of hs) await ensureWiki(env, h).catch(() => {}); })().catch(() => {})); }
     const it = await env.DB.prepare("SELECT json FROM extras WHERE k = ?").bind(`ct:${c[0]}:${fk}:${url.searchParams.get("lang") === "en" ? "en" : "es"}`).first();
     const fco = cat === "hotel" ? await lvFiltCounts(env).then((o) => o[c[0]] || {}).catch(() => ({})) : null;
-    return out({ ...(fco ? { fcounts: fco } : {}), intro: it ? JSON.parse(it.json).t : null, city: { slug: c[0], name: c[1], lat: c[2], lng: c[3] }, cat, places: rows.map((r) => ({ ...r, thumb: r.t ? "/media/" + r.t : null, t: undefined })) }, 200, { "cache-control": "public, max-age=600" });
+    return out({ ...(fco ? { fcounts: fco } : {}), ...(Object.keys(vtc).length ? { vtc } : {}), ...(vt ? { vt } : {}), intro: it ? JSON.parse(it.json).t : null, city: { slug: c[0], name: c[1], lat: c[2], lng: c[3] }, cat, places: rows.map((r) => ({ ...r, thumb: r.t ? "/media/" + r.t : null, t: undefined })) }, 200, { "cache-control": "public, max-age=600" });
   }
 
   // Varios sitios a la vez (comparar hoteles, listas compartidas): /api/lv/places?ids=n1,w2,n3 (máx. 12)
@@ -2037,6 +2044,7 @@ async function lvActivation(env) {
 }
 // Etiquetas automáticas con IA (v15.2): Claude mira la portada y añade zonas (piscina, vistas…) y servicios detectados a la ficha
 const AUTO_TAGS = ["room", "bath", "view", "pool", "lobby", "food", "terrace", "gym", "inside", "vibe", "menu", "entry"];
+const LV_VT = [...AUTO_TAGS, "exp"]; // U64: etiquetas por las que se puede filtrar (las de la IA y las zonas que marca el creador)
 // U63: n = fotogramas en la imagen (1 = portada; 3 = tira 20/50/80 %). keep = no mandar a revisión (lo acaba de aprobar un admin).
 async function lvAutoTag(env, vid, key, n = 1, keep = false) {
   if (!env.PROXY_URL && !env.ANTHROPIC_API_KEY) return;
