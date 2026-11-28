@@ -27,6 +27,7 @@ const T = [
   ["/gana", 200, ["hreflang=\"de\""]],
   ["/de/", 200, ["lang=\"de\"", "Karte öffnen"]],
   ["/pt/", 200, ["lang=\"pt\"", "Abrir o mapa", "hreflang=\"pt\""]],
+  ["/it/", 200, ["lang=\"it\"", "Apri la mappa", "hreflang=\"it\""]],
   ["/fr/villes/londres", 200, ["lang=\"fr\"", "<ol>"]],
   ["/de/staedte/no-existe", 404, []],
   ["/v/abc12345", 404, []],
