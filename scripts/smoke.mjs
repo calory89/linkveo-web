@@ -26,6 +26,7 @@ const T = [
   ["/estado", 200, []],
   ["/gana", 200, ["hreflang=\"de\""]],
   ["/de/", 200, ["lang=\"de\"", "Karte öffnen"]],
+  ["/pt/", 200, ["lang=\"pt\"", "Abrir o mapa", "hreflang=\"pt\""]],
   ["/fr/villes/londres", 200, ["lang=\"fr\"", "<ol>"]],
   ["/de/staedte/no-existe", 404, []],
   ["/v/abc12345", 404, []],
@@ -58,3 +59,4 @@ const go = async ([p, st, texts, o = {}], ua) => {
 for (const t of T) for (const ua of ["mob", "desk"]) await go(t, ua);
 console.log(fail ? `\n${fail} comprobaciones fallidas` : "\nTodo bien");
 process.exit(fail ? 1 : 0);
+
