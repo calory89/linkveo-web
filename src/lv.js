@@ -1924,7 +1924,12 @@ async function lvFindHotel(env, name, city, lat, lng) {
   const longest = words.slice().sort((a, b) => b.length - a.length)[0];
   let sql = "SELECT id, name, city, lat, lng FROM lv_hotels WHERE cat = 'hotel' AND lower(name) LIKE ?", args = ["%" + longest + "%"];
   if (isFinite(lat) && isFinite(lng) && lat && lng) { sql += " AND lat BETWEEN ? AND ? AND lng BETWEEN ? AND ?"; args.push(lat - 0.05, lat + 0.05, lng - 0.07, lng + 0.07); }
-  else if (city) { sql += " AND lower(city) LIKE ?"; args.push("%" + lvFold(city).split(" ")[0] + "%"); }
+  else if (city) {
+    // muchas fichas de OSM no traen addr:city: si la ciudad es una de las de Linkveo se busca por zona (≈ 12 km), si no por el campo city
+    const sc = SEO_CITIES.find((x) => x[0] === slug(city) || lvFold(x[1]) === lvFold(city));
+    if (sc) { sql += " AND lat BETWEEN ? AND ? AND lng BETWEEN ? AND ?"; args.push(sc[2] - 0.11, sc[2] + 0.11, sc[3] - 0.15, sc[3] + 0.15); }
+    else { sql += " AND lower(city) LIKE ?"; args.push("%" + lvFold(city).split(" ")[0] + "%"); }
+  }
   else return null;
   const rows = (await env.DB.prepare(sql + " LIMIT 40").bind(...args).all().catch(() => ({ results: [] }))).results || [];
   let best = null, bs = 0;
