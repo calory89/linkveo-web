@@ -9,6 +9,7 @@
 //   GET  /api/lv/search?q=          buscar ciudad (Nominatim, con caché)
 //   PUT  /api/lv/upload?...         sube el vídeo a R2 (verificado por GPS, < 150 m del hotel)
 //   PUT  /api/lv/thumb/:id          miniatura JPEG del vídeo
+//   PUT  /api/lv/frames/:id         tira JPEG con 3 fotogramas (20/50/80 %) para las etiquetas automáticas (U63)
 //   POST /api/lv/view/:id           vista (1 por dispositivo y día)
 //   GET  /api/lv/feed               últimos vídeos
 //   GET  /api/lv/top                ranking de creadores
@@ -998,6 +999,14 @@ async function lvApi(req, env, url, ctx) {
     // U44: motivo de rechazo (lo ve el creador en su panel); al volver a publicar se borra
     if (b.status === "hidden" && LV_RJ.includes(b.reason)) await env.DB.prepare("INSERT OR REPLACE INTO extras (k, created_at, json) VALUES (?, ?, ?)").bind("rj:" + String(b.id || ""), new Date().toISOString(), JSON.stringify({ r: b.reason })).run();
     if (b.status === "live") await env.DB.prepare("DELETE FROM extras WHERE k = ?").bind("rj:" + String(b.id || "")).run();
+    // U63: al aprobar, etiquetas con la tira de 3 fotogramas si existe y aún no se ha etiquetado con ella (sin volver a mandarlo a revisión)
+    if (b.status === "live" && ctx && env.VIDEOS) ctx.waitUntil((async () => {
+      const v = await env.DB.prepare("SELECT id, hotel_id FROM lv_videos WHERE id = ?").bind(String(b.id || "")).first(); if (!v) return;
+      const prev = await env.DB.prepare("SELECT json FROM extras WHERE k = ?").bind("ai:" + v.id).first().catch(() => null);
+      let pn = 0; try { pn = JSON.parse(prev ? prev.json : "{}").n || 0; } catch {}
+      const fk = `f/${v.hotel_id}/${v.id}.jpg`;
+      if (pn < 3 && await env.VIDEOS.head(fk)) await lvAutoTag(env, v.id, fk, 3, true);
+    })().catch(() => {}));
     return out({ ok: true });
   }
   if (p === "/api/lv/admin/cj") { // sincroniza comisiones de CJ ahora: ?days=30
@@ -1142,8 +1151,25 @@ async function lvApi(req, env, url, ctx) {
     const key = `t/${v.hotel_id}/${v.id}.jpg`;
     await env.VIDEOS.put(key, req.body, { httpMetadata: { contentType: "image/jpeg", cacheControl: "public, max-age=31536000, immutable" } });
     await env.DB.prepare("UPDATE lv_videos SET thumb_key = ? WHERE id = ?").bind(key, v.id).run();
-    if (ctx) ctx.waitUntil(lvAutoTag(env, v.id, key).catch(() => {}));
+    // U63: si la app manda también la tira de 3 fotogramas (?nt=1), las etiquetas salen de la tira y no de la portada
+    if (ctx && !url.searchParams.get("nt")) ctx.waitUntil(lvAutoTag(env, v.id, key).catch(() => {}));
     return out({ ok: true });
+  }
+  // U63: tira de 3 fotogramas del vídeo. Se guarda en R2 (f/<sitio>/<vídeo>.jpg) y, si el vídeo ya está publicado (aprobado),
+  // Claude Haiku la etiqueta en una sola llamada. Si está en revisión, se etiqueta cuando un admin lo publica. Sin clave de IA
+  // (ni PROXY_URL ni ANTHROPIC_API_KEY) solo se guarda la tira y no se llama a nada.
+  const fm2 = p.match(/^\/api\/lv\/frames\/([A-Za-z0-9]{8,14})$/);
+  if (fm2 && req.method === "PUT") {
+    if (!env.VIDEOS) return out({ error: "storage" }, 503);
+    const v = await env.DB.prepare("SELECT id, user_id, hotel_id, status FROM lv_videos WHERE id = ?").bind(fm2[1]).first();
+    if (!v || (v.user_id !== me.id && !admin)) return out({ error: "not_found" }, 404);
+    const len = Number(req.headers.get("content-length") || 0);
+    if (!len || len > 900e3) return out({ error: "size" }, 413);
+    if (!/^image\/jpeg/.test(req.headers.get("content-type") || "")) return out({ error: "type" }, 415);
+    const key = `f/${v.hotel_id}/${v.id}.jpg`;
+    await env.VIDEOS.put(key, req.body, { httpMetadata: { contentType: "image/jpeg" } });
+    if (ctx && v.status === "live") ctx.waitUntil(lvAutoTag(env, v.id, key, 3).catch(() => {}));
+    return out({ ok: true, tag: !!(env.PROXY_URL || env.ANTHROPIC_API_KEY) && v.status === "live" });
   }
 
   if (p === "/api/lv/panel") {
@@ -2011,22 +2037,23 @@ async function lvActivation(env) {
 }
 // Etiquetas automáticas con IA (v15.2): Claude mira la portada y añade zonas (piscina, vistas…) y servicios detectados a la ficha
 const AUTO_TAGS = ["room", "bath", "view", "pool", "lobby", "food", "terrace", "gym", "inside", "vibe", "menu", "entry"];
-async function lvAutoTag(env, vid, key) {
+// U63: n = fotogramas en la imagen (1 = portada; 3 = tira 20/50/80 %). keep = no mandar a revisión (lo acaba de aprobar un admin).
+async function lvAutoTag(env, vid, key, n = 1, keep = false) {
   if (!env.PROXY_URL && !env.ANTHROPIC_API_KEY) return;
   const obj = await env.VIDEOS.get(key); if (!obj) return;
   const buf = new Uint8Array(await obj.arrayBuffer()); let bin = ""; for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode.apply(null, buf.subarray(i, i + 0x8000));
   const SCH = { type: "object", additionalProperties: false, required: ["tags", "people", "ok"], properties: { tags: { type: "array", items: { type: "string", enum: AUTO_TAGS } }, people: { type: "boolean" }, ok: { type: "boolean" } } };
   const payload = { model: "claude-haiku-5-5", max_tokens: 200, thinking: { type: "disabled" },
     system: "You tag frames from travel videos of hotels, restaurants and attractions. Return only tags clearly visible. people = a recognizable human face is visible. ok = false if the frame is black, blurry beyond recognition, or clearly not a place (e.g. a screenshot or a document).",
-    messages: [{ role: "user", content: [{ type: "image", source: { type: "base64", media_type: "image/jpeg", data: btoa(bin) } }, { type: "text", text: "Tag this frame." }] }],
+    messages: [{ role: "user", content: [{ type: "image", source: { type: "base64", media_type: "image/jpeg", data: btoa(bin) } }, { type: "text", text: n > 1 ? `This image is a strip of ${n} frames from the same video, side by side. Tag what is clearly visible in any frame. ok = false only if every frame is black, unrecognizable or not a place.` : "Tag this frame." }] }],
     output_config: { format: { type: "json_schema", schema: SCH } } };
   const j = await claudeJSON(env, payload); const o = JSON.parse((j.content || []).filter((c) => c.type === "text").map((c) => c.text).join(""));
   const v = await env.DB.prepare("SELECT zones, hotel_id FROM lv_videos WHERE id = ?").bind(vid).first(); if (!v) return;
   const z = [...new Set([...(v.zones || "").split(",").filter(Boolean), ...(o.tags || []).filter((x) => AUTO_TAGS.includes(x))])].slice(0, 8).join(",");
   await env.DB.prepare("UPDATE lv_videos SET zones = ? WHERE id = ?").bind(z, vid).run();
-  await env.DB.prepare("INSERT OR REPLACE INTO extras (k, created_at, json) VALUES (?, ?, ?)").bind("ai:" + vid, new Date().toISOString(), JSON.stringify(o)).run();
+  await env.DB.prepare("INSERT OR REPLACE INTO extras (k, created_at, json) VALUES (?, ?, ?)").bind("ai:" + vid, new Date().toISOString(), JSON.stringify({ ...o, n })).run();
   if ((o.tags || []).includes("pool")) await env.DB.prepare("UPDATE lv_hotels SET ex = json_set(COALESCE(ex, '{}'), '$.sp', 1) WHERE id = ? AND cat = 'hotel'").bind(v.hotel_id).run();
-  if (o.ok === false) await env.DB.prepare("UPDATE lv_videos SET status = 'review' WHERE id = ? AND status = 'live'").bind(vid).run();
+  if (o.ok === false && !keep) await env.DB.prepare("UPDATE lv_videos SET status = 'review' WHERE id = ? AND status = 'live'").bind(vid).run();
 }
 // "Has ganado X € con tu vídeo de Y" (v15.1): al apuntar una reserva (a mano o por CJ)
 async function lvEarnMail(env, vid, amount, cur) {

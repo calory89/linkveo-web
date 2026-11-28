@@ -2082,6 +2082,7 @@ function reviewRec(){
     const shots = [];
     for (const f of [.2, .5, .8]) { try { await new Promise((ok) => { pv.addEventListener('seeked', ok, {once: true}); pv.currentTime = Math.max(.1, d * f); setTimeout(ok, 1500); }); if (!pv.videoWidth) continue; const c = document.createElement('canvas'); c.width = 540; c.height = Math.round(540 * pv.videoHeight / pv.videoWidth); c.getContext('2d').drawImage(pv, 0, 0, c.width, c.height); shots.push(c); } catch {} }
     if (shots.length < 2 || !document.contains(m)) return;
+    s.shots = shots; // U63: tira de fotogramas para las etiquetas automáticas
     const box = document.createElement('div'); box.className = 'thpick'; box.innerHTML = `<span>${t('rThumb')}</span>`; shots.forEach((c, i) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', t('rThumb') + ' ' + (i + 1)); b.appendChild(c); b.onclick = () => { $$('button', box).forEach((x) => x.classList.remove('on')); b.classList.add('on'); c.toBlob((bl) => { if (recState && bl) recState.thumb = bl; }, 'image/jpeg', .8); }; box.appendChild(b); });
     const up = m.querySelector('#rUpBox'); if (up) up.parentElement.insertBefore(box, up); })();
   m.querySelector('#rAg').onclick = () => { URL.revokeObjectURL(u); m.remove(); s.mr = null; s.thumb = null; const sh = $('#shut', s.el); sh.classList.remove('on'); $('#ring', s.el).style.strokeDashoffset = '251.3'; $('#rt', s.el).classList.add('hidden'); $('#rHint', s.el).textContent = t('rStart'); };
@@ -2107,6 +2108,15 @@ async function checkDraft(){
     upload(m);
   };
 }
+// U63: une 2-3 fotogramas (lienzos del selector de portada) en una tira JPEG de 320 px de alto para una sola llamada a la IA
+async function lvStrip(shots) {
+  if (!shots || shots.length < 2) return null;
+  const hh = 320, ws = shots.map((c) => Math.round(hh * c.width / c.height)), cv = document.createElement('canvas');
+  cv.width = ws.reduce((a, b) => a + b, 0); cv.height = hh; const x = cv.getContext('2d'); let ox = 0;
+  shots.forEach((c, i) => { x.drawImage(c, ox, 0, ws[i], hh); ox += ws[i]; });
+  const b = await new Promise((r) => cv.toBlob(r, 'image/jpeg', .72));
+  return b && b.size < 880e3 ? b : null;
+}
 async function upload(m){
   const s = recState; if (!s) return;
   if (!me) await loadMe();
@@ -2129,7 +2139,9 @@ async function upload(m){
   x.onload = async () => {
     let j = {}; try { j = JSON.parse(x.responseText); } catch {}
     if (x.status !== 200 || !j.ok) { box.innerHTML = `<p style="color:#ffb4b4;font-weight:700">${t('rUpErr')}: ${esc(t('errs')[j.error] || t('err'))}</p><button class="btn acc" type="button" id="rUp2">${t('rRetry')}</button>`; box.querySelector('#rUp2').onclick = () => upload(m); return; }
-    if (s.thumb) await fetch('/api/lv/thumb/' + j.id, {method: 'PUT', credentials: 'include', headers: hdrs({'content-type': 'image/jpeg'}), body: s.thumb}).catch(() => {});
+    const strip = await lvStrip(s.shots).catch(() => null);
+    if (s.thumb) await fetch('/api/lv/thumb/' + j.id + (strip ? '?nt=1' : ''), {method: 'PUT', credentials: 'include', headers: hdrs({'content-type': 'image/jpeg'}), body: s.thumb}).catch(() => {});
+    if (strip) await fetch('/api/lv/frames/' + j.id, {method: 'PUT', credentials: 'include', headers: hdrs({'content-type': 'image/jpeg'}), body: strip}).catch(() => {});
     confetti(); ev('upload_ok'); draftSet(null); store.set('lv_recorded', true);
     const rvid = m.querySelector('video'); if (rvid) { rvid.pause(); rvid.remove(); } const rh = m.querySelector('h3'); if (rh) rh.remove();
     box.innerHTML = `<div style="font-size:46px">🎉</div><h3>${t('rUpOk')}</h3><p>${t('rUpOkP')}</p>${j.first ? `<p style="font-weight:700;color:var(--acc)">${t('rUpFirst')}</p>` : ''}
