@@ -888,6 +888,16 @@ async function lvApi(req, env, url, ctx) {
     if (!(await usedKey(env, today(), k))) { await bumpKey(env, today(), k, 1); await env.DB.prepare("UPDATE lv_hotels SET views = COALESCE(views, 0) + ? WHERE id = ?").bind(HOT, wm[1]).run(); }
     return out({ ok: true });
   }
+  if (p === "/api/lv/dmo" && req.method === "POST") { // U77: contacto de oficinas de turismo. Solo guarda (lv_leads); no manda nada a nadie.
+    const b = await req.json().catch(() => ({}));
+    const email = okEmail(b.email), cl = (x, n) => String(x || "").replace(/[<>]/g, "").replace(/\s+/g, " ").trim().slice(0, n);
+    if (!email) return out({ error: "email" }, 400);
+    const org = cl(b.org, 120), city = cl(b.city, 80); if (org.length < 2 || city.length < 2) return out({ error: "bad" }, 400);
+    if ((await usedKey(env, today(), "lead:" + id.ip)) >= 5) return out({ error: "too_many" }, 429);
+    await bumpKey(env, today(), "lead:" + id.ip, 1);
+    await env.DB.prepare("INSERT INTO lv_leads (created_at, name, email, hotel, city, msg) VALUES (?,?,?,?,?,?)").bind(new Date().toISOString(), cl(b.name, 80), email, "[DESTINO] " + org, city, "[destinos] " + cl(b.msg, 800)).run();
+    return out({ ok: true });
+  }
   if (p === "/api/lv/lead" && req.method === "POST") {
     const b = await req.json().catch(() => ({}));
     const email = okEmail(b.email);
@@ -1762,7 +1772,7 @@ async function lvSector(env, k, es) {
   return { title: X[1] + " · Linkveo", desc: X[2].slice(0, 158), h1: X[1], html, faq: X[4], name: X[0] };
 }
 const lvSeoUrls = () => lvSeoEs().concat(lvSeoEs().map((u) => u.replace("https://linkveo.com/", "https://linkveo.com/en/")), lvIntlSeo());
-const lvSeoEs = () => ["<url><loc>https://linkveo.com/sitios</loc><changefreq>weekly</changefreq></url>", "<url><loc>https://linkveo.com/cadenas</loc><changefreq>weekly</changefreq></url>"].concat(Object.keys(CHAINS).map((k) => `<url><loc>https://linkveo.com/cadena/${k}</loc><changefreq>weekly</changefreq></url>`), ["<url><loc>https://linkveo.com/cerca</loc></url>", "<url><loc>https://linkveo.com/prensa</loc></url>", "<url><loc>https://linkveo.com/cambios</loc><changefreq>weekly</changefreq></url>", "<url><loc>https://linkveo.com/numeros</loc><changefreq>daily</changefreq></url>", "<url><loc>https://linkveo.com/cuanto-se-gana</loc><changefreq>weekly</changefreq></url>", "<url><loc>https://linkveo.com/transparencia</loc><changefreq>daily</changefreq></url>", "<url><loc>https://linkveo.com/ayuda</loc></url>", "<url><loc>https://linkveo.com/embajadores</loc><changefreq>weekly</changefreq></url>", "<url><loc>https://linkveo.com/creadores/empezar</loc></url>", "<url><loc>https://linkveo.com/widget</loc></url>", "<url><loc>https://linkveo.com/universidades</loc></url>", "<url><loc>https://linkveo.com/universidades/kit</loc></url>"], Object.keys(NEAR_POI).map((k) => `<url><loc>https://linkveo.com/cerca/${k}</loc><changefreq>weekly</changefreq></url>`)).concat(["<url><loc>https://linkveo.com/pais</loc></url>"], Object.keys(COUNTRIES).map((k) => `<url><loc>https://linkveo.com/pais/${k}</loc><changefreq>weekly</changefreq></url>`), Object.entries(BARRIOS).flatMap(([c, bs]) => bs.map((b) => `<url><loc>https://linkveo.com/sitios/${c}/barrio/${b[0]}</loc><changefreq>weekly</changefreq></url>`)), SEO_CITIES.map((c) => `<url><loc>https://linkveo.com/gana/${c[0]}</loc><changefreq>weekly</changefreq></url>`), SEO_CITIES.map((c) => `<url><loc>https://linkveo.com/sitios/${c[0]}</loc><changefreq>weekly</changefreq></url>`), SEO_CITIES.flatMap((c) => Object.keys(SEO_FILT).map((k) => `<url><loc>https://linkveo.com/sitios/${c[0]}/${k}</loc><changefreq>weekly</changefreq></url>`))).concat(SEO_CITIES.flatMap((c) => Object.keys(SEO_CATS).map((k) => `<url><loc>https://linkveo.com/sitios/${c[0]}/${k}</loc><changefreq>weekly</changefreq></url>`)));
+const lvSeoEs = () => ["<url><loc>https://linkveo.com/destinos</loc><changefreq>monthly</changefreq></url>", "<url><loc>https://linkveo.com/sitios</loc><changefreq>weekly</changefreq></url>", "<url><loc>https://linkveo.com/cadenas</loc><changefreq>weekly</changefreq></url>"].concat(Object.keys(CHAINS).map((k) => `<url><loc>https://linkveo.com/cadena/${k}</loc><changefreq>weekly</changefreq></url>`), ["<url><loc>https://linkveo.com/cerca</loc></url>", "<url><loc>https://linkveo.com/prensa</loc></url>", "<url><loc>https://linkveo.com/cambios</loc><changefreq>weekly</changefreq></url>", "<url><loc>https://linkveo.com/numeros</loc><changefreq>daily</changefreq></url>", "<url><loc>https://linkveo.com/cuanto-se-gana</loc><changefreq>weekly</changefreq></url>", "<url><loc>https://linkveo.com/transparencia</loc><changefreq>daily</changefreq></url>", "<url><loc>https://linkveo.com/ayuda</loc></url>", "<url><loc>https://linkveo.com/embajadores</loc><changefreq>weekly</changefreq></url>", "<url><loc>https://linkveo.com/creadores/empezar</loc></url>", "<url><loc>https://linkveo.com/widget</loc></url>", "<url><loc>https://linkveo.com/universidades</loc></url>", "<url><loc>https://linkveo.com/universidades/kit</loc></url>"], Object.keys(NEAR_POI).map((k) => `<url><loc>https://linkveo.com/cerca/${k}</loc><changefreq>weekly</changefreq></url>`)).concat(["<url><loc>https://linkveo.com/pais</loc></url>"], Object.keys(COUNTRIES).map((k) => `<url><loc>https://linkveo.com/pais/${k}</loc><changefreq>weekly</changefreq></url>`), Object.entries(BARRIOS).flatMap(([c, bs]) => bs.map((b) => `<url><loc>https://linkveo.com/sitios/${c}/barrio/${b[0]}</loc><changefreq>weekly</changefreq></url>`)), SEO_CITIES.map((c) => `<url><loc>https://linkveo.com/gana/${c[0]}</loc><changefreq>weekly</changefreq></url>`), SEO_CITIES.map((c) => `<url><loc>https://linkveo.com/sitios/${c[0]}</loc><changefreq>weekly</changefreq></url>`), SEO_CITIES.flatMap((c) => Object.keys(SEO_FILT).map((k) => `<url><loc>https://linkveo.com/sitios/${c[0]}/${k}</loc><changefreq>weekly</changefreq></url>`))).concat(SEO_CITIES.flatMap((c) => Object.keys(SEO_CATS).map((k) => `<url><loc>https://linkveo.com/sitios/${c[0]}/${k}</loc><changefreq>weekly</changefreq></url>`)));
 // Fotos y resumen de Wikipedia para fichas sin vídeo (v16.2): cada hora recorre 500 sitios más (cursor en extras) y enriquece hasta 12 hoteles 4★+, museos y monumentos
 async function lvPhotoSeed(env) {
   // la hora en que se refrescan los programas de CJ (unas 33 peticiones) no se buscan fotos: así no se pasa del límite de subpeticiones por ejecución
@@ -1999,6 +2009,47 @@ async function lvReqNotify(env, rid, hid, h, text) {
 }
 // U76: misiones patrocinadas (prioritarias). APAGADO por defecto: sin cfg:sponsor.on no se ve ni se puede marcar nada. No hay cobro.
 async function lvSponsorOn(env) { const r = await env.DB.prepare("SELECT json FROM extras WHERE k = 'cfg:sponsor'").first().catch(() => null); try { return !!(r && JSON.parse(r.json).on); } catch { return false; } }
+// U77: /destinos, para oficinas de turismo. Cifras reales del mapa (cacheadas 24 h en extras dmo:stats, con su fecha). Sin precios ni casos inventados.
+async function lvDmoStats(env) {
+  const row = await env.DB.prepare("SELECT created_at, json FROM extras WHERE k = 'dmo:stats'").first().catch(() => null);
+  if (row && Date.now() - Date.parse(row.created_at) < 864e5) { try { return JSON.parse(row.json); } catch {} }
+  const r = await env.DB.prepare("SELECT COUNT(*) n, SUM(cat = 'hotel') h FROM lv_hotels").first().catch(() => null);
+  if (!r) return null;
+  const at = new Date().toISOString(), j = { places: r.n || 0, hotels: r.h || 0, cities: SEO_CITIES.length, at };
+  await env.DB.prepare("INSERT OR REPLACE INTO extras (k, created_at, json) VALUES ('dmo:stats', ?, ?)").bind(at, JSON.stringify(j)).run().catch(() => {});
+  return j;
+}
+async function lvDestinosPage(env) {
+  const s = await lvDmoStats(env), N = (x) => Number(x || 0).toLocaleString("es-ES");
+  const fecha = s ? new Date(s.at).toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }) : "";
+  const opts = SEO_CITIES.map((c) => `<option value="${c[0]}">${c[1]}</option>`).join("");
+  return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Linkveo para destinos y oficinas de turismo: toda tu ciudad grabada por dentro</title>
+<meta name="description" content="Para oficinas de turismo y destinos: hoteles, museos y restaurantes de tu ciudad en vídeos reales verificados por GPS, mapa y widget gratis para vuestra web. Pide información."><link rel="canonical" href="https://linkveo.com/destinos">
+<style>*{box-sizing:border-box}body{margin:0;font:16px/1.55 Inter,system-ui,sans-serif;color:#1d1d1f;background:#fff}main{max-width:720px;margin:0 auto;padding:28px 20px 56px}h1{font-size:32px;line-height:1.15;margin:8px 0 12px}h2{font-size:21px;margin:30px 0 8px}.e{font-weight:800;color:#c8104b;font-size:14px;letter-spacing:.02em}.lead{font-size:18px;color:#444}.st{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 6px}.st div{flex:1 1 150px;background:#f5f5f2;border-radius:14px;padding:14px}.st b{display:block;font-size:26px}.fine{font-size:13px;color:#777}ol li,ul li{margin:6px 0}form{display:grid;gap:10px;background:#f7f7f4;border-radius:16px;padding:18px;margin-top:10px}label{display:grid;gap:4px;font-size:14px;font-weight:600}input,select,textarea{font:inherit;padding:10px 12px;border:1px solid #ccc;border-radius:10px;width:100%}button{font:inherit;font-weight:800;padding:12px 18px;border:0;border-radius:12px;background:#ff385c;color:#fff;cursor:pointer}.ok{background:#eaffc2;border-radius:12px;padding:14px;font-weight:600}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}a{color:#c8104b}</style></head>
+<body><main><a href="/" style="text-decoration:none;font-weight:800;color:#1d1d1f">● linkveo</a><div class="e" style="margin-top:18px">Para destinos y oficinas de turismo</div>
+<h1>Toda tu ciudad, grabada por dentro</h1>
+<p class="lead">Linkveo es un mapa de hoteles, museos, restaurantes y lugares donde cada sitio se ve en vídeos cortos grabados allí mismo por viajeros y vecinos, verificados por GPS. Os ayudamos a que vuestra ciudad sea de las primeras completas.</p>
+${s ? `<div class="st"><div><b>${N(s.places)}</b>sitios ya en el mapa</div><div><b>${N(s.hotels)}</b>alojamientos</div><div><b>${N(s.cities)}</b>ciudades con página propia</div></div><p class="fine">Datos del mapa de Linkveo a ${fecha}, sacados de OpenStreetMap. Estamos empezando: los vídeos llegan ciudad a ciudad.</p>` : ""}
+<h2>Qué os damos</h2>
+<ol><li><b>Vuestra ciudad en un mapa con vídeo real.</b> Cada hotel, museo o restaurante tiene su ficha; los que aún no tienen vídeo salen como misión para que los grabe alguien que está allí.</li>
+<li><b>Un reto de ciudad para creadores locales.</b> Los primeros vídeos de la ciudad, con su contador público en la página de la ciudad. Podéis moverlo en vuestras redes y con escuelas o asociaciones.</li>
+<li><b>Widget gratis para vuestra web.</b> Los sitios más buscados de la ciudad, con sus vídeos cuando los haya, en un iframe que se pega en un minuto.</li>
+<li><b>Reglas claras.</b> No se puede subir de la galería ni grabar a personas reconocibles; los sitios sensibles (hospitales, colegios, centros religiosos) no son misión, y cualquier negocio puede pedir que no se grabe.</li></ol>
+<h2>Mira cómo va tu ciudad</h2>
+<div class="row"><select id="cs" aria-label="Ciudad">${opts}</select><a id="cg" href="/gana/${SEO_CITIES[0][0]}">Ver misiones abiertas</a><a id="cw" href="/w/c/${SEO_CITIES[0][0]}" target="_blank" rel="noopener">Ver el widget</a></div>
+<h2>Hablemos</h2>
+<p>Cuéntanos qué ciudad o comarca lleváis y qué os interesa. Os contestamos por email con una propuesta; no os apuntamos a ninguna lista.</p>
+<form id="f" novalidate><label>Organismo o empresa<input name="org" maxlength="120" required></label><label>Tu nombre<input name="name" maxlength="80"></label><label>Email de trabajo<input name="email" type="email" maxlength="190" required></label>
+<label>Ciudad o zona<input name="city" maxlength="80" required></label><label>Qué os interesa (opcional)<textarea name="msg" rows="3" maxlength="800"></textarea></label>
+<label style="display:flex;gap:8px;align-items:flex-start;font-weight:400"><input type="checkbox" name="ok" style="width:auto;margin-top:4px"><span>Acepto que Linkveo guarde estos datos para responderme. <a href="/privacidad">Privacidad</a></span></label>
+<p id="er" role="alert" style="color:#c13515;margin:0;min-height:1em;font-size:14px"></p><button type="submit" id="go">Pedir información</button></form>
+</main><script>
+var cs=document.getElementById("cs");cs.onchange=function(){document.getElementById("cg").href="/gana/"+cs.value;document.getElementById("cw").href="/w/c/"+cs.value};
+document.getElementById("f").onsubmit=function(e){e.preventDefault();var f=e.target,er=document.getElementById("er"),d={org:f.org.value.trim(),name:f.name.value.trim(),email:f.email.value.trim(),city:f.city.value.trim(),msg:f.msg.value.trim()};er.textContent="";
+if(d.org.length<2||d.city.length<2){er.textContent="Pon el organismo y la ciudad.";return}if(!/^[^\\s@]+@[^\\s@]+\\.[a-z]{2,}$/i.test(d.email)){er.textContent="Revisa el email.";return}if(!f.ok.checked){er.textContent="Marca la casilla de privacidad.";return}
+var b=document.getElementById("go");b.disabled=true;fetch("/api/lv/dmo",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(d)}).then(function(r){return r.json()}).then(function(j){b.disabled=false;if(j&&j.ok){f.outerHTML='<p class="ok">Recibido. Te escribimos a '+d.email.replace(/[<>&]/g,"")+' en unos días.</p>'}else er.textContent=j&&j.error==="too_many"?"Demasiados envíos hoy desde esta conexión.":"No se ha podido enviar. Prueba otra vez."}).catch(function(){b.disabled=false;er.textContent="No se ha podido enviar. Prueba otra vez."})};
+</script></body></html>`;
+}
 // U13: embajadores = usuarios cuyos invitados publican vídeos. Orden: invitados activos, luego vídeos traídos.
 async function lvAmbassadors(env, c, lim) {
   const d = 0.05, geo = c ? " AND h.lat BETWEEN ? AND ? AND h.lng BETWEEN ? AND ?" : "";
