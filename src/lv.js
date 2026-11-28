@@ -721,7 +721,7 @@ async function lvApi(req, env, url, ctx) {
     return out({ hotel: { id: h.id, name: h.name, lat: h.lat, lng: h.lng, kind: h.kind, stars: h.stars, city: h.city, country: h.country, web: h.web, maps: mapsUrl(h), cat: h.cat || "hotel", hot: (h.views || 0) >= HOT, book: AFF[h.cat || "hotel"] ? "/goh/" + h.id : null, aff: AFF[h.cat || "hotel"] ? AFF[h.cat || "hotel"].name : null, exact: (h.cat || "hotel") === "hotel",
       hours: ex.h || null, phone: ex.p || null, cuisine: ex.c || null, addr: ex.a || null, desc: ex.d || null, img: ex.img || ex.i || null, imgSrc: ex.ws && ex.img ? ex.ws : ex.img && ex.w ? "https://" + ex.w.split(":")[0] + ".wikipedia.org/wiki/" + encodeURIComponent(ex.w.split(":").slice(1).join(":").replace(/ /g, "_")) : null, free: !!ex.f, norec: !!ex.nr,
       svc: { wifi: ex.wf, parking: ex.pk, pets: ex.dg, wheel: ex.wc, rooms: ex.rm, beds: ex.bd, pool: ex.sp, ac: ex.ac, breakfast: ex.bf, ci: ex.ci, co: ex.co },
-      wa: ex.wa || null, email: ex.em || null, menu: ex.mn || null, views: (h.views || 0) + 1, claimed: !!ex.cl,
+      wa: ex.wa || null, email: ex.em || null, menu: ex.mn || null, views: (h.views || 0) + 1, claimed: !!ex.cl, seen: lvSeen(vids.map((v) => v.zones)),
       firstBy: vids.length ? (() => { const f = vids.reduce((a, b) => (a.created_at < b.created_at ? a : b)); return { handle: f.handle, at: f.created_at }; })() : null,
       bookings: vids.reduce((a, v) => a + (v.bookings || 0), 0), rating: rates.length ? { avg: Math.round(rates.reduce((a, b) => a + b, 0) / rates.length * 10) / 10, n: rates.length } : null }, partners: partnersFor(h), center: (() => { const k = nearCity(h.lat, h.lng), c = k && SEO_CITIES.find((x) => x[0] === k); return c ? { slug: c[0], name: c[1], d: Math.round(haversine(h.lat, h.lng, c[2], c[3])) } : null; })(), todo, videos: vids.map((v) => ({ ...pubVideo(v), ...(meta.get(v.id) || {}), ...(reps.get(v.id) ? { reply: reps.get(v.id) } : {}), ...(v.id === fvId ? { featured: true } : {}) })), owner: isOwner, near });
   }
@@ -1544,10 +1544,11 @@ async function lvPageBuild(req, env, url, enPx, ctx) {
         }
         const near = [...new Map(((await env.DB.prepare("SELECT id, name, cat FROM lv_hotels WHERE id != ? AND cat != 'closed' AND lat BETWEEN ? AND ? AND lng BETWEEN ? AND ? ORDER BY (lat - ?) * (lat - ?) + (lng - ?) * (lng - ?) LIMIT 20").bind(hm[1], h.lat - 0.01, h.lat + 0.01, h.lng - 0.01, h.lng + 0.01, h.lat, h.lat, h.lng, h.lng).all()).results || []).map((r) => [r.name.toLowerCase(), r])).values()].slice(0, 12);
         const cs = slug(h.city), sc = SEO_CITIES.find((x) => x[0] === cs), ck = Object.keys(SEO_CATS).find((x) => SEO_CATS[x] === (h.cat || "hotel"));
+        const seenL = nv ? lvSeenLine(lvSeen(((await env.DB.prepare("SELECT zones FROM lv_videos WHERE hotel_id = ? AND status = 'live'").bind(hm[1]).all().catch(() => ({ results: [] }))).results || []).map((r) => r.zones)), es) : "";
         const facts = [hx.a ? (es ? "Dirección: " : "Address: ") + hx.a : "", hx.h ? (es ? "Horario: " : "Hours: ") + hx.h : "", hx.rm ? (es ? `${hx.rm} habitaciones` : `${hx.rm} rooms`) : "", hx.wf ? "Wifi" : "", hx.pk ? "Parking" : "", hx.sp ? (es ? "Piscina" : "Pool") : ""].filter(Boolean);
         ssr = `<div class="wrap page"><nav class="bc"><a href="/">Linkveo</a>${sc ? ` › <a href="/sitios/${cs}">${E(sc[1])}</a> › <a href="/sitios/${cs}/${ck}">${E(ck.charAt(0).toUpperCase() + ck.slice(1).replace(/-/g, " "))}</a>` : ""} › <span>${E(h.name)}</span></nav>
           <h1>${E(h.name)}</h1><p class="lead">${E(es ? `${h.name}${h.city ? " (" + h.city + ")" : ""} por dentro: ${nv ? nv + " vídeos reales grabados en el sitio por viajeros verificados por GPS" : "aún sin vídeo. Grábalo tú y gana comisión con cada reserva"}.` : `${h.name}${h.city ? " (" + h.city + ")" : ""} inside: ${nv ? nv + " real videos filmed on site by GPS-verified travelers" : "no video yet. Film it and earn on every booking"}.`)}</p>
-          ${hx.d ? `<p>${E(hx.d)}</p>` : ""}${facts.length ? `<ul>${facts.map((f) => `<li>${E(f)}</li>`).join("")}</ul>` : ""}
+          ${seenL ? `<p>🎥 ${E(seenL)}</p>` : ""}${hx.d ? `<p>${E(hx.d)}</p>` : ""}${facts.length ? `<ul>${facts.map((f) => `<li>${E(f)}</li>`).join("")}</ul>` : ""}
           ${hfaq.length ? `<h2>${es ? "Preguntas frecuentes" : "FAQ"}</h2>${hfaq.map(([q, a]) => `<h3>${E(q)}</h3><p>${E(a)}</p>`).join("")}` : ""}
           ${near.length ? `<h2>${es ? "Cerca de aquí" : "Nearby"}</h2><ul>${near.map((n) => `<li><a href="/hotel/${n.id}">${E(n.name)}</a></li>`).join("")}</ul>` : ""}</div>`;
       }
@@ -2044,7 +2045,24 @@ async function lvActivation(env) {
 }
 // Etiquetas automáticas con IA (v15.2): Claude mira la portada y añade zonas (piscina, vistas…) y servicios detectados a la ficha
 const AUTO_TAGS = ["room", "bath", "view", "pool", "lobby", "food", "terrace", "gym", "inside", "vibe", "menu", "entry"];
-const LV_VT = [...AUTO_TAGS, "exp"]; // U64: etiquetas por las que se puede filtrar (las de la IA y las zonas que marca el creador)
+const LV_VT = [...AUTO_TAGS, "exp"];
+// U65: resumen en una línea de lo que se ve en los vídeos publicados de un sitio, sin IA: etiquetas ordenadas por cuántos vídeos
+// las tienen (máx. 5). Con 0 vídeos o sin etiquetas no hay frase.
+const LV_VT_L = {
+  es: { room: "la habitación", bath: "el baño", view: "las vistas", pool: "la piscina", lobby: "la entrada", food: "el desayuno", terrace: "la terraza", gym: "el gimnasio", inside: "el interior", vibe: "el ambiente", menu: "la carta y los precios", entry: "la entrada", exp: "la experiencia" },
+  en: { room: "the room", bath: "the bathroom", view: "the views", pool: "the pool", lobby: "the entrance", food: "breakfast", terrace: "the terrace", gym: "the gym", inside: "the inside", vibe: "the vibe", menu: "the menu and prices", entry: "the entrance", exp: "the experience" }
+};
+function lvSeen(zonesList) {
+  const c = {};
+  for (const zs of zonesList) for (const z of new Set(String(zs || "").split(","))) if (LV_VT.includes(z)) c[z] = (c[z] || 0) + 1;
+  return Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, 5);
+}
+function lvSeenLine(seen, es) {
+  const L = es ? LV_VT_L.es : LV_VT_L.en, w = [...new Set(seen.map(([k]) => L[k]).filter(Boolean))];
+  if (!w.length) return "";
+  const list = w.length === 1 ? w[0] : w.slice(0, -1).join(", ") + (es ? " y " : " and ") + w[w.length - 1];
+  return (es ? "Qué se ve en los vídeos: " : "What the videos show: ") + list + ".";
+} // U64: etiquetas por las que se puede filtrar (las de la IA y las zonas que marca el creador)
 // U63: n = fotogramas en la imagen (1 = portada; 3 = tira 20/50/80 %). keep = no mandar a revisión (lo acaba de aprobar un admin).
 async function lvAutoTag(env, vid, key, n = 1, keep = false) {
   if (!env.PROXY_URL && !env.ANTHROPIC_API_KEY) return;
