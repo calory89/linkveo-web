@@ -167,10 +167,20 @@ function hotelRow(e) {
   // cerrados o abandonados fuera (v10.4)
   if (/^(yes|closed)$/.test(t.disused || t.abandoned || "") || /^closed$/i.test(t.opening_hours || "") || t["end_date"]) return null;
   const cat = catOf(t); if (!cat) return null;
+  if (lvSensitive(t)) return null; // U62: hospitales, colegios, guarderías y centros religiosos no entran como misión
   const lat = e.lat != null ? e.lat : e.center && e.center.lat, lng = e.lon != null ? e.lon : e.center && e.center.lon;
   if (lat == null || lng == null) return null;
   return { id: e.type[0] + e.id, cat, name: niceName(t.name).slice(0, 120), lat, lng, kind: t.tourism || t.amenity || t.leisure || t.shop || "hotel", stars: parseFloat(t.stars) || null,
     city: (t["addr:city"] || t["addr:town"] || t["addr:village"] || "").slice(0, 80), country: (t["addr:country"] || "").slice(0, 3), web: osmWeb(t).slice(0, 200), ex: osmEx(t) };
+}
+// U62: sitios sensibles por sus etiquetas de OSM. Los museos (tourism=museum|gallery) siguen entrando aunque el edificio sea
+// una iglesia o un antiguo hospital: el sitio de hoy es un museo. Las saunas/masajes (cat spa) no cuentan como sanidad.
+const LV_SENS_AM = /^(hospital|clinic|doctors|dentist|school|kindergarten|childcare|college|place_of_worship|monastery|nursing_home|social_facility|prison)$/;
+const LV_SENS_HC = /^(hospital|clinic|doctor|dentist|centre|rehabilitation|hospice|birthing_centre|psychotherapist|counselling|nurse)$/;
+const LV_SENS_BL = /^(hospital|school|kindergarten|church|chapel|cathedral|mosque|synagogue|temple|shrine|monastery|religious|presbytery)$/;
+function lvSensitive(t) {
+  if (/^(museum|gallery)$/.test(t.tourism || "")) return false;
+  return LV_SENS_AM.test(t.amenity || "") || LV_SENS_HC.test(t.healthcare || "") || LV_SENS_BL.test(t.building || "") || !!t.religion || !!t.denomination || /^(school|hospital|religious)$/.test(t.landuse || "");
 }
 // Nombres en MAYÚSCULAS de OSM -> "Hotel Sol Y Mar" (respeta siglas cortas como NH, AC)
 function niceName(n) {
@@ -216,7 +226,7 @@ function osmEx(t) {
   return Object.keys(e).length ? JSON.stringify(e) : null;
 }
 function insHotel(env, h, tile, now) {
-  return env.DB.prepare("INSERT INTO lv_hotels (id, name, lat, lng, kind, stars, city, country, web, tile, updated_at, src, cat, ex) VALUES (?,?,?,?,?,?,?,?,?,?,?,'s',?,?) ON CONFLICT(id) DO UPDATE SET src='s', cat=CASE WHEN lv_hotels.cat = 'closed' THEN 'closed' ELSE excluded.cat END, name=excluded.name, lat=excluded.lat, lng=excluded.lng, kind=excluded.kind, stars=excluded.stars, city=CASE WHEN excluded.city != '' THEN excluded.city ELSE lv_hotels.city END, web=CASE WHEN excluded.web != '' THEN excluded.web ELSE lv_hotels.web END, ex=COALESCE(excluded.ex, lv_hotels.ex), tile=excluded.tile, updated_at=excluded.updated_at")
+  return env.DB.prepare("INSERT INTO lv_hotels (id, name, lat, lng, kind, stars, city, country, web, tile, updated_at, src, cat, ex) VALUES (?,?,?,?,?,?,?,?,?,?,?,'s',?,?) ON CONFLICT(id) DO UPDATE SET src='s', cat=CASE WHEN lv_hotels.cat = 'closed' THEN 'closed' ELSE excluded.cat END, name=excluded.name, lat=excluded.lat, lng=excluded.lng, kind=excluded.kind, stars=excluded.stars, city=CASE WHEN excluded.city != '' THEN excluded.city ELSE lv_hotels.city END, web=CASE WHEN excluded.web != '' THEN excluded.web ELSE lv_hotels.web END, ex=CASE WHEN excluded.ex IS NULL THEN lv_hotels.ex WHEN lv_hotels.ex IS NULL OR NOT json_valid(lv_hotels.ex) THEN excluded.ex ELSE json_patch(lv_hotels.ex, excluded.ex) END, tile=excluded.tile, updated_at=excluded.updated_at")
     .bind(h.id, h.name, h.lat, h.lng, h.kind, h.stars, h.city, h.country, h.web, tile, now, h.cat || "hotel", h.ex || null);
 }
 
@@ -2444,6 +2454,19 @@ async function lvNoRecApply(env) {
     ]);
   }
   return rs.length;
+}
+// U62: las filas que ya estaban en D1 no guardan las etiquetas de OSM, así que se marcan una sola vez por nombre, solo en la
+// categoría "Qué ver" (cat sight, donde caen iglesias y hospitales con tourism=attraction). No se borra nada: ex.nr = 1 (no
+// sale como misión y /api/lv/upload rechaza vídeos, igual que "No me graben") y ex.sv = 1 (marca del motivo). Si un admin
+// lo desbloquea en /moderar (quita nr), sv se queda y esta pasada no lo vuelve a marcar. Corre una vez (extras u62:bf).
+const LV_SENS_NAMES = ["iglesia", "catedral", "cathedral", "church", "chapel", "capilla", "ermita", "parroquia", "basilica", "basílica", "mezquita", "mosque", "moschee", "synagog", "sinagoga", "kirche", "église", "eglise", "chapelle", "cattedrale", "chiesa", "duomo", "monasterio", "monastery", "convento", "kloster", "abbey", "abadía", "santuario", "shrine", "hospital", "clínica", "clinica", "colegio", "escuela", "school", "guardería", "kindergarten"];
+async function lvSensBackfill(env) {
+  if (await env.DB.prepare("SELECT 1 FROM extras WHERE k = 'u62:bf'").first()) return 0;
+  const like = LV_SENS_NAMES.map(() => "LOWER(name) LIKE ?").join(" OR ");
+  const r = await env.DB.prepare(`UPDATE lv_hotels SET ex = json_set(CASE WHEN ex IS NULL OR NOT json_valid(ex) THEN '{}' ELSE ex END, '$.nr', 1, '$.sv', 1) WHERE cat = 'sight' AND json_extract(CASE WHEN json_valid(ex) THEN ex END, '$.sv') IS NULL AND LOWER(name) NOT LIKE '%muse%' AND (${like})`).bind(...LV_SENS_NAMES.map((n) => "%" + n + "%")).run();
+  const n = (r.meta && r.meta.changes) || 0, now = new Date().toISOString();
+  await env.DB.prepare("INSERT OR REPLACE INTO extras (k, created_at, json) VALUES ('u62:bf', ?, ?)").bind(now, JSON.stringify({ marked: n })).run();
+  return n;
 }
 // U54: historial de cobros del creador. Cada reserva desde sus vídeos (y cada fijo de la U52, si está encendido) sale como
 // pendiente (CJ aún no la ha cerrado: estados distintos de locked/closed), confirmada (CJ locked/closed o apuntada a mano por

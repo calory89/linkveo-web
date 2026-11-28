@@ -57,6 +57,7 @@ export default {
     // U16: emails de activación cada hora entre las 8 y las 20 UTC; no hace nada mientras extras 'act:on' no exista
     if (now.getUTCHours() >= 8 && now.getUTCHours() <= 20) ctx.waitUntil(lvActivation(env).catch(() => {}));
     if (now.getUTCHours() === 3) ctx.waitUntil(lvBackup(env).catch(() => {})); // U47: copia diaria (antes semanal)
+    ctx.waitUntil(lvSensBackfill(env).catch(() => {})); // U62: marca una sola vez los sitios sensibles que ya estaban en D1
     ctx.waitUntil(lvNoRecApply(env).catch(() => {})); // U59: "no me graben" pendientes de más de 24 h
     if (now.getUTCDate() === 1 && now.getUTCHours() === 9) ctx.waitUntil(lvOwnerReport(env).catch(() => {}));
     if (now.getUTCDay() === 1 && now.getUTCHours() === 8) ctx.waitUntil(lvAdminWeekly(env).catch(() => {}));
