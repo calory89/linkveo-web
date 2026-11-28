@@ -3,6 +3,7 @@
 // y un R2 falso en memoria. Sin PROXY_SECRET, así que no sale ningún email. No llama a linkveo.com.
 // Flujo: alta de usuario -> se hace creador (mayor de edad + acepta términos) -> sube un vídeo grabado junto al sitio
 // -> sale en moderación (admin) -> moderación lo oculta (no se ve) -> lo aprueba (se ve en la ficha y en /v/<id>).
+// Al final: simulacro de copia de seguridad y restauración en una base vacía (U92).
 // Uso: npm run build && npm run e2e   (Node 22.5 o superior, por node:sqlite)
 import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
@@ -103,6 +104,35 @@ const ficha = await call(`/hotel/${HID}`);
 check(ficha.status === 200 && ficha.txt.includes("Hotel Prueba E2E"), "la ficha /hotel/<id> responde con el sitio", String(ficha.status));
 const st = await call("/api/lv/stats");
 check(st.json && st.json.videos === 1 && st.json.sitesV === 1, "estadísticas: 1 vídeo y 1 sitio con vídeo verificado", st.txt.slice(0, 160));
+
+// U92: simulacro de copia de seguridad y restauración (solo en memoria; nunca contra producción)
+// 1) copia como la del cron diario (lvBackup) al R2 falso, 2) se baja a una carpeta temporal, 3) scripts/d1-restore.mjs la pasa a SQL,
+// 4) se carga en una D1 nueva y vacía (schema.sql) y 5) se comparan filas por tabla y el vídeo de la prueba.
+{
+  const { mkdtempSync, writeFileSync, rmSync } = await import("node:fs");
+  const { execFileSync } = await import("node:child_process");
+  const { tmpdir } = await import("node:os");
+  const bk = await call("/api/lv/admin/run?task=backup", { admin: true });
+  const man = bk.json && (bk.json.r || bk.json.result || bk.json);
+  const keys = [...store.keys()].filter((k) => k.startsWith("backup/") && k.endsWith(".json"));
+  check(bk.status === 200 && keys.some((k) => k.endsWith("/lv_videos.json")) && keys.some((k) => k.endsWith("/manifest.json")), "copia de seguridad escrita en R2 (tablas + manifest)", bk.status + " " + bk.txt.slice(0, 160));
+  const mf = keys.find((k) => k.endsWith("/manifest.json")), mj = mf ? JSON.parse(store.get(mf).buf.toString()) : {};
+  check(mj.ok === true, "el manifest de la copia dice ok (cada tabla leída de vuelta y contada)", JSON.stringify(mj.bad || man).slice(0, 160));
+  const dir = mkdtempSync(tmpdir() + "/lv-bk-");
+  for (const k of keys) if (!k.endsWith("/manifest.json")) writeFileSync(dir + "/" + k.split("/").pop(), store.get(k).buf);
+  let sql = "";
+  try { sql = execFileSync(process.execPath, [ROOT + "scripts/d1-restore.mjs", dir], { encoding: "utf8", maxBuffer: 64 << 20, stdio: ["ignore", "pipe", "ignore"] }); } catch (e) { sql = ""; }
+  rmSync(dir, { recursive: true, force: true });
+  const db2 = new DatabaseSync(":memory:");
+  for (const st of readFileSync(ROOT + "schema.sql", "utf8").split(/;\s*\n/)) { const s2 = st.trim(); if (!s2) continue; try { db2.exec(s2); } catch {} }
+  let loadErr = ""; try { db2.exec(sql); } catch (e) { loadErr = String(e.message || e).slice(0, 160); }
+  check(sql.length > 0 && !loadErr, "la copia se convierte en SQL y se carga en una base vacía", loadErr || "sin SQL");
+  const tabs = Object.entries(mj.tables || {}).filter(([, v]) => typeof v.rows === "number" && v.rows > 0);
+  const diff = tabs.filter(([t, v]) => { try { return db2.prepare(`SELECT COUNT(*) n FROM "${t}"`).get().n !== v.rows; } catch { return true; } }).map(([t]) => t);
+  check(tabs.length >= 3 && !diff.length, `restauración: mismas filas en ${tabs.length} tablas con datos`, "distintas: " + diff.join(","));
+  const r2row = db2.prepare("SELECT status, verified, hotel_id FROM lv_videos WHERE id = ?").get(VID) || {};
+  check(r2row.status === "live" && r2row.verified === 1 && r2row.hotel_id === HID, "el vídeo de la prueba vuelve igual tras restaurar", JSON.stringify(r2row));
+}
 
 console.log(fails ? `\n${fails} de ${n} comprobaciones fallidas` : `\nE2E: ${n} comprobaciones bien`);
 process.exit(fails ? 1 : 0);

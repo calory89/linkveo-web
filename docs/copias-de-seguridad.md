@@ -42,6 +42,12 @@ D1 guarda el historial de la base y permite volver a un minuto concreto (30 día
 
 Ojo: esto **sobrescribe toda la base de producción** (todo lo posterior a ese momento se pierde, aunque se puede deshacer con el bookmark que devuelve el propio comando). Solo con el OK de Carlos.
 
+## Simulacro automático (U92, 28-nov-2026)
+
+En cada despliegue, antes de publicar, `scripts/e2e.mjs` (paso "Prueba de extremo a extremo" del deploy) hace un simulacro completo en memoria: crea datos (usuario, creador, vídeo), ejecuta la copia real (`lvBackup`, la misma que corre cada día a las 3 UTC) contra un R2 falso, baja los JSON, los convierte con `scripts/d1-restore.mjs`, los carga en una D1 nueva y vacía con `schema.sql` y compara filas por tabla y el vídeo de prueba. Si algo no cuadra, el despliegue se para. No toca la D1 ni el R2 de producción. También se puede lanzar a mano con `npm run e2e`.
+
+La copia es **diaria** (no semanal), que es mejor que lo que pedía el plan.
+
 ## Lo que falta / necesita a Carlos
 
-- No se ha hecho un simulacro real contra Cloudflare (bajar de R2 y cargar en `linkveo-restore`): hace falta wrangler con un token de la cuenta, que esta sesión no tiene. El script de conversión sí está probado.
+- (C) Falta un simulacro contra Cloudflare de verdad (bajar de R2 y cargar en una base `linkveo-restore` aparte, pasos de arriba): hace falta wrangler con un token de la cuenta, que esta sesión no tiene. Todo lo demás (copia, conversión y carga en base vacía) está probado en cada despliegue con el simulacro en memoria.
