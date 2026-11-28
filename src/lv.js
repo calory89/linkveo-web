@@ -790,6 +790,19 @@ async function lvApi(req, env, url, ctx) {
 
   // U66: "¿Se parece a las fotos oficiales?". Un voto por IP y sitio (se guarda solo un hash corto de la IP, nunca la IP),
   // solo en sitios con 2+ vídeos publicados. Los porcentajes se enseñan a partir de 5 votos (lvLook).
+  // U70: bot de WhatsApp, APAGADO. Solo existe si hay WA_WEBHOOK_SECRET y solo contesta si un admin lo enciende (extras cfg:wa).
+  // No envía nada: devuelve {reply} y el proveedor (o un adaptador) es quien manda el mensaje. Formato en docs/whatsapp-bot.md.
+  if (p === "/api/lv/wa/webhook" && req.method === "POST") {
+    if (!env.WA_WEBHOOK_SECRET) return out({ error: "not_found" }, 404);
+    const sec = req.headers.get("x-webhook-secret") || url.searchParams.get("s") || "";
+    if (sec.length !== env.WA_WEBHOOK_SECRET.length || (await sha(sec)) !== (await sha(env.WA_WEBHOOK_SECRET))) return out({ error: "auth" }, 401);
+    const on = await env.DB.prepare("SELECT json FROM extras WHERE k = 'cfg:wa'").first().catch(() => null);
+    let isOn = false; try { isOn = !!(on && JSON.parse(on.json).on); } catch {}
+    if (!isOn) return out({ off: true }, 503);
+    const b = await req.json().catch(() => ({}));
+    const text = String(b.text || b.message || b.body || "").slice(0, 300);
+    return out({ to: String(b.from || "").slice(0, 40), reply: await lvWaReply(env, text, b.lang === "en") });
+  }
   const lkm = p.match(/^\/api\/lv\/look\/([nwr]\d{1,14})$/);
   if (lkm && req.method === "POST") {
     const b = await req.json().catch(() => ({}));
@@ -965,6 +978,19 @@ async function lvApi(req, env, url, ctx) {
     const now = new Date().toISOString();
     await env.DB.prepare("INSERT INTO extras (k, created_at, json) VALUES (?, ?, ?)").bind("pay:" + u.id + ":" + now, now, JSON.stringify({ amount, cur: String(b.cur || "EUR").slice(0, 3).toUpperCase(), method: String(b.method || "").slice(0, 40), note: String(b.note || "").slice(0, 200), at: now })).run();
     return out({ ok: true, handle: u.handle, amount });
+  }
+  // U70: probar el bot sin mandar nada (?q=texto) y ver/cambiar si está encendido (POST {on, confirm: "ACTIVAR"})
+  if (p === "/api/lv/admin/wa") {
+    const row = await env.DB.prepare("SELECT json FROM extras WHERE k = 'cfg:wa'").first().catch(() => null);
+    let cfg = { on: false }; try { cfg = row ? JSON.parse(row.json) : cfg; } catch {}
+    if (req.method === "POST") {
+      const b = await req.json().catch(() => ({}));
+      if (b.on && b.confirm !== "ACTIVAR") return out({ error: "confirm" }, 400);
+      cfg = { on: !!b.on, at: new Date().toISOString() };
+      await env.DB.prepare("INSERT OR REPLACE INTO extras (k, created_at, json) VALUES ('cfg:wa', ?, ?)").bind(cfg.at, JSON.stringify(cfg)).run();
+    }
+    const q = url.searchParams.get("q");
+    return out({ secret: !!env.WA_WEBHOOK_SECRET, on: !!cfg.on, ...(q != null ? { q, reply: await lvWaReply(env, q, url.searchParams.get("lang") === "en") } : {}) });
   }
   if (p === "/api/lv/admin/hybrid") { // U52: ver y cambiar el modelo híbrido (apagado por defecto)
     const cfg = await lvHybrid(env);
@@ -2651,6 +2677,20 @@ function lvHybFixed(cfg, vids) { // vídeos de UN creador ({id, at, status}); de
 }
 // U51: /cuanto-se-gana. Ejemplos fijos (solo aritmética con LV_SHARE) y datos reales de reservas de D1.
 // Las medias solo salen con 5 reservas o más (en total o por ciudad); con menos no dicen nada fiable.
+// U70: respuesta del bot. Entrada libre tipo "Hotel Molina Lario en Málaga" (o "..., Málaga" / "... in Malaga"). Solo datos reales.
+async function lvWaReply(env, text, en) {
+  const t = String(text || "").replace(/\s+/g, " ").trim(), U = "utm_source=whatsapp&utm_medium=bot";
+  const help = en ? "Send me a hotel and its city, e.g. \"Hotel Molina Lario in Malaga\", and I will send you its real videos (or the mission to film it)." : "Mándame un hotel y su ciudad, por ejemplo \"Hotel Molina Lario en Málaga\", y te paso sus vídeos reales (o la misión para grabarlo).";
+  if (t.length < 3 || /^(hola|hi|hello|help|ayuda|info|\?)$/i.test(t)) return help;
+  const m = t.match(/^(.+)\s+(?:en|in)\s+([^,]+)$/i) || t.match(/^(.+?),\s*([^,]+)$/);
+  const name = m ? m[1] : t, city = m ? m[2] : "";
+  const h = city ? await lvFindHotel(env, name, city, NaN, NaN) : null;
+  if (!h) return (en ? `I could not find "${name}"${city ? " in " + city : ""} for sure. ` : `No encuentro seguro "${name}"${city ? " en " + city : ""}. `) + (city ? "" : help + " ") + `https://linkveo.com${en ? "/en" : ""}/mapa?q=${encodeURIComponent(t)}&${U}`;
+  const nv = ((await env.DB.prepare("SELECT COUNT(*) n FROM lv_videos WHERE hotel_id = ? AND status = 'live'").bind(h.id).first().catch(() => null)) || {}).n || 0;
+  const head = `🏨 ${h.name}${h.city ? " (" + h.city + ")" : ""}`;
+  if (nv) return `${head}\n🎥 ${nv} ${en ? (nv === 1 ? "real video" : "real videos") : (nv === 1 ? "vídeo real" : "vídeos reales")}: https://linkveo.com${en ? "/en" : ""}/hotel/${h.id}?${U}`;
+  return `${head}\n${en ? "No video yet. If you are going to be there, film it and get 2% of every booking made from your video:" : "Aún no tiene vídeo. Si vas a estar allí, grábalo y llévate el 2 % de cada reserva desde tu vídeo:"} https://linkveo.com${en ? "/en" : ""}/grabar/${h.id}?${U}`;
+}
 // U69: landing /hlc para seguidores de Happy Low Cost (campaña de captación de creadores). Página propia y ligera; los enlaces
 // llevan utm_source=happylowcost&utm_campaign=creadores. Ejemplos de ganancia = cuenta del 2 % (LV_GAIN_EX), sin promesas.
 function lvHlcPage() {
