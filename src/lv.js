@@ -2080,6 +2080,51 @@ if(d.org.length<2){er.textContent="Please add your company.";return}if(!/^[^\\s@
 var b=document.getElementById("go");b.disabled=true;fetch("/api/lv/data",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(d)}).then(function(r){return r.json()}).then(function(j){b.disabled=false;if(j&&j.ok){f.outerHTML='<p class="ok">Thanks. We will reply to '+d.email.replace(/[<>&]/g,"")+' within a few days.</p>'}else er.textContent=j&&j.error==="too_many"?"Too many submissions today from this connection.":"Could not send. Please try again."}).catch(function(){b.disabled=false;er.textContent="Could not send. Please try again."})};
 </script></body></html>`;
 }
+// U79: informe por ciudad para hoteles (/informe/<ciudad>), imprimible / guardar como PDF desde el navegador. Solo datos propios y reales:
+// alojamientos del mapa, cuántos tienen vídeo, personas distintas que abrieron cada ficha en 30 días (tabla usage, sin datos personales) y
+// la oferta por filtro. Las búsquedas por ciudad no se miden: se dice. No se envía a nadie (C: enviar).
+async function lvCityReport(env, slug) {
+  const c = SEO_CITIES.find((x) => x[0] === slug); if (!c) return null;
+  const d = 0.08, B = [c[2] - d, c[2] + d, c[3] - d, c[3] + d], W = "h.cat = 'hotel' AND h.lat BETWEEN ? AND ? AND h.lng BETWEEN ? AND ?";
+  const NV = "(SELECT COUNT(*) FROM lv_videos v WHERE v.hotel_id = h.id AND v.status = 'live')";
+  const [tot, top, vid] = await env.DB.batch([
+    env.DB.prepare(`SELECT COUNT(*) n, SUM(${NV} > 0) nv FROM lv_hotels h WHERE ${W}`).bind(...B),
+    env.DB.prepare(`SELECT h.id, h.name, h.stars, ${NV} nv FROM lv_hotels h WHERE ${W} ORDER BY COALESCE(h.views, 0) DESC, h.name LIMIT 15`).bind(...B),
+    env.DB.prepare(`SELECT h.id, h.name, h.stars, ${NV} nv FROM lv_hotels h WHERE ${W} AND ${NV} > 0 ORDER BY nv DESC, h.name LIMIT 15`).bind(...B)
+  ]).catch(() => [null, null, null]);
+  const T = (tot && tot.results && tot.results[0]) || { n: 0, nv: 0 }, tops = (top && top.results) || [], vids = (vid && vid.results) || [];
+  const d0 = new Date(Date.now() - 29 * 864e5).toISOString().slice(0, 10);
+  const vw = tops.length ? await env.DB.batch(tops.map((h) => env.DB.prepare("SELECT COUNT(*) n FROM usage WHERE day >= ? AND k >= ? AND k < ?").bind(d0, "lvh:" + h.id + ":", "lvh:" + h.id + ";"))).catch(() => []) : [];
+  tops.forEach((h, i) => { h.v30 = (vw[i] && vw[i].results && vw[i].results[0] && vw[i].results[0].n) || 0; });
+  return { slug, city: c[1], at: new Date().toISOString(), from: d0, total: T.n || 0, withVideo: T.nv || 0, top: tops, vids, filt: await lvFiltCity(env, slug).catch(() => ({})) };
+}
+async function lvInformePage(env, slug) {
+  const r = await lvCityReport(env, slug); if (!r) return null;
+  const E = (x) => String(x == null ? "" : x).replace(/[<>&"]/g, (ch) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" }[ch])), N = (x) => Number(x || 0).toLocaleString("es-ES");
+  const f = (iso) => new Date(iso).toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+  const st = (s) => s ? "★".repeat(Math.max(1, Math.min(5, Math.round(s)))) : "";
+  const pct = r.total ? Math.round(r.withVideo * 1000 / r.total) / 10 : 0, anyV = r.top.some((h) => h.v30 > 0);
+  const opts = SEO_CITIES.map((c) => `<option value="${c[0]}"${c[0] === slug ? " selected" : ""}>${E(c[1])}</option>`).join("");
+  const fl = Object.keys(SEO_FILT).map((k) => `<tr><td>${E(SEO_FILT[k].es[0])}</td><td class="n">${N(r.filt[k])}</td></tr>`).join("");
+  return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Informe Linkveo: hoteles de ${E(r.city)} (${f(r.at)})</title>
+<style>*{box-sizing:border-box}body{margin:0;font:15px/1.5 Inter,system-ui,sans-serif;color:#1d1d1f;background:#fff}main{max-width:820px;margin:0 auto;padding:24px 20px 48px}h1{font-size:28px;margin:6px 0 4px}h2{font-size:19px;margin:26px 0 8px;break-after:avoid}.m{color:#666;font-size:13px}.kp{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}.kp div{flex:1 1 160px;border:1px solid #e5e5e0;border-radius:12px;padding:12px}.kp b{display:block;font-size:24px}table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;border-bottom:1px solid #eee;padding:6px 6px}th{font-size:12px;color:#666;font-weight:600}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}.note{background:#fff6dc;border-radius:10px;padding:10px 12px;font-size:14px}.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0 0}select,button{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid #ccc;background:#fff}button{background:#1d1d1f;color:#fff;border:0;font-weight:700;cursor:pointer}@media print{.bar{display:none}main{padding:0}body{font-size:12px}a{color:inherit;text-decoration:none}}@page{margin:14mm}</style></head>
+<body><main><div class="bar"><select id="c" aria-label="Ciudad">${opts}</select><button id="p" type="button">Imprimir / guardar PDF</button></div>
+<div class="m" style="margin-top:14px">● linkveo · informe para hoteles</div><h1>Hoteles de ${E(r.city)} en Linkveo</h1>
+<p class="m">Datos propios de linkveo.com a ${f(r.at)}. Zona: unos 9 km alrededor del centro de ${E(r.city)}. Alojamientos sacados de OpenStreetMap.</p>
+<div class="kp"><div><b>${N(r.total)}</b>alojamientos en el mapa</div><div><b>${N(r.withVideo)}</b>con vídeo real publicado</div><div><b>${String(pct).replace(".", ",")} %</b>de alojamientos con vídeo</div></div>
+${r.withVideo ? "" : `<p class="note">Ningún alojamiento de esta zona tiene todavía vídeo publicado en Linkveo. El primero que lo tenga sale destacado en su ficha y en la página de la ciudad.</p>`}
+<h2>Fichas más vistas en Linkveo</h2>
+<p class="m">Personas distintas que abrieron la ficha cada día, sumadas del ${f(r.from + "T00:00:00Z")} a hoy (sin robots ni datos personales).${anyV ? "" : " En este periodo todavía no hay visitas registradas en estas fichas."}</p>
+${r.top.length ? `<table><tr><th>Alojamiento</th><th></th><th class="n">Vistas 30 días</th><th class="n">Vídeos</th></tr>${r.top.map((h) => `<tr><td>${E(h.name)}</td><td>${st(h.stars)}</td><td class="n">${N(h.v30)}</td><td class="n">${N(h.nv)}</td></tr>`).join("")}</table>` : `<p>No hay alojamientos en el mapa para esta zona.</p>`}
+<h2>Competidores con vídeo</h2>
+${r.vids.length ? `<table><tr><th>Alojamiento</th><th></th><th class="n">Vídeos publicados</th></tr>${r.vids.map((h) => `<tr><td>${E(h.name)}</td><td>${st(h.stars)}</td><td class="n">${N(h.nv)}</td></tr>`).join("")}</table>` : `<p>Ninguno todavía en esta zona.</p>`}
+<h2>Oferta por tipo</h2>
+<p class="m">Alojamientos de la zona con ese dato marcado en OpenStreetMap (si un hotel no lo tiene marcado, no cuenta).</p><table>${fl}</table>
+<h2>Búsquedas</h2><p>Linkveo aún no mide búsquedas por ciudad, así que este informe no da esa cifra.</p>
+<h2>Qué puede hacer tu hotel</h2><ul><li>Reclamar la ficha gratis en linkveo.com/negocios y corregir sus datos.</li><li>Pedir el vídeo que le falta desde el panel: los creadores de la ciudad lo ven en sus misiones.</li><li>Poner el widget gratis en su web.</li></ul>
+<p class="m">linkveo.com/informe/${E(r.slug)} · Fuente: base de datos de Linkveo (lv_hotels, lv_videos, usage), ${f(r.at)}.</p>
+</main><script>document.getElementById("p").onclick=function(){window.print()};document.getElementById("c").onchange=function(e){location.href="/informe/"+e.target.value};</script></body></html>`;
+}
 // U13: embajadores = usuarios cuyos invitados publican vídeos. Orden: invitados activos, luego vídeos traídos.
 async function lvAmbassadors(env, c, lim) {
   const d = 0.05, geo = c ? " AND h.lat BETWEEN ? AND ? AND h.lng BETWEEN ? AND ?" : "";
