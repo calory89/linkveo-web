@@ -996,6 +996,18 @@ async function lvApi(req, env, url, ctx) {
     if (req.method === "POST" && url.searchParams.get("run")) return out(await lvShortsBuild(env));
     return out({ shorts: await lvShortsList(env, (url.searchParams.get("city") || "").replace(/[^a-z-]/g, "")) });
   }
+  if (p === "/api/lv/admin/rqmail") { // U75: aviso por email de peticiones "48 h" a creadores cercanos (apagado). GET: estado y últimos recuentos
+    const row = await env.DB.prepare("SELECT json FROM extras WHERE k = 'cfg:rqmail'").first().catch(() => null);
+    let cfg = { on: false }; try { cfg = row ? JSON.parse(row.json) : cfg; } catch {}
+    if (req.method === "POST") {
+      const b = await req.json().catch(() => ({}));
+      if (b.on && b.confirm !== "ACTIVAR") return out({ error: "confirm" }, 400);
+      cfg = { on: !!b.on, at: new Date().toISOString() };
+      await env.DB.prepare("INSERT OR REPLACE INTO extras (k, created_at, json) VALUES ('cfg:rqmail', ?, ?)").bind(cfg.at, JSON.stringify(cfg)).run();
+    }
+    const last = ((await env.DB.prepare("SELECT k, json FROM extras WHERE k LIKE 'rqn:%' ORDER BY created_at DESC LIMIT 30").all().catch(() => ({ results: [] }))).results || []).map((r) => { try { return { id: r.k.slice(4), ...JSON.parse(r.json) }; } catch { return null; } }).filter(Boolean);
+    return out({ on: !!cfg.on, last });
+  }
   if (p === "/api/lv/admin/hybrid") { // U52: ver y cambiar el modelo híbrido (apagado por defecto)
     const cfg = await lvHybrid(env);
     if (req.method === "POST") {
@@ -1952,6 +1964,28 @@ document.getElementById("prev").onclick=function(){play()};
 document.getElementById("rec").onclick=async function(){if(!cur)return;var st=cv.captureStream(30),mt=MediaRecorder.isTypeSupported("video/webm;codecs=vp9")?"video/webm;codecs=vp9":"video/webm",mr=new MediaRecorder(st,{mimeType:mt,videoBitsPerSecond:6e6}),ch=[];mr.ondataavailable=function(e){if(e.data.size)ch.push(e.data)};mr.start();await play();mr.stop();await new Promise(function(r){mr.onstop=r});var a=document.createElement("a");a.href=URL.createObjectURL(new Blob(ch,{type:"video/webm"}));a.download="linkveo-"+cur.slug+"-"+cur.week+".webm";a.click()};
 load();
 </script></main></body></html>`;
+}
+// U75: aviso a creadores cercanos de una petición "Vídeo en 48 h". APAGADO: solo cuenta a quién se avisaría (extras rqn:<id>).
+// Solo manda emails si Carlos lo enciende en /api/lv/admin/rqmail (confirm "ACTIVAR"); máximo uno por creador y día, respetando bajas.
+async function lvReqNotify(env, rid, hid, h, text) {
+  const row = await env.DB.prepare("SELECT json FROM extras WHERE k = 'cfg:rqmail'").first().catch(() => null);
+  let on = false; try { on = !!(row && JSON.parse(row.json).on); } catch {}
+  const d = 0.05, dg = d / Math.max(0.2, Math.cos(h.lat * Math.PI / 180));
+  const us = (await env.DB.prepare(`SELECT DISTINCT u.id, u.email, u.lang FROM lv_videos v JOIN users u ON u.id = v.user_id JOIN lv_hotels x ON x.id = v.hotel_id
+    WHERE v.status = 'live' AND u.email IS NOT NULL AND u.email_verified = 1 AND x.lat BETWEEN ? AND ? AND x.lng BETWEEN ? AND ? AND NOT EXISTS (SELECT 1 FROM extras z WHERE z.k = 'unsub:' || lower(u.email)) LIMIT 200`)
+    .bind(h.lat - d, h.lat + d, h.lng - dg, h.lng + dg).all().catch(() => ({ results: [] }))).results || [];
+  let sent = 0;
+  if (on && us.length) {
+    const nm = String((await env.DB.prepare("SELECT name FROM lv_hotels WHERE id = ?").bind(hid).first().catch(() => null) || {}).name || "").replace(/[<>&]/g, ""), tx = String(text).replace(/[<>&]/g, "");
+    for (const u of us) {
+      const k = "rqm:" + u.id; if (await usedKey(env, today(), k)) continue; await bumpKey(env, today(), k, 1);
+      const en = u.lang === "en";
+      if (await lvMail(env, u.email, en ? `⚡ ${nm} wants a video within 48 h` : `⚡ ${nm} quiere un vídeo en 48 h`, `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#222;max-width:520px"><p>${en ? `<b>${nm}</b>, near places you have filmed, asked for a video within 48 hours:` : `<b>${nm}</b>, cerca de sitios que ya has grabado, pide un vídeo en las próximas 48 horas:`}</p><p style="border-left:3px solid #c8ff3d;padding-left:10px">“${tx}”</p><p><a href="https://linkveo.com/grabar/${hid}" style="display:inline-block;background:#ff385c;color:#fff;padding:12px 18px;border-radius:12px;text-decoration:none;font-weight:bold">${en ? "Film it" : "Grabarlo"}</a></p><p style="color:#777;font-size:13px">${en ? "Linkveo does not handle payments between businesses and creators." : "Linkveo no gestiona pagos entre negocios y creadores."}</p></div>`).catch(() => false)) sent++;
+    }
+  }
+  const at = new Date().toISOString();
+  await env.DB.prepare("INSERT OR REPLACE INTO extras (k, created_at, json) VALUES (?, ?, ?)").bind("rqn:" + rid, at, JSON.stringify({ hid, would: us.length, on, sent, at })).run().catch(() => {});
+  return { would: us.length, sent };
 }
 // U13: embajadores = usuarios cuyos invitados publican vídeos. Orden: invitados activos, luego vídeos traídos.
 async function lvAmbassadors(env, c, lim) {
