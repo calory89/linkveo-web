@@ -1816,7 +1816,8 @@ async function lvAdminWeekly(env) {
   drop("Visitantes", vis.n, visP.n); drop("Clics a socios", clk.n, clkP.n); drop("Altas", users.w, usersP.n);
   if ((errs.n || 0) >= 20 && (errs.n || 0) > (errsP.n || 0) * 2) alerts.push(`Errores de JavaScript: ${errs.n} esta semana frente a ${errsP.n || 0} la anterior`);
   const sv = await q("SELECT COUNT(DISTINCT hotel_id) n, COUNT(DISTINCT CASE WHEN created_at >= strftime('%Y-%m-%dT%H:%M:%S', 'now', '-7 day') THEN hotel_id END) w FROM lv_videos WHERE status = 'live' AND verified = 1"); // U86
-  const rows = [["⭐ Sitios con vídeo verificado", (sv.n || 0) + ((sv.w || 0) ? ` (${sv.w} con vídeo nuevo esta semana)` : "")], ["⭐ North Star: vídeos con al menos 1 clic de reserva", (clk.ns || 0) + vs(clk.ns, clkP.ns)], ["Visitantes únicos", (vis.n || 0) + vs(vis.n, visP.n)], ["Abren el mapa", E2("lv_map_open")], ["Abren una ficha", E2("lv_place_open") + E2("lv_place_card")], ["Abren grabar", E2("lv_rec_open") + E2("lv_rec_picker")], ["Altas nuevas", (users.w || 0) + vs(users.w, usersP.n)], ["Usuarios en total", users.n || 0], ["Vídeos nuevos publicados", vids.w || 0], ["Vídeos publicados en total", vids.n || 0], ["Clics a socios", `${clk.n || 0} de ${clk.d || 0} personas${vs(clk.n, clkP.n)}`], ["Comisiones CJ (7 días)", `${cj.n || 0} · ${cj.c || 0} USD`], ["Fichas con foto", pics.n || 0], ["De dónde vienen", srcs.map((x) => `${x.src} ${x.n}`).join(" · ") || "-"], ["Errores de JavaScript", (errs.n || 0) + vs(errs.n, errsP.n)]];
+  const fc = await lvForecast(env).catch(() => null); // U88
+  const rows = [["⭐ Sitios con vídeo verificado", (sv.n || 0) + ((sv.w || 0) ? ` (${sv.w} con vídeo nuevo esta semana)` : "")], ...(fc ? [["📈 Previsión 1.000 vídeos", lvForecastTxt(fc.videos, "Vídeos")], ["📈 Previsión 100 creadores", lvForecastTxt(fc.creators, "Creadores")]] : []), ["⭐ North Star: vídeos con al menos 1 clic de reserva", (clk.ns || 0) + vs(clk.ns, clkP.ns)], ["Visitantes únicos", (vis.n || 0) + vs(vis.n, visP.n)], ["Abren el mapa", E2("lv_map_open")], ["Abren una ficha", E2("lv_place_open") + E2("lv_place_card")], ["Abren grabar", E2("lv_rec_open") + E2("lv_rec_picker")], ["Altas nuevas", (users.w || 0) + vs(users.w, usersP.n)], ["Usuarios en total", users.n || 0], ["Vídeos nuevos publicados", vids.w || 0], ["Vídeos publicados en total", vids.n || 0], ["Clics a socios", `${clk.n || 0} de ${clk.d || 0} personas${vs(clk.n, clkP.n)}`], ["Comisiones CJ (7 días)", `${cj.n || 0} · ${cj.c || 0} USD`], ["Fichas con foto", pics.n || 0], ["De dónde vienen", srcs.map((x) => `${x.src} ${x.n}`).join(" · ") || "-"], ["Errores de JavaScript", (errs.n || 0) + vs(errs.n, errsP.n)]];
   if (!env.PROXY_SECRET) return { rows, alerts };
   await lvMail(env, ADMIN_MAIL, `Linkveo · tu semana (${vis.n || 0} visitantes${vs(vis.n, visP.n)}, ${clk.ns || 0} vídeos con reservas${alerts.length ? ", ⚠️ " + alerts.length + " alertas" : ""})`, `<div style="font-family:Arial,sans-serif;font-size:15px;color:#222;max-width:520px"><h2 style="margin:0 0 12px">Tu semana en Linkveo</h2>${alerts.length ? `<div style="background:#fff3f3;border:1px solid #f3c2c2;border-radius:8px;padding:10px 12px;margin:0 0 12px"><b>⚠️ Alertas</b><ul style="margin:6px 0 0;padding-left:18px">${alerts.map((a) => `<li>${a}</li>`).join("")}</ul></div>` : ""}<table style="border-collapse:collapse;width:100%">${rows.map(([k, v]) => `<tr><td style="padding:6px 0;border-bottom:1px solid #eee">${k}</td><td style="padding:6px 0;border-bottom:1px solid #eee;text-align:right"><b>${v}</b></td></tr>`).join("")}</table><p style="margin-top:14px"><a href="https://linkveo.com/moderar">Abrir el panel de administración</a> · <a href="https://linkveo.com/estado">Estado</a></p></div>`, true).catch(() => {});
   return { rows, mailed: true };
@@ -2221,6 +2222,20 @@ ${s.videos ? "" : `<p class="warn"><b>Dónde estamos:</b> el producto está cons
 <p>Escribe a <a href="mailto:hola@linkveo.com?subject=Inversores">hola@linkveo.com</a>. Cifras públicas también en <a href="/transparencia">transparencia</a>.</p>
 </main></body></html>`;
 }
+// U88: previsión simple. Ritmo = vídeos live y creadores nuevos (primer vídeo live) de los últimos 28 días / 4 por semana. Sin ritmo no hay fecha.
+async function lvForecast(env) {
+  const r = await env.DB.prepare("SELECT (SELECT COUNT(*) FROM lv_videos WHERE status = 'live') vt, (SELECT COUNT(DISTINCT user_id) FROM lv_videos WHERE status = 'live') ct, (SELECT COUNT(*) FROM lv_videos WHERE status = 'live' AND julianday(created_at) >= julianday('now', '-28 days')) v28, (SELECT COUNT(*) FROM (SELECT MIN(created_at) f FROM lv_videos WHERE status = 'live' GROUP BY user_id) WHERE julianday(f) >= julianday('now', '-28 days')) c28").first().catch(() => null) || {};
+  const one = (total, last28, goal, minN) => {
+    total = total || 0; last28 = last28 || 0;
+    const rate = Math.round(last28 / 4 * 10) / 10;
+    if (total >= goal) return { goal, total, rate, done: true };
+    if (!last28) return { goal, total, rate: 0, weeks: null, date: null, low: true };
+    const weeks = Math.ceil((goal - total) / (last28 / 4));
+    return { goal, total, rate, weeks, date: new Date(Date.now() + weeks * 7 * 864e5).toISOString().slice(0, 10), low: last28 < minN };
+  };
+  return { at: new Date().toISOString(), videos: one(r.vt, r.v28, 1000, 5), creators: one(r.ct, r.c28, 100, 3) };
+}
+const lvForecastTxt = (x, what) => x.done ? `${what}: objetivo de ${x.goal} ya alcanzado (${x.total})` : !x.weeks ? `${what}: ${x.total} de ${x.goal}, sin ritmo todavía: no se puede estimar` : `${what}: ${x.total} de ${x.goal}, a ${x.rate} por semana, unas ${x.weeks} semanas (hacia el ${x.date})${x.low ? ", estimación poco fiable (pocos datos)" : ""}`;
 // U13: embajadores = usuarios cuyos invitados publican vídeos. Orden: invitados activos, luego vídeos traídos.
 async function lvAmbassadors(env, c, lim) {
   const d = 0.05, geo = c ? " AND h.lat BETWEEN ? AND ? AND h.lng BETWEEN ? AND ?" : "";

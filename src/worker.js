@@ -3017,7 +3017,7 @@ async function lvKpis(req, env, url) {
   // U87: cohortes de creadores por semana de alta (lv_creators.created_at, últimas 12 semanas): cuántos tienen >= 1 vídeo live a 7 y a 30 días de su alta. m7/m30 = los que ya llevan 7/30 días (base del porcentaje).
   const cohorts = await q("SELECT strftime('%Y-%W', c.created_at) wk, MIN(substr(c.created_at, 1, 10)) d0, COUNT(*) n, SUM(EXISTS (SELECT 1 FROM lv_videos v WHERE v.user_id = c.user_id AND v.status = 'live' AND julianday(v.created_at) <= julianday(c.created_at) + 7)) v7, SUM(EXISTS (SELECT 1 FROM lv_videos v WHERE v.user_id = c.user_id AND v.status = 'live' AND julianday(v.created_at) <= julianday(c.created_at) + 30)) v30, SUM(julianday('now') - julianday(c.created_at) >= 7) m7, SUM(julianday('now') - julianday(c.created_at) >= 30) m30 FROM lv_creators c WHERE c.created_at IS NOT NULL AND c.created_at >= date('now', '-84 day') GROUP BY wk ORDER BY wk DESC");
   return json({
-    at: new Date().toISOString(), sitesV: n(sitesV), cohorts, daily, top7, funnel7: funnel7 || {}, funnelPrev: funnelPrev || {},
+    at: new Date().toISOString(), sitesV: n(sitesV), cohorts, forecast: await lvForecast(env).catch(() => null), daily, top7, funnel7: funnel7 || {}, funnelPrev: funnelPrev || {},
     users: n(users), newUsers7: n(newUsers7), newUsersPrev: n(newUsersPrev), creators: n(creators), videos: vids, leads: n(leads), leads7: n(leads7),
     cj, cj30: cjAll || {}, places: n(places), cities: n(cities), rec: rec || null, srcs, approved7: n(approved7), cj7: n(cj7), ns7: n(ns7), nsPrev: n(nsPrev), clk7: clk7 || {}, topV, topH, dest7, amb, ab, alerts, reqs,
   }, 200, { "cache-control": "no-store" });
