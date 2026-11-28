@@ -3013,8 +3013,9 @@ async function lvKpis(req, env, url) {
   // U13: embajadores (usuarios con invitados), para seguirlos desde el CRM
   const amb = await q("SELECT a.id, a.handle, a.created_at, COUNT(r.id) invited, SUM(EXISTS (SELECT 1 FROM lv_videos x WHERE x.user_id = r.id AND x.status = 'live')) active, SUM((SELECT COUNT(*) FROM lv_videos x WHERE x.user_id = r.id AND x.status = 'live')) videos FROM users a JOIN users r ON r.ref_by = a.id GROUP BY a.id ORDER BY active DESC, invited DESC LIMIT 50");
   const n = (x) => (x && x.n) || 0;
+  const sitesV = await one("SELECT COUNT(DISTINCT hotel_id) n FROM lv_videos WHERE status = 'live' AND verified = 1"); // U86: métrica estrella
   return json({
-    at: new Date().toISOString(), daily, top7, funnel7: funnel7 || {}, funnelPrev: funnelPrev || {},
+    at: new Date().toISOString(), sitesV: n(sitesV), daily, top7, funnel7: funnel7 || {}, funnelPrev: funnelPrev || {},
     users: n(users), newUsers7: n(newUsers7), newUsersPrev: n(newUsersPrev), creators: n(creators), videos: vids, leads: n(leads), leads7: n(leads7),
     cj, cj30: cjAll || {}, places: n(places), cities: n(cities), rec: rec || null, srcs, approved7: n(approved7), cj7: n(cj7), ns7: n(ns7), nsPrev: n(nsPrev), clk7: clk7 || {}, topV, topH, dest7, amb, ab, alerts, reqs,
   }, 200, { "cache-control": "no-store" });

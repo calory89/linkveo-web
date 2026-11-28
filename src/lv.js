@@ -496,7 +496,8 @@ async function lvApi(req, env, url, ctx) {
     const r = await env.DB.prepare("SELECT COUNT(*) videos, COUNT(DISTINCT user_id) creators, COUNT(DISTINCT hotel_id) hotels FROM lv_videos WHERE status = 'live'").first();
     const c = await env.DB.prepare("SELECT COUNT(DISTINCT h.city) n FROM lv_videos v JOIN lv_hotels h ON h.id = v.hotel_id WHERE v.status = 'live' AND h.city != ''").first();
     const vb = await env.DB.prepare("SELECT COUNT(*) n FROM lv_hotels WHERE json_extract(ex, '$.cl') = 1").first().catch(() => ({ n: 0 }));
-    return out({ ...r, cities: c.n, verified: vb ? vb.n : 0 }, 200, { "cache-control": "public, max-age=60" });
+    const sv = await env.DB.prepare("SELECT COUNT(DISTINCT hotel_id) n FROM lv_videos WHERE status = 'live' AND verified = 1").first().catch(() => ({ n: 0 })); // U86: métrica estrella
+    return out({ ...r, cities: c.n, verified: vb ? vb.n : 0, sitesV: (sv && sv.n) || 0 }, 200, { "cache-control": "public, max-age=60" });
   }
 
   if (p === "/api/lv/hotels") {
@@ -1814,7 +1815,8 @@ async function lvAdminWeekly(env) {
   const drop = (lbl, a, b) => { if ((b || 0) >= 10 && (a || 0) < b * 0.7) alerts.push(`${lbl} cae un ${Math.round(100 - (a || 0) * 100 / b)} % (${a || 0} frente a ${b})`); };
   drop("Visitantes", vis.n, visP.n); drop("Clics a socios", clk.n, clkP.n); drop("Altas", users.w, usersP.n);
   if ((errs.n || 0) >= 20 && (errs.n || 0) > (errsP.n || 0) * 2) alerts.push(`Errores de JavaScript: ${errs.n} esta semana frente a ${errsP.n || 0} la anterior`);
-  const rows = [["⭐ North Star: vídeos con al menos 1 clic de reserva", (clk.ns || 0) + vs(clk.ns, clkP.ns)], ["Visitantes únicos", (vis.n || 0) + vs(vis.n, visP.n)], ["Abren el mapa", E2("lv_map_open")], ["Abren una ficha", E2("lv_place_open") + E2("lv_place_card")], ["Abren grabar", E2("lv_rec_open") + E2("lv_rec_picker")], ["Altas nuevas", (users.w || 0) + vs(users.w, usersP.n)], ["Usuarios en total", users.n || 0], ["Vídeos nuevos publicados", vids.w || 0], ["Vídeos publicados en total", vids.n || 0], ["Clics a socios", `${clk.n || 0} de ${clk.d || 0} personas${vs(clk.n, clkP.n)}`], ["Comisiones CJ (7 días)", `${cj.n || 0} · ${cj.c || 0} USD`], ["Fichas con foto", pics.n || 0], ["De dónde vienen", srcs.map((x) => `${x.src} ${x.n}`).join(" · ") || "-"], ["Errores de JavaScript", (errs.n || 0) + vs(errs.n, errsP.n)]];
+  const sv = await q("SELECT COUNT(DISTINCT hotel_id) n, COUNT(DISTINCT CASE WHEN created_at >= strftime('%Y-%m-%dT%H:%M:%S', 'now', '-7 day') THEN hotel_id END) w FROM lv_videos WHERE status = 'live' AND verified = 1"); // U86
+  const rows = [["⭐ Sitios con vídeo verificado", (sv.n || 0) + ((sv.w || 0) ? ` (${sv.w} con vídeo nuevo esta semana)` : "")], ["⭐ North Star: vídeos con al menos 1 clic de reserva", (clk.ns || 0) + vs(clk.ns, clkP.ns)], ["Visitantes únicos", (vis.n || 0) + vs(vis.n, visP.n)], ["Abren el mapa", E2("lv_map_open")], ["Abren una ficha", E2("lv_place_open") + E2("lv_place_card")], ["Abren grabar", E2("lv_rec_open") + E2("lv_rec_picker")], ["Altas nuevas", (users.w || 0) + vs(users.w, usersP.n)], ["Usuarios en total", users.n || 0], ["Vídeos nuevos publicados", vids.w || 0], ["Vídeos publicados en total", vids.n || 0], ["Clics a socios", `${clk.n || 0} de ${clk.d || 0} personas${vs(clk.n, clkP.n)}`], ["Comisiones CJ (7 días)", `${cj.n || 0} · ${cj.c || 0} USD`], ["Fichas con foto", pics.n || 0], ["De dónde vienen", srcs.map((x) => `${x.src} ${x.n}`).join(" · ") || "-"], ["Errores de JavaScript", (errs.n || 0) + vs(errs.n, errsP.n)]];
   if (!env.PROXY_SECRET) return { rows, alerts };
   await lvMail(env, ADMIN_MAIL, `Linkveo · tu semana (${vis.n || 0} visitantes${vs(vis.n, visP.n)}, ${clk.ns || 0} vídeos con reservas${alerts.length ? ", ⚠️ " + alerts.length + " alertas" : ""})`, `<div style="font-family:Arial,sans-serif;font-size:15px;color:#222;max-width:520px"><h2 style="margin:0 0 12px">Tu semana en Linkveo</h2>${alerts.length ? `<div style="background:#fff3f3;border:1px solid #f3c2c2;border-radius:8px;padding:10px 12px;margin:0 0 12px"><b>⚠️ Alertas</b><ul style="margin:6px 0 0;padding-left:18px">${alerts.map((a) => `<li>${a}</li>`).join("")}</ul></div>` : ""}<table style="border-collapse:collapse;width:100%">${rows.map(([k, v]) => `<tr><td style="padding:6px 0;border-bottom:1px solid #eee">${k}</td><td style="padding:6px 0;border-bottom:1px solid #eee;text-align:right"><b>${v}</b></td></tr>`).join("")}</table><p style="margin-top:14px"><a href="https://linkveo.com/moderar">Abrir el panel de administración</a> · <a href="https://linkveo.com/estado">Estado</a></p></div>`, true).catch(() => {});
   return { rows, mailed: true };
@@ -2177,23 +2179,24 @@ async function lvCreatorCountryPage(env, key) {
 // U84: /inversores (noindex). Cifras en directo de D1, consultas de una en una y cache 6 h en extras inv:stats.
 async function lvInvStats(env) {
   const row = await env.DB.prepare("SELECT created_at, json FROM extras WHERE k = 'inv:stats'").first().catch(() => null);
-  if (row && Date.now() - Date.parse(row.created_at) < 216e5) { try { return JSON.parse(row.json); } catch {} }
+  if (row && Date.now() - Date.parse(row.created_at) < 216e5) { try { const j = JSON.parse(row.json); if ("sitesV" in j) return j; } catch {} }
   const q = async (sql) => { const r = await env.DB.prepare(sql).first().catch(() => null); return r || {}; };
   const pl = await q("SELECT COUNT(*) n FROM lv_hotels WHERE cat != 'closed'");
   const v = await q("SELECT COUNT(*) videos, COUNT(DISTINCT user_id) creators, COUNT(DISTINCT hotel_id) filmed FROM lv_videos WHERE status = 'live'");
+  const sv = await q("SELECT COUNT(DISTINCT hotel_id) n FROM lv_videos WHERE status = 'live' AND verified = 1");
   const v30 = await q("SELECT COUNT(*) n FROM lv_videos WHERE status = 'live' AND created_at >= datetime('now', '-30 days')");
   const cl = await q("SELECT COUNT(*) n FROM lv_hotels WHERE json_extract(ex, '$.cl') = 1");
   const rq = await q("SELECT COUNT(*) n FROM lv_requests");
   const ld = await q("SELECT COUNT(*) n FROM lv_leads");
   const at = new Date().toISOString();
-  const j = { places: pl.n || 0, cities: SEO_CITIES.length, videos: v.videos || 0, creators: v.creators || 0, filmed: v.filmed || 0, v30: v30.n || 0, claimed: cl.n || 0, requests: rq.n || 0, leads: ld.n || 0, at };
+  const j = { places: pl.n || 0, cities: SEO_CITIES.length, videos: v.videos || 0, creators: v.creators || 0, filmed: v.filmed || 0, sitesV: sv.n || 0, v30: v30.n || 0, claimed: cl.n || 0, requests: rq.n || 0, leads: ld.n || 0, at };
   await env.DB.prepare("INSERT OR REPLACE INTO extras (k, created_at, json) VALUES ('inv:stats', ?, ?)").bind(at, JSON.stringify(j)).run().catch(() => {});
   return j;
 }
 async function lvInvestorPage(env) {
   const s = await lvInvStats(env), N = (x) => Number(x || 0).toLocaleString("es-ES");
   const fecha = new Date(s.at).toLocaleString("es-ES", { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "UTC" }) + " UTC";
-  const M = [["places", "sitios en el mapa"], ["cities", "ciudades con guía propia"], ["videos", "vídeos publicados"], ["filmed", "sitios grabados por dentro"], ["creators", "creadores con al menos un vídeo"], ["v30", "vídeos en los últimos 30 días"], ["claimed", "negocios que han verificado su ficha"], ["requests", "solicitudes de vídeo de usuarios"], ["leads", "contactos de negocio (hoteles, destinos, datos)"]];
+  const M = [["sitesV", "⭐ sitios con vídeo verificado (GPS y fecha)"], ["places", "sitios en el mapa"], ["cities", "ciudades con guía propia"], ["videos", "vídeos publicados"], ["filmed", "sitios grabados por dentro"], ["creators", "creadores con al menos un vídeo"], ["v30", "vídeos en los últimos 30 días"], ["claimed", "negocios que han verificado su ficha"], ["requests", "solicitudes de vídeo de usuarios"], ["leads", "contactos de negocio (hoteles, destinos, datos)"]];
   const cards = M.map(([k, l]) => `<div><b>${N(s[k])}</b>${l}</div>`).join("");
   return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>Linkveo · inversores</title>
 <style>*{box-sizing:border-box}body{margin:0;font:16px/1.55 Inter,system-ui,sans-serif;color:#1d1d1f;background:#fff}main{max-width:760px;margin:0 auto;padding:28px 20px 56px}h1{font-size:32px;line-height:1.15;margin:8px 0 12px}h2{font-size:21px;margin:30px 0 8px}.e{font-weight:800;color:#c8104b;font-size:14px}.lead{font-size:18px;color:#444}.st{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin:18px 0 6px}.st div{background:#f5f5f2;border-radius:14px;padding:14px}.st b{display:block;font-size:26px}.fine{font-size:13px;color:#777}.warn{background:#fff6dc;border-radius:12px;padding:12px 14px}li{margin:6px 0}a{color:#c8104b}</style></head>
