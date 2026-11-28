@@ -609,11 +609,14 @@ async function lvApi(req, env, url, ctx) {
   const fxm = p.match(/^\/api\/lv\/fix\/([nwr]\d{1,14})$/);
   if (fxm && req.method === "POST") {
     const b = await req.json().catch(() => ({}));
-    const kind = ["closed", "location", "name", "hours", "web", "other"].includes(b.kind) ? b.kind : "other";
+    const kind = ["closed", "location", "name", "hours", "web", "norec", "other"].includes(b.kind) ? b.kind : "other";
+    // U59: "No me graben": el negocio deja nombre y email; se aplica en /moderar o solo a las 24 h (lvNoRecApply)
+    const nr = kind === "norec" ? { name: String(b.name || "").replace(/[<>]/g, "").trim().slice(0, 80), email: String(b.email || "").trim().toLowerCase().slice(0, 120) } : null;
+    if (nr && (nr.name.length < 2 || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(nr.email))) return out({ error: "contact" }, 400);
     if ((await usedKey(env, today(), "fx:" + id.ip)) >= 20) return out({ error: "too_many" }, 429);
     await bumpKey(env, today(), "fx:" + id.ip, 1);
-    await env.DB.prepare("INSERT OR REPLACE INTO extras (k, created_at, json) VALUES (?, ?, ?)").bind("fx:" + fxm[1] + ":" + id.device, new Date().toISOString(), JSON.stringify({ kind, note: String(b.note || "").replace(/[<>]/g, "").slice(0, 300) })).run();
-    return out({ ok: true });
+    await env.DB.prepare("INSERT OR REPLACE INTO extras (k, created_at, json) VALUES (?, ?, ?)").bind("fx:" + fxm[1] + ":" + id.device, new Date().toISOString(), JSON.stringify({ kind, note: String(b.note || "").replace(/[<>]/g, "").slice(0, 300), ...(nr || {}) })).run();
+    return out({ ok: true, ...(nr ? { norec: true } : {}) });
   }
   // Estado del servicio (v14.8): base de datos, vídeos y último cron
   if (p === "/api/lv/changes") return out({ changes: LV_CHANGES }, 200, { "cache-control": "public, max-age=3600" });
@@ -902,6 +905,8 @@ async function lvApi(req, env, url, ctx) {
     for (const [k, f] of [["h", "hours"], ["p", "phone"], ["a", "addr"]]) if (b[f] != null) await env.DB.prepare(`UPDATE lv_hotels SET ex = ${b[f] ? `json_set(COALESCE(ex, '{}'), '$.${k}', ?)` : `json_remove(COALESCE(ex, '{}'), '$.${k}')`} WHERE id = ?`).bind(...(b[f] ? [cl(b[f], 120), b.id] : [b.id])).run();
     if (b.closed) await env.DB.prepare("UPDATE lv_hotels SET cat = 'closed' WHERE id = ?").bind(b.id).run();
     if (b.norec != null) await env.DB.prepare(`UPDATE lv_hotels SET ex = ${b.norec ? "json_set(COALESCE(ex, '{}'), '$.nr', 1)" : "json_remove(COALESCE(ex, '{}'), '$.nr')"} WHERE id = ?`).bind(b.id).run();
+    // U59: antes de cerrar las correcciones, las peticiones de "no me graben" pasan al registro (nrlog) con lo que decidió el admin
+    await env.DB.prepare("INSERT OR REPLACE INTO extras (k, created_at, json) SELECT 'nrlog:' || ? || ':' || created_at, ?, json_set(json, '$.by', 'admin', '$.applied', ?) FROM extras WHERE k LIKE ? AND json LIKE '%\"kind\":\"norec\"%'").bind(b.id, new Date().toISOString(), b.norec ? 1 : 0, "fx:" + b.id + ":%").run().catch(() => {});
     await env.DB.prepare("DELETE FROM extras WHERE k LIKE ?").bind("fx:" + b.id + ":%").run();
     return out({ ok: true });
   }
@@ -2414,6 +2419,27 @@ async function lvTransp(env, es) {
   const months = await Promise.all([month(m0, m2), month(m1, m0)]);
   return { at: now.toISOString(), months, note: es ? "Datos en directo de la base de datos de Linkveo, sin redondear. Las comisiones van en dólares porque así las paga la red de afiliación (CJ). Si una cifra es 0, es 0." : "Live data from the Linkveo database, not rounded. Commissions are in US dollars because that is how the affiliate network (CJ) pays them. If a figure is 0, it is 0." };
 }
+// U59: "No me graben". Las peticiones de un negocio (corrección kind norec, con nombre y email) se ven en /moderar >
+// Correcciones de fichas y el admin las aplica al momento marcando "No se puede grabar". Si nadie las ha resuelto en 24 h,
+// se aplican solas (cron horario): el sitio deja de salir como misión y /api/lv/upload rechaza vídeos suyos (ya existía ex.nr).
+// Queda registro en extras nrlog:<sitio>:<fecha>. Un admin lo deshace desmarcando la casilla en la ficha.
+async function lvNoRecApply(env) {
+  const lim = new Date(Date.now() - 24 * 3600e3).toISOString();
+  const rs = (await env.DB.prepare("SELECT k, created_at, json FROM extras WHERE k LIKE 'fx:%' AND created_at <= ? AND json LIKE '%\"kind\":\"norec\"%' LIMIT 50").bind(lim).all()).results || [];
+  for (const r of rs) {
+    const hid = r.k.split(":")[1];
+    if (!/^[nwr]\d{1,14}$/.test(hid)) continue;
+    let req = {};
+    try { req = JSON.parse(r.json); } catch {}
+    const now = new Date().toISOString();
+    await env.DB.batch([
+      env.DB.prepare("UPDATE lv_hotels SET ex = json_set(COALESCE(ex, '{}'), '$.nr', 1) WHERE id = ?").bind(hid),
+      env.DB.prepare("INSERT OR REPLACE INTO extras (k, created_at, json) VALUES (?, ?, ?)").bind("nrlog:" + hid + ":" + now, now, JSON.stringify({ ...req, by: "auto24h", applied: 1, asked: r.created_at })),
+      env.DB.prepare("DELETE FROM extras WHERE k = ?").bind(r.k)
+    ]);
+  }
+  return rs.length;
+}
 // U54: historial de cobros del creador. Cada reserva desde sus vídeos (y cada fijo de la U52, si está encendido) sale como
 // pendiente (CJ aún no la ha cerrado: estados distintos de locked/closed), confirmada (CJ locked/closed o apuntada a mano por
 // un admin) o pagada. "Pagada" sale de los pagos que un admin REGISTRA en /moderar (extras pay:<id>:<fecha>): registrar no mueve
@@ -2530,7 +2556,8 @@ const LV_CHANGES = [
     ["Los creadores tienen en su panel el historial de cobros: pendiente, confirmado y pagado, con fechas.", "Creators now have a payout history in their dashboard: pending, confirmed and paid, with dates."],
     ["Los perfiles de creador enseñan su nivel y su racha de semanas seguidas publicando.", "Creator profiles now show their level and their streak of weeks in a row publishing."],
     ["Al grabar, toca la pantalla para difuminar una cara o una matrícula: sale ya difuminada en el vídeo. En los móviles que lo permiten, las caras se difuminan solas.", "While filming, tap the screen to blur a face or a number plate: it comes out blurred in the video. On phones that support it, faces are blurred automatically."],
-    ["La primera vez que grabas salen 4 normas claras (sin huéspedes, sin niños, sin zonas privadas, y parar si te lo piden) y siempre las tienes a mano en la cámara.", "The first time you film you see 4 clear rules (no guests, no children, no private areas, and stop if asked) and they are always one tap away in the camera."]
+    ["La primera vez que grabas salen 4 normas claras (sin huéspedes, sin niños, sin zonas privadas, y parar si te lo piden) y siempre las tienes a mano en la cámara.", "The first time you film you see 4 clear rules (no guests, no children, no private areas, and stop if asked) and they are always one tap away in the camera."],
+    ["Si tienes un negocio y no quieres que se grabe, pídelo desde su ficha: en 24 horas como mucho deja de salir como misión.", "If you run a business and do not want it filmed, ask from its page: within 24 hours at most it stops showing as a mission."]
   ] },
   { d: "2026-11-27", items: [
     ["Cada vídeo dice si está verificado por GPS y a cuántos metros del sitio se grabó. Toca la insignia para ver qué significa.", "Each video shows whether it is GPS-verified and how many metres from the place it was filmed. Tap the badge to see what it means."],
