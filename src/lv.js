@@ -382,6 +382,16 @@ async function placeOut(env, h, sid, tr) {
 }
 
 const VCOLS = "v.id, v.hotel_id, v.r2_key, v.thumb_key, v.dur, v.zones, v.created_at, v.views, v.clicks, v.bookings, v.verified, v.first, v.dist, v.likes, u.handle, u.name, (SELECT r.handle FROM users r WHERE r.id = u.ref_by) refh";
+// U56: semanas seguidas (lunes a domingo, UTC) con al menos un vídeo publicado. Si esta semana aún no hay, se cuenta
+// desde la anterior (la racha no se rompe hasta que acaba la semana). Solo visibilidad: no da dinero.
+function lvWeekStreak(dates) {
+  const wk = (ms) => Math.floor((Math.floor(ms / 86400e3) + 3) / 7);
+  const ws = new Set(dates.map((d) => Date.parse(d)).filter((x) => !isNaN(x)).map(wk));
+  let cur = wk(Date.now()), n = 0;
+  if (!ws.has(cur)) cur--;
+  while (ws.has(cur - n)) n++;
+  return n;
+}
 function pubVideo(v) {
   return { id: v.id, hotel: v.hotel_id, src: "/media/" + v.r2_key, thumb: v.thumb_key ? "/media/" + v.thumb_key : null, dur: v.dur, zones: (v.zones || "").split(",").filter(Boolean),
     at: v.created_at, views: v.views || 0, clicks: v.clicks || 0, books: v.bookings || 0, verified: !!v.verified, gps: v.verified && v.dist != null ? Math.max(1, Math.round(v.dist)) : null, first: !!v.first, likes: v.likes || 0, by: { handle: v.handle, name: v.name || v.handle, ...(v.refh ? { ref: v.refh } : {}) },
@@ -752,7 +762,7 @@ async function lvApi(req, env, url, ctx) {
     // U18: a quién trajo (solo invitados que ya publican; solo handle y nº de vídeos) y quién le trajo a él
     const brought = ((await env.DB.prepare("SELECT r.handle, COUNT(v.id) n FROM users r JOIN lv_videos v ON v.user_id = r.id AND v.status = 'live' WHERE r.ref_by = ? GROUP BY r.id ORDER BY MIN(v.created_at) LIMIT 30").bind(u.id).all().catch(() => ({ results: [] }))).results || []).map((r) => ({ handle: r.handle, videos: r.n }));
     const by = await env.DB.prepare("SELECT r.handle FROM users r JOIN users x ON x.ref_by = r.id WHERE x.id = ?").bind(u.id).first().catch(() => null);
-    return out({ brought, ...(by && rows.length ? { refBy: by.handle } : {}), user: { handle: u.handle, name: u.name || u.handle, since: u.created_at, points: pts.points, views: pts.views, firsts: pts.firsts, cities, followers: fol.followers, following: !!fol.me, own: !!(me && me.id === u.id), bio: soc.bio || "", ig: soc.ig || "", tt: soc.tt || "", yt: soc.yt || "", web: soc.web || "" }, videos: rows.map(pubVideo) });
+    return out({ brought, ...(by && rows.length ? { refBy: by.handle } : {}), user: { handle: u.handle, name: u.name || u.handle, since: u.created_at, points: pts.points, wks: lvWeekStreak(rows.map((r) => r.created_at)), views: pts.views, firsts: pts.firsts, cities, followers: fol.followers, following: !!fol.me, own: !!(me && me.id === u.id), bio: soc.bio || "", ig: soc.ig || "", tt: soc.tt || "", yt: soc.yt || "", web: soc.web || "" }, videos: rows.map(pubVideo) });
   }
 
   const vm = p.match(/^\/api\/lv\/view\/([A-Za-z0-9]{8,14})$/);
@@ -1129,7 +1139,7 @@ async function lvApi(req, env, url, ctx) {
     const daySet = new Set(days), dayStr = (n) => new Date(Date.now() - n * 86400e3).toISOString().slice(0, 10);
     let streak = 0, off = daySet.has(dayStr(0)) ? 0 : 1;
     while (daySet.has(dayStr(off + streak))) streak++;
-    tot.streak = streak; tot.cities = new Set(vids.map((v) => v.city).filter(Boolean)).size; tot.firsts = vids.filter((v) => v.first).length; tot.refs = refs.n || 0; tot.refsActive = refs.active || 0;
+    tot.streak = streak; tot.wks = lvWeekStreak(vids.filter((v) => v.status === "live").map((v) => v.at)); tot.cities = new Set(vids.map((v) => v.city).filter(Boolean)).size; tot.firsts = vids.filter((v) => v.first).length; tot.refs = refs.n || 0; tot.refsActive = refs.active || 0;
     // últimos 30 días (vistas y clics) y media de la plataforma por vídeo
     const since = new Date(Date.now() - 29 * 86400e3).toISOString().slice(0, 10);
     const dRows = (await env.DB.prepare("SELECT day, k, n FROM usage WHERE day >= ? AND k IN (?, ?)").bind(since, "cv:" + me.id, "cc:" + me.id).all()).results || [];
@@ -2510,7 +2520,8 @@ const LV_CHANGES = [
   { d: "2026-11-28", items: [
     ["Nueva página Cuánto se gana: de dónde sale el dinero, ejemplos con números, una calculadora y lo que no prometemos.", "New How much you earn page: where the money comes from, worked examples, a calculator and what we do not promise."],
     ["Nueva página Transparencia: cada mes, vídeos publicados, clics a socios, comisiones confirmadas y lo que va a los creadores, con datos en directo.", "New Transparency page: every month, videos published, clicks to partners, confirmed commissions and what goes to creators, with live data."],
-    ["Los creadores tienen en su panel el historial de cobros: pendiente, confirmado y pagado, con fechas.", "Creators now have a payout history in their dashboard: pending, confirmed and paid, with dates."]
+    ["Los creadores tienen en su panel el historial de cobros: pendiente, confirmado y pagado, con fechas.", "Creators now have a payout history in their dashboard: pending, confirmed and paid, with dates."],
+    ["Los perfiles de creador enseñan su nivel y su racha de semanas seguidas publicando.", "Creator profiles now show their level and their streak of weeks in a row publishing."]
   ] },
   { d: "2026-11-27", items: [
     ["Cada vídeo dice si está verificado por GPS y a cuántos metros del sitio se grabó. Toca la insignia para ver qué significa.", "Each video shows whether it is GPS-verified and how many metres from the place it was filmed. Tap the badge to see what it means."],
