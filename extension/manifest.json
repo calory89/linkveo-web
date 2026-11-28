@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "Linkveo: míralo por dentro",
+  "version": "0.1.0",
+  "description": "En la página de un hotel de Booking.com te dice si hay vídeos reales de ese hotel en Linkveo.",
+  "content_scripts": [
+    {
+      "matches": ["https://www.booking.com/hotel/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

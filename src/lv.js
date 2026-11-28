@@ -2677,6 +2677,20 @@ function lvHybFixed(cfg, vids) { // vídeos de UN creador ({id, at, status}); de
 }
 // U51: /cuanto-se-gana. Ejemplos fijos (solo aritmética con LV_SHARE) y datos reales de reservas de D1.
 // Las medias solo salen con 5 reservas o más (en total o por ciudad); con menos no dicen nada fiable.
+// U71: búsqueda por nombre en JSON para la extensión de Chrome (y quien la quiera): GET /api/lv/find?name=&city=[&lat=&lng=]
+// Sin cookies ni datos personales; CORS abierto solo para GET. Solo devuelve lo que hay de verdad.
+async function lvFindJson(env, url) {
+  const name = String(url.searchParams.get("name") || "").slice(0, 120), city = String(url.searchParams.get("city") || "").slice(0, 60);
+  const src = String(url.searchParams.get("src") || "api").toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 30) || "api";
+  const h = name ? await lvFindHotel(env, name, city, Number(url.searchParams.get("lat")), Number(url.searchParams.get("lng"))).catch(() => null) : null;
+  let body = { found: false };
+  if (h) {
+    const nv = ((await env.DB.prepare("SELECT COUNT(*) n FROM lv_videos WHERE hotel_id = ? AND status = 'live'").bind(h.id).first().catch(() => null)) || {}).n || 0;
+    const q = `utm_source=${src}&utm_medium=find`;
+    body = { found: true, id: h.id, name: h.name, city: h.city || null, videos: nv, url: `https://linkveo.com/hotel/${h.id}?${q}`, record: `https://linkveo.com/grabar/${h.id}?${q}` };
+  }
+  return new Response(JSON.stringify(body), { headers: { "content-type": "application/json; charset=utf-8", "access-control-allow-origin": "*", "access-control-allow-methods": "GET", "cache-control": "public, max-age=600" } });
+}
 // U70: respuesta del bot. Entrada libre tipo "Hotel Molina Lario en Málaga" (o "..., Málaga" / "... in Malaga"). Solo datos reales.
 async function lvWaReply(env, text, en) {
   const t = String(text || "").replace(/\s+/g, " ").trim(), U = "utm_source=whatsapp&utm_medium=bot";

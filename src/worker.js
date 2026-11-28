@@ -271,6 +271,7 @@ async function route(req, env, ctx, url) {
       if (url.pathname === "/api/lv/alert" && req.method === "POST") return await lvAlertSave(req, env);
       if (url.pathname === "/api/lv/biz" && req.method === "POST") return await lvBizInterest(req, env);
       if (url.pathname === "/api/lv/edu" && req.method === "POST") return await lvEduLead(req, env);
+      if (url.pathname === "/api/lv/find" && req.method === "GET") return await lvFindJson(env, url); // U71: JSON para la extensión de Chrome
       if (url.pathname.startsWith("/api/lv/")) return await lvApi(req, env, url, ctx);
       if (url.pathname.startsWith("/api/")) return await api(req, env, url, ctx);
       if (url.pathname.startsWith("/media/")) return await lvMedia(req, env, url.pathname.slice(7));
