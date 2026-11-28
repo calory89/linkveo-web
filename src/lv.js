@@ -992,6 +992,10 @@ async function lvApi(req, env, url, ctx) {
     const q = url.searchParams.get("q");
     return out({ secret: !!env.WA_WEBHOOK_SECRET, on: !!cfg.on, ...(q != null ? { q, reply: await lvWaReply(env, q, url.searchParams.get("lang") === "en") } : {}) });
   }
+  if (p === "/api/lv/admin/shorts") { // U74: lista de shorts preparados; POST ?run=1 los arma ya. No publica nada.
+    if (req.method === "POST" && url.searchParams.get("run")) return out(await lvShortsBuild(env));
+    return out({ shorts: await lvShortsList(env, (url.searchParams.get("city") || "").replace(/[^a-z-]/g, "")) });
+  }
   if (p === "/api/lv/admin/hybrid") { // U52: ver y cambiar el modelo híbrido (apagado por defecto)
     const cfg = await lvHybrid(env);
     if (req.method === "POST") {
@@ -1889,6 +1893,65 @@ async function lvFiltWarm(env) {
   const todo = SEO_CITIES.map((c) => c[0]).filter((s) => !age.has(s) || Date.now() - age.get(s) > 86400e3).slice(0, 6);
   for (const s of todo) await lvFiltCity(env, s).catch(() => {});
   return todo.length;
+}
+// U74: Shorts semanales "Hoteles de <ciudad> por dentro". Solo arma la lista de clips (vídeos aprobados, verificados, sin denuncias, sin hoteles "no me graben").
+// No publica nada: el vídeo se monta en /lv-shorts (solo admin) y se sube a mano. Con menos de 3 hoteles con vídeo en la ciudad no se genera nada.
+async function lvShortsCity(env, c, wk) {
+  const [slug, name, lat, lng] = c, d = 0.08;
+  const rs = (await env.DB.prepare(`SELECT v.id, v.hotel_id, v.r2_key, v.thumb_key, v.dur, h.name, h.stars FROM lv_videos v JOIN lv_hotels h ON h.id = v.hotel_id
+    WHERE v.status = 'live' AND v.verified = 1 AND h.cat = 'hotel' AND COALESCE(json_extract(h.ex, '$.nr'), 0) = 0 AND h.lat BETWEEN ? AND ? AND h.lng BETWEEN ? AND ?
+    AND NOT EXISTS (SELECT 1 FROM extras x WHERE x.k >= 'rp:' || v.id || ':' AND x.k < 'rp:' || v.id || ';')
+    ORDER BY v.likes DESC, v.views DESC, v.created_at DESC LIMIT 60`).bind(lat - d, lat + d, lng - d * 1.4, lng + d * 1.4).all().catch(() => ({ results: [] }))).results || [];
+  const seen = new Set(), clips = [];
+  for (const r of rs) { if (seen.has(r.hotel_id)) continue; seen.add(r.hotel_id); clips.push({ vid: r.id, hid: r.hotel_id, hotel: r.name, stars: r.stars || null, key: r.r2_key, thumb: r.thumb_key || null, dur: r.dur || null }); if (clips.length >= 6) break; }
+  if (clips.length < 3) return null;
+  const j = { slug, city: name, week: wk, clips, title: `Hoteles de ${name} por dentro`, caption: `Hoteles de ${name} por dentro: ${clips.length} hoteles grabados por viajeros, sin fotos de catálogo. Míralos en linkveo.com/${slug} #${slug.replace(/-/g, "")} #hoteles #viajes`, made_at: new Date().toISOString() };
+  await env.DB.prepare("INSERT OR REPLACE INTO extras (k, created_at, json) VALUES (?, ?, ?)").bind(`shorts:${slug}:${wk}`, j.made_at, JSON.stringify(j)).run();
+  return j;
+}
+async function lvShortsBuild(env) {
+  const n = await env.DB.prepare("SELECT COUNT(DISTINCT hotel_id) n FROM lv_videos WHERE status = 'live' AND verified = 1").first().catch(() => null);
+  if (!n || n.n < 3) return { made: 0, reason: "menos de 3 hoteles con vídeo aprobado" };
+  const wk = new Date().toISOString().slice(0, 10); let made = 0;
+  for (const c of SEO_CITIES) { if (await lvShortsCity(env, c, wk).catch(() => null)) made++; }
+  return { made, week: wk };
+}
+async function lvShortsList(env, slug) {
+  const rs = (await env.DB.prepare("SELECT k, json FROM extras WHERE k LIKE ? ORDER BY created_at DESC LIMIT 60").bind(slug ? `shorts:${slug}:%` : "shorts:%").all().catch(() => ({ results: [] }))).results || [];
+  const o = []; for (const r of rs) { try { o.push(JSON.parse(r.json)); } catch {} } return o;
+}
+function lvShortsPage() {
+  return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Shorts semanales · Linkveo admin</title>
+<style>body{margin:0;font:15px/1.5 system-ui,sans-serif;background:#111;color:#eee}main{max-width:980px;margin:0 auto;padding:20px}input,button,select{font:inherit;padding:8px 10px;border-radius:8px;border:1px solid #444;background:#222;color:#eee}button{cursor:pointer;background:#c8ff3d;color:#111;border:0;font-weight:700}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}canvas{width:270px;height:480px;background:#000;border-radius:12px}.w{display:flex;gap:20px;flex-wrap:wrap}.m{color:#aaa;font-size:13px}pre{white-space:pre-wrap;background:#1b1b1b;padding:10px;border-radius:8px}</style></head>
+<body><main><h1>Shorts "Hoteles de &lt;ciudad&gt; por dentro"</h1>
+<p class="m">Se arman solos cada lunes con vídeos aprobados (mínimo 3 hoteles por ciudad). Aquí se montan en vertical 1080×1920 y se descargan. No se publica nada solo: subirlos a TikTok/YouTube/Instagram lo hace Carlos a mano, revisando antes la licencia de los creadores.</p>
+<div class="row"><input id="key" type="password" placeholder="Clave admin (si no has entrado como admin)" size="34"><button id="load">Cargar</button><button id="run" style="background:#444;color:#eee">Generar ahora</button></div>
+<div id="msg" class="m"></div><div class="row"><select id="sel"></select></div>
+<div class="w"><canvas id="cv" width="1080" height="1920"></canvas><div style="flex:1;min-width:260px"><div class="row"><button id="prev" style="background:#444;color:#eee">Vista previa</button><button id="rec">Grabar y descargar (.webm)</button></div><pre id="cap"></pre><div id="clips" class="m"></div></div></div>
+<video id="v" muted playsinline crossorigin="anonymous" style="display:none"></video>
+<script>
+var L=[],cur=null,cv=document.getElementById("cv"),g=cv.getContext("2d"),V=document.getElementById("v");
+function hd(){var k=document.getElementById("key").value;return k?{"x-admin-key":k}:{}}
+function msg(t){document.getElementById("msg").textContent=t}
+function api(q,m){return fetch("/api/lv/admin/shorts"+q,{method:m||"GET",headers:hd(),credentials:"same-origin"}).then(function(r){return r.json()})}
+function show(){var s=document.getElementById("sel");s.innerHTML=L.map(function(x,i){return '<option value="'+i+'">'+x.city+" · "+x.week+" · "+x.clips.length+" hoteles</option>"}).join("");pick()}
+function pick(){cur=L[+document.getElementById("sel").value]||null;document.getElementById("cap").textContent=cur?cur.title+"\\n\\n"+cur.caption:"";document.getElementById("clips").innerHTML=cur?cur.clips.map(function(c){return c.hotel}).join(" · "):"";card(cur?cur.title:"Sin shorts todavía",cur?"Vídeos reales de viajeros":"")}
+document.getElementById("sel").onchange=pick;
+function load(){api("").then(function(j){if(j.error){msg("Sin permiso: entra como admin o pon la clave");return}L=j.shorts||[];msg(L.length?L.length+" shorts preparados":"Aún no hay ninguno: hacen falta vídeos aprobados de al menos 3 hoteles en una ciudad.");show()})}
+document.getElementById("load").onclick=load;
+document.getElementById("run").onclick=function(){api("?run=1","POST").then(function(j){msg(j.error?"Error: "+j.error:"Generados: "+(j.made||0)+(j.reason?" ("+j.reason+")":""));load()})};
+function wrap(t,x,y,w,lh){var ws=t.split(" "),l="",o=[];ws.forEach(function(p){var z=l?l+" "+p:p;if(g.measureText(z).width>w&&l){o.push(l);l=p}else l=z});o.push(l);o.forEach(function(s,i){g.fillText(s,x,y+i*lh)})}
+function card(t,s){g.fillStyle="#0b0b0c";g.fillRect(0,0,1080,1920);g.fillStyle="#c8ff3d";g.font="800 52px system-ui";g.textAlign="center";g.fillText("● linkveo",540,300);g.fillStyle="#fff";g.font="800 96px system-ui";wrap(t,540,820,900,110);g.fillStyle="#bbb";g.font="500 48px system-ui";g.fillText(s,540,1240)}
+function frame(c,i,n){var vw=V.videoWidth||9,vh=V.videoHeight||16,sc=Math.max(1080/vw,1920/vh);g.fillStyle="#000";g.fillRect(0,0,1080,1920);g.drawImage(V,(1080-vw*sc)/2,(1920-vh*sc)/2,vw*sc,vh*sc);
+g.fillStyle="rgba(0,0,0,.55)";g.fillRect(0,0,1080,210);g.fillRect(0,1560,1080,360);g.textAlign="left";g.fillStyle="#c8ff3d";g.font="800 54px system-ui";g.fillText(cur.title,60,130);
+g.fillStyle="#fff";g.font="800 70px system-ui";wrap(c.hotel,60,1680,960,80);g.fillStyle="#ddd";g.font="500 42px system-ui";g.fillText((c.stars?"★".repeat(Math.round(c.stars))+"  ":"")+"Vídeo real de un viajero · "+(i+1)+"/"+n,60,1860)}
+function wait(ms){return new Promise(function(r){setTimeout(r,ms)})}
+function clip(c,i,n){return new Promise(function(res){var done=false;V.src="/media/"+c.key;V.onloadedmetadata=function(){V.currentTime=Math.min(Math.max(0,(V.duration||4)*0.2),Math.max(0,(V.duration||4)-3.5))};V.onseeked=function(){V.onseeked=null;V.play().catch(function(){});var t0=performance.now(),len=Math.min(3500,((V.duration||4)-V.currentTime)*1000);(function lp(){frame(c,i,n);if(performance.now()-t0<len&&!V.ended)requestAnimationFrame(lp);else if(!done){done=true;V.pause();res()}})()};V.onerror=function(){if(!done){done=true;res()}}})}
+async function play(){if(!cur)return;card(cur.title,"Vídeos reales de viajeros");await wait(1500);for(var i=0;i<cur.clips.length;i++)await clip(cur.clips[i],i,cur.clips.length);card("Míralos todos en linkveo.com/"+cur.slug,"Graba tu hotel y gana con cada reserva");await wait(2200)}
+document.getElementById("prev").onclick=function(){play()};
+document.getElementById("rec").onclick=async function(){if(!cur)return;var st=cv.captureStream(30),mt=MediaRecorder.isTypeSupported("video/webm;codecs=vp9")?"video/webm;codecs=vp9":"video/webm",mr=new MediaRecorder(st,{mimeType:mt,videoBitsPerSecond:6e6}),ch=[];mr.ondataavailable=function(e){if(e.data.size)ch.push(e.data)};mr.start();await play();mr.stop();await new Promise(function(r){mr.onstop=r});var a=document.createElement("a");a.href=URL.createObjectURL(new Blob(ch,{type:"video/webm"}));a.download="linkveo-"+cur.slug+"-"+cur.week+".webm";a.click()};
+load();
+</script></main></body></html>`;
 }
 // U13: embajadores = usuarios cuyos invitados publican vídeos. Orden: invitados activos, luego vídeos traídos.
 async function lvAmbassadors(env, c, lim) {
