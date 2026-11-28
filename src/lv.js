@@ -793,10 +793,13 @@ async function lvApi(req, env, url, ctx) {
   const rpm = p.match(/^\/api\/lv\/report\/([A-Za-z0-9]{8,14})$/);
   if (rpm && req.method === "POST") {
     const b = await req.json().catch(() => ({}));
-    const reason = ["inappropriate", "fake", "privacy", "wrong_place", "other"].includes(b.reason) ? b.reason : "other";
+    const reason = ["inappropriate", "fake", "privacy", "wrong_place", "takedown", "other"].includes(b.reason) ? b.reason : "other";
+    // U60: "Salgo yo o mi negocio: pido que se retire". Con nombre y email; un admin decide en /moderar (nada automático)
+    const td = reason === "takedown" ? { name: String(b.name || "").replace(/[<>]/g, "").trim().slice(0, 80), email: String(b.email || "").trim().toLowerCase().slice(0, 120) } : null;
+    if (td && (td.name.length < 2 || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(td.email))) return out({ error: "contact" }, 400);
     if ((await usedKey(env, today(), "rep:" + id.ip)) >= 20) return out({ error: "too_many" }, 429);
     await bumpKey(env, today(), "rep:" + id.ip, 1);
-    await env.DB.prepare("INSERT OR IGNORE INTO extras (k, created_at, json) VALUES (?, ?, ?)").bind("rp:" + rpm[1] + ":" + id.device, new Date().toISOString(), JSON.stringify({ reason, note: String(b.note || "").slice(0, 300), ip: id.ip })).run();
+    await env.DB.prepare("INSERT OR IGNORE INTO extras (k, created_at, json) VALUES (?, ?, ?)").bind("rp:" + rpm[1] + ":" + id.device, new Date().toISOString(), JSON.stringify({ reason, note: String(b.note || "").replace(/[<>]/g, "").slice(0, 300), ip: id.ip, ...(td || {}) })).run();
     const n = (await env.DB.prepare("SELECT COUNT(*) n FROM extras WHERE k LIKE ?").bind("rp:" + rpm[1] + ":%").first()).n;
     if (n >= 3) await env.DB.prepare("UPDATE lv_videos SET status = 'review' WHERE id = ? AND status = 'live'").bind(rpm[1]).run();
     return out({ ok: true });
@@ -875,7 +878,7 @@ async function lvApi(req, env, url, ctx) {
     const cj = (await env.DB.prepare("SELECT advertiser, COUNT(*) n, ROUND(SUM(sale_usd), 2) sale, ROUND(SUM(comm_usd), 2) comm, SUM(video_id IS NOT NULL) vids FROM lv_cj GROUP BY advertiser ORDER BY comm DESC").all().catch(() => ({ results: [] }))).results || [];
     const cjLast = (await env.DB.prepare("SELECT * FROM lv_cj ORDER BY posted_at DESC LIMIT 30").all().catch(() => ({ results: [] }))).results || [];
     // reportes por vídeo (extras rp:<vídeo>:<dispositivo>)
-    const reps = new Map(); for (const r of ((await env.DB.prepare("SELECT k, json FROM extras WHERE k LIKE 'rp:%' ORDER BY created_at DESC LIMIT 2000").all()).results || [])) { const vid = r.k.split(":")[1]; let reason = "other"; try { reason = JSON.parse(r.json).reason; } catch {} const x = reps.get(vid) || { n: 0, reasons: {} }; x.n++; x.reasons[reason] = (x.reasons[reason] || 0) + 1; reps.set(vid, x); }
+    const reps = new Map(); for (const r of ((await env.DB.prepare("SELECT k, created_at, json FROM extras WHERE k LIKE 'rp:%' ORDER BY created_at DESC LIMIT 2000").all()).results || [])) { const vid = r.k.split(":")[1]; let j = {}; try { j = JSON.parse(r.json); } catch {} const reason = j.reason || "other"; const x = reps.get(vid) || { n: 0, reasons: {} }; x.n++; x.reasons[reason] = (x.reasons[reason] || 0) + 1; if (reason === "takedown") (x.td = x.td || []).push({ name: j.name || "", email: j.email || "", note: j.note || "", at: r.created_at }); reps.set(vid, x); } // U60: td = peticiones de retirada con contacto
     const fixes = ((await env.DB.prepare("SELECT x.k, x.created_at, x.json, h.name FROM extras x LEFT JOIN lv_hotels h ON h.id = substr(x.k, 4, instr(substr(x.k, 4), ':') - 1) WHERE x.k LIKE 'fx:%' ORDER BY x.created_at DESC LIMIT 60").all().catch(() => ({ results: [] }))).results || []).map((r) => { let j = {}; try { j = JSON.parse(r.json); } catch {} return { hid: r.k.split(":")[1], name: r.name, at: r.created_at, ...j }; });
     const rjm = await lvRjMap(env), frm = await lvFraudMap(env);
     const flu = new Map(((await env.DB.prepare("SELECT k, json FROM extras WHERE k LIKE 'flu:%'").all().catch(() => ({ results: [] }))).results || []).map((r) => { try { return [r.k.slice(4), JSON.parse(r.json).r]; } catch { return [r.k.slice(4), []]; } }));
@@ -2557,7 +2560,8 @@ const LV_CHANGES = [
     ["Los perfiles de creador enseñan su nivel y su racha de semanas seguidas publicando.", "Creator profiles now show their level and their streak of weeks in a row publishing."],
     ["Al grabar, toca la pantalla para difuminar una cara o una matrícula: sale ya difuminada en el vídeo. En los móviles que lo permiten, las caras se difuminan solas.", "While filming, tap the screen to blur a face or a number plate: it comes out blurred in the video. On phones that support it, faces are blurred automatically."],
     ["La primera vez que grabas salen 4 normas claras (sin huéspedes, sin niños, sin zonas privadas, y parar si te lo piden) y siempre las tienes a mano en la cámara.", "The first time you film you see 4 clear rules (no guests, no children, no private areas, and stop if asked) and they are always one tap away in the camera."],
-    ["Si tienes un negocio y no quieres que se grabe, pídelo desde su ficha: en 24 horas como mucho deja de salir como misión.", "If you run a business and do not want it filmed, ask from its page: within 24 hours at most it stops showing as a mission."]
+    ["Si tienes un negocio y no quieres que se grabe, pídelo desde su ficha: en 24 horas como mucho deja de salir como misión.", "If you run a business and do not want it filmed, ask from its page: within 24 hours at most it stops showing as a mission."],
+    ["Si sales tú o tu negocio en un vídeo, puedes pedir que se retire desde la ficha o desde el propio vídeo. Lo revisamos a mano.", "If you or your business appear in a video, you can ask for it to be removed from the place page or from the video itself. We review it by hand."]
   ] },
   { d: "2026-11-27", items: [
     ["Cada vídeo dice si está verificado por GPS y a cuántos metros del sitio se grabó. Toca la insignia para ver qué significa.", "Each video shows whether it is GPS-verified and how many metres from the place it was filmed. Tap the badge to see what it means."],
