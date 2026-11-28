@@ -803,7 +803,7 @@ const eur = (n) => Number(n || 0).toLocaleString(lang === 'es' ? 'es-ES' : 'en-G
 const CURS = ['EUR', 'USD', 'GBP'];
 let CUR = (() => { try { const s = localStorage.getItem('lv_cur'); if (CURS.includes(s)) return s; } catch {} const ls = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || '']).join(','); let tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch {}
   return /-US\b/i.test(ls) || /^America\/(New_York|Chicago|Denver|Los_Angeles|Phoenix|Anchorage|Detroit)|^Pacific\/Honolulu/.test(tz) ? 'USD' : /-GB\b/i.test(ls) || tz === 'Europe/London' ? 'GBP' : 'EUR'; })();
-const money = (n) => Number(n || 0).toLocaleString(lang === 'es' ? 'es-ES' : 'en-GB', {style:'currency', currency:CUR, maximumFractionDigits: n >= 100 ? 0 : 2});
+const cmoney = (n) => Number(n || 0).toLocaleString(lang === 'es' ? 'es-ES' : 'en-GB', {style:'currency', currency:CUR, maximumFractionDigits: n >= 100 ? 0 : 2});
 const curPick = (id) => `<label class="fine" style="display:inline-flex;gap:6px;align-items:center;margin-top:6px">${lang === 'es' ? 'Moneda' : 'Currency'} <select id="${id}" style="font:inherit;padding:2px 6px;border-radius:8px">${CURS.map((c) => `<option${c === CUR ? ' selected' : ''}>${c}</option>`).join('')}</select></label> <span class="fine">${lang === 'es' ? 'Mismo cálculo en esa moneda, sin conversión.' : 'Same maths in that currency, no conversion.'}</span>`;
 const curBind = (id, calc) => { const s = $('#' + id); if (s) s.onchange = () => { CUR = s.value; try { localStorage.setItem('lv_cur', CUR); } catch {} ev('cur_' + CUR); calc(); }; };
 const dist = (m) => m < 1000 ? Math.round(m) + ' m' : (m / 1000).toFixed(m < 10000 ? 1 : 0).replace('.', lang === 'es' ? ',' : '.') + ' km';
@@ -1274,7 +1274,7 @@ async function renderHome(){
   ${footer()}`, 'home');
   if (AB) ev('ab_view_' + AB);
   rotate();
-  const calc = () => { const r = +$('#cR').value, p = +$('#cP').value, n = +$('#cV').value; $('#cRv').textContent = r; $('#cPv').textContent = money(p); $('#cVv').textContent = n; $('#cOut').textContent = money(r * p * SHARE * n); $('#cSub').textContent = t('cSub')(n); };
+  const calc = () => { const r = +$('#cR').value, p = +$('#cP').value, n = +$('#cV').value; $('#cRv').textContent = r; $('#cPv').textContent = cmoney(p); $('#cVv').textContent = n; $('#cOut').textContent = cmoney(r * p * SHARE * n); $('#cSub').textContent = t('cSub')(n); };
   ['#cR', '#cP', '#cV'].forEach((s) => $(s).addEventListener('input', calc)); curBind('cCur', calc); calc();
   setTimeout(() => (window.requestIdleCallback || setTimeout)(() => loadMapLib().catch(() => {})), 2500);
   const [top, feed] = await Promise.all([api('/api/lv/top?scope=all'), api('/api/lv/feed')]);
@@ -3076,7 +3076,7 @@ async function renderGains(){
     <h2>${t('gnNoH')}</h2><ul>${t('gnNo').map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
     <p><a class="btn acc" href="/mapa?near=1" data-nav>📍 ${t('gnCta')}</a> <a class="btn soft" href="/como-ganamos" data-nav>${lang === 'es' ? 'Cómo ganamos dinero' : 'How we make money'}</a></p></div>${footer()}`, '');
   document.title = t('gnH') + ' · Linkveo'; ev('gains_open');
-  const calc = () => { const r = +$('#gR').value, p = +$('#gP').value, n = +$('#gV').value; $('#gRv').textContent = r; $('#gPv').textContent = money(p); $('#gVv').textContent = n; $('#gOut').textContent = money(r * p * SHARE * n); $('#gSub').textContent = t('cSub')(n); };
+  const calc = () => { const r = +$('#gR').value, p = +$('#gP').value, n = +$('#gV').value; $('#gRv').textContent = r; $('#gPv').textContent = cmoney(p); $('#gVv').textContent = n; $('#gOut').textContent = cmoney(r * p * SHARE * n); $('#gSub').textContent = t('cSub')(n); };
   ['#gR', '#gP', '#gV'].forEach((s) => $(s).addEventListener('input', calc)); curBind('gCur', calc); calc();
   const j = await api('/api/lv/earnings'); const ex = $('#gnEx'), bx = $('#gnD'); if (!ex) return;
   if (!j || !j.examples) { ex.innerHTML = `<p class="muted">${t('err')}</p>`; return; }
