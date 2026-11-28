@@ -2136,9 +2136,18 @@ const LV_CC = {
 async function lvCreatorCountryPage(env, key) {
   const K = LV_CC[key]; if (!K || !COUNTRIES[K.c]) return null;
   const es = K.es, cs = COUNTRIES[K.c][2].map((s) => SEO_CITIES.find((c) => c[0] === s)).filter(Boolean);
-  const rows = await Promise.all(cs.map((c) => lvEarnRows(env, c).then((r) => ({ c, r })).catch(() => ({ c, r: null }))));
+  // cache 24 h en extras cc:<país> y consultas de una en una (el primer intento en paralelo cargó D1 y el smoke del deploy falló)
+  const ck = "cc:" + key, row = await env.DB.prepare("SELECT created_at, json FROM extras WHERE k = ?").bind(ck).first().catch(() => null);
+  let cached = null; if (row && Date.now() - Date.parse(row.created_at) < 864e5) { try { cached = JSON.parse(row.json); } catch {} }
+  let rows;
+  if (cached && cached.rows) rows = cached.rows.map((x) => ({ c: SEO_CITIES.find((c) => c[0] === x.s), r: x.r })).filter((x) => x.c);
+  else {
+    rows = [];
+    for (const c of cs) { const r = await lvEarnRows(env, c).catch(() => null); rows.push({ c, r: r ? { places: r.places, filmed: r.filmed, missions: (r.missions || []).slice(0, 5).map((m) => ({ id: m.id, name: m.name })) } : null }); }
+    if (rows.every((x) => x.r)) await env.DB.prepare("INSERT OR REPLACE INTO extras (k, created_at, json) VALUES (?, ?, ?)").bind(ck, new Date().toISOString(), JSON.stringify({ rows: rows.map((x) => ({ s: x.c[0], r: x.r })) })).run().catch(() => {});
+  }
   const E = (x) => String(x == null ? "" : x).replace(/[<>&"]/g, (ch) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" }[ch]));
-  const N = (x) => Number(x || 0).toLocaleString(es ? "es-MX" : "en-US"), at = new Date();
+  const N = (x) => Number(x || 0).toLocaleString(es ? "es-MX" : "en-US"), at = cached && row ? new Date(row.created_at) : new Date();
   const fecha = at.toLocaleDateString(es ? "es-ES" : "en-US", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
   const tot = rows.reduce((a, x) => a + (x.r ? x.r.places : 0), 0), vids = rows.reduce((a, x) => a + (x.r ? x.r.filmed : 0), 0);
   const url = es ? `https://linkveo.com/graba-y-gana/${key}` : `https://linkveo.com/en/film-and-earn/${key}`;
