@@ -1876,6 +1876,20 @@ async function lvFiltCity(env, slug) {
   await env.DB.prepare("INSERT OR REPLACE INTO extras (k, created_at, json) VALUES (?, ?, ?)").bind(key, new Date().toISOString(), JSON.stringify(out)).run().catch(() => {});
   return out;
 }
+// Para el sitemap: solo lee lo ya calculado (filt:c:<ciudad>); una ciudad sin calcular no se filtra (se deja todo).
+async function lvFiltCounts(env) {
+  const rs = (await env.DB.prepare("SELECT k, json FROM extras WHERE k LIKE 'filt:c:%'").all().catch(() => ({ results: [] }))).results || [];
+  const o = {}; for (const r of rs) { try { o[r.k.slice(7)] = JSON.parse(r.json); } catch {} }
+  return o;
+}
+// Cron horario: calcula (o refresca si tiene más de 24 h) los recuentos de hasta 6 ciudades por pasada.
+async function lvFiltWarm(env) {
+  const rs = (await env.DB.prepare("SELECT k, created_at FROM extras WHERE k LIKE 'filt:c:%'").all().catch(() => ({ results: [] }))).results || [];
+  const age = new Map(rs.map((r) => [r.k.slice(7), Date.parse(r.created_at) || 0]));
+  const todo = SEO_CITIES.map((c) => c[0]).filter((s) => !age.has(s) || Date.now() - age.get(s) > 86400e3).slice(0, 6);
+  for (const s of todo) await lvFiltCity(env, s).catch(() => {});
+  return todo.length;
+}
 // U13: embajadores = usuarios cuyos invitados publican vídeos. Orden: invitados activos, luego vídeos traídos.
 async function lvAmbassadors(env, c, lim) {
   const d = 0.05, geo = c ? " AND h.lat BETWEEN ? AND ? AND h.lng BETWEEN ? AND ?" : "";
