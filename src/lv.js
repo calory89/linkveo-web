@@ -2174,6 +2174,50 @@ async function lvCreatorCountryPage(env, key) {
 <style>*{box-sizing:border-box}body{margin:0;font:16px/1.55 Inter,system-ui,sans-serif;color:#1d1d1f;background:#fff}main{max-width:760px;margin:0 auto;padding:24px 20px 56px}h1{font-size:32px;line-height:1.15;margin:8px 0 12px}h2{font-size:21px;margin:30px 0 8px}h3{margin:0 0 4px;font-size:18px}.e{font-weight:800;color:#c8104b;font-size:14px}.lead{font-size:18px;color:#444}.kp{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 4px}.kp div{flex:1 1 180px;background:#f5f5f2;border-radius:14px;padding:14px}.kp b{display:block;font-size:26px}.m{color:#777;font-size:13px}.cc{border:1px solid #eee;border-radius:14px;padding:12px 14px;margin:10px 0}.cc p{margin:4px 0}.btn{display:inline-block;background:#ff385c;color:#fff;padding:12px 18px;border-radius:12px;text-decoration:none;font-weight:700;margin:6px 6px 0 0}.btn.g{background:#f2f2f2;color:#222}a{color:#c8104b}</style></head>
 <body><main><a href="${es ? "/" : "/en/"}" style="text-decoration:none;font-weight:800;color:#1d1d1f">● linkveo</a>${body}</main></body></html>`;
 }
+// U84: /inversores (noindex). Cifras en directo de D1, consultas de una en una y cache 6 h en extras inv:stats.
+async function lvInvStats(env) {
+  const row = await env.DB.prepare("SELECT created_at, json FROM extras WHERE k = 'inv:stats'").first().catch(() => null);
+  if (row && Date.now() - Date.parse(row.created_at) < 216e5) { try { return JSON.parse(row.json); } catch {} }
+  const q = async (sql) => { const r = await env.DB.prepare(sql).first().catch(() => null); return r || {}; };
+  const pl = await q("SELECT COUNT(*) n FROM lv_hotels WHERE cat != 'closed'");
+  const v = await q("SELECT COUNT(*) videos, COUNT(DISTINCT user_id) creators, COUNT(DISTINCT hotel_id) filmed FROM lv_videos WHERE status = 'live'");
+  const v30 = await q("SELECT COUNT(*) n FROM lv_videos WHERE status = 'live' AND created_at >= datetime('now', '-30 days')");
+  const cl = await q("SELECT COUNT(*) n FROM lv_hotels WHERE json_extract(ex, '$.cl') = 1");
+  const rq = await q("SELECT COUNT(*) n FROM lv_requests");
+  const ld = await q("SELECT COUNT(*) n FROM lv_leads");
+  const at = new Date().toISOString();
+  const j = { places: pl.n || 0, cities: SEO_CITIES.length, videos: v.videos || 0, creators: v.creators || 0, filmed: v.filmed || 0, v30: v30.n || 0, claimed: cl.n || 0, requests: rq.n || 0, leads: ld.n || 0, at };
+  await env.DB.prepare("INSERT OR REPLACE INTO extras (k, created_at, json) VALUES ('inv:stats', ?, ?)").bind(at, JSON.stringify(j)).run().catch(() => {});
+  return j;
+}
+async function lvInvestorPage(env) {
+  const s = await lvInvStats(env), N = (x) => Number(x || 0).toLocaleString("es-ES");
+  const fecha = new Date(s.at).toLocaleString("es-ES", { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "UTC" }) + " UTC";
+  const M = [["places", "sitios en el mapa"], ["cities", "ciudades con guía propia"], ["videos", "vídeos publicados"], ["filmed", "sitios grabados por dentro"], ["creators", "creadores con al menos un vídeo"], ["v30", "vídeos en los últimos 30 días"], ["claimed", "negocios que han verificado su ficha"], ["requests", "solicitudes de vídeo de usuarios"], ["leads", "contactos de negocio (hoteles, destinos, datos)"]];
+  const cards = M.map(([k, l]) => `<div><b>${N(s[k])}</b>${l}</div>`).join("");
+  return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>Linkveo · inversores</title>
+<style>*{box-sizing:border-box}body{margin:0;font:16px/1.55 Inter,system-ui,sans-serif;color:#1d1d1f;background:#fff}main{max-width:760px;margin:0 auto;padding:28px 20px 56px}h1{font-size:32px;line-height:1.15;margin:8px 0 12px}h2{font-size:21px;margin:30px 0 8px}.e{font-weight:800;color:#c8104b;font-size:14px}.lead{font-size:18px;color:#444}.st{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin:18px 0 6px}.st div{background:#f5f5f2;border-radius:14px;padding:14px}.st b{display:block;font-size:26px}.fine{font-size:13px;color:#777}.warn{background:#fff6dc;border-radius:12px;padding:12px 14px}li{margin:6px 0}a{color:#c8104b}</style></head>
+<body><main><a href="/" style="text-decoration:none;font-weight:800;color:#1d1d1f">● linkveo</a><div class="e" style="margin-top:18px">Para inversores</div>
+<h1>Vídeo real, grabado in situ, de cada hotel y sitio del mundo</h1>
+<p class="lead">Linkveo paga a viajeros por grabar vídeos cortos verificados por GPS dentro de hoteles, museos y restaurantes. El viajero cobra una parte de las reservas que genera su vídeo; el que reserva ve el sitio de verdad antes de pagar.</p>
+<h2>Métricas en directo</h2>
+<div class="st">${cards}</div>
+<p class="fine">Datos de la base de datos de Linkveo a ${fecha}, sin redondear ni proyectar. Se recalculan cada 6 horas. Lo que está a 0 está a 0.</p>
+${s.videos ? "" : `<p class="warn"><b>Dónde estamos:</b> el producto está construido y en producción, el mapa está cargado, pero todavía no hay vídeos publicados. La siguiente fase es captar los primeros creadores y medir conversión a reserva.</p>`}
+<h2>Tesis</h2>
+<ul>
+<li><b>Las fotos de los hoteles no son de fiar.</b> Están retocadas o son de hace años. Un vídeo grabado hoy, con GPS y fecha, responde a la pregunta que de verdad se hace quien reserva.</li>
+<li><b>La oferta se crea sola.</b> Cada viajero ya está en el sitio con un móvil. Linkveo le da una misión y una comisión por reserva, sin coste fijo por vídeo.</li>
+<li><b>Ingresos por afiliación desde el primer vídeo.</b> Las reservas pasan por partners de reserva con comisión; Linkveo reparte una parte con el creador.</li>
+<li><b>El archivo crece en valor.</b> Vídeos verificados, fechados y atados a un sitio del mapa sirven a agencias online, destinos y equipos de IA, si los creadores lo aceptan.</li>
+<li><b>Producto ya funcionando.</b> App web, mapa, misiones, solicitudes de vídeo, páginas por ciudad y por país, en seis idiomas.</li>
+</ul>
+<h2>Riesgos que vemos</h2>
+<ul><li>Arranque de creadores: sin vídeos no hay reservas que medir.</li><li>Dependencia de los programas de afiliación de los partners de reserva.</li><li>Calidad y moderación del contenido grabado por usuarios.</li></ul>
+<h2>Contacto</h2>
+<p>Escribe a <a href="mailto:hola@linkveo.com?subject=Inversores">hola@linkveo.com</a>. Cifras públicas también en <a href="/transparencia">transparencia</a>.</p>
+</main></body></html>`;
+}
 // U13: embajadores = usuarios cuyos invitados publican vídeos. Orden: invitados activos, luego vídeos traídos.
 async function lvAmbassadors(env, c, lim) {
   const d = 0.05, geo = c ? " AND h.lat BETWEEN ? AND ? AND h.lng BETWEEN ? AND ?" : "";

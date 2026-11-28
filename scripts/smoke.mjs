@@ -29,6 +29,7 @@ const T = [
   ["/pt/", 200, ["lang=\"pt\"", "Abrir o mapa", "hreflang=\"pt\""]],
   ["/it/", 200, ["lang=\"it\"", "Apri la mappa", "hreflang=\"it\""]],
   ["/graba-y-gana/mexico", 200, ["Graba sitios de México", "2 %"]],
+  ["/inversores", 200, ["noindex", "Métricas en directo", "sitios en el mapa", "hola@linkveo.com"]],
   ["/fr/villes/londres", 200, ["lang=\"fr\"", "<ol>"]],
   ["/de/staedte/no-existe", 404, []],
   ["/v/abc12345", 404, []],
