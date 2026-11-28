@@ -2109,6 +2109,7 @@ function reviewRec(){
     let d = rv.duration; if (!isFinite(d) || !d) d = s.dur || 10; const pv = document.createElement('video'); pv.muted = true; pv.playsInline = true; pv.src = rv.src; await new Promise((ok) => { pv.addEventListener('loadeddata', ok, {once: true}); setTimeout(ok, 3000); });
     const shots = [];
     for (const f of [.2, .5, .8]) { try { await new Promise((ok) => { pv.addEventListener('seeked', ok, {once: true}); pv.currentTime = Math.max(.1, d * f); setTimeout(ok, 1500); }); if (!pv.videoWidth) continue; const c = document.createElement('canvas'); c.width = 540; c.height = Math.round(540 * pv.videoHeight / pv.videoWidth); c.getContext('2d').drawImage(pv, 0, 0, c.width, c.height); shots.push(c); } catch {} }
+    try { if (document.contains(m)) qualWarn(m, s, shots); } catch {}
     if (shots.length < 2 || !document.contains(m)) return;
     s.shots = shots; // U63: tira de fotogramas para las etiquetas automáticas
     const box = document.createElement('div'); box.className = 'thpick'; box.innerHTML = `<span>${t('rThumb')}</span>`; shots.forEach((c, i) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', t('rThumb') + ' ' + (i + 1)); b.appendChild(c); b.onclick = () => { $$('button', box).forEach((x) => x.classList.remove('on')); b.classList.add('on'); c.toBlob((bl) => { if (recState && bl) recState.thumb = bl; }, 'image/jpeg', .8); }; box.appendChild(b); });
@@ -2137,6 +2138,29 @@ async function checkDraft(){
   };
 }
 // U63: une 2-3 fotogramas (lienzos del selector de portada) en una tira JPEG de 320 px de alto para una sola llamada a la IA
+// U67: aviso de calidad antes de subir, todo en el móvil (sin IA ni servidor) con los fotogramas del 20/50/80 %:
+// brillo medio (oscuro), nitidez por varianza del laplaciano (movido/borroso; solo si la mayoría de fotogramas casi no tiene
+// detalle, para no avisar por una pared lisa) y duración. No bloquea la subida.
+function qualStats(c) {
+  const w = 160, h = Math.max(1, Math.round(160 * c.height / c.width)), t = document.createElement('canvas'); t.width = w; t.height = h;
+  const x = t.getContext('2d', {willReadFrequently: true}); x.drawImage(c, 0, 0, w, h); const d = x.getImageData(0, 0, w, h).data, g = new Float32Array(w * h);
+  let sum = 0; for (let i = 0; i < w * h; i++) { g[i] = .299 * d[i * 4] + .587 * d[i * 4 + 1] + .114 * d[i * 4 + 2]; sum += g[i]; }
+  let n = 0, m = 0, m2 = 0; for (let yy = 1; yy < h - 1; yy++) for (let xx = 1; xx < w - 1; xx++) { const i = yy * w + xx, l = 4 * g[i] - g[i - 1] - g[i + 1] - g[i - w] - g[i + w]; n++; m += l; m2 += l * l; }
+  return {lum: sum / (w * h), sharp: n ? m2 / n - (m / n) ** 2 : 0};
+}
+function qualWarn(m, s, shots) {
+  const es = lang === 'es', st = shots.map(qualStats), W = [];
+  if (st.length && st.filter((q) => q.lum < 40).length >= Math.ceil(st.length / 2)) W.push(['dark', es ? 'Se ve oscuro: enciende las luces, abre las cortinas o graba de día.' : 'It looks dark: turn the lights on, open the curtains or film in daylight.']);
+  if (st.length >= 2 && st.filter((q) => q.lum >= 40 && q.sharp < 25).length >= Math.ceil(st.length / 2)) W.push(['blur', es ? 'Algunas partes salen movidas o borrosas: camina más despacio, gira el móvil poco a poco y límpiale la lente.' : 'Some parts look shaky or blurry: walk slower, turn the phone gently and wipe the lens.']);
+  const dur = s.dur || 0;
+  if (dur > 0 && dur < 6) W.push(['short', es ? `Es muy corto (${Math.round(dur)} s): enseña lo principal sin prisa, unos 15-40 s (en un hotel: entrada, habitación, baño y vistas).` : `It is very short (${Math.round(dur)} s): show the main things calmly, about 15-40 s (for a hotel: entrance, room, bathroom and views).`]);
+  if (!W.length) return;
+  ev('qual_' + W.map((w) => w[0]).join('_'));
+  const box = document.createElement('div'); box.id = 'rQual'; box.className = 'card'; box.setAttribute('role', 'status');
+  box.style.cssText = 'padding:12px 14px;margin:12px 0 0;text-align:left;border-left:4px solid #f5b400';
+  box.innerHTML = `<b>${es ? 'Antes de subirlo' : 'Before uploading'}</b><ul style="margin:6px 0 4px 18px;padding:0;font-size:14px">${W.map((w) => `<li data-q="${w[0]}">${esc(w[1])}</li>`).join('')}</ul><p class="muted" style="margin:0;font-size:13px">${es ? 'Puedes subirlo igualmente o grabarlo otra vez.' : 'You can upload it anyway or film it again.'}</p>`;
+  const up = m.querySelector('#rUpBox'); if (up) up.parentElement.insertBefore(box, up);
+}
 async function lvStrip(shots) {
   if (!shots || shots.length < 2) return null;
   const hh = 320, ws = shots.map((c) => Math.round(hh * c.width / c.height)), cv = document.createElement('canvas');
