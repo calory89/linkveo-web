@@ -131,6 +131,31 @@ check(st.json && st.json.videos === 1 && st.json.sitesV === 1, "estadísticas: 1
   check(u1.json && u1.json.d1.n === 1 && u1.json.d1.pct === 100 && u1.json.incidents.length === 0, "estado: tras la muestra horaria, 1 muestra al 100 % y sin incidencias", u1.txt.slice(0, 160));
 }
 
+// U95: email "un sitio cerca no tiene vídeo". Apagado: no envía nada aunque haya PROXY_SECRET; la vista previa propone el sitio sin vídeo más cercano.
+{
+  const HID3 = "n999000333";
+  db.prepare("INSERT OR REPLACE INTO lv_hotels (id, name, lat, lng, kind, stars, city, country, web, tile, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)").run(HID3, "Museo Cercano E2E", LAT + 0.0025, LNG, "museum", null, "Málaga", "ES", "", "e2e", new Date().toISOString());
+  try { db.prepare("UPDATE lv_hotels SET cat = 'museum', src = 's' WHERE id = ?").run(HID3); } catch {}
+  db.prepare("UPDATE users SET email_verified = 1").run();
+  db.prepare("UPDATE lv_videos SET created_at = ?").run(new Date(Date.now() - 30 * 864e5).toISOString());
+  const realFetch = globalThis.fetch; let mails = 0;
+  globalThis.fetch = async (u, o) => { if (String(u).includes("linkveo-email")) mails++; return realFetch(u, o); };
+  env.PROXY_SECRET = "e2e-only";
+  const run = await call("/api/lv/admin/run?task=near", { admin: true });
+  check(mails === 0 && run.status === 200 && /off/.test(run.txt), "email de sitio cercano: apagado no envía nada", `mails=${mails} ${run.txt.slice(0, 80)}`);
+  const pv = await call("/api/lv/admin/near", { admin: true });
+  const it = pv.json && (pv.json.preview || [])[0];
+  check(pv.json && pv.json.on === false && pv.json.total === 1 && it && it.place.id === HID3 && it.place.m < 400 && /Museo Cercano E2E/.test(it.subj), "vista previa: propone el sitio sin vídeo más cercano (y no lo envía)", pv.txt.slice(0, 200));
+  check(mails === 0, "tras la vista previa siguen 0 emails enviados", String(mails));
+  const bad = await call("/api/lv/admin/near", { method: "POST", admin: true, body: { on: true, confirm: 99 } });
+  const onr = await call("/api/lv/admin/near", { method: "POST", admin: true, body: { on: true, confirm: 1 } });
+  await call("/api/lv/admin/run?task=near", { admin: true });
+  const again = mails; await call("/api/lv/admin/run?task=near", { admin: true });
+  check(bad.status === 409 && onr.json && onr.json.on === true && again === 1 && mails === 1, "encendido con confirmación: envía 1 y no repite a la misma persona", `bad=${bad.status} sent=${again} after=${mails}`);
+  await call("/api/lv/admin/near", { method: "POST", admin: true, body: { on: false } });
+  delete env.PROXY_SECRET; globalThis.fetch = realFetch;
+}
+
 // U92: simulacro de copia de seguridad y restauración (solo en memoria; nunca contra producción)
 // 1) copia como la del cron diario (lvBackup) al R2 falso, 2) se baja a una carpeta temporal, 3) scripts/d1-restore.mjs la pasa a SQL,
 // 4) se carga en una D1 nueva y vacía (schema.sql) y 5) se comparan filas por tabla y el vídeo de la prueba.

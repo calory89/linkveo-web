@@ -1062,7 +1062,7 @@ async function lvApi(req, env, url, ctx) {
   if (p === "/api/lv/admin/backups") return out(await lvBackupList(env));
   if (p === "/api/lv/admin/run") { // lanzar una tarea de la máquina a mano: ?task=daily|mails|backup|cleanup|seed
     const tk = url.searchParams.get("task");
-    const r = tk === "uptime" ? await lvUptimeSample(env) : tk === "cjavail" ? await lvCjAvailable(env, true) : tk === "weekly" ? await lvAdminWeekly(env) : tk === "watch" ? await lvWatchdog(env) : tk === "watch" ? await lvWatchdog(env) : tk === "photos" ? await lvPhotoSeed(env) : tk === "cjprog" ? await lvCjPrograms(env, true) : tk === "owners" ? await lvOwnerReport(env) : tk === "daily" ? await lvDaily(env) : tk === "mails" ? await lvCreatorMails(env) : tk === "backup" ? await lvBackup(env) : tk === "cleanup" ? await lvCleanup(env) : tk === "seed" ? await lvAutoSeed(env, url.searchParams.get("city") || undefined) : "unknown";
+    const r = tk === "near" ? await lvNearRun(env) : tk === "uptime" ? await lvUptimeSample(env) : tk === "cjavail" ? await lvCjAvailable(env, true) : tk === "weekly" ? await lvAdminWeekly(env) : tk === "watch" ? await lvWatchdog(env) : tk === "watch" ? await lvWatchdog(env) : tk === "photos" ? await lvPhotoSeed(env) : tk === "cjprog" ? await lvCjPrograms(env, true) : tk === "owners" ? await lvOwnerReport(env) : tk === "daily" ? await lvDaily(env) : tk === "mails" ? await lvCreatorMails(env) : tk === "backup" ? await lvBackup(env) : tk === "cleanup" ? await lvCleanup(env) : tk === "seed" ? await lvAutoSeed(env, url.searchParams.get("city") || undefined) : "unknown";
     return out({ ok: true, task: tk, r: r ?? null });
   }
   if (p === "/api/lv/admin/lead" && req.method === "POST") { // estado del lead y verificar la ficha
@@ -2280,6 +2280,64 @@ async function lvUptime(env) {
   const first = await env.DB.prepare("SELECT MIN(at) t FROM lv_uptime").first().catch(() => null);
   const inc = ((await env.DB.prepare("SELECT at, db, r2, db_ms FROM lv_uptime WHERE ok = 0 ORDER BY at DESC LIMIT 20").all().catch(() => ({ results: [] }))).results || []);
   return { since: first && first.t ? first.t : null, d1, d7, d30, incidents: inc, at: new Date().toISOString() };
+}
+// U95: email "un sitio cerca de ti no tiene vídeo" a creadores inactivos (con al menos un vídeo publicado y el último hace más de 21 días).
+// APAGADO: solo envía si existe extras k = 'near:on' (se enciende desde /api/lv/admin/near confirmando el número de candidatos).
+// Tope 50 al día, una vez cada 14 días por persona, respeta las bajas (lvMail). La vista previa no envía nada.
+async function lvNearCandidates(env, lim = 200) {
+  const rs = (await env.DB.prepare(`SELECT u.id, u.email, u.name, u.handle, u.lang, MAX(v.created_at) last,
+      (SELECT h.lat FROM lv_videos v2 JOIN lv_hotels h ON h.id = v2.hotel_id WHERE v2.user_id = u.id AND v2.status = 'live' ORDER BY v2.created_at DESC LIMIT 1) lat,
+      (SELECT h.lng FROM lv_videos v2 JOIN lv_hotels h ON h.id = v2.hotel_id WHERE v2.user_id = u.id AND v2.status = 'live' ORDER BY v2.created_at DESC LIMIT 1) lng
+    FROM users u JOIN lv_videos v ON v.user_id = u.id AND v.status = 'live'
+    WHERE u.email IS NOT NULL AND u.email_verified = 1
+      AND NOT EXISTS (SELECT 1 FROM extras x WHERE x.k = 'near:' || u.id AND x.created_at >= ?)
+    GROUP BY u.id HAVING MAX(v.created_at) < ? ORDER BY last DESC LIMIT ?`).bind(new Date(Date.now() - 14 * 864e5).toISOString(), new Date(Date.now() - 21 * 864e5).toISOString(), lim).all().catch(() => ({ results: [] }))).results || [];
+  const out = [];
+  for (const r of rs) {
+    if (r.lat == null || r.lng == null || await isUnsub(env, r.email)) continue;
+    const d = 0.03, h = await env.DB.prepare(`SELECT id, name, city, lat, lng, cat FROM lv_hotels WHERE lat BETWEEN ? AND ? AND lng BETWEEN ? AND ? AND COALESCE(cat, 'hotel') != 'closed'
+        AND COALESCE(json_extract(ex, '$.nr'), 0) = 0 AND NOT EXISTS (SELECT 1 FROM lv_videos v WHERE v.hotel_id = lv_hotels.id AND v.status = 'live')
+        ORDER BY (lat - ?) * (lat - ?) + (lng - ?) * (lng - ?) LIMIT 1`).bind(r.lat - d, r.lat + d, r.lng - d, r.lng + d, r.lat, r.lat, r.lng, r.lng).first().catch(() => null);
+    if (h) out.push({ ...r, place: { ...h, m: Math.round(haversine(r.lat, r.lng, h.lat, h.lng)) } });
+  }
+  return out;
+}
+function lvNearMail(en, name, p) {
+  const n = escAttr(name || ""), pn = escAttr(p.name), city = p.city ? escAttr(p.city) : "", dist = p.m < 1000 ? `${p.m} m` : `${(p.m / 1000).toFixed(1).replace(".", en ? "." : ",")} km`;
+  const url = `https://linkveo.com/hotel/${p.id}`;
+  const subj = en ? `${p.name} is ${dist} from your last video and has no video yet` : `${p.name} está a ${dist} de tu último vídeo y aún no tiene vídeo`;
+  const html = `<div style="font-family:Arial,sans-serif;font-size:15px;color:#222;max-width:520px"><p>${en ? "Hi" : "Hola"} ${n},</p>
+<p>${en ? `<b>${pn}</b>${city ? " (" + city + ")" : ""} is ${dist} from the last place you filmed and nobody has filmed it yet.` : `<b>${pn}</b>${city ? " (" + city + ")" : ""} está a ${dist} del último sitio que grabaste y todavía nadie lo ha grabado.`}</p>
+<p>${en ? "The first video of a place gets double points, and you earn 2 % of every booking made from your video." : "El primer vídeo de un sitio da el doble de puntos, y te llevas el 2 % de cada reserva que se haga desde tu vídeo."}</p>
+<p style="margin:18px 0"><a href="${url}" style="display:inline-block;background:#0b0b0c;color:#fff;text-decoration:none;font-weight:700;padding:14px 20px;border-radius:12px">${en ? "See the place" : "Ver el sitio"}</a></p>
+<p style="font-size:13px;color:#666">${en ? "You get this at most once every two weeks." : "Este aviso te llega como mucho una vez cada dos semanas."}</p></div>`;
+  const text = (en ? `Hi ${name || ""},\n${p.name} is ${dist} from your last video and has no video yet.\n` : `Hola ${name || ""},\n${p.name} está a ${dist} de tu último vídeo y aún no tiene vídeo.\n`) + url;
+  return { subj, html, text };
+}
+async function lvNearRun(env) {
+  const on = await env.DB.prepare("SELECT 1 FROM extras WHERE k = 'near:on'").first().catch(() => null);
+  if (!on) return { off: true };
+  let sent = 0;
+  for (const r of await lvNearCandidates(env, 80)) {
+    if (sent >= 50) break;
+    const m = lvNearMail(r.lang === "en", r.name || r.handle, r.place);
+    if (await lvMail(env, r.email, m.subj, m.html)) { await env.DB.prepare("INSERT OR REPLACE INTO extras (k, created_at, json) VALUES (?, ?, ?)").bind("near:" + r.id, new Date().toISOString(), JSON.stringify({ h: r.place.id })).run(); sent++; }
+  }
+  return { sent };
+}
+async function lvNearAdmin(req, env) {
+  if (!isAdmin(req, env)) return new Response(JSON.stringify({ error: "forbidden" }), { status: 403, headers: { "content-type": "application/json" } });
+  const st = await env.DB.prepare("SELECT created_at FROM extras WHERE k = 'near:on'").first().catch(() => null);
+  const c = await lvNearCandidates(env); let on = !!st;
+  if (req.method === "POST") {
+    const b = await req.json().catch(() => ({})); on = !!b.on;
+    if (b.on) { if (Number(b.confirm) !== c.length) return new Response(JSON.stringify({ error: "confirm", total: c.length }), { status: 409, headers: { "content-type": "application/json" } });
+      await env.DB.prepare("INSERT OR REPLACE INTO extras (k, created_at, json) VALUES ('near:on', ?, ?)").bind(new Date().toISOString(), JSON.stringify({ confirmed: c.length })).run(); }
+    else await env.DB.prepare("DELETE FROM extras WHERE k = 'near:on'").run();
+  }
+  const sentN = await env.DB.prepare("SELECT COUNT(*) n FROM extras WHERE k LIKE 'near:%' AND k != 'near:on'").first().catch(() => ({ n: 0 }));
+  const preview = c.slice(0, 5).map((r) => ({ to: r.email, user: r.handle, last: r.last, place: r.place, ...lvNearMail(r.lang === "en", r.name || r.handle, r.place) }));
+  return new Response(JSON.stringify({ on, since: st ? st.created_at : null, total: c.length, sent: sentN ? sentN.n : 0, preview }), { status: 200, headers: { "content-type": "application/json", "cache-control": "no-store" } });
 }
 // U13: embajadores = usuarios cuyos invitados publican vídeos. Orden: invitados activos, luego vídeos traídos.
 async function lvAmbassadors(env, c, lim) {

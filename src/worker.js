@@ -54,6 +54,7 @@ export default {
     const now = new Date();
     if (now.getUTCHours() === 7) { ctx.waitUntil(lvDaily(env).catch(() => {})); ctx.waitUntil(lvCleanup(env).catch(() => {})); }
     if (now.getUTCHours() === 10 || now.getUTCHours() === 17) ctx.waitUntil(lvCreatorMails(env).catch(() => {}));
+    if (now.getUTCHours() === 11) ctx.waitUntil(lvNearRun(env).catch(() => {})); // U95: no hace nada mientras extras 'near:on' no exista
     // U16: emails de activación cada hora entre las 8 y las 20 UTC; no hace nada mientras extras 'act:on' no exista
     if (now.getUTCHours() >= 8 && now.getUTCHours() <= 20) ctx.waitUntil(lvActivation(env).catch(() => {}));
     if (now.getUTCHours() === 3) ctx.waitUntil(lvBackup(env).catch(() => {})); // U47: copia diaria (antes semanal)
@@ -260,6 +261,7 @@ async function route(req, env, ctx, url) {
       if (url.pathname === "/api/lv/admin/crm") return await lvCrm(req, env);
       if (url.pathname === "/api/lv/admin/crm/import") return await lvCrmImport(req, env);
       if (url.pathname === "/api/lv/admin/act") return await lvActAdmin(req, env);
+      if (url.pathname === "/api/lv/admin/near") return await lvNearAdmin(req, env); // U95
       if (url.pathname === "/api/lv/admin/ownerreport") { // U29: vista previa del informe mensual (no envía nada)
         if (!isAdmin(req, env)) return json({ error: "forbidden" }, 403);
         const own = (await env.DB.prepare("SELECT k FROM extras WHERE k LIKE 'own:%' LIMIT 1000").all().catch(() => ({ results: [] }))).results || [];
