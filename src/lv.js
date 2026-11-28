@@ -1008,6 +1008,16 @@ async function lvApi(req, env, url, ctx) {
     const last = ((await env.DB.prepare("SELECT k, json FROM extras WHERE k LIKE 'rqn:%' ORDER BY created_at DESC LIMIT 30").all().catch(() => ({ results: [] }))).results || []).map((r) => { try { return { id: r.k.slice(4), ...JSON.parse(r.json) }; } catch { return null; } }).filter(Boolean);
     return out({ on: !!cfg.on, last });
   }
+  if (p === "/api/lv/admin/sponsor") { // U76: encender/apagar misiones prioritarias (POST {on, confirm: "ACTIVAR"}) y ver quién las ha marcado
+    if (req.method === "POST") {
+      const b = await req.json().catch(() => ({}));
+      if (b.on && b.confirm !== "ACTIVAR") return out({ error: "confirm" }, 400);
+      const at = new Date().toISOString();
+      await env.DB.prepare("INSERT OR REPLACE INTO extras (k, created_at, json) VALUES ('cfg:sponsor', ?, ?)").bind(at, JSON.stringify({ on: !!b.on, at })).run();
+    }
+    const log = ((await env.DB.prepare("SELECT k, created_at, json FROM extras WHERE k LIKE 'spl:%' ORDER BY created_at DESC LIMIT 50").all().catch(() => ({ results: [] }))).results || []).map((r) => { try { return { req: r.k.split(":")[1], at: r.created_at, ...JSON.parse(r.json) }; } catch { return null; } }).filter(Boolean);
+    return out({ on: await lvSponsorOn(env), log });
+  }
   if (p === "/api/lv/admin/hybrid") { // U52: ver y cambiar el modelo híbrido (apagado por defecto)
     const cfg = await lvHybrid(env);
     if (req.method === "POST") {
@@ -1987,6 +1997,8 @@ async function lvReqNotify(env, rid, hid, h, text) {
   await env.DB.prepare("INSERT OR REPLACE INTO extras (k, created_at, json) VALUES (?, ?, ?)").bind("rqn:" + rid, at, JSON.stringify({ hid, would: us.length, on, sent, at })).run().catch(() => {});
   return { would: us.length, sent };
 }
+// U76: misiones patrocinadas (prioritarias). APAGADO por defecto: sin cfg:sponsor.on no se ve ni se puede marcar nada. No hay cobro.
+async function lvSponsorOn(env) { const r = await env.DB.prepare("SELECT json FROM extras WHERE k = 'cfg:sponsor'").first().catch(() => null); try { return !!(r && JSON.parse(r.json).on); } catch { return false; } }
 // U13: embajadores = usuarios cuyos invitados publican vídeos. Orden: invitados activos, luego vídeos traídos.
 async function lvAmbassadors(env, c, lim) {
   const d = 0.05, geo = c ? " AND h.lat BETWEEN ? AND ? AND h.lng BETWEEN ? AND ?" : "";

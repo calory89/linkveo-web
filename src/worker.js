@@ -3162,25 +3162,25 @@ async function lvOwnerStats(req, env, hid) {
 // Los creadores ven las peticiones abiertas de su ciudad y pulsan "Me apunto"; el negocio lo ve en su panel (sin emails automáticos).
 const REQ_SQL = ["CREATE TABLE IF NOT EXISTS lv_requests (id TEXT PRIMARY KEY, hotel_id TEXT, lat REAL, lng REAL, city TEXT, text TEXT, when_txt TEXT, status TEXT DEFAULT 'open', created_at TEXT)",
   "CREATE TABLE IF NOT EXISTS lv_req_offers (req_id TEXT, user_id TEXT, handle TEXT, created_at TEXT, PRIMARY KEY (req_id, user_id))",
-  "ALTER TABLE lv_requests ADD COLUMN exp48 INTEGER DEFAULT 0", "ALTER TABLE lv_requests ADD COLUMN due TEXT"]; // U75: "Vídeo en 48 h" (destacada, sin pago)
+  "ALTER TABLE lv_requests ADD COLUMN exp48 INTEGER DEFAULT 0", "ALTER TABLE lv_requests ADD COLUMN due TEXT", "ALTER TABLE lv_requests ADD COLUMN spons INTEGER DEFAULT 0"]; // U76: spons = misión prioritaria (patrocinada), solo cuenta si cfg:sponsor está encendido // U75: "Vídeo en 48 h" (destacada, sin pago)
 async function lvReq(req, env, url) {
   for (const q of REQ_SQL) await env.DB.prepare(q).run().catch(() => {});
   const id = await identity(req, env), me = id.user, admin = isAdmin(req, env) || !!(me && me.is_admin);
   const isOwner = async (hid) => { if (admin) return true; const em = await ownerOf(env, hid); return !!(me && em && em === String(me.email || "").toLowerCase() && me.email_verified); };
   const clean = (x, n) => String(x || "").replace(/[<>]/g, "").replace(/\s+/g, " ").trim().slice(0, n);
-  const p = url.pathname;
+  const p = url.pathname, spOn = await lvSponsorOn(env);
   if (p === "/api/lv/req" && req.method === "GET") {
     const hid = url.searchParams.get("hotel"), cs = url.searchParams.get("city");
     if (hid && /^[nwr]\d{1,14}$/.test(hid)) { // las del dueño, con quién se ha apuntado
       if (!(await isOwner(hid))) return json({ error: me ? "forbidden" : "auth" }, me ? 403 : 401);
-      const rs = (await env.DB.prepare("SELECT id, text, when_txt, status, created_at, exp48, due FROM lv_requests WHERE hotel_id = ? ORDER BY created_at DESC LIMIT 20").bind(hid).all()).results || [];
+      const rs = (await env.DB.prepare("SELECT id, text, when_txt, status, created_at, exp48, due, spons FROM lv_requests WHERE hotel_id = ? ORDER BY created_at DESC LIMIT 20").bind(hid).all()).results || [];
       const of = rs.length ? (await env.DB.prepare(`SELECT req_id, handle, created_at FROM lv_req_offers WHERE req_id IN (${rs.map(() => "?").join(",")}) ORDER BY created_at`).bind(...rs.map((r) => r.id)).all()).results || [] : [];
-      return json({ requests: rs.map((r) => ({ ...r, offers: of.filter((o) => o.req_id === r.id).map((o) => ({ handle: o.handle, at: o.created_at })) })) }, 200, { "cache-control": "no-store" });
+      return json({ requests: rs.map((r) => ({ ...r, spons: spOn ? r.spons || 0 : 0, offers: of.filter((o) => o.req_id === r.id).map((o) => ({ handle: o.handle, at: o.created_at })) })), ...(spOn ? { spOn: true } : {}) }, 200, { "cache-control": "no-store" });
     }
     const c = SEO_CITIES.find((x) => x[0] === cs); if (!c) return json({ error: "not_found" }, 404);
-    const d = 0.08, rs = (await env.DB.prepare("SELECT r.id, r.hotel_id, r.text, r.when_txt, r.created_at, r.exp48, r.due, h.name, h.cat, (SELECT COUNT(*) FROM lv_req_offers o WHERE o.req_id = r.id) offers FROM lv_requests r JOIN lv_hotels h ON h.id = r.hotel_id WHERE r.status = 'open' AND r.lat BETWEEN ? AND ? AND r.lng BETWEEN ? AND ? ORDER BY (COALESCE(r.exp48, 0) = 1 AND r.due > ?) DESC, r.created_at DESC LIMIT 20").bind(c[2] - d, c[2] + d, c[3] - d, c[3] + d, new Date().toISOString()).all()).results || [];
+    const d = 0.08, rs = (await env.DB.prepare(`SELECT r.id, r.hotel_id, r.text, r.when_txt, r.created_at, r.exp48, r.due, r.spons, h.name, h.cat, (SELECT COUNT(*) FROM lv_req_offers o WHERE o.req_id = r.id) offers FROM lv_requests r JOIN lv_hotels h ON h.id = r.hotel_id WHERE r.status = 'open' AND r.lat BETWEEN ? AND ? AND r.lng BETWEEN ? AND ? ORDER BY (COALESCE(r.exp48, 0) = 1 AND r.due > ?) DESC, ${spOn ? "COALESCE(r.spons, 0) DESC, " : ""}r.created_at DESC LIMIT 20`).bind(c[2] - d, c[2] + d, c[3] - d, c[3] + d, new Date().toISOString()).all()).results || [];
     let mine = []; if (me && rs.length) mine = ((await env.DB.prepare(`SELECT req_id FROM lv_req_offers WHERE user_id = ? AND req_id IN (${rs.map(() => "?").join(",")})`).bind(me.id, ...rs.map((r) => r.id)).all()).results || []).map((x) => x.req_id);
-    return json({ requests: rs.map((r) => ({ ...r, mine: mine.includes(r.id) })) }, 200, { "cache-control": "no-store" });
+    return json({ requests: rs.map((r) => ({ ...r, spons: spOn ? r.spons || 0 : 0, mine: mine.includes(r.id) })) }, 200, { "cache-control": "no-store" });
   }
   if (p === "/api/lv/req" && req.method === "POST") {
     const b = await req.json().catch(() => ({})), hid = String(b.hotel || "");
@@ -3197,9 +3197,17 @@ async function lvReq(req, env, url) {
     if (ex) await lvReqNotify(env, rid, hid, h, text).catch(() => null);
     return json({ ok: true, id: rid, due });
   }
-  const m = p.match(/^\/api\/lv\/req\/(q[a-z0-9]{6,20})\/(offer|close)$/);
+  const m = p.match(/^\/api\/lv\/req\/(q[a-z0-9]{6,20})\/(offer|close|sponsor)$/);
   if (m && req.method === "POST") {
     const r = await env.DB.prepare("SELECT id, hotel_id, status FROM lv_requests WHERE id = ?").bind(m[1]).first(); if (!r) return json({ error: "not_found" }, 404);
+    if (m[2] === "sponsor") { // U76: el negocio marca su misión como prioritaria. Apagado = 404. No cobra nada (el precio lo decide Carlos).
+      if (!spOn) return json({ error: "not_found" }, 404);
+      if (!(await isOwner(r.hotel_id))) return json({ error: me ? "forbidden" : "auth" }, me ? 403 : 401);
+      const b = await req.json().catch(() => ({})), on = b.on ? 1 : 0, at = new Date().toISOString();
+      if (on && r.status !== "open") return json({ error: "closed" }, 409);
+      await env.DB.batch([env.DB.prepare("UPDATE lv_requests SET spons = ? WHERE id = ?").bind(on, r.id), env.DB.prepare("INSERT OR REPLACE INTO extras (k, created_at, json) VALUES (?, ?, ?)").bind("spl:" + r.id + ":" + at, at, JSON.stringify({ hid: r.hotel_id, on, by: me ? me.id : "admin" }))]);
+      return json({ ok: true, spons: on });
+    }
     if (m[2] === "close") { if (!(await isOwner(r.hotel_id))) return json({ error: me ? "forbidden" : "auth" }, me ? 403 : 401); await env.DB.prepare("UPDATE lv_requests SET status = 'closed' WHERE id = ?").bind(r.id).run(); return json({ ok: true }); }
     if (!me) return json({ error: "auth" }, 401);
     if (r.status !== "open") return json({ error: "closed" }, 409);
