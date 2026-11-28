@@ -579,7 +579,7 @@ async function lvApi(req, env, url, ctx) {
         (SELECT thumb_key FROM lv_videos v WHERE v.hotel_id = h.id AND v.status = 'live' AND thumb_key IS NOT NULL ORDER BY views DESC LIMIT 1) t
         FROM lv_hotels h WHERE h.cat = 'hotel' AND ${flt.w} AND h.lat BETWEEN ? AND ? AND h.lng BETWEEN ? AND ? ORDER BY nv DESC, hv DESC, (h.stars IS NULL), h.stars DESC LIMIT 60`).bind(c[2] - d, c[2] + d, c[3] - d, c[3] + d).all()).results || [];
       const it = await env.DB.prepare("SELECT json FROM extras WHERE k = ?").bind(`ct:${c[0]}:${fk}:${es ? "es" : "en"}`).first();
-      const [fcn, fco] = await Promise.all([env.DB.prepare(`SELECT COUNT(*) n FROM lv_hotels h WHERE h.cat = 'hotel' AND ${flt.w} AND h.lat BETWEEN ? AND ? AND h.lng BETWEEN ? AND ?`).bind(c[2] - d, c[2] + d, c[3] - d, c[3] + d).first().catch(() => ({ n: 0 })), lvFiltCounts(env).then((o) => o[c[0]] || {}).catch(() => ({}))]);
+      const [fcn, fco] = await Promise.all([env.DB.prepare(`SELECT COUNT(*) n FROM lv_hotels h WHERE h.cat = 'hotel' AND ${flt.w} AND h.lat BETWEEN ? AND ? AND h.lng BETWEEN ? AND ?`).bind(c[2] - d, c[2] + d, c[3] - d, c[3] + d).first().catch(() => ({ n: 0 })), lvFiltCity(env, c[0]).catch(() => ({}))]);
       return out({ count: (fcn && fcn.n) || 0, fcounts: fco, intro: it ? JSON.parse(it.json).t : null, city: { slug: c[0], name: c[1], lat: c[2], lng: c[3] }, cat: "hotel", filter: fk, title: es ? `${flt.es[0]} en ${c[1]} (${new Date().getFullYear()}): míralos por dentro en vídeo` : `${flt.en[0]} in ${c[1]} (${new Date().getFullYear()}): see them inside on video`, places: rows.map((r) => ({ ...r, thumb: r.t ? "/media/" + r.t : null, t: undefined })) }, 200, { "cache-control": "public, max-age=600" }); }
     const d = 0.06;
     // U64: filtro por lo que se ve en los vídeos (zonas que marca el creador y etiquetas de la IA). Solo vídeos publicados.
@@ -596,7 +596,7 @@ async function lvApi(req, env, url, ctx) {
     if (ctx && ["museum", "sight", "hotel"].includes(cat)) { const ids = rows.filter((r) => !r.img).slice(0, 24).map((r) => r.id);
       if (ids.length) ctx.waitUntil((async () => { const hs = (await env.DB.prepare(`SELECT * FROM lv_hotels WHERE id IN (${ids.map(() => "?").join(",")}) AND (ex IS NULL OR json_extract(ex, '$.pt') IS NULL) LIMIT 4`).bind(...ids).all()).results || []; for (const h of hs) await ensureWiki(env, h).catch(() => {}); })().catch(() => {})); }
     const it = await env.DB.prepare("SELECT json FROM extras WHERE k = ?").bind(`ct:${c[0]}:${fk}:${url.searchParams.get("lang") === "en" ? "en" : "es"}`).first();
-    const fco = cat === "hotel" ? await lvFiltCounts(env).then((o) => o[c[0]] || {}).catch(() => ({})) : null;
+    const fco = cat === "hotel" ? await lvFiltCity(env, c[0]).catch(() => ({})) : null;
     return out({ ...(fco ? { fcounts: fco } : {}), ...(Object.keys(vtc).length ? { vtc } : {}), ...(vt ? { vt } : {}), intro: it ? JSON.parse(it.json).t : null, city: { slug: c[0], name: c[1], lat: c[2], lng: c[3] }, cat, places: rows.map((r) => ({ ...r, thumb: r.t ? "/media/" + r.t : null, t: undefined })) }, 200, { "cache-control": "public, max-age=600" });
   }
 
@@ -1390,7 +1390,7 @@ async function lvPageBuild(req, env, url, enPx, ctx) {
       const [cnt, rows, fcs] = await Promise.all([
         env.DB.prepare(`SELECT COUNT(*) n FROM lv_hotels h WHERE h.cat = 'hotel' AND ${fl.w} AND h.lat BETWEEN ? AND ? AND h.lng BETWEEN ? AND ?`).bind(...bb).first().catch(() => ({ n: 0 })),
         env.DB.prepare(`SELECT h.id, h.name, h.stars, COALESCE(h.views, 0) hv, (SELECT COUNT(*) FROM lv_videos v WHERE v.hotel_id = h.id AND v.status = 'live') nv FROM lv_hotels h WHERE h.cat = 'hotel' AND ${fl.w} AND h.lat BETWEEN ? AND ? AND h.lng BETWEEN ? AND ? ORDER BY nv DESC, hv DESC, (h.stars IS NULL), h.stars DESC LIMIT 60`).bind(...bb).all().then((r) => r.results || []).catch(() => []),
-        lvFiltCounts(env).then((o) => o[fc[0]] || {}).catch(() => ({})),
+        lvFiltCity(env, fc[0]).catch(() => ({})),
       ]);
       const n = (cnt && cnt.n) || 0, N = (x) => Number(x || 0).toLocaleString(es ? "es-ES" : "en-GB"), few = n < 3;
       const CRIT = { "hoteles-piscina": ["tienen piscina", "have a pool"], "hoteles-mascotas": ["admiten mascotas", "allow pets"], "hoteles-parking": ["tienen parking", "have parking"], "hoteles-accesibles": ["son accesibles en silla de ruedas (total o parcialmente)", "are wheelchair accessible (fully or partly)"], "hoteles-lujo": ["tienen 5 estrellas", "have 5 stars"], "hoteles-baratos": ["son hostales, pensiones o de 1 a 2 estrellas", "are hostels, guest houses or 1 to 2 stars"] }[sm[2]] || ["", ""];
@@ -1854,21 +1854,26 @@ async function lvGuide(env, c) {
     ...(BARRIOS[c[0]] || []).map((b) => { const dl = 0.0081, dg = 0.0081 / Math.cos(b[2] * Math.PI / 180); return env.DB.prepare("SELECT COUNT(*) n FROM lv_hotels WHERE cat = 'hotel' AND lat BETWEEN ? AND ? AND lng BETWEEN ? AND ?").bind(b[2] - dl, b[2] + dl, b[3] - dg, b[3] + dg).first().then((r) => (r && r.n) || 0).catch(() => 0); }),
   ]);
   const barrios = (BARRIOS[c[0]] || []).map((b, i) => ({ slug: b[0], name: b[1], n: bs[i] || 0 })).sort((a, b) => b.n - a.n);
-  const fcounts = await lvFiltCounts(env).then((o) => o[c[0]] || {}).catch(() => ({}));
+  const fcounts = await lvFiltCity(env, c[0]).catch(() => ({}));
   return { fcounts, city: { slug: c[0], name: c[1], lat: c[2], lng: c[3] }, stats: { places: (st && st.n) || 0, hotels: (st && st.hotels) || 0, culture: (st && st.culture) || 0, food: (st && st.food) || 0 }, barrios,
     top: top.map((r) => ({ ...r, img: r.img ? wthumb(r.img, 330) : null })), sights: sights.map((r) => ({ ...r, img: r.img ? wthumb(r.img, 330) : null })) };
 }
 // U25: hoteles que cumplen cada filtro en cada ciudad (misma caja que la página: ±0,08°), en caché 24 h en extras.
 // Sirve para no indexar ni enlazar filtros sin datos (menos de 3 hoteles) y para dar cifras reales.
-async function lvFiltCounts(env) {
-  const row = await env.DB.prepare("SELECT created_at, json FROM extras WHERE k = 'filt:counts'").first().catch(() => null);
+// Recuento de hoteles por filtro (piscina, mascotas...) en una ciudad, para los chips de /sitios/<ciudad>.
+// U73: antes se calculaba para todas las ciudades leyendo todos los hoteles de la base de una vez; esa consulta fallaba en
+// silencio (catch -> 0) y se guardaban ceros 24 h, así que los chips de filtros no salían en ninguna ciudad. Ahora: 6 COUNT con
+// la misma zona que la página del filtro (±0,08°), por ciudad y bajo demanda, en extras filt:c:<ciudad>; si falla algo no se guarda.
+async function lvFiltCity(env, slug) {
+  const c = SEO_CITIES.find((x) => x[0] === slug); if (!c) return {};
+  const key = "filt:c:" + slug;
+  const row = await env.DB.prepare("SELECT created_at, json FROM extras WHERE k = ?").bind(key).first().catch(() => null);
   if (row && Date.now() - Date.parse(row.created_at) < 86400e3) { try { return JSON.parse(row.json); } catch {} }
-  const out = {}, d = 0.08;
-  for (const [k, f] of Object.entries(SEO_FILT)) {
-    const rows = (await env.DB.prepare(`SELECT h.lat, h.lng FROM lv_hotels h WHERE h.cat = 'hotel' AND ${f.w}`).all().catch(() => ({ results: [] }))).results || [];
-    for (const c of SEO_CITIES) { let n = 0; for (const r of rows) if (Math.abs(r.lat - c[2]) <= d && Math.abs(r.lng - c[3]) <= d) n++; (out[c[0]] = out[c[0]] || {})[k] = n; }
-  }
-  await env.DB.prepare("INSERT OR REPLACE INTO extras (k, created_at, json) VALUES ('filt:counts', ?, ?)").bind(new Date().toISOString(), JSON.stringify(out)).run().catch(() => {});
+  const d = 0.08, ks = Object.keys(SEO_FILT);
+  const rs = await env.DB.batch(ks.map((k) => env.DB.prepare(`SELECT COUNT(*) n FROM lv_hotels h WHERE h.cat = 'hotel' AND ${SEO_FILT[k].w} AND h.lat BETWEEN ? AND ? AND h.lng BETWEEN ? AND ?`).bind(c[2] - d, c[2] + d, c[3] - d, c[3] + d))).catch(() => null);
+  if (!rs) return {};
+  const out = {}; ks.forEach((k, i) => { out[k] = (rs[i] && rs[i].results && rs[i].results[0] && rs[i].results[0].n) || 0; });
+  await env.DB.prepare("INSERT OR REPLACE INTO extras (k, created_at, json) VALUES (?, ?, ?)").bind(key, new Date().toISOString(), JSON.stringify(out)).run().catch(() => {});
   return out;
 }
 // U13: embajadores = usuarios cuyos invitados publican vídeos. Orden: invitados activos, luego vídeos traídos.
