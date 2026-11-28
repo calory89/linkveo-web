@@ -105,6 +105,23 @@ check(ficha.status === 200 && ficha.txt.includes("Hotel Prueba E2E"), "la ficha 
 const st = await call("/api/lv/stats");
 check(st.json && st.json.videos === 1 && st.json.sitesV === 1, "estadísticas: 1 vídeo y 1 sitio con vídeo verificado", st.txt.slice(0, 160));
 
+// U93: antifraude. Salto imposible de GPS -> a revisión con señal; clics repetidos del mismo dispositivo cuentan una vez.
+{
+  const HID2 = "n999000222", LAT2 = 40.4168, LNG2 = -3.7038; // Madrid, ~420 km de Málaga
+  db.prepare("INSERT OR REPLACE INTO lv_hotels (id, name, lat, lng, kind, stars, city, country, web, tile, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)").run(HID2, "Hotel Salto E2E", LAT2, LNG2, "hotel", 3, "Madrid", "ES", "", "e2e", new Date().toISOString());
+  try { db.prepare("UPDATE lv_hotels SET cat = 'hotel', src = 's' WHERE id = ?").run(HID2); } catch {}
+  const vid2 = new Uint8Array(4096).map((_, i) => (i * 17 + 3) & 255);
+  const j = await call(`/api/lv/upload?hotel=${HID2}&lat=${LAT2 + 0.0002}&lng=${LNG2}&acc=10&rec=${Date.now()}&dur=20`, { method: "PUT", device: DEV, body: vid2, headers: { "content-type": "video/mp4" } });
+  const VID2 = j.json && j.json.id, st2 = VID2 && db.prepare("SELECT status FROM lv_videos WHERE id = ?").get(VID2);
+  check(j.status === 200 && st2 && st2.status === "review", "salto imposible de GPS (Málaga -> Madrid en minutos): el vídeo queda en revisión", j.status + " " + JSON.stringify(st2));
+  const mod2 = await call("/api/lv/admin/videos", { admin: true }), mv = mod2.json && (mod2.json.videos || []).find((v) => v.id === VID2);
+  check(mv && Array.isArray(mv.gps) && mv.gps.some((g) => g.t === "jump" && g.kmh > 300), "la moderación ve la señal de salto (km y km/h)", JSON.stringify(mv && mv.gps));
+  const DEVC = "e2eclicker00000000000000001";
+  for (let i = 0; i < 3; i++) await call(`/go/${VID}`, { device: DEVC });
+  let nc = -1; try { nc = db.prepare("SELECT COUNT(*) n FROM lv_clicks WHERE video_id = ? AND device = ?").get(VID, DEVC).n; } catch {}
+  check(nc === 1, "3 clics seguidos del mismo dispositivo en /go cuentan 1 en lv_clicks", String(nc));
+}
+
 // U92: simulacro de copia de seguridad y restauración (solo en memoria; nunca contra producción)
 // 1) copia como la del cron diario (lvBackup) al R2 falso, 2) se baja a una carpeta temporal, 3) scripts/d1-restore.mjs la pasa a SQL,
 // 4) se carga en una D1 nueva y vacía (schema.sql) y 5) se comparan filas por tabla y el vídeo de la prueba.

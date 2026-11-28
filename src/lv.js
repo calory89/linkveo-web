@@ -937,8 +937,9 @@ async function lvApi(req, env, url, ctx) {
     const reps = new Map(); for (const r of ((await env.DB.prepare("SELECT k, created_at, json FROM extras WHERE k LIKE 'rp:%' ORDER BY created_at DESC LIMIT 2000").all()).results || [])) { const vid = r.k.split(":")[1]; let j = {}; try { j = JSON.parse(r.json); } catch {} const reason = j.reason || "other"; const x = reps.get(vid) || { n: 0, reasons: {} }; x.n++; x.reasons[reason] = (x.reasons[reason] || 0) + 1; if (reason === "takedown") (x.td = x.td || []).push({ name: j.name || "", email: j.email || "", note: j.note || "", at: r.created_at }); reps.set(vid, x); } // U60: td = peticiones de retirada con contacto
     const fixes = ((await env.DB.prepare("SELECT x.k, x.created_at, x.json, h.name FROM extras x LEFT JOIN lv_hotels h ON h.id = substr(x.k, 4, instr(substr(x.k, 4), ':') - 1) WHERE x.k LIKE 'fx:%' ORDER BY x.created_at DESC LIMIT 60").all().catch(() => ({ results: [] }))).results || []).map((r) => { let j = {}; try { j = JSON.parse(r.json); } catch {} return { hid: r.k.split(":")[1], name: r.name, at: r.created_at, ...j }; });
     const rjm = await lvRjMap(env), frm = await lvFraudMap(env);
+    const gpm = new Map(((await env.DB.prepare("SELECT k, json FROM extras WHERE k LIKE 'gps:%'").all().catch(() => ({ results: [] }))).results || []).map((r) => { try { return [r.k.slice(4), JSON.parse(r.json).s]; } catch { return [r.k.slice(4), []]; } })); // U93
     const flu = new Map(((await env.DB.prepare("SELECT k, json FROM extras WHERE k LIKE 'flu:%'").all().catch(() => ({ results: [] }))).results || []).map((r) => { try { return [r.k.slice(4), JSON.parse(r.json).r]; } catch { return [r.k.slice(4), []]; } }));
-    return out({ fixes, videos: rows.map((r) => ({ ...pubVideo(r), status: r.status, acc: r.acc, bytes: r.bytes, vlat: r.vlat, vlng: r.vlng, dist: r.dist, reports: reps.get(r.id) || null, rj: rjm.get(r.id) || null, fraud: frm.get(r.id) || null, uflags: flu.get(r.user_id) || null })), leads, bookings: bk, funnel, cj, cjLast, cities: SEO_CITIES.map((c) => ({ slug: c[0], name: c[1], lat: c[2], lng: c[3] })) });
+    return out({ fixes, videos: rows.map((r) => ({ ...pubVideo(r), status: r.status, acc: r.acc, bytes: r.bytes, vlat: r.vlat, vlng: r.vlng, dist: r.dist, reports: reps.get(r.id) || null, rj: rjm.get(r.id) || null, fraud: frm.get(r.id) || null, uflags: flu.get(r.user_id) || null, gps: gpm.get(r.id) || null })), leads, bookings: bk, funnel, cj, cjLast, cities: SEO_CITIES.map((c) => ({ slug: c[0], name: c[1], lat: c[2], lng: c[3] })) });
   }
   if (p === "/api/lv/admin/seed") { // precarga una zona completa: ?bbox=s,w,n,e (máx. 0,4° x 0,4°)
     const b = (url.searchParams.get("bbox") || "").split(",").map(Number);
@@ -1196,6 +1197,22 @@ async function lvApi(req, env, url, ctx) {
     await env.DB.prepare("INSERT INTO lv_videos (id, user_id, hotel_id, r2_key, mime, bytes, dur, lat, lng, acc, dist, rec_at, created_at, zones, status, verified, first, views, clicks, bookings, sha, hot, likes) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,0,0,0,?,?,0)")
       .bind(vid, me.id, hid, key, ct, len, Number(q.get("dur")) || null, lat || null, lng || null, acc, Math.round(dist), rec ? new Date(rec).toISOString() : null, new Date().toISOString(), zones, "live", verified ? 1 : 0, first, sha || null, hot).run();
     await bumpKey(env, today(), "up:" + me.id, 1);
+    // U93: antifraude de GPS. Salto imposible respecto a la subida anterior del mismo creador (> 300 km/h y > 50 km), precisión 0 exacta
+    // o las mismas coordenadas exactas que otra subida suya en otro sitio (típico de emulador). No se borra ni se bloquea: pasa a revisión con la señal.
+    try {
+      const sig = [], la = lat || null, ln = lng || null;
+      const pv = await env.DB.prepare("SELECT id, hotel_id, lat, lng, rec_at, created_at FROM lv_videos WHERE user_id = ? AND id != ? AND lat IS NOT NULL AND status IN ('live', 'review', 'hidden') ORDER BY COALESCE(rec_at, created_at) DESC LIMIT 1").bind(me.id, vid).first();
+      if (pv && la != null && ln != null) {
+        const km = haversine(pv.lat, pv.lng, la, ln) / 1000, hrs = Math.max(1 / 60, Math.abs((rec || Date.now()) - Date.parse(pv.rec_at || pv.created_at)) / 3600e3);
+        if (km > 50 && km / hrs > 300) sig.push({ t: "jump", km: Math.round(km), kmh: Math.round(km / hrs), prev: pv.id });
+      }
+      if (q.get("acc") !== null && Number(q.get("acc")) === 0) sig.push({ t: "acc0" });
+      if (la != null && ln != null) { const same = await env.DB.prepare("SELECT id FROM lv_videos WHERE user_id = ? AND id != ? AND hotel_id != ? AND lat = ? AND lng = ? LIMIT 1").bind(me.id, vid, hid, la, ln).first(); if (same) sig.push({ t: "samexy", other: same.id }); }
+      if (sig.length && !admin) {
+        await env.DB.prepare("UPDATE lv_videos SET status = 'review' WHERE id = ? AND status = 'live'").bind(vid).run();
+        await env.DB.prepare("INSERT OR REPLACE INTO extras (k, created_at, json) VALUES (?, ?, ?)").bind("gps:" + vid, new Date().toISOString(), JSON.stringify({ s: sig })).run();
+      }
+    } catch {}
     if (h.src === "c") ctx.waitUntil((async () => { // hotel traído por el navegador: se confirma con OpenStreetMap
       const type = { n: "node", w: "way", r: "relation" }[hid[0]];
       const j = await overpass(`[out:json][timeout:20];${type}(${hid.slice(1)});out center tags;`).catch(() => null);

@@ -3029,6 +3029,8 @@ async function lvLogClick(req, env, url, kind, videoId, hotelId) {
     if (req.method !== "GET" || /bot|crawl|spider|slurp|preview|facebookexternalhit|headless|lighthouse/i.test(req.headers.get("user-agent") || "")) return;
     const wref = String(url.searchParams.get("w") || "").toLowerCase().replace(/[^a-z0-9_.]/g, "").slice(0, 20); // U24: clic desde el widget de un blogger
     const dev = cookie(req, "lv_d") || "", to = wref ? "w_" + wref : String(url.searchParams.get("to") || "book").replace(/[^a-z0-9_]/g, "").slice(0, 20);
+    // U93: clics repetidos. El mismo dispositivo y el mismo vídeo/sitio cuenta una vez cada 6 h en lv_clicks (North Star, rankings, KPIs). La redirección al socio no cambia.
+    if (dev) { const dup = await env.DB.prepare("SELECT 1 FROM lv_clicks WHERE device = ? AND kind = ? AND COALESCE(video_id, '') = ? AND COALESCE(hotel_id, '') = ? AND at >= ? LIMIT 1").bind(dev.slice(0, 40), kind, videoId || "", hotelId || "", new Date(Date.now() - 6 * 3600e3).toISOString()).first().catch(() => null); if (dup) return; }
     const ins = () => env.DB.prepare("INSERT INTO lv_clicks (at, day, kind, video_id, hotel_id, dest, device) VALUES (?, ?, ?, ?, ?, ?, ?)").bind(new Date().toISOString(), new Date().toISOString().slice(0, 10), kind, videoId, hotelId, to, dev.slice(0, 40)).run();
     await ins().catch(async () => {
       await env.DB.prepare("CREATE TABLE IF NOT EXISTS lv_clicks (id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT, day TEXT, kind TEXT, video_id TEXT, hotel_id TEXT, dest TEXT, device TEXT)").run();
