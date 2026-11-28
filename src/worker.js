@@ -329,6 +329,8 @@ async function route(req, env, ctx, url) {
         if (ok) await env.DB.prepare("INSERT OR REPLACE INTO extras (k, created_at, json) VALUES (?, ?, '{}')").bind("unsub:" + em, new Date().toISOString()).run();
         return new Response(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Linkveo</title><body style="font-family:system-ui,sans-serif;max-width:480px;margin:60px auto;padding:0 20px;text-align:center"><h1 style="font-size:24px">${ok ? "Listo: ya no recibirás estos emails" : "Enlace no válido"}</h1><p style="color:#666">${ok ? "Done: you will no longer receive these emails. Seguirás recibiendo solo los de acceso a tu cuenta." : "Invalid link."}</p><p><a href="https://linkveo.com/">linkveo.com</a></p></body>`, { status: ok ? 200 : 400, headers: { "content-type": "text/html; charset=utf-8" } }); }
       { const wc = url.pathname.match(/^\/w\/c\/([a-z0-9-]{2,40})$/); if (wc) return lvWidgetCity(env, wc[1], url); }
+      if (url.pathname === "/w/find") return lvWidgetFind(env, url); // U68: tarjeta por nombre del hotel
+      if (url.pathname === "/w/embed.js") return new Response(LV_EMBED_JS, { headers: { "content-type": "application/javascript; charset=utf-8", "cache-control": "public, max-age=3600", "access-control-allow-origin": "*" } });
       const wv = url.pathname.match(/^\/w\/([nwr]\d{1,14})$/);
       if (wv) return lvWidget(env, wv[1], url);
       const cv = url.pathname.match(/^\/cartel\/([nwr]\d{1,14})$/);

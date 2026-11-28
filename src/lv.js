@@ -1895,13 +1895,14 @@ async function lvWidget(env, hid, url) {
   const e = escAttr, en = url.searchParams.get("lang") === "en", dark = url.searchParams.get("theme") === "dark";
   const f = url.searchParams.get("f"), ref = String(url.searchParams.get("ref") || "").toLowerCase().replace(/[^a-z0-9_.]/g, "").slice(0, 20);
   if (f === "card" || f === "button") {
-    const isH = (h.cat || "hotel") === "hotel", q = `utm_source=widget&utm_medium=${f}${ref ? "&ref=" + ref : ""}`;
-    const page = `https://linkveo.com${en ? "/en" : ""}/hotel/${h.id}?${q}`, book = isH ? `https://linkveo.com/goh/${h.id}?${ref ? "w=" + ref + "&" : ""}utm_source=widget` : null;
+    const srcU = String(url.searchParams.get("src") || "widget").toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 30) || "widget";
+    const isH = (h.cat || "hotel") === "hotel", q = `utm_source=${srcU}&utm_medium=${f}${ref ? "&ref=" + ref : ""}`;
+    const page = `https://linkveo.com${en ? "/en" : ""}/hotel/${h.id}?${q}`, book = isH ? `https://linkveo.com/goh/${h.id}?${ref ? "w=" + ref + "&" : ""}utm_source=${srcU}` : null;
     const v = vs[0], img = v && v.thumb_key ? "/media/" + v.thumb_key : h.img ? wmRel(wthumb(h.img, 330)) : "";
     const aff = en ? "Affiliate link: if you book, Linkveo may earn a commission at no extra cost to you." : "Enlace de afiliado: si reservas, Linkveo puede recibir una comisión sin coste extra para ti.";
     const body = f === "button"
       ? `<a class="bt" href="${e(page)}" target="_blank" rel="noopener"><i>▶</i>${en ? "See it inside" : "Míralo por dentro"} · ${e(h.name)}</a>`
-      : `<div class="k"><a class="m" href="${e(page)}" target="_blank" rel="noopener" aria-label="${e(h.name)}">${img ? `<img loading="lazy" src="${e(img)}" alt="">` : "🏨"}${v ? '<span class="p">▶</span>' : ""}</a><div><b>${e(h.name)}</b><small>${h.stars ? "★".repeat(Math.min(5, Math.round(h.stars))) + " · " : ""}${e(h.city || "")}${vs.length ? ` · ${vs.length} ${en ? (vs.length === 1 ? "real video" : "real videos") : (vs.length === 1 ? "vídeo real" : "vídeos reales")}` : ""}</small><a class="c" href="${e(page)}" target="_blank" rel="noopener">▶ ${en ? "See it inside" : "Míralo por dentro"}</a>${book ? `<a class="c2" href="${e(book)}" target="_blank" rel="sponsored noopener">${en ? "Check price" : "Ver precio"} ›</a>` : ""}</div></div>${book ? `<p class="f">${aff}</p>` : ""}`;
+      : `<div class="k"><a class="m" href="${e(page)}" target="_blank" rel="noopener" aria-label="${e(h.name)}">${img ? `<img loading="lazy" src="${e(img)}" alt="">` : "🏨"}${v ? '<span class="p">▶</span>' : ""}</a><div><b>${e(h.name)}</b><small>${h.stars ? "★".repeat(Math.min(5, Math.round(h.stars))) + " · " : ""}${e(h.city || "")}${vs.length ? ` · ${vs.length} ${en ? (vs.length === 1 ? "real video" : "real videos") : (vs.length === 1 ? "vídeo real" : "vídeos reales")}` : ""}</small>${vs.length ? `<a class="c" href="${e(page)}" target="_blank" rel="noopener">▶ ${en ? "See it inside" : "Míralo por dentro"}</a>` : `<a class="c" href="${e(`https://linkveo.com${en ? "/en" : ""}/grabar/${h.id}?${q}`)}" target="_blank" rel="noopener">🎥 ${en ? "No video yet: be the first to film it" : "Aún sin vídeo: sé el primero en grabarlo"}</a>`}${book ? `<a class="c2" href="${e(book)}" target="_blank" rel="sponsored noopener">${en ? "Check price" : "Ver precio"} ›</a>` : ""}</div></div>${book ? `<p class="f">${aff}</p>` : ""}`;
     return new Response(`${widHead(e(h.name), en ? "en" : "es")}<style>${WID_CSS(dark)}body{padding:${f === "button" ? "2px" : "4px"}}</style></head><body>${body}${widBeacon}</body></html>`, { headers: { "content-security-policy": "frame-ancestors *", "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=600" } });
   }
   const link = `https://linkveo.com/hotel/${h.id}?utm_source=widget&utm_medium=iframe`;
@@ -1911,6 +1912,40 @@ async function lvWidget(env, hid, url) {
 <a class="b" href="${link}" target="_blank" rel="noopener">${en ? "See all videos" : "Ver todos los vídeos"} · ${e(h.name)}</a></body></html>`,
     { headers: { "content-security-policy": "frame-ancestors *", "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=600" } });
 }
+// U68: tarjeta por NOMBRE para webs que no saben el id de Linkveo (p. ej. los chollos de Happy Low Cost):
+// /w/find?name=<hotel>&city=<ciudad>[&lat=&lng=][&lang=en][&f=card|button][&src=happylowcost]. Busca entre los hoteles de la base;
+// si no hay uno claro, una tarjeta honesta "aún no lo tenemos" con enlace a buscarlo (nunca se inventa un vídeo ni un sitio).
+// /w/embed.js convierte <div data-linkveo-name="..." data-linkveo-city="..."></div> en ese iframe.
+const LV_FIND_STOP = /\b(hotel|hoteles|hostal|hostel|hotels|apartamentos?|apartments?|aparthotel|resort|suites?|spa|boutique|the|el|la|los|las|de|del|y|and|by|&)\b/g;
+const lvFold = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
+async function lvFindHotel(env, name, city, lat, lng) {
+  const fn = lvFold(name), core = fn.replace(LV_FIND_STOP, " ").replace(/\s+/g, " ").trim(), words = core.split(" ").filter((w) => w.length >= 3);
+  if (!words.length) return null;
+  const longest = words.slice().sort((a, b) => b.length - a.length)[0];
+  let sql = "SELECT id, name, city, lat, lng FROM lv_hotels WHERE cat = 'hotel' AND lower(name) LIKE ?", args = ["%" + longest + "%"];
+  if (isFinite(lat) && isFinite(lng) && lat && lng) { sql += " AND lat BETWEEN ? AND ? AND lng BETWEEN ? AND ?"; args.push(lat - 0.05, lat + 0.05, lng - 0.07, lng + 0.07); }
+  else if (city) { sql += " AND lower(city) LIKE ?"; args.push("%" + lvFold(city).split(" ")[0] + "%"); }
+  else return null;
+  const rows = (await env.DB.prepare(sql + " LIMIT 40").bind(...args).all().catch(() => ({ results: [] }))).results || [];
+  let best = null, bs = 0;
+  for (const r of rows) {
+    const rn = lvFold(r.name), rc = rn.replace(LV_FIND_STOP, " ").replace(/\s+/g, " ").trim();
+    const hit = words.filter((w) => rc.split(" ").includes(w)).length, sc = (rn === fn ? 10 : 0) + (rc === core ? 5 : 0) + hit / Math.max(words.length, rc.split(" ").length);
+    if (sc > bs) { bs = sc; best = r; }
+  }
+  return bs >= 0.6 ? best : null;
+}
+async function lvWidgetFind(env, url) {
+  const name = String(url.searchParams.get("name") || "").slice(0, 120), city = String(url.searchParams.get("city") || "").slice(0, 60);
+  const h = name ? await lvFindHotel(env, name, city, Number(url.searchParams.get("lat")), Number(url.searchParams.get("lng"))) : null;
+  if (h) { if (!url.searchParams.get("f")) url.searchParams.set("f", "card"); return lvWidget(env, h.id, url); }
+  const e = escAttr, en = url.searchParams.get("lang") === "en", dark = url.searchParams.get("theme") === "dark";
+  const srcU = String(url.searchParams.get("src") || "widget").toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 30) || "widget";
+  const look = `https://linkveo.com${en ? "/en" : ""}/mapa?q=${encodeURIComponent([name, city].filter(Boolean).join(", "))}&utm_source=${srcU}&utm_medium=card`;
+  return new Response(`${widHead("Linkveo", en ? "en" : "es")}<style>${WID_CSS(dark)}body{padding:4px}</style></head><body><div class="k"><span class="m" aria-hidden="true">🎥</span><div><b>${e(name || "Linkveo")}</b><small>${e(city)}${city ? " · " : ""}${en ? "No real video of this place on Linkveo yet." : "Aún no hay vídeo real de este sitio en Linkveo."}</small><a class="c" href="${e(look)}" target="_blank" rel="noopener">${en ? "Find it on the map" : "Buscarlo en el mapa"} ›</a></div></div>${widBeacon}</body></html>`,
+    { headers: { "content-security-policy": "frame-ancestors *", "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=600" } });
+}
+const LV_EMBED_JS = `(function(){var d=document,s=d.currentScript,b="https://linkveo.com/w/find";function run(){var n=d.querySelectorAll("[data-linkveo-name]:not([data-lv-done])");for(var i=0;i<n.length;i++){var el=n[i];el.setAttribute("data-lv-done","1");var p=new URLSearchParams();p.set("name",el.getAttribute("data-linkveo-name")||"");["city","lat","lng","lang","theme","f","src","ref"].forEach(function(k){var v=el.getAttribute("data-linkveo-"+k)||(s&&s.getAttribute("data-"+k));if(v)p.set(k,v)});var f=document.createElement("iframe");f.src=b+"?"+p.toString();f.loading="lazy";f.title="Linkveo";f.style.cssText="border:0;width:100%;max-width:520px;height:"+(p.get("f")==="button"?52:170)+"px";el.appendChild(f)}}if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",run);else run();})();`;
 // U24: widget de ciudad para blogs: /w/c/<ciudad>?ref=&lang=&theme= (los 5 hoteles más buscados, con datos reales de lvGuide)
 async function lvWidgetCity(env, slug, url) {
   const c = SEO_CITIES.find((x) => x[0] === slug); if (!c) return new Response("Not found", { status: 404 });
