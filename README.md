@@ -15,6 +15,9 @@ Pega un enlace de YouTube o un texto y Linkveo devuelve las mejores ideas, accio
   Alternativa: conectar el repo en Workers > linkveo > Settings > Build (build `npm run build`, deploy `npx wrangler@4 deploy`); Cloudflare crea su token de build y lo autoriza Carlos.
 - **YouTube**: el Worker saca los subtítulos solo (clientes Android/iOS/TV/web). YouTube bloquea a ratos las IPs de centros de datos (~25%); entonces la función `linkveo-claude` (acción `yt`) prueba ScrapingBee con proxies residenciales (secreto `scrapingbee` ya guardado en ese Supabase). Si todo falla, la web pide pegar la transcripción. Diagnóstico admin: `/admin` > Probar subtítulos, o `/api/admin/yt?v=<id>`.
 
+## Prueba de extremo a extremo (U91)
+`npm run e2e` compila y ejecuta `scripts/e2e.mjs`: arranca el Worker de `dist/worker.js` en memoria con una D1 de verdad (SQLite de Node 22.5+, con `schema.sql`) y un R2 falso, sin red y sin `PROXY_SECRET` (no sale ningún email). Recorre: alta, hacerse creador, subida lejos (se rechaza por GPS), subida junto al sitio, el vídeo sale en moderación, se oculta (404), se aprueba (se ve en `/v/<id>` y cuenta en `/api/lv/stats`). Tarda menos de 1 s y corre también en el deploy, antes de publicar: si falla, no se despliega.
+
 ## Reglas
 - 1 resumen al día por usuario (cuenta por IP y por cookie de dispositivo). Si la IA falla, no se gasta.
 - Admin ilimitado: entrar en `https://linkveo.com/admin#k=<ADMIN_KEY>` una vez en cada navegador.

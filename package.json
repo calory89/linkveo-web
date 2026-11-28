@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "build": "node scripts/build.mjs",
+    "e2e": "node scripts/build.mjs && node --no-warnings scripts/e2e.mjs",
     "deploy": "node scripts/build.mjs && wrangler deploy"
   }
 }

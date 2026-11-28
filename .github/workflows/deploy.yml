@@ -29,6 +29,8 @@ jobs:
         run: node scripts/build.mjs && node --check dist/worker.js
       - name: Revisar (claves repetidas, textos que faltan, rayas largas, tamaños)
         run: npm i --no-save --no-package-lock acorn@8.14.0 acorn-walk@8.3.4 >/dev/null && node scripts/lint.mjs
+      - name: Prueba de extremo a extremo en memoria (alta, creador, subir, moderar, ver; menos de 1 s, sin tocar producción)
+        run: node --no-warnings scripts/e2e.mjs
       - name: Desplegar
         run: npx --yes wrangler@4 deploy --message "gh ${GITHUB_SHA::7}"
       - name: Foto después y comparación

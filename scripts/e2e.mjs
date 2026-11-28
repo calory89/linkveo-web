@@ -1,0 +1,108 @@
+// U91: prueba de extremo a extremo del flujo principal, sin tocar producción.
+// Arranca el Worker compilado (dist/worker.js) en memoria con una D1 de verdad (SQLite de Node, con schema.sql)
+// y un R2 falso en memoria. Sin PROXY_SECRET, así que no sale ningún email. No llama a linkveo.com.
+// Flujo: alta de usuario -> se hace creador (mayor de edad + acepta términos) -> sube un vídeo grabado junto al sitio
+// -> sale en moderación (admin) -> moderación lo oculta (no se ve) -> lo aprueba (se ve en la ficha y en /v/<id>).
+// Uso: npm run build && npm run e2e   (Node 22.5 o superior, por node:sqlite)
+import { readFileSync } from "node:fs";
+import { DatabaseSync } from "node:sqlite";
+
+const ROOT = new URL("..", import.meta.url).pathname;
+const worker = (await import(ROOT + "dist/worker.js")).default;
+
+// --- D1 en memoria (lo justo de la API de D1 que usa el Worker) ---
+const db = new DatabaseSync(":memory:");
+for (const st of readFileSync(ROOT + "schema.sql", "utf8").split(/;\s*\n/)) { const s = st.trim(); if (!s || s.startsWith("--") && !s.includes("\n")) continue; try { db.exec(s); } catch {} }
+const norm = (v) => (v === undefined ? null : typeof v === "boolean" ? (v ? 1 : 0) : v);
+class Stmt {
+  constructor(sql, args = []) { this.sql = sql; this.args = args; }
+  bind(...a) { return new Stmt(this.sql, a.map(norm)); }
+  _p() { return db.prepare(this.sql); }
+  async first(col) { const r = this._p().get(...this.args); if (r === undefined) return null; const o = { ...r }; return col ? o[col] : o; }
+  async all() { return { results: this._p().all(...this.args).map((r) => ({ ...r })), success: true }; }
+  async run() { const r = this._p().run(...this.args); return { success: true, meta: { changes: Number(r.changes), last_row_id: Number(r.lastInsertRowid) } }; }
+  async raw() { return this._p().all(...this.args).map((r) => Object.values(r)); }
+}
+const DB = { prepare: (sql) => new Stmt(sql), batch: async (sts) => { const out = []; for (const s of sts) out.push(await s.run()); return out; }, exec: async (sql) => { db.exec(sql); return { count: 1 }; } };
+
+// --- R2 en memoria ---
+const store = new Map();
+const obj = (key, v) => ({ key, size: v.buf.length, httpMetadata: v.meta || {}, body: new Response(v.buf).body, arrayBuffer: async () => v.buf.buffer.slice(v.buf.byteOffset, v.buf.byteOffset + v.buf.length), text: async () => v.buf.toString(), writeHttpMetadata(h) { if (v.meta && v.meta.contentType) h.set("content-type", v.meta.contentType); }, httpEtag: '"e2e"' });
+const VIDEOS = {
+  put: async (key, body, o = {}) => { const buf = Buffer.from(body instanceof ReadableStream ? await new Response(body).arrayBuffer() : typeof body === "string" ? Buffer.from(body) : body); store.set(key, { buf, meta: o.httpMetadata }); return { key }; },
+  get: async (key) => (store.has(key) ? obj(key, store.get(key)) : null),
+  head: async (key) => (store.has(key) ? obj(key, store.get(key)) : null),
+  delete: async (key) => { store.delete(key); },
+  list: async () => ({ objects: [...store.keys()].map((key) => ({ key })), truncated: false }),
+};
+
+const ADMIN_KEY = "e2e-admin-key-0123456789";
+const env = { DB, VIDEOS, ADMIN_KEY, IP_SALT: "e2e" };
+const waits = [];
+const ctx = { waitUntil: (p) => waits.push(Promise.resolve(p).catch(() => {})), passThroughOnException() {} };
+// nada de red: lo que el Worker intente pedir fuera (OSM, IndexNow, emails) se responde vacío
+globalThis.fetch = async () => new Response("{}", { status: 200, headers: { "content-type": "application/json" } });
+
+const BASE = "https://linkveo.test";
+const call = async (path, { method = "GET", body, headers = {}, device, admin } = {}) => {
+  const h = new Headers(headers);
+  if (device) h.set("cookie", "lv_d=" + device);
+  if (admin) h.set("x-admin-key", ADMIN_KEY);
+  h.set("cf-connecting-ip", "10.0.0.1");
+  h.set("user-agent", "Mozilla/5.0 (e2e)");
+  if (body && !(body instanceof Uint8Array) && typeof body !== "string") { h.set("content-type", "application/json"); body = JSON.stringify(body); }
+  if (body instanceof Uint8Array) h.set("content-length", String(body.length));
+  const r = await worker.fetch(new Request(BASE + path, { method, body, headers: h }), env, ctx);
+  await Promise.all(waits.splice(0));
+  const txt = await r.text(); let json = null; try { json = JSON.parse(txt); } catch {}
+  return { status: r.status, txt, json };
+};
+
+let fails = 0, n = 0;
+const check = (ok, what, extra = "") => { n++; if (!ok) fails++; console.log(`${ok ? "ok   " : "FALLO"} ${what}${!ok && extra ? "  <- " + extra : ""}`); return ok; };
+
+// sitio de prueba
+const HID = "n999000111", LAT = 36.7213, LNG = -4.4214;
+db.prepare("INSERT OR REPLACE INTO lv_hotels (id, name, lat, lng, kind, stars, city, country, web, tile, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)").run(HID, "Hotel Prueba E2E", LAT, LNG, "hotel", 3, "Málaga", "ES", "", "e2e", new Date().toISOString());
+try { db.prepare("UPDATE lv_hotels SET cat = 'hotel', src = 's' WHERE id = ?").run(HID); } catch {}
+
+const DEV = "e2edevice0000000000000001";
+// 1) alta
+const su = await call("/api/signup", { method: "POST", device: DEV, body: { handle: "e2etester", name: "E2E", email: "e2e@example.com", lang: "es" } });
+check(su.status === 200 && su.json && su.json.ok, "alta de usuario (/api/signup)", su.status + " " + su.txt.slice(0, 120));
+// 2) creador: mayor de edad y acepta términos
+const cr = await call("/api/lv/creator", { method: "POST", device: DEV, body: { adult: true, agree: true, payout: "paypal:e2e@example.com" } });
+check(cr.status === 200 && cr.json && cr.json.creator && cr.json.creator.agreed, "se hace creador (/api/lv/creator)", cr.status + " " + cr.txt.slice(0, 120));
+// 3a) subir lejos del sitio: debe rechazarse
+const vid = new Uint8Array(4096).map((_, i) => (i * 31) & 255);
+const far = await call(`/api/lv/upload?hotel=${HID}&lat=${LAT + 0.05}&lng=${LNG}&acc=10&rec=${Date.now()}&dur=20`, { method: "PUT", device: DEV, body: vid, headers: { "content-type": "video/mp4" } });
+check(far.status === 403 && far.json && far.json.error === "far", "subida lejos del sitio se rechaza (GPS)", far.status + " " + far.txt.slice(0, 120));
+// 3b) subir junto al sitio
+const up = await call(`/api/lv/upload?hotel=${HID}&lat=${LAT + 0.0003}&lng=${LNG}&acc=12&rec=${Date.now()}&dur=20&zones=room,lobby`, { method: "PUT", device: DEV, body: vid, headers: { "content-type": "video/mp4" } });
+const VID = up.json && up.json.id;
+check(up.status === 200 && VID && up.json.verified, "subida verificada junto al sitio (/api/lv/upload)", up.status + " " + up.txt.slice(0, 160));
+check(VID && [...store.keys()].some((k) => k.includes(VID)), "el archivo está en el almacenamiento (R2 en memoria)");
+// 4) moderación: lo ve el admin; sin clave no
+const noAdm = await call("/api/lv/admin/videos");
+check(noAdm.status === 401 || noAdm.status === 403, "moderación cerrada sin clave de admin", String(noAdm.status));
+const mod = await call("/api/lv/admin/videos", { admin: true });
+check(mod.status === 200 && mod.json && (mod.json.videos || []).some((v) => v.id === VID), "el vídeo sale en moderación", mod.status + " " + mod.txt.slice(0, 160));
+// 5) ocultar -> no se ve
+const hide = await call("/api/lv/admin/video", { method: "POST", admin: true, body: { id: VID, status: "hidden" } });
+check(hide.status === 200, "moderación lo oculta", hide.status + " " + hide.txt.slice(0, 120));
+const pubH = await call(`/v/${VID}`);
+check(pubH.status === 404 && !pubH.txt.includes("Hotel Prueba E2E"), "oculto: /v/<id> da 404", String(pubH.status));
+// 6) aprobar -> se ve
+const ok = await call("/api/lv/admin/video", { method: "POST", admin: true, body: { id: VID, status: "live" } });
+check(ok.status === 200, "moderación lo aprueba", ok.status + " " + ok.txt.slice(0, 120));
+const row = db.prepare("SELECT status, verified FROM lv_videos WHERE id = ?").get(VID) || {};
+check(row.status === "live" && row.verified === 1, "en la base: live y verificado", JSON.stringify(row));
+const pubV = await call(`/v/${VID}`);
+check(pubV.status === 200 && pubV.txt.includes("Hotel Prueba E2E"), "se ve en /v/<id>", pubV.status + " " + pubV.txt.slice(0, 80));
+const ficha = await call(`/hotel/${HID}`);
+check(ficha.status === 200 && ficha.txt.includes("Hotel Prueba E2E"), "la ficha /hotel/<id> responde con el sitio", String(ficha.status));
+const st = await call("/api/lv/stats");
+check(st.json && st.json.videos === 1 && st.json.sitesV === 1, "estadísticas: 1 vídeo y 1 sitio con vídeo verificado", st.txt.slice(0, 160));
+
+console.log(fails ? `\n${fails} de ${n} comprobaciones fallidas` : `\nE2E: ${n} comprobaciones bien`);
+process.exit(fails ? 1 : 0);
