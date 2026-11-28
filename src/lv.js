@@ -472,7 +472,8 @@ async function lvApi(req, env, url, ctx) {
     const cr = me ? await env.DB.prepare("SELECT adult, payout, agreed_at FROM lv_creators WHERE user_id = ?").bind(me.id).first() : null;
     const cf = req.cf || {};
     return out({ user: me ? { ...pubUser(me), email: me.email || "", verified: !!me.email_verified } : null, admin, creator: cr ? { adult: !!cr.adult, payout: cr.payout || "", agreed: !!cr.agreed_at } : null,
-      geo: cf.latitude ? { lat: Number(cf.latitude), lng: Number(cf.longitude), city: cf.city || "", country: cf.country || "" } : null, r2: !!env.VIDEOS });
+      geo: cf.latitude ? { lat: Number(cf.latitude), lng: Number(cf.longitude), city: cf.city || "", country: cf.country || "" } : null, r2: !!env.VIDEOS,
+      rulesOk: me ? !!(await env.DB.prepare("SELECT 1 FROM extras WHERE k = ?").bind("rok:" + me.id).first().catch(() => null)) : false });
   }
 
   if (p === "/api/lv/transparency") return out(await lvTransp(env, url.searchParams.get("lang") !== "en"), 200, { "cache-control": "public, max-age=300" });
@@ -1020,6 +1021,12 @@ async function lvApi(req, env, url, ctx) {
   // ---- a partir de aquí, con cuenta ----
   if (!me) return out({ error: "login" }, 401);
 
+  // U58: el creador ha aceptado las normas de grabación (fecha y versión; así no se le repiten en otro móvil)
+  if (p === "/api/lv/rules-ok" && req.method === "POST") {
+    const now = new Date().toISOString();
+    await env.DB.prepare("INSERT OR IGNORE INTO extras (k, created_at, json) VALUES (?, ?, ?)").bind("rok:" + me.id, now, JSON.stringify({ v: 1, at: now })).run();
+    return out({ ok: true });
+  }
   // U53: empezar la verificación de identidad (solo si Linkveo la ha activado con las claves de Didit)
   if (p === "/api/lv/kyc/start" && req.method === "POST") {
     if (!lvKycOn(env)) return out({ error: "off" }, 404);
@@ -2522,7 +2529,8 @@ const LV_CHANGES = [
     ["Nueva página Transparencia: cada mes, vídeos publicados, clics a socios, comisiones confirmadas y lo que va a los creadores, con datos en directo.", "New Transparency page: every month, videos published, clicks to partners, confirmed commissions and what goes to creators, with live data."],
     ["Los creadores tienen en su panel el historial de cobros: pendiente, confirmado y pagado, con fechas.", "Creators now have a payout history in their dashboard: pending, confirmed and paid, with dates."],
     ["Los perfiles de creador enseñan su nivel y su racha de semanas seguidas publicando.", "Creator profiles now show their level and their streak of weeks in a row publishing."],
-    ["Al grabar, toca la pantalla para difuminar una cara o una matrícula: sale ya difuminada en el vídeo. En los móviles que lo permiten, las caras se difuminan solas.", "While filming, tap the screen to blur a face or a number plate: it comes out blurred in the video. On phones that support it, faces are blurred automatically."]
+    ["Al grabar, toca la pantalla para difuminar una cara o una matrícula: sale ya difuminada en el vídeo. En los móviles que lo permiten, las caras se difuminan solas.", "While filming, tap the screen to blur a face or a number plate: it comes out blurred in the video. On phones that support it, faces are blurred automatically."],
+    ["La primera vez que grabas salen 4 normas claras (sin huéspedes, sin niños, sin zonas privadas, y parar si te lo piden) y siempre las tienes a mano en la cámara.", "The first time you film you see 4 clear rules (no guests, no children, no private areas, and stop if asked) and they are always one tap away in the camera."]
   ] },
   { d: "2026-11-27", items: [
     ["Cada vídeo dice si está verificado por GPS y a cuántos metros del sitio se grabó. Toca la insignia para ver qué significa.", "Each video shows whether it is GPS-verified and how many metres from the place it was filmed. Tap the badge to see what it means."],
