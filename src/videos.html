@@ -162,7 +162,7 @@ footer a:hover{color:var(--ink)}
 .bnav a.recb i{width:56px;height:56px;margin-top:-26px;border-radius:18px;display:grid;place-items:center;background:var(--grad);color:var(--acc-ink);box-shadow:0 8px 22px rgba(255,56,92,.35);font-size:24px;filter:none;opacity:1;border:3px solid var(--card)}
 /* map */
 #mapView{position:fixed;inset:60px 0 0 0;z-index:5}
-#map{position:absolute;inset:0;background:#f2efe9}
+#map{position:absolute;inset:0;background:#f2efe9}#mapFacade{position:absolute;inset:0;z-index:2;display:grid;place-items:center;background:#f2efe9 linear-gradient(90deg,rgba(0,0,0,.035) 1px,transparent 1px) 0 0/48px 48px,linear-gradient(rgba(0,0,0,.035) 1px,transparent 1px) 0 0/48px 48px}#mapFacade button{font-size:17px;padding:14px 22px;box-shadow:0 6px 24px rgba(0,0,0,.18)}
 .mbar{position:absolute;top:12px;left:12px;right:12px;z-index:3;display:flex;gap:8px;max-width:560px}
 .search{flex:1;position:relative}
 .search input{width:100%;height:48px;border-radius:16px;border:1px solid var(--line);background:var(--card);padding:0 16px 0 44px;font-size:16px;box-shadow:var(--shadow);outline:none}
@@ -530,7 +530,7 @@ es: {
   q6:'¿Cómo cobro?', a6:'Pones tu PayPal o IBAN en el panel. Las comisiones se confirman cuando el viajero disfruta la reserva, y se pagan una vez al mes.',
   finH:'Tu ciudad está llena de sitios sin vídeo.', finP:'Empieza por el más cercano. El primero que lo graba se lleva el doble de puntos.', finCta:'Abrir el mapa',
   fTravel:'¿Vas de viaje? Mira los sitios por dentro', fBiz:'¿Tienes un negocio?', fYt:'Resumir vídeos de YouTube', fTerms:'Condiciones', fAff:'Linkveo gana una comisión de afiliado cuando reservas desde un vídeo, sin coste extra para ti.',
-  lgOpen:'Misión abierta', lgVid:'Con vídeo', qPh:'Ciudad, zona o sitio…', zoomIn:'Acércate para ver todos los sitios', loading:'Cargando sitios…', nHotels:(n) => `${n} sitios en esta zona`,
+  mapTap:'Toca para abrir el mapa', lgOpen:'Misión abierta', lgVid:'Con vídeo', qPh:'Ciudad, zona o sitio…', zoomIn:'Acércate para ver todos los sitios', loading:'Cargando sitios…', nHotels:(n) => `${n} sitios en esta zona`,
   osmErr:'El mapa va lento ahora mismo. Prueba en unos segundos.',
   near:'🎯 Misiones cerca', nearT:'Misiones cerca de ti', nearNone:'No hay sitios cargados cerca. Acércate en el mapa o busca tu ciudad.',
   locDenied:'Activa la ubicación para ver tus misiones más cercanas.',
@@ -620,7 +620,7 @@ en: {
   q6:'How do I get paid?', a6:'Add your PayPal or IBAN in your dashboard. Commissions are confirmed once the traveler uses the booking, and paid monthly.',
   finH:'Your city is full of places with no video.', finP:'Start with the closest one. The first to film it gets double points.', finCta:'Open the map',
   fTravel:'Traveling? See places inside', fBiz:'Own a business?', fYt:'Summarize YouTube videos', fTerms:'Terms', fAff:'Linkveo earns an affiliate commission when you book from a video, at no extra cost to you.',
-  lgOpen:'Open mission', lgVid:'Has video', qPh:'City, area or place…', zoomIn:'Zoom in to see every place', loading:'Loading places…', nHotels:(n) => `${n} places in this area`,
+  mapTap:'Tap to open the map', lgOpen:'Open mission', lgVid:'Has video', qPh:'City, area or place…', zoomIn:'Zoom in to see every place', loading:'Loading places…', nHotels:(n) => `${n} places in this area`,
   osmErr:'The map is slow right now. Try again in a few seconds.',
   near:'🎯 Missions nearby', nearT:'Missions near you', nearNone:'No places loaded nearby. Zoom in on the map or search your city.',
   locDenied:'Turn on location to see your closest missions.',
@@ -1648,6 +1648,17 @@ async function firstMission(){
     <div style="display:flex;gap:10px"><button class="btn ghost" type="button" id="fmSee" style="flex:1">${t('fmSee')}</button>${h.d < 150 ? `<a class="btn acc" href="/grabar/${esc(h.id)}" data-nav style="flex:2">🎥 ${t('fmRec')}</a>` : `<a class="btn acc" href="${esc(dirUrl(h))}" target="_blank" rel="noopener" style="flex:2">🧭 ${t('fmGo')}</a>`}</div></div>`);
   $('#fmSee').onclick = () => { closeSheet(); map.easeTo({center: [h.lng, h.lat], zoom: 17}); showHotel(hotels.get(h.id) || h); };
 }
+// U89: el mapa (MapLibre + teselas) es casi todo el trabajo de /mapa. Se arranca en la primera interacción (tocar, mover el ratón, rueda, tecla); mientras, se ve la página con un botón. Con enlace a un punto, búsqueda o categoría arranca directo.
+function mapFacade(){
+  return new Promise((res) => {
+    const m = $('#map'); if (!m || $('#mapFacade')) return res();
+    loadMapLib().catch(() => {});
+    const f = document.createElement('div'); f.id = 'mapFacade'; f.innerHTML = `<button type="button" class="btn acc">🗺️ ${t('mapTap')}</button>`; m.appendChild(f);
+    const evs = ['pointerdown', 'touchstart', 'keydown', 'wheel', 'mousemove'];
+    const go = () => { evs.forEach((e) => removeEventListener(e, go, true)); f.remove(); res(); };
+    evs.forEach((e) => addEventListener(e, go, {capture: true, passive: true}));
+  });
+}
 async function renderMap(){
   closeSheet(); closePlayer();
   V.classList.add('hidden'); V.innerHTML = '';
@@ -1655,6 +1666,7 @@ async function renderMap(){
   $$('[data-tab]').forEach((a) => a.classList.toggle('on', a.dataset.tab === 'map'));
   document.title = (lang === 'es' ? 'Mapa de misiones' : 'Mission map') + ' · Linkveo';
   ev('map_open');
+  { const q0 = new URLSearchParams(location.search); if (!map && !window.__lvMapGo && !['q', 'lat', 'near', 'h', 'cat'].some((k) => q0.get(k))) await mapFacade(); window.__lvMapGo = 1; } // U89
   try { await initMap(); } catch { updStat(t('err')); return; }
   const q = new URLSearchParams(location.search);
   // bienvenida (v18.1): no tapa el mapa en el primer pintado ni a quien llega buscando algo concreto (búsqueda, punto, cerca de mí o desde Google)
