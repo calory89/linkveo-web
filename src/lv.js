@@ -2651,6 +2651,23 @@ function lvHybFixed(cfg, vids) { // vídeos de UN creador ({id, at, status}); de
 }
 // U51: /cuanto-se-gana. Ejemplos fijos (solo aritmética con LV_SHARE) y datos reales de reservas de D1.
 // Las medias solo salen con 5 reservas o más (en total o por ciudad); con menos no dicen nada fiable.
+// U69: landing /hlc para seguidores de Happy Low Cost (campaña de captación de creadores). Página propia y ligera; los enlaces
+// llevan utm_source=happylowcost&utm_campaign=creadores. Ejemplos de ganancia = cuenta del 2 % (LV_GAIN_EX), sin promesas.
+function lvHlcPage() {
+  const U = "utm_source=happylowcost&utm_medium=landing&utm_campaign=creadores";
+  const ex = LV_GAIN_EX.slice(0, 3).map(([t, , a]) => `<li>${t}: te llevarías <b>${(a * LV_SHARE).toFixed(2).replace(".", ",")} €</b> si alguien reserva eso desde tu vídeo</li>`).join("");
+  return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Graba el hotel donde duermes y gana con cada reserva · Linkveo</title>
+<meta name="description" content="Para viajeros de Happy Low Cost: graba un vídeo real del hotel donde te alojas y llévate el 2 % de cada reserva que alguien haga desde tu vídeo.">
+<style>*{box-sizing:border-box}body{margin:0;font:16px/1.55 Inter,system-ui,sans-serif;color:#1d1d1f;background:#fff}main{max-width:640px;margin:0 auto;padding:28px 20px 48px}h1{font-size:30px;line-height:1.15;margin:8px 0 12px}h2{font-size:20px;margin:28px 0 8px}.e{font-weight:800;color:#c8104b;font-size:13px;letter-spacing:.04em;text-transform:uppercase}.b{display:block;text-align:center;background:#c8104b;color:#fff;text-decoration:none;font-weight:800;padding:15px 18px;border-radius:14px;margin:18px 0 8px}.g{display:block;text-align:center;border:2px solid #c8104b;color:#c8104b;text-decoration:none;font-weight:800;padding:12px 18px;border-radius:14px}ol,ul{padding-left:20px}li{margin:6px 0}.n{background:#f6f6f8;border-radius:14px;padding:14px 16px;font-size:14px;color:#555}a{color:#c8104b}</style></head>
+<body><main><div class="e">Happy Low Cost × Linkveo</div><h1>¿Vas a dormir en un hotel? Grábalo y gana con cada reserva</h1>
+<p>En Happy Low Cost buscamos viajes baratos. Linkveo es la app para enseñar cómo son los hoteles por dentro con vídeos reales: tú grabas el sitio donde te alojas y, si alguien reserva desde tu vídeo, te llevas el <b>2 %</b> de esa reserva.</p>
+<a class="b" href="/mapa?${U}">🎯 Ver misiones cerca de mí</a><a class="g" href="/creadores/empezar?${U}">Cómo grabar (guía de 2 minutos)</a>
+<h2>Cómo funciona</h2><ol><li>Abre el mapa y busca tu hotel (o el museo, restaurante o playa que vas a visitar).</li><li>Cuando estés allí, graba con el móvil un vídeo corto: entrada, habitación, baño y vistas. El GPS confirma que estás en el sitio.</li><li>Lo revisamos y se publica en la ficha del hotel.</li><li>Si alguien reserva desde tu vídeo, te llevas el 2 % de la reserva.</li></ol>
+<h2>¿Cuánto se gana?</h2><p>Depende de lo que reserve la gente desde tu vídeo. Ejemplos con la cuenta hecha:</p><ul>${ex}</ul><p class="n">No te prometemos ingresos: puede que nadie reserve desde un vídeo concreto. Todos los detalles, en <a href="/cuanto-se-gana?${U}">cuánto se gana</a> y en las <a href="/condiciones?${U}">condiciones</a>.</p>
+<h2>Normas rápidas</h2><ul><li>Solo vídeos tuyos, grabados en el sitio.</li><li>Nada de caras de desconocidos ni de habitaciones de otros huéspedes.</li><li>No se graban hospitales, colegios ni lugares de culto.</li><li>Tienes que ser mayor de 18 años.</li></ul>
+<a class="b" href="/mapa?${U}">Empezar ahora</a><p class="n">Linkveo es gratis. Los pagos de comisiones se hacen a mano cuando una reserva se confirma.</p></main>
+<script>try{navigator.sendBeacon("/api/lv/ev",new Blob([JSON.stringify({ev:"hlc_landing"})],{type:"application/json"}))}catch(e){}</script></body></html>`;
+}
 const LV_GAIN_EX = [["Una noche de hotel a 80 €", "One hotel night at €80", 80], ["Tres noches a 120 € la noche", "Three nights at €120 a night", 360], ["Una semana a 150 € la noche", "A week at €150 a night", 1050], ["Una excursión de 45 €", "A €45 tour", 45]];
 async function lvEarnings(env) {
   const all = await env.DB.prepare("SELECT b.amount a, b.currency c, h.city city FROM lv_bookings b JOIN lv_videos v ON v.id = b.video_id LEFT JOIN lv_hotels h ON h.id = v.hotel_id WHERE b.amount > 0").all().then((r) => r.results || []).catch(() => []);
