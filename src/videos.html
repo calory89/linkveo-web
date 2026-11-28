@@ -2712,6 +2712,7 @@ async function renderCreator(handle){
   if (u.bio || links.length) $('.phead', V).insertAdjacentHTML('afterend', `<div style="margin:-8px 0 16px">${u.bio ? `<p style="margin:0 0 10px;font-size:15.5px">${esc(u.bio)}</p>` : ''}${links.length ? `<div class="xrow" style="margin:0">${links.map(([, l, h]) => `<a class="btn soft sm" href="${esc(h)}" target="_blank" rel="noopener nofollow ugc">${l}</a>`).join('')}</div>` : ''}</div>`);
   $('#cQr').onclick = () => { const q = '/qr.svg?d=' + encodeURIComponent('https://linkveo.com/c/' + u.handle + '?ref=' + u.handle); sheet(`<h3 style="margin:0 0 6px">▦ QR · @${esc(u.handle)}</h3><p class="muted" style="margin:0 0 14px">${t('cQrP')}</p><div style="text-align:center"><img src="${q}" alt="QR" width="260" height="260" style="border-radius:12px;background:#fff;max-width:100%"><p style="font-weight:800;font-size:18px;margin:10px 0 2px">@${esc(u.handle)}</p><p class="muted" style="margin:0">linkveo.com/c/${esc(u.handle)}</p></div>`); };
   $('#cSh').onclick = () => shareUrl('https://linkveo.com/c/' + u.handle + '?ref=' + u.handle, '@' + u.handle + ' · Linkveo');
+  conqCard(vs);
   bindCards(V, vs);
   if ($('#cFeed')) $('#cFeed').onclick = () => openPlayer(vs[0]);
   const fb = $('#cFol'); if (fb) fb.onclick = async () => {
@@ -2719,6 +2720,25 @@ async function renderCreator(handle){
     const on = fb.textContent === t('follow'); const r = await post('/api/follow', {handle: u.handle, on});
     if (r.ok) { fb.textContent = on ? t('followingB') : t('follow'); fb.classList.toggle('ghost', on); $('#cFolN').textContent = nf(r.followers); }
   };
+}
+
+// U97: mapa de conquistas del creador (sitios que ha grabado), dibujado en SVG sin cargar el mapa grande
+function conqCard(vs){
+  const seen = new Set(), pts = vs.filter((v) => v.lat != null && v.lng != null && !seen.has(v.hotel) && seen.add(v.hotel));
+  if (!pts.length || $('#conq')) return;
+  const es = lang !== 'en', cities = {}; pts.forEach((v) => { if (v.city) cities[v.city] = (cities[v.city] || 0) + 1; });
+  const cl = Object.entries(cities).sort((a, b) => b[1] - a[1]);
+  const la = pts.map((v) => v.lat), lo = pts.map((v) => v.lng), x0 = Math.min(...lo), x1 = Math.max(...lo), y0 = Math.min(...la), y1 = Math.max(...la);
+  const W = 600, H = 220, k = Math.min((W - 60) / Math.max(x1 - x0, 0.005), (H - 60) / Math.max((y1 - y0) * 1.25, 0.005)), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+  const X = (g) => W / 2 + (g - cx) * k, Y = (a) => H / 2 - (a - cy) * k * 1.25;
+  const dots = pts.map((v) => `<a href="/hotel/${esc(v.hotel)}" data-nav><circle cx="${Math.min(W - 12, Math.max(12, X(v.lng))).toFixed(1)}" cy="${Math.min(H - 12, Math.max(12, Y(v.lat))).toFixed(1)}" r="10" fill="var(--acc)" stroke="#fff" stroke-width="3"><title>${esc(v.hotel_name || '')}${v.city ? ' · ' + esc(v.city) : ''}</title></circle></a>`).join('');
+  const last = pts[0];
+  const html = `<div class="card" id="conq" style="padding:16px 18px;margin:0 0 18px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline"><b>🗺️ ${es ? 'Mapa de conquistas' : 'Conquest map'}</b><span class="muted" style="font-size:14px">${nf(pts.length)} ${es ? (pts.length === 1 ? 'sitio' : 'sitios') : (pts.length === 1 ? 'place' : 'places')}${cl.length ? ' · ' + nf(cl.length) + ' ' + (es ? (cl.length === 1 ? 'ciudad' : 'ciudades') : (cl.length === 1 ? 'city' : 'cities')) : ''}</span></div>
+    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${es ? 'Mapa de los sitios grabados' : 'Map of filmed places'}" style="width:100%;height:auto;margin:10px 0 6px;background:var(--brand-soft);border-radius:12px">${dots}</svg>
+    ${cl.length ? `<div class="xrow" style="margin:6px 0 0">${cl.slice(0, 12).map(([c, n]) => `<span class="chip">📍 ${esc(c)} · ${nf(n)}</span>`).join('')}</div>` : ''}
+    <p style="margin:10px 0 0;font-size:14px"><a href="/mapa?lat=${encodeURIComponent(last.lat)}&lng=${encodeURIComponent(last.lng)}" data-nav>${es ? 'Ver en el mapa' : 'See on the map'} ›</a></p></div>`;
+  const h2 = $('h2', V); const row = h2 && h2.parentElement; if (row) row.insertAdjacentHTML('beforebegin', html);
+  if (location.hash === '#conq') setTimeout(() => { const c = $('#conq'); if (c) c.scrollIntoView({block: 'start'}); }, 50);
 }
 
 // ---------- terms ----------

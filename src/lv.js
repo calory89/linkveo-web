@@ -1074,7 +1074,7 @@ async function lvApi(req, env, url, ctx) {
   if (p === "/api/lv/admin/backups") return out(await lvBackupList(env));
   if (p === "/api/lv/admin/run") { // lanzar una tarea de la máquina a mano: ?task=daily|mails|backup|cleanup|seed
     const tk = url.searchParams.get("task");
-    const r = tk === "near" ? await lvNearRun(env) : tk === "uptime" ? await lvUptimeSample(env) : tk === "cjavail" ? await lvCjAvailable(env, true) : tk === "weekly" ? await lvAdminWeekly(env) : tk === "watch" ? await lvWatchdog(env) : tk === "watch" ? await lvWatchdog(env) : tk === "photos" ? await lvPhotoSeed(env) : tk === "cjprog" ? await lvCjPrograms(env, true) : tk === "owners" ? await lvOwnerReport(env) : tk === "daily" ? await lvDaily(env) : tk === "mails" ? await lvCreatorMails(env) : tk === "backup" ? await lvBackup(env) : tk === "cleanup" ? await lvCleanup(env) : tk === "seed" ? await lvAutoSeed(env, url.searchParams.get("city") || undefined) : "unknown";
+    const r = tk === "monthly" ? await lvMonthlyRun(env, url.searchParams.get("m")) : tk === "near" ? await lvNearRun(env) : tk === "uptime" ? await lvUptimeSample(env) : tk === "cjavail" ? await lvCjAvailable(env, true) : tk === "weekly" ? await lvAdminWeekly(env) : tk === "watch" ? await lvWatchdog(env) : tk === "watch" ? await lvWatchdog(env) : tk === "photos" ? await lvPhotoSeed(env) : tk === "cjprog" ? await lvCjPrograms(env, true) : tk === "owners" ? await lvOwnerReport(env) : tk === "daily" ? await lvDaily(env) : tk === "mails" ? await lvCreatorMails(env) : tk === "backup" ? await lvBackup(env) : tk === "cleanup" ? await lvCleanup(env) : tk === "seed" ? await lvAutoSeed(env, url.searchParams.get("city") || undefined) : "unknown";
     return out({ ok: true, task: tk, r: r ?? null });
   }
   if (p === "/api/lv/admin/lead" && req.method === "POST") { // estado del lead y verificar la ficha
@@ -2388,6 +2388,73 @@ async function lvPushVideo(env, vid) {
   if (!v) return 0;
   const en = v.lang === "en";
   return lvPushSend(env, v.user_id, { t: en ? "Your video is live" : "Tu vídeo ya está publicado", b: v.name || "", u: "/v/" + v.id });
+}
+// U97 (C, apagado): resumen mensual del creador (día 1) con sus cifras reales del mes anterior y enlace a su mapa de conquistas (/c/<handle>#conq).
+// Solo se cuentan cosas medibles por mes (vídeos, sitios, ciudades nuevas, clics, reservas); las vistas solo como total. Lo que es 0 no sale; si el mes entero es 0, no se envía.
+function lvMonthRange(ym) { const [y, mo] = String(ym).split("-").map(Number); const a = new Date(Date.UTC(y, mo - 1, 1)), b = new Date(Date.UTC(y, mo, 1)); return { ym: a.toISOString().slice(0, 7), from: a.toISOString(), to: b.toISOString() }; }
+function lvPrevMonth(ym) { if (/^\d{4}-\d{2}$/.test(String(ym || ""))) return lvMonthRange(ym); const d = new Date(); return lvMonthRange(new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() - 1, 1)).toISOString().slice(0, 7)); }
+async function lvMonthStats(env, uid, m) {
+  const one = (sql, ...b) => env.DB.prepare(sql).bind(...b).first().catch(() => null);
+  const [v, nc, ck, bk, tot] = await Promise.all([
+    one("SELECT COUNT(*) n, COUNT(DISTINCT hotel_id) s FROM lv_videos WHERE user_id = ? AND status = 'live' AND created_at >= ? AND created_at < ?", uid, m.from, m.to),
+    one("SELECT COUNT(DISTINCT h.city) n FROM lv_videos v JOIN lv_hotels h ON h.id = v.hotel_id WHERE v.user_id = ? AND v.status = 'live' AND v.created_at >= ? AND v.created_at < ? AND COALESCE(h.city, '') != '' AND NOT EXISTS (SELECT 1 FROM lv_videos w JOIN lv_hotels g ON g.id = w.hotel_id WHERE w.user_id = v.user_id AND w.status = 'live' AND w.created_at < ? AND g.city = h.city)", uid, m.from, m.to, m.from),
+    one("SELECT COUNT(*) n FROM lv_clicks c JOIN lv_videos v ON v.id = c.video_id WHERE v.user_id = ? AND c.day >= ? AND c.day < ?", uid, m.from.slice(0, 10), m.to.slice(0, 10)),
+    one("SELECT COUNT(*) n FROM lv_bookings b JOIN lv_videos v ON v.id = b.video_id WHERE v.user_id = ? AND b.created_at >= ? AND b.created_at < ?", uid, m.from, m.to),
+    one("SELECT COALESCE(SUM(views), 0) views, COUNT(DISTINCT hotel_id) sites FROM lv_videos WHERE user_id = ? AND status = 'live'", uid),
+  ]);
+  const n = (r, k = "n") => (r && r[k]) || 0;
+  return { vids: n(v), sites: n(v, "s"), newCities: n(nc), clicks: n(ck), books: n(bk), views: n(tot, "views"), totalSites: n(tot, "sites") };
+}
+async function lvMonthlyCandidates(env, m, lim = 300) {
+  const rs = (await env.DB.prepare(`SELECT u.id, u.email, u.name, u.handle, u.lang FROM users u WHERE u.email IS NOT NULL AND u.email_verified = 1 AND u.handle IS NOT NULL
+    AND EXISTS (SELECT 1 FROM lv_videos v WHERE v.user_id = u.id AND v.status = 'live') AND NOT EXISTS (SELECT 1 FROM extras x WHERE x.k = 'monthly:' || u.id || ':' || ?) LIMIT ?`).bind(m.ym, lim).all().catch(() => ({ results: [] }))).results || [];
+  const out = [];
+  for (const r of rs) {
+    if (await isUnsub(env, r.email)) continue;
+    const st = await lvMonthStats(env, r.id, m);
+    if (st.vids + st.clicks + st.books > 0) out.push({ ...r, st });
+  }
+  return out;
+}
+function lvMonthlyMail(en, name, handle, ym, s) {
+  const MES = en ? ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"] : ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+  const mon = MES[Number(ym.slice(5, 7)) - 1] + " " + ym.slice(0, 4);
+  const nf = (x) => Number(x).toLocaleString(en ? "en-GB" : "es-ES");
+  const L = [[s.vids, en ? "videos published" : "vídeos publicados"], [s.sites, en ? "places filmed" : "sitios grabados"], [s.newCities, en ? "new cities" : "ciudades nuevas"], [s.clicks, en ? "clicks to book from your videos" : "clics para reservar desde tus vídeos"], [s.books, en ? "bookings" : "reservas"]].filter(([v]) => v > 0);
+  const url = `https://linkveo.com/c/${handle}#conq`;
+  const subj = en ? `Your ${mon} on Linkveo` : `Tu ${mon} en Linkveo`;
+  const tot = en ? `In total you have conquered ${nf(s.totalSites)} ${s.totalSites === 1 ? "place" : "places"}${s.views > 0 ? ` and your videos have ${nf(s.views)} views` : ""}.` : `En total llevas ${nf(s.totalSites)} ${s.totalSites === 1 ? "sitio conquistado" : "sitios conquistados"}${s.views > 0 ? ` y tus vídeos suman ${nf(s.views)} vistas` : ""}.`;
+  const html = `<div style="font-family:Arial,sans-serif;font-size:15px;color:#222;max-width:520px"><p>${en ? "Hi" : "Hola"} ${escAttr(name || handle)},</p>
+<p>${en ? `This is your ${mon} on Linkveo:` : `Esto es tu ${mon} en Linkveo:`}</p><ul>${L.map(([v, l]) => `<li><b>${nf(v)}</b> ${l}</li>`).join("")}</ul><p>${tot}</p>
+<p style="margin:18px 0"><a href="${url}" style="display:inline-block;background:#0b0b0c;color:#fff;text-decoration:none;font-weight:700;padding:14px 20px;border-radius:12px">${en ? "See my conquest map" : "Ver mi mapa de conquistas"}</a></p>
+<p style="font-size:13px;color:#666">${en ? "You get this once a month, only if you had activity." : "Te llega una vez al mes y solo si has tenido actividad."}</p></div>`;
+  const text = `${subj}\n` + L.map(([v, l]) => `${nf(v)} ${l}`).join("\n") + `\n${tot}\n${url}`;
+  return { subj, html, text };
+}
+async function lvMonthlyRun(env, ym) {
+  const on = await env.DB.prepare("SELECT 1 FROM extras WHERE k = 'monthly:on'").first().catch(() => null);
+  if (!on) return { off: true };
+  const m = lvPrevMonth(ym); let sent = 0;
+  for (const r of await lvMonthlyCandidates(env, m, 150)) {
+    if (sent >= 100) break;
+    const ml = lvMonthlyMail(r.lang === "en", r.name, r.handle, m.ym, r.st);
+    if (await lvMail(env, r.email, ml.subj, ml.html)) { await env.DB.prepare("INSERT OR REPLACE INTO extras (k, created_at, json) VALUES (?, ?, ?)").bind("monthly:" + r.id + ":" + m.ym, new Date().toISOString(), JSON.stringify(r.st)).run(); sent++; }
+  }
+  return { sent, month: m.ym };
+}
+async function lvMonthlyAdmin(req, env) {
+  if (!isAdmin(req, env)) return new Response(JSON.stringify({ error: "forbidden" }), { status: 403, headers: { "content-type": "application/json" } });
+  const m = lvPrevMonth(new URL(req.url).searchParams.get("m"));
+  const st = await env.DB.prepare("SELECT created_at FROM extras WHERE k = 'monthly:on'").first().catch(() => null);
+  const c = await lvMonthlyCandidates(env, m); let on = !!st;
+  if (req.method === "POST") {
+    const b = await req.json().catch(() => ({})); on = !!b.on;
+    if (b.on) { if (Number(b.confirm) !== c.length) return new Response(JSON.stringify({ error: "confirm", total: c.length }), { status: 409, headers: { "content-type": "application/json" } });
+      await env.DB.prepare("INSERT OR REPLACE INTO extras (k, created_at, json) VALUES ('monthly:on', ?, ?)").bind(new Date().toISOString(), JSON.stringify({ confirmed: c.length })).run(); }
+    else await env.DB.prepare("DELETE FROM extras WHERE k = 'monthly:on'").run();
+  }
+  const preview = c.slice(0, 5).map((r) => ({ to: r.email, user: r.handle, stats: r.st, ...lvMonthlyMail(r.lang === "en", r.name, r.handle, m.ym, r.st) }));
+  return new Response(JSON.stringify({ on, since: st ? st.created_at : null, month: m.ym, total: c.length, preview }), { status: 200, headers: { "content-type": "application/json", "cache-control": "no-store" } });
 }
 // U13: embajadores = usuarios cuyos invitados publican vídeos. Orden: invitados activos, luego vídeos traídos.
 async function lvAmbassadors(env, c, lim) {

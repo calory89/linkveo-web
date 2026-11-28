@@ -180,6 +180,27 @@ check(st.json && st.json.videos === 1 && st.json.sitesV === 1, "estadísticas: 1
   delete env.VAPID_PUBLIC; delete env.VAPID_PRIVATE; globalThis.fetch = realFetch;
 }
 
+// U97: resumen mensual del creador. Apagado no envía; la vista previa trae las cifras reales del mes (comparadas con la base) y no muestra lo que es 0.
+{
+  const uid = (db.prepare("SELECT id FROM users WHERE handle = 'e2etester'").get() || {}).id;
+  const ym = (db.prepare("SELECT substr(created_at, 1, 7) m FROM lv_videos WHERE id = ?").get(VID) || {}).m;
+  const exp = db.prepare("SELECT COUNT(*) n, COUNT(DISTINCT hotel_id) s FROM lv_videos WHERE user_id = ? AND status = 'live' AND substr(created_at, 1, 7) = ?").get(uid, ym);
+  const realFetch = globalThis.fetch; let mails = 0;
+  globalThis.fetch = async (u, o) => { if (String(u).includes("linkveo-email")) mails++; return realFetch(u, o); };
+  env.PROXY_SECRET = "e2e-only";
+  const run = await call("/api/lv/admin/run?task=monthly&m=" + ym, { admin: true });
+  const pv = await call("/api/lv/admin/monthly?m=" + ym, { admin: true });
+  const it = pv.json && (pv.json.preview || [])[0];
+  check(mails === 0 && /off/.test(run.txt) && pv.json && pv.json.on === false && pv.json.month === ym && it && it.stats.vids === exp.n && it.stats.sites === exp.s && it.stats.books === 0 && !/reservas|bookings/.test(it.html) && /#conq/.test(it.html), "resumen mensual: apagado no envía; vista previa con las cifras reales del mes y sin ceros", `mails=${mails} exp=${JSON.stringify(exp)} ${pv.txt.slice(0, 220)}`);
+  const bad = await call("/api/lv/admin/monthly?m=" + ym, { method: "POST", admin: true, body: { on: true, confirm: 99 } });
+  const onr = await call("/api/lv/admin/monthly?m=" + ym, { method: "POST", admin: true, body: { on: true, confirm: pv.json ? pv.json.total : -1 } });
+  await call("/api/lv/admin/run?task=monthly&m=" + ym, { admin: true }); const once = mails;
+  await call("/api/lv/admin/run?task=monthly&m=" + ym, { admin: true });
+  check(bad.status === 409 && onr.json && onr.json.on === true && once === pv.json.total && once >= 1 && mails === once, "resumen mensual encendido con confirmación: una vez por persona y mes", `bad=${bad.status} once=${once} after=${mails}`);
+  await call("/api/lv/admin/monthly", { method: "POST", admin: true, body: { on: false } });
+  delete env.PROXY_SECRET; globalThis.fetch = realFetch;
+}
+
 // U92: simulacro de copia de seguridad y restauración (solo en memoria; nunca contra producción)
 // 1) copia como la del cron diario (lvBackup) al R2 falso, 2) se baja a una carpeta temporal, 3) scripts/d1-restore.mjs la pasa a SQL,
 // 4) se carga en una D1 nueva y vacía (schema.sql) y 5) se comparan filas por tabla y el vídeo de la prueba.
