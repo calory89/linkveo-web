@@ -59,6 +59,7 @@ export default {
     if (now.getUTCHours() === 3) ctx.waitUntil(lvBackup(env).catch(() => {})); // U47: copia diaria (antes semanal)
     ctx.waitUntil(lvSensBackfill(env).catch(() => {})); // U62: marca una sola vez los sitios sensibles que ya estaban en D1
     ctx.waitUntil(lvFiltWarm(env).catch(() => {})); // U73: recuentos de filtros por ciudad
+    ctx.waitUntil(lvUptimeSample(env).catch(() => {})); // U94: una muestra de disponibilidad por hora para /estado
     ctx.waitUntil(lvNoRecApply(env).catch(() => {})); // U59: "no me graben" pendientes de más de 24 h
     if (now.getUTCDate() === 1 && now.getUTCHours() === 9) ctx.waitUntil(lvOwnerReport(env).catch(() => {}));
     if (now.getUTCDay() === 1 && now.getUTCHours() === 8) ctx.waitUntil(lvAdminWeekly(env).catch(() => {}));

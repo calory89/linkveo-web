@@ -122,6 +122,15 @@ check(st.json && st.json.videos === 1 && st.json.sitesV === 1, "estadísticas: 1
   check(nc === 1, "3 clics seguidos del mismo dispositivo en /go cuentan 1 en lv_clicks", String(nc));
 }
 
+// U94: historial de disponibilidad: sin muestras dice que no hay; tras una muestra (la tarea horaria) sale 1 y al 100 %
+{
+  const u0 = await call("/api/lv/uptime");
+  check(u0.status === 200 && u0.json && u0.json.since === null && u0.json.d1.n === 0 && u0.json.d1.pct === null, "estado: sin muestras no inventa disponibilidad", u0.txt.slice(0, 160));
+  await call("/api/lv/admin/run?task=uptime", { admin: true });
+  const u1 = await call("/api/lv/uptime");
+  check(u1.json && u1.json.d1.n === 1 && u1.json.d1.pct === 100 && u1.json.incidents.length === 0, "estado: tras la muestra horaria, 1 muestra al 100 % y sin incidencias", u1.txt.slice(0, 160));
+}
+
 // U92: simulacro de copia de seguridad y restauración (solo en memoria; nunca contra producción)
 // 1) copia como la del cron diario (lvBackup) al R2 falso, 2) se baja a una carpeta temporal, 3) scripts/d1-restore.mjs la pasa a SQL,
 // 4) se carga en una D1 nueva y vacía (schema.sql) y 5) se comparan filas por tabla y el vídeo de la prueba.

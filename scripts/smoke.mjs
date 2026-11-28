@@ -36,6 +36,7 @@ const T = [
   ["/sitemap.xml", 200, ["/barrio/", "linkveo.com/de/staedte/", "/numeros"]],
   ["/robots.txt", 200, ["Sitemap:"]],
   ["/manifest.webmanifest", 200, ["shortcuts"]],
+  ["/api/lv/uptime", 200, [], { json: (j) => j.d1 && j.d7 && j.d30 && Array.isArray(j.incidents) }],
   ["/api/lv/stats", 200, [], { json: (j) => typeof j.sitesV === "number" && j.sitesV >= 0 }],
   ["/api/lv/status", 200, ["\"ok\":true"], { json: (j) => j.ok === true && j.db === true && j.r2 === true }],
   ["/api/lv/press?lang=es", 200, [], { json: (j) => Array.isArray(j.notes) && j.notes.length >= 2 && j.stats.places > 1000 }],

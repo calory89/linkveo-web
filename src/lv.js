@@ -640,6 +640,7 @@ async function lvApi(req, env, url, ctx) {
   }
   // Estado del servicio (v14.8): base de datos, vídeos y último cron
   if (p === "/api/lv/changes") return out({ changes: LV_CHANGES }, 200, { "cache-control": "public, max-age=3600" });
+  if (p === "/api/lv/uptime") return out(await lvUptime(env), 200, { "cache-control": "public, max-age=120" }); // U94
   if (p === "/api/lv/status") {
     const t0 = Date.now(); let db = false, r2 = false;
     try { await env.DB.prepare("SELECT 1").first(); db = true; } catch {}
@@ -1061,7 +1062,7 @@ async function lvApi(req, env, url, ctx) {
   if (p === "/api/lv/admin/backups") return out(await lvBackupList(env));
   if (p === "/api/lv/admin/run") { // lanzar una tarea de la máquina a mano: ?task=daily|mails|backup|cleanup|seed
     const tk = url.searchParams.get("task");
-    const r = tk === "cjavail" ? await lvCjAvailable(env, true) : tk === "weekly" ? await lvAdminWeekly(env) : tk === "watch" ? await lvWatchdog(env) : tk === "watch" ? await lvWatchdog(env) : tk === "photos" ? await lvPhotoSeed(env) : tk === "cjprog" ? await lvCjPrograms(env, true) : tk === "owners" ? await lvOwnerReport(env) : tk === "daily" ? await lvDaily(env) : tk === "mails" ? await lvCreatorMails(env) : tk === "backup" ? await lvBackup(env) : tk === "cleanup" ? await lvCleanup(env) : tk === "seed" ? await lvAutoSeed(env, url.searchParams.get("city") || undefined) : "unknown";
+    const r = tk === "uptime" ? await lvUptimeSample(env) : tk === "cjavail" ? await lvCjAvailable(env, true) : tk === "weekly" ? await lvAdminWeekly(env) : tk === "watch" ? await lvWatchdog(env) : tk === "watch" ? await lvWatchdog(env) : tk === "photos" ? await lvPhotoSeed(env) : tk === "cjprog" ? await lvCjPrograms(env, true) : tk === "owners" ? await lvOwnerReport(env) : tk === "daily" ? await lvDaily(env) : tk === "mails" ? await lvCreatorMails(env) : tk === "backup" ? await lvBackup(env) : tk === "cleanup" ? await lvCleanup(env) : tk === "seed" ? await lvAutoSeed(env, url.searchParams.get("city") || undefined) : "unknown";
     return out({ ok: true, task: tk, r: r ?? null });
   }
   if (p === "/api/lv/admin/lead" && req.method === "POST") { // estado del lead y verificar la ficha
@@ -2259,6 +2260,27 @@ async function lvForecast(env) {
   return { at: new Date().toISOString(), videos: one(r.vt, r.v28, 1000, 5), creators: one(r.ct, r.c28, 100, 3) };
 }
 const lvForecastTxt = (x, what) => x.done ? `${what}: objetivo de ${x.goal} ya alcanzado (${x.total})` : !x.weeks ? `${what}: ${x.total} de ${x.goal}, sin ritmo todavía: no se puede estimar` : `${what}: ${x.total} de ${x.goal}, a ${x.rate} por semana, unas ${x.weeks} semanas (hacia el ${x.date})${x.low ? ", estimación poco fiable (pocos datos)" : ""}`;
+// U94: historial de disponibilidad. Una muestra por hora (cron) en lv_uptime; se guardan 90 días (solo se borran muestras de esta tabla).
+const LV_UP_SQL = "CREATE TABLE IF NOT EXISTS lv_uptime (at TEXT PRIMARY KEY, ok INTEGER, db INTEGER, r2 INTEGER, db_ms INTEGER)";
+async function lvUptimeSample(env) {
+  await env.DB.prepare(LV_UP_SQL).run().catch(() => {});
+  const t0 = Date.now(); let db = 0, r2 = 0;
+  try { await env.DB.prepare("SELECT 1").first(); db = 1; } catch {}
+  const ms = Date.now() - t0;
+  try { r2 = env.VIDEOS && (await env.VIDEOS.list({ limit: 1 })) != null ? 1 : 0; } catch {}
+  const at = new Date().toISOString().slice(0, 16);
+  await env.DB.prepare("INSERT OR REPLACE INTO lv_uptime (at, ok, db, r2, db_ms) VALUES (?, ?, ?, ?, ?)").bind(at, db && r2 ? 1 : 0, db, r2, ms).run().catch(() => {});
+  await env.DB.prepare("DELETE FROM lv_uptime WHERE at < ?").bind(new Date(Date.now() - 90 * 864e5).toISOString().slice(0, 16)).run().catch(() => {});
+  return { at, ok: !!(db && r2), db: !!db, r2: !!r2, ms };
+}
+async function lvUptime(env) {
+  await env.DB.prepare(LV_UP_SQL).run().catch(() => {});
+  const win = async (days) => { const r = await env.DB.prepare("SELECT COUNT(*) n, SUM(ok) ok, ROUND(AVG(db_ms)) ms FROM lv_uptime WHERE at >= ?").bind(new Date(Date.now() - days * 864e5).toISOString().slice(0, 16)).first().catch(() => null) || {}; const n = r.n || 0; return { n, ok: r.ok || 0, pct: n ? Math.round((r.ok || 0) * 10000 / n) / 100 : null, ms: r.ms == null ? null : r.ms }; };
+  const d1 = await win(1), d7 = await win(7), d30 = await win(30);
+  const first = await env.DB.prepare("SELECT MIN(at) t FROM lv_uptime").first().catch(() => null);
+  const inc = ((await env.DB.prepare("SELECT at, db, r2, db_ms FROM lv_uptime WHERE ok = 0 ORDER BY at DESC LIMIT 20").all().catch(() => ({ results: [] }))).results || []);
+  return { since: first && first.t ? first.t : null, d1, d7, d30, incidents: inc, at: new Date().toISOString() };
+}
 // U13: embajadores = usuarios cuyos invitados publican vídeos. Orden: invitados activos, luego vídeos traídos.
 async function lvAmbassadors(env, c, lim) {
   const d = 0.05, geo = c ? " AND h.lat BETWEEN ? AND ? AND h.lng BETWEEN ? AND ?" : "";
