@@ -56,6 +56,8 @@ jobs:
           done
           grep -q '"ok":true' /tmp/b || { echo "::error::/api/lv/status no está ok"; fail=1; }
           curl -s https://linkveo.com/ | grep -q 'linkveo' || fail=1
+          # U49: pruebas de humo de los flujos clave (fichas, guías, barrios, DE/FR, prensa, números, estado, APIs). Sin clics a /go ni /goh
+          node scripts/smoke.mjs https://linkveo.com "ci=${GITHUB_SHA::7}" || fail=1
           exit $fail
       - name: Volver a la versión anterior si algo falló
         if: failure()
