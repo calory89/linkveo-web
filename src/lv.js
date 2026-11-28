@@ -2129,10 +2129,10 @@ ${r.vids.length ? `<table><tr><th>Alojamiento</th><th></th><th class="n">Vídeos
 // Cifras reales del mapa por ciudad (lvEarnRows: sitios en la zona, cuántos con vídeo), con fecha. Ejemplos del 2 % en la moneda de la reserva, sin conversión.
 // No se promete que el cobro funcione en el país: se dice cómo se paga (a mano, PayPal o IBAN) y que pregunten antes.
 const LV_CC = {
-  mexico: { c: "mexico", es: true, name: "México", ex: ["una noche de hotel de 1.500 MXN", "30 MXN"] },
-  argentina: { c: "argentina", es: true, name: "Argentina", ex: ["una reserva de 100 USD", "2 USD"] },
-  colombia: { c: "colombia", es: true, name: "Colombia", ex: ["una noche de hotel de 400.000 COP", "8.000 COP"] },
-  usa: { c: "estados-unidos", es: false, name: "the United States", ex: ["a $150 hotel night", "$3"] } };
+  mexico: { c: "mexico", es: true, loc: "es-MX", name: "México", ex: ["una noche de hotel de 1.500 MXN", "30 MXN"] },
+  argentina: { c: "argentina", es: true, loc: "es-AR", name: "Argentina", ex: ["una reserva de 100 USD", "2 USD"] },
+  colombia: { c: "colombia", es: true, loc: "es-CO", name: "Colombia", ex: ["una noche de hotel de 400.000 COP", "8.000 COP"] },
+  usa: { c: "estados-unidos", es: false, loc: "en-US", name: "the United States", ex: ["a $150 hotel night", "$3"] } };
 async function lvCreatorCountryPage(env, key) {
   const K = LV_CC[key]; if (!K || !COUNTRIES[K.c]) return null;
   const es = K.es, cs = COUNTRIES[K.c][2].map((s) => SEO_CITIES.find((c) => c[0] === s)).filter(Boolean);
@@ -2147,11 +2147,11 @@ async function lvCreatorCountryPage(env, key) {
     if (rows.every((x) => x.r)) await env.DB.prepare("INSERT OR REPLACE INTO extras (k, created_at, json) VALUES (?, ?, ?)").bind(ck, new Date().toISOString(), JSON.stringify({ rows: rows.map((x) => ({ s: x.c[0], r: x.r })) })).run().catch(() => {});
   }
   const E = (x) => String(x == null ? "" : x).replace(/[<>&"]/g, (ch) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" }[ch]));
-  const N = (x) => Number(x || 0).toLocaleString(es ? "es-MX" : "en-US"), at = cached && row ? new Date(row.created_at) : new Date();
+  const N = (x) => Number(x || 0).toLocaleString(K.loc), at = cached && row ? new Date(row.created_at) : new Date();
   const fecha = at.toLocaleDateString(es ? "es-ES" : "en-US", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
   const tot = rows.reduce((a, x) => a + (x.r ? x.r.places : 0), 0), vids = rows.reduce((a, x) => a + (x.r ? x.r.filmed : 0), 0);
   const url = es ? `https://linkveo.com/graba-y-gana/${key}` : `https://linkveo.com/en/film-and-earn/${key}`;
-  const city = ({ c, r }) => `<div class="cc"><h3><a href="${es ? "" : "/en"}/gana/${c[0]}">${E(es ? c[1] : cityEn(c[1]))}</a></h3>${r ? `<p>${es ? `${N(r.places)} sitios en el mapa, ${N(r.filmed)} con vídeo. ${N(Math.max(0, r.places - r.filmed))} misiones abiertas.` : `${N(r.places)} places on the map, ${N(r.filmed)} with video. ${N(Math.max(0, r.places - r.filmed))} open missions.`}</p>${r.missions && r.missions.length ? `<p class="m">${es ? "Por ejemplo" : "For example"}: ${r.missions.slice(0, 5).map((m) => `<a href="${es ? "" : "/en"}/hotel/${E(m.id)}">${E(m.name)}</a>`).join(" · ")}</p>` : ""}` : `<p class="m">${es ? "Datos no disponibles ahora." : "Data not available right now."}</p>`}</div>`;
+  const city = ({ c, r }) => `<div class="cc"><h3><a href="${es ? "" : "/en"}/gana/${c[0]}">${E(es ? c[1] : cityEn(c[1]))}</a></h3>${r ? `<p>${es ? `${N(r.places)} sitios en el mapa, ${N(r.filmed)} con vídeo. ${N(Math.max(0, r.places - r.filmed))} misiones abiertas.` : `${N(r.places)} places on the map, ${N(r.filmed)} with video. ${N(Math.max(0, r.places - r.filmed))} open missions.`}</p>${r.missions && r.missions.length ? `<p class="m">${es ? "Por ejemplo" : "For example"}: ${r.missions.filter((m, i, a) => a.findIndex((o) => o.name === m.name) === i).slice(0, 5).map((m) => `<a href="${es ? "" : "/en"}/hotel/${E(m.id)}">${E(m.name)}</a>`).join(" · ")}</p>` : ""}` : `<p class="m">${es ? "Datos no disponibles ahora." : "Data not available right now."}</p>`}</div>`;
   const T = es ? `Gana dinero grabando hoteles y sitios en ${K.name} · Linkveo` : `Earn money filming hotels and places in the United States · Linkveo`;
   const D = es ? `Graba con tu móvil hoteles, restaurantes y museos sin vídeo en ${K.name} y llévate el 2 % de cada reserva hecha desde tu vídeo. Gratis, sin seguidores.` : `Film hotels, restaurants and museums with no video in the US on your phone and get 2% of every booking made from your video. Free, no followers needed.`;
   const body = es ? `<div class="e">Para creadores en ${E(K.name)}</div><h1>Graba sitios de ${E(K.name)} y gana con cada reserva</h1>
