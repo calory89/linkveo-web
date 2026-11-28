@@ -904,6 +904,17 @@ async function lvApi(req, env, url, ctx) {
     const tot = daily.reduce((a, r) => ({ n: a.n + r.n, c: a.c + (r.c || 0), s: a.s + (r.s || 0) }), { n: 0, c: 0, s: 0 });
     return out({ since, daily, byAdv, byCity, byCat, clicks, total: { n: tot.n, c: Math.round(tot.c * 100) / 100, s: Math.round(tot.s * 100) / 100 } });
   }
+  if (p === "/api/lv/admin/payout" && req.method === "POST") { // U54: REGISTRA un pago ya hecho a mano (no mueve dinero)
+    const b = await req.json().catch(() => ({}));
+    const who = String(b.user || "").trim().replace(/^@/, "");
+    const u = who ? await env.DB.prepare("SELECT id, handle FROM users WHERE id = ? OR lower(handle) = lower(?)").bind(who, who).first() : null;
+    const amount = Math.round(Number(b.amount) * 100) / 100;
+    if (!u) return out({ error: "No existe ese creador" }, 400);
+    if (!(amount > 0 && amount <= 10000)) return out({ error: "Importe entre 0,01 y 10.000" }, 400);
+    const now = new Date().toISOString();
+    await env.DB.prepare("INSERT INTO extras (k, created_at, json) VALUES (?, ?, ?)").bind("pay:" + u.id + ":" + now, now, JSON.stringify({ amount, cur: String(b.cur || "EUR").slice(0, 3).toUpperCase(), method: String(b.method || "").slice(0, 40), note: String(b.note || "").slice(0, 200), at: now })).run();
+    return out({ ok: true, handle: u.handle, amount });
+  }
   if (p === "/api/lv/admin/hybrid") { // U52: ver y cambiar el modelo híbrido (apagado por defecto)
     const cfg = await lvHybrid(env);
     if (req.method === "POST") {
@@ -1126,7 +1137,7 @@ async function lvApi(req, env, url, ctx) {
     const avg = await env.DB.prepare("SELECT AVG(views) v, AVG(clicks) c FROM lv_videos WHERE status = 'live'").first();
     const so = await env.DB.prepare("SELECT json FROM extras WHERE k = ?").bind("so:" + me.id).first(); let social = {}; try { social = so ? JSON.parse(so.json) : {}; } catch {}
     const pio = await env.DB.prepare("SELECT COUNT(*) n FROM users WHERE created_at < ?").bind(me.created_at || "9999").first().catch(() => ({ n: 99999 }));
-    return out({ pioneer: !!(pio && pio.n < 1000), social, daily, avg: { views: Math.round(avg && avg.v || 0), clicks: Math.round((avg && avg.c || 0) * 10) / 10 }, payMin: 20, user: { ...pubUser(me), email: me.email || "", verified: !!me.email_verified }, creator: cr ? { adult: !!cr.adult, payout: cr.payout || "", agreed: !!cr.agreed_at } : null, totals: tot, rank: tot.videos ? rank.n : null, videos: vids, share: LV_SHARE, hybrid: hybOk.size || (hyb.on && hyb.fixed > 0) ? { fixed: hyb.fixed, cap: hyb.cap } : null, kyc: lvKycOn(env) ? await lvKycGet(env, me.id) : null });
+    return out({ pioneer: !!(pio && pio.n < 1000), social, daily, avg: { views: Math.round(avg && avg.v || 0), clicks: Math.round((avg && avg.c || 0) * 10) / 10 }, payMin: 20, user: { ...pubUser(me), email: me.email || "", verified: !!me.email_verified }, creator: cr ? { adult: !!cr.adult, payout: cr.payout || "", agreed: !!cr.agreed_at } : null, totals: tot, rank: tot.videos ? rank.n : null, videos: vids, share: LV_SHARE, hybrid: hybOk.size || (hyb.on && hyb.fixed > 0) ? { fixed: hyb.fixed, cap: hyb.cap } : null, kyc: lvKycOn(env) ? await lvKycGet(env, me.id) : null, pay: await lvPayHist(env, me.id, vids.filter((v) => v.fixed).map((v) => ({ d: v.at, place: v.hotel_name, earn: v.fixed }))) });
   }
 
   if (p === "/api/lv/delete" && req.method === "POST") {
@@ -2339,6 +2350,31 @@ async function lvPress(env, es) {
 }
 
 // U43: Linkveo en números. Todo sale de la base de datos en el momento; nada se redondea hacia arriba.
+// U54: historial de cobros del creador. Cada reserva desde sus vídeos (y cada fijo de la U52, si está encendido) sale como
+// pendiente (CJ aún no la ha cerrado: estados distintos de locked/closed), confirmada (CJ locked/closed o apuntada a mano por
+// un admin) o pagada. "Pagada" sale de los pagos que un admin REGISTRA en /moderar (extras pay:<id>:<fecha>): registrar no mueve
+// dinero, los pagos se hacen a mano. Los pagos registrados se reparten por orden de fecha sobre lo confirmado.
+async function lvPayHist(env, uid, fixedItems = []) {
+  const [bk, cj, pays] = await Promise.all([
+    env.DB.prepare("SELECT b.amount, b.currency, b.created_at, b.note, h.name hname FROM lv_bookings b JOIN lv_videos v ON v.id = b.video_id JOIN lv_hotels h ON h.id = v.hotel_id WHERE v.user_id = ? ORDER BY b.created_at").bind(uid).all().then((r) => r.results || []).catch(() => []),
+    env.DB.prepare("SELECT c.commission_id, c.status FROM lv_cj c JOIN lv_videos v ON v.id = c.video_id WHERE v.user_id = ?").bind(uid).all().then((r) => r.results || []).catch(() => []),
+    env.DB.prepare("SELECT created_at, json FROM extras WHERE k LIKE ? ORDER BY created_at").bind("pay:" + uid + ":%").all().then((r) => r.results || []).catch(() => [])
+  ]);
+  const cjs = new Map(cj.map((c) => [String(c.commission_id), String(c.status || "").toLowerCase()]));
+  const r2 = (x) => Math.round(x * 100) / 100;
+  const items = bk.filter((b) => b.amount > 0).map((b) => {
+    const m = String(b.note || "").match(/^CJ (\S+)/);
+    const st = m ? (/^(locked|closed)$/.test(cjs.get(m[1]) || "") ? "confirmed" : "pending") : "confirmed";
+    return { d: b.created_at, place: b.hname || "", amount: r2(b.amount), cur: b.currency || "EUR", earn: r2(b.amount * LV_SHARE), st, kind: "booking" };
+  }).concat(fixedItems.map((f) => ({ d: f.d, place: f.place || "", amount: null, cur: "EUR", earn: r2(f.earn), st: "confirmed", kind: "fixed" })));
+  items.sort((a, b) => String(a.d).localeCompare(String(b.d)));
+  const payouts = pays.map((p) => { try { const j = JSON.parse(p.json); return { d: j.at || p.created_at, amount: r2(+j.amount || 0), cur: j.cur || "EUR", method: String(j.method || "").slice(0, 40) }; } catch { return null; } }).filter((p) => p && p.amount > 0);
+  let left = payouts.reduce((a, p) => a + p.amount, 0) + 0.005;
+  for (const it of items) if (it.st === "confirmed" && left >= it.earn) { it.st = "paid"; left -= it.earn; }
+  const tot = { pending: 0, confirmed: 0, paid: 0 };
+  for (const it of items) tot[it.st] = r2(tot[it.st] + it.earn);
+  return { items: items.reverse().slice(0, 100), payouts: payouts.reverse(), tot, sent: r2(payouts.reduce((a, p) => a + p.amount, 0)) };
+}
 // U53 (C): verificación de identidad con Didit antes del primer cobro. INERTE sin DIDIT_API_KEY y DIDIT_WORKFLOW_ID
 // (secretos del Worker): no se llama a Didit, no se enseña nada y no se bloquea a nadie. El webhook necesita además
 // DIDIT_WEBHOOK_SECRET. API: POST https://verification.didit.me/v3/session/ (x-api-key; workflow_id, vendor_data, callback,
