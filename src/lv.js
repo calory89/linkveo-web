@@ -473,7 +473,8 @@ async function lvApi(req, env, url, ctx) {
     const cf = req.cf || {};
     return out({ user: me ? { ...pubUser(me), email: me.email || "", verified: !!me.email_verified } : null, admin, creator: cr ? { adult: !!cr.adult, payout: cr.payout || "", agreed: !!cr.agreed_at } : null,
       geo: cf.latitude ? { lat: Number(cf.latitude), lng: Number(cf.longitude), city: cf.city || "", country: cf.country || "" } : null, r2: !!env.VIDEOS,
-      rulesOk: me ? !!(await env.DB.prepare("SELECT 1 FROM extras WHERE k = ?").bind("rok:" + me.id).first().catch(() => null)) : false });
+      rulesOk: me ? !!(await env.DB.prepare("SELECT 1 FROM extras WHERE k = ?").bind("rok:" + me.id).first().catch(() => null)) : false,
+      terms: { cur: LV_TERMS.v, date: LV_TERMS.date, acc: cr ? await lvTermsAcc(env, me.id, cr.agreed_at) : 0 } });
   }
 
   if (p === "/api/lv/transparency") return out(await lvTransp(env, url.searchParams.get("lang") !== "en"), 200, { "cache-control": "public, max-age=300" });
@@ -1056,7 +1057,8 @@ async function lvApi(req, env, url, ctx) {
     const agreed = b.agree ? now : (cur ? cur.agreed_at : null);
     await env.DB.prepare("INSERT INTO lv_creators (user_id, adult, payout, agreed_at, created_at) VALUES (?,?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET adult=excluded.adult, payout=excluded.payout, agreed_at=excluded.agreed_at")
       .bind(me.id, adult, payout, agreed, now).run();
-    return out({ ok: true, creator: { adult: !!adult, payout, agreed: !!agreed } });
+    if (b.agree) await env.DB.prepare("INSERT OR REPLACE INTO extras (k, created_at, json) VALUES (?, ?, ?)").bind("tv:" + me.id, now, JSON.stringify({ v: LV_TERMS.v, at: now })).run(); // U61
+    return out({ ok: true, creator: { adult: !!adult, payout, agreed: !!agreed }, terms: { cur: LV_TERMS.v, acc: b.agree ? LV_TERMS.v : await lvTermsAcc(env, me.id, agreed) } });
   }
 
   if (p === "/api/lv/upload" && req.method === "PUT") {
@@ -2467,6 +2469,15 @@ async function lvPayHist(env, uid, fixedItems = []) {
   const tot = { pending: 0, confirmed: 0, paid: 0 };
   for (const it of items) tot[it.st] = r2(tot[it.st] + it.earn);
   return { items: items.reverse().slice(0, 100), payouts: payouts.reverse(), tot, sent: r2(payouts.reduce((a, p) => a + p.amount, 0)) };
+}
+// U61: versión de las condiciones (/condiciones). Al cambiar el texto, se sube v y la fecha: a los creadores que aceptaron una
+// versión anterior se les pide volver a aceptar en su panel. Aceptación por usuario en extras tv:<id> ({v, at}).
+// Quien aceptó antes de existir el versionado (solo agreed_at) aceptó la versión 1, que es el texto del 24-oct-2026.
+const LV_TERMS = { v: 1, date: "2026-10-24" };
+async function lvTermsAcc(env, uid, agreedAt) {
+  const r = await env.DB.prepare("SELECT json FROM extras WHERE k = ?").bind("tv:" + uid).first().catch(() => null);
+  if (r) { try { return +JSON.parse(r.json).v || 0; } catch {} }
+  return agreedAt ? 1 : 0;
 }
 // U53 (C): verificación de identidad con Didit antes del primer cobro. INERTE sin DIDIT_API_KEY y DIDIT_WORKFLOW_ID
 // (secretos del Worker): no se llama a Didit, no se enseña nada y no se bloquea a nadie. El webhook necesita además
