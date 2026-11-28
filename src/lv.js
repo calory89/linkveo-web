@@ -904,6 +904,33 @@ async function lvApi(req, env, url, ctx) {
     const tot = daily.reduce((a, r) => ({ n: a.n + r.n, c: a.c + (r.c || 0), s: a.s + (r.s || 0) }), { n: 0, c: 0, s: 0 });
     return out({ since, daily, byAdv, byCity, byCat, clicks, total: { n: tot.n, c: Math.round(tot.c * 100) / 100, s: Math.round(tot.s * 100) / 100 } });
   }
+  if (p === "/api/lv/admin/hybrid") { // U52: ver y cambiar el modelo híbrido (apagado por defecto)
+    const cfg = await lvHybrid(env);
+    if (req.method === "POST") {
+      const b = await req.json().catch(() => ({}));
+      const fixed = Math.round(Math.min(20, Math.max(0, +b.fixed || 0)) * 100) / 100, cap = Math.min(100, Math.max(1, Math.round(+b.cap || cfg.cap)));
+      let nx;
+      if (b.on) {
+        if (!(fixed > 0)) return out({ error: "Pon un importe mayor que 0" }, 400);
+        if (!cfg.on && b.confirm !== "ACTIVAR") return out({ error: "Escribe ACTIVAR para confirmar" }, 400);
+        nx = { on: true, fixed, cap, since: cfg.on && cfg.since ? cfg.since : new Date().toISOString() };
+      } else nx = cfg.on ? { ...cfg, on: false, until: new Date().toISOString() } : cfg;
+      const now = new Date().toISOString();
+      await env.DB.batch([
+        env.DB.prepare("INSERT OR REPLACE INTO extras (k, created_at, json) VALUES ('cfg:hybrid', ?, ?)").bind(now, JSON.stringify(nx)),
+        env.DB.prepare("INSERT OR REPLACE INTO extras (k, created_at, json) VALUES (?, ?, ?)").bind("hyblog:" + now, now, JSON.stringify(nx))
+      ]);
+      return out({ ok: true, ...nx });
+    }
+    let count = 0;
+    if (cfg.since && (cfg.on || cfg.until)) {
+      const rs = (await env.DB.prepare("SELECT id, user_id, created_at at, status FROM lv_videos WHERE status = 'live' AND created_at >= ?").bind(cfg.since).all()).results || [];
+      const by = {};
+      for (const r of rs) (by[r.user_id] = by[r.user_id] || []).push(r);
+      for (const vs of Object.values(by)) count += lvHybFixed(cfg, vs).size;
+    }
+    return out({ ...cfg, count, owed: Math.round(count * (cfg.fixed || 0) * 100) / 100 });
+  }
   if (p === "/api/lv/admin/backups") return out(await lvBackupList(env));
   if (p === "/api/lv/admin/run") { // lanzar una tarea de la máquina a mano: ?task=daily|mails|backup|cleanup|seed
     const tk = url.searchParams.get("task");
@@ -1045,8 +1072,11 @@ async function lvApi(req, env, url, ctx) {
       FROM lv_videos v JOIN users u ON u.id = v.user_id JOIN lv_hotels h ON h.id = v.hotel_id WHERE v.user_id = ? ORDER BY v.created_at DESC LIMIT 200`).bind(me.id).all()).results || [];
     const rjm = rows.some((r) => r.status === "hidden") ? await lvRjMap(env) : new Map();
     const vids = rows.map((r) => ({ ...pubVideo(r), status: r.status, points: r.pts, bookings: r.bookings, earned: Math.round(r.amount * LV_SHARE * 100) / 100, ...(r.status === "hidden" && rjm.get(r.id) ? { rj: rjm.get(r.id) } : {}) }));
+    const hyb = await lvHybrid(env), hybOk = lvHybFixed(hyb, vids); // U52: fijo por vídeo, solo si está encendido
+    if (hybOk.size) vids.forEach((v) => { if (hybOk.has(v.id)) v.fixed = hyb.fixed; });
     const tot = vids.reduce((a, v) => ({ videos: a.videos + 1, views: a.views + v.views, clicks: a.clicks + v.clicks, bookings: a.bookings + v.bookings, earned: a.earned + v.earned, points: a.points + v.points }), { videos: 0, views: 0, clicks: 0, bookings: 0, earned: 0, points: 0 });
     tot.earned = Math.round(tot.earned * 100) / 100;
+    tot.fixed = Math.round(hybOk.size * (hyb.fixed || 0) * 100) / 100;
     const rank = await env.DB.prepare(`SELECT COUNT(*) + 1 n FROM (SELECT v.user_id, SUM(${POINTS}) pts FROM lv_videos v WHERE v.status = 'live' GROUP BY v.user_id) t WHERE t.pts > ?`).bind(tot.points).first();
     const cr = await env.DB.prepare("SELECT adult, payout, agreed_at FROM lv_creators WHERE user_id = ?").bind(me.id).first();
     const refs = await env.DB.prepare("SELECT COUNT(*) n, SUM(CASE WHEN EXISTS (SELECT 1 FROM lv_videos x WHERE x.user_id = r.id AND x.status = 'live') THEN 1 ELSE 0 END) active, SUM((SELECT COUNT(*) FROM lv_videos x WHERE x.user_id = r.id AND x.status = 'live')) vids FROM users r WHERE r.ref_by = ?").bind(me.id).first();
@@ -1065,7 +1095,7 @@ async function lvApi(req, env, url, ctx) {
     const avg = await env.DB.prepare("SELECT AVG(views) v, AVG(clicks) c FROM lv_videos WHERE status = 'live'").first();
     const so = await env.DB.prepare("SELECT json FROM extras WHERE k = ?").bind("so:" + me.id).first(); let social = {}; try { social = so ? JSON.parse(so.json) : {}; } catch {}
     const pio = await env.DB.prepare("SELECT COUNT(*) n FROM users WHERE created_at < ?").bind(me.created_at || "9999").first().catch(() => ({ n: 99999 }));
-    return out({ pioneer: !!(pio && pio.n < 1000), social, daily, avg: { views: Math.round(avg && avg.v || 0), clicks: Math.round((avg && avg.c || 0) * 10) / 10 }, payMin: 20, user: { ...pubUser(me), email: me.email || "", verified: !!me.email_verified }, creator: cr ? { adult: !!cr.adult, payout: cr.payout || "", agreed: !!cr.agreed_at } : null, totals: tot, rank: tot.videos ? rank.n : null, videos: vids, share: LV_SHARE });
+    return out({ pioneer: !!(pio && pio.n < 1000), social, daily, avg: { views: Math.round(avg && avg.v || 0), clicks: Math.round((avg && avg.c || 0) * 10) / 10 }, payMin: 20, user: { ...pubUser(me), email: me.email || "", verified: !!me.email_verified }, creator: cr ? { adult: !!cr.adult, payout: cr.payout || "", agreed: !!cr.agreed_at } : null, totals: tot, rank: tot.videos ? rank.n : null, videos: vids, share: LV_SHARE, hybrid: hybOk.size || (hyb.on && hyb.fixed > 0) ? { fixed: hyb.fixed, cap: hyb.cap } : null });
   }
 
   if (p === "/api/lv/delete" && req.method === "POST") {
@@ -1329,7 +1359,8 @@ async function lvPageBuild(req, env, url, enPx, ctx) {
       const how = es ? ["Un viajero ve tu vídeo en la ficha del sitio.", "Pulsa Reservar y reserva en Booking.com, GetYourGuide u otro socio. Paga lo mismo que si entrara directamente.", "El socio paga a Linkveo una comisión de afiliado a través de su red de afiliación (CJ, en el caso de Booking.com). Esa comisión la fija el socio y cambia según el socio y el país.", "Tú te llevas una cantidad igual al 2 % del importe de la reserva. El resto mantiene Linkveo en marcha."] : ["A traveller watches your video on the place page.", "They tap Book and book on Booking.com, GetYourGuide or another partner, paying the same as if they went direct.", "The partner pays Linkveo an affiliate commission through its affiliate network (CJ, for Booking.com). The partner sets that commission and it varies by partner and country.", "You get an amount equal to 2% of the booking. The rest keeps Linkveo running."];
       const no = es ? ["No hay sueldo ni mínimo garantizado. Muchos vídeos no traen ninguna reserva.", "Una reserva cancelada no deja comisión, así que tampoco cuenta para ti.", "La comisión se confirma después de la estancia o la actividad y se paga una vez al mes a tu PayPal o IBAN.", "Cuenta el importe de la reserva, no las visitas ni los me gusta."] : ["There is no salary and no guaranteed minimum. Many videos bring no bookings at all.", "A cancelled booking earns no commission, so it does not count for you either.", "Commission is confirmed after the stay or activity and paid once a month to your PayPal or IBAN.", "What counts is the booking amount, not views or likes."];
       const data = !g ? "" : !g.bookings ? (es ? "Todavía no hay reservas confirmadas que vengan de vídeos. Cuando las haya, aquí saldrá la reserva media real y lo que deja de media en cada ciudad (solo con 5 reservas o más)." : "There are no confirmed bookings from videos yet. When there are, this page will show the real average booking and what it leaves per city (only with 5 bookings or more).") : g.avg == null ? (es ? `Hay ${g.bookings} ${g.bookings === 1 ? "reserva confirmada" : "reservas confirmadas"} desde vídeos. Con menos de 5 no enseñamos medias.` : `There ${g.bookings === 1 ? "is 1 confirmed booking" : `are ${g.bookings} confirmed bookings`} from videos. With fewer than 5 we do not show averages.`) : (es ? `${g.bookings} reservas confirmadas desde vídeos. Reserva media: ${g.avg} ${g.cur}. Deja de media al creador: ${g.avgEarn} ${g.cur}.` : `${g.bookings} confirmed bookings from videos. Average booking: ${g.avg} ${g.cur}. Average left to the creator: ${g.avgEarn} ${g.cur}.`);
-      ssr = `<div class="wrap page"><h1>${E(T)}</h1><p>${E(es ? "Te llevas el 2 % de cada reserva que alguien hace desde tu vídeo. Aquí tienes de dónde sale ese dinero, ejemplos con números y lo que no te vamos a prometer." : "You get 2% of every booking someone makes from your video. Here is where that money comes from, worked examples and what we will not promise.")}</p><h2>${E(es ? "De dónde sale el dinero" : "Where the money comes from")}</h2><ol>${how.map((x) => `<li>${E(x)}</li>`).join("")}</ol><h2>${E(es ? "Ejemplos con números" : "Worked examples")}</h2><table><tr><th>${E(es ? "Reserva" : "Booking")}</th><th>${E(es ? "Te llevas" : "You get")}</th></tr>${LV_GAIN_EX.map((e) => `<tr><td>${E(es ? e[0] : e[1])} (${fe(e[2])})</td><td>${fe(e[2] * LV_SHARE)}</td></tr>`).join("")}</table><p>${E(es ? "Son ejemplos para hacer cuentas, no previsiones." : "These are examples to do the maths, not forecasts.")}</p>${data ? `<h2>${E(es ? "Lo que dicen los datos reales" : "What the real data says")}</h2><p>${E(data)}</p>` : ""}<h2>${E(es ? "Lo que no te vamos a prometer" : "What we will not promise")}</h2><ul>${no.map((x) => `<li>${E(x)}</li>`).join("")}</ul></div>`;
+      const hy = g && g.hybrid ? `<p><b>${E(es ? `Además, ahora mismo cada vídeo aprobado suma ${f(g.hybrid.fixed)} fijos, hasta ${g.hybrid.cap} vídeos al mes por creador.` : `On top of that, right now every approved video adds a fixed ${fe(g.hybrid.fixed)}, up to ${g.hybrid.cap} videos a month per creator.`)}</b></p>` : "";
+      ssr = `<div class="wrap page"><h1>${E(T)}</h1><p>${E(es ? "Te llevas el 2 % de cada reserva que alguien hace desde tu vídeo. Aquí tienes de dónde sale ese dinero, ejemplos con números y lo que no te vamos a prometer." : "You get 2% of every booking someone makes from your video. Here is where that money comes from, worked examples and what we will not promise.")}</p>${hy}<h2>${E(es ? "De dónde sale el dinero" : "Where the money comes from")}</h2><ol>${how.map((x) => `<li>${E(x)}</li>`).join("")}</ol><h2>${E(es ? "Ejemplos con números" : "Worked examples")}</h2><table><tr><th>${E(es ? "Reserva" : "Booking")}</th><th>${E(es ? "Te llevas" : "You get")}</th></tr>${LV_GAIN_EX.map((e) => `<tr><td>${E(es ? e[0] : e[1])} (${fe(e[2])})</td><td>${fe(e[2] * LV_SHARE)}</td></tr>`).join("")}</table><p>${E(es ? "Son ejemplos para hacer cuentas, no previsiones." : "These are examples to do the maths, not forecasts.")}</p>${data ? `<h2>${E(es ? "Lo que dicen los datos reales" : "What the real data says")}</h2><p>${E(data)}</p>` : ""}<h2>${E(es ? "Lo que no te vamos a prometer" : "What we will not promise")}</h2><ul>${no.map((x) => `<li>${E(x)}</li>`).join("")}</ul></div>`;
     }
     // U46: /cambios, novedades públicas en lenguaje de usuario
     if (/^\/cambios\/?$/.test(P)) {
@@ -2277,17 +2308,35 @@ async function lvPress(env, es) {
 }
 
 // U43: Linkveo en números. Todo sale de la base de datos en el momento; nada se redondea hacia arriba.
+// U52: modelo híbrido (C). APAGADO por defecto: solo un admin lo enciende en /moderar y tiene que escribir ACTIVAR.
+// Apagado no se enseña en ningún sitio ni se acumula nada. Encendido: cada vídeo publicado desde "since" suma "fixed" €
+// (máx. 20 €), hasta "cap" vídeos por creador y mes natural. No paga nada por sí solo: sale en el panel como un saldo más.
+const LV_HYB_DEF = { on: false, fixed: 0, cap: 20, since: null };
+async function lvHybrid(env) {
+  const r = await env.DB.prepare("SELECT json FROM extras WHERE k = 'cfg:hybrid'").first().catch(() => null);
+  try { return { ...LV_HYB_DEF, ...(r ? JSON.parse(r.json) : {}) }; } catch { return { ...LV_HYB_DEF }; }
+}
+function lvHybFixed(cfg, vids) { // vídeos de UN creador ({id, at, status}); devuelve los ids que cobran el fijo
+  const ok = new Set();
+  if (!(cfg.fixed > 0) || !cfg.since || (!cfg.on && !cfg.until)) return ok; // apagado después de encendido: lo acumulado hasta "until" se conserva
+  const per = {};
+  for (const v of vids.filter((x) => x.status === "live" && String(x.at) >= cfg.since && (cfg.on || String(x.at) < cfg.until)).sort((a, b) => String(a.at).localeCompare(String(b.at)))) {
+    const m = String(v.at).slice(0, 7); per[m] = (per[m] || 0) + 1; if (per[m] <= cfg.cap) ok.add(v.id);
+  }
+  return ok;
+}
 // U51: /cuanto-se-gana. Ejemplos fijos (solo aritmética con LV_SHARE) y datos reales de reservas de D1.
 // Las medias solo salen con 5 reservas o más (en total o por ciudad); con menos no dicen nada fiable.
 const LV_GAIN_EX = [["Una noche de hotel a 80 €", "One hotel night at €80", 80], ["Tres noches a 120 € la noche", "Three nights at €120 a night", 360], ["Una semana a 150 € la noche", "A week at €150 a night", 1050], ["Una excursión de 45 €", "A €45 tour", 45]];
 async function lvEarnings(env) {
   const all = await env.DB.prepare("SELECT b.amount a, b.currency c, h.city city FROM lv_bookings b JOIN lv_videos v ON v.id = b.video_id LEFT JOIN lv_hotels h ON h.id = v.hotel_id WHERE b.amount > 0").all().then((r) => r.results || []).catch(() => []);
+  const hyb = await lvHybrid(env);
   const MIN = 5, r2 = (x) => Math.round(x * 100) / 100, n = all.length, sum = all.reduce((a, r) => a + (+r.a || 0), 0);
   const cur = n && all.filter((r) => r.c === "EUR").length > n / 2 ? "EUR" : "USD";
   const by = {};
   for (const r of all) if (r.city) (by[r.city] = by[r.city] || []).push(+r.a || 0);
   const cities = Object.entries(by).filter(([, a]) => a.length >= MIN).map(([c, a]) => { const avg = a.reduce((x, y) => x + y, 0) / a.length; return { city: c, n: a.length, avg: Math.round(avg), earn: r2(avg * LV_SHARE) }; }).sort((x, y) => y.n - x.n).slice(0, 12);
-  return { share: LV_SHARE, min: MIN, bookings: n, cur: n ? cur : null, avg: n >= MIN ? Math.round(sum / n) : null, avgEarn: n >= MIN ? r2(sum / n * LV_SHARE) : null, earned: n ? r2(sum * LV_SHARE) : null, cities, examples: LV_GAIN_EX.map((e) => ({ es: e[0], en: e[1], amount: e[2], earn: r2(e[2] * LV_SHARE) })), at: new Date().toISOString() };
+  return { share: LV_SHARE, hybrid: hyb.on && hyb.fixed > 0 ? { fixed: hyb.fixed, cap: hyb.cap } : null, min: MIN, bookings: n, cur: n ? cur : null, avg: n >= MIN ? Math.round(sum / n) : null, avgEarn: n >= MIN ? r2(sum / n * LV_SHARE) : null, earned: n ? r2(sum * LV_SHARE) : null, cities, examples: LV_GAIN_EX.map((e) => ({ es: e[0], en: e[1], amount: e[2], earn: r2(e[2] * LV_SHARE) })), at: new Date().toISOString() };
 }
 async function lvNumbers(env, es) {
   const q = (sql) => env.DB.prepare(sql).first().catch(() => null);

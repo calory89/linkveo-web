@@ -38,6 +38,7 @@ const T = [
   ["/api/lv/changes", 200, [], { json: (j) => Array.isArray(j.changes) && j.changes.length > 0 }],
   ["/api/lv/qs?q=malaga", 200, []],
   ["/api/lv/admin/video", 403, [], { method: "POST", body: "{}" }],
+  ["/api/lv/admin/hybrid", 403, [], { method: "POST", body: "{\"on\":true}" }],
 ];
 let fail = 0;
 const go = async ([p, st, texts, o = {}], ua) => {
