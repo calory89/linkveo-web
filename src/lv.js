@@ -1398,6 +1398,16 @@ const LV_HERO = {
   c: { es: ["Gratis · solo tu móvil", "60 segundos.<br>Un sitio más en el mapa.", "Elige un hotel, museo o restaurante sin vídeo, grábalo allí y ayuda a quien lo está buscando. Si alguien reserva desde tu vídeo, te llevas una comisión."],
        en: ["Free · just your phone", "60 seconds.<br>One more place on the map.", "Pick a hotel, museum or restaurant with no video, film it there and help whoever is looking for it. If someone books from your video, you get a commission."] },
 };
+// U99: título y descripción de páginas fijas de la app [es, en]
+const LV_STATIC_META = {
+  "/": [["Linkveo · Graba sitios y gana con cada reserva", "Hoteles, museos, excursiones, barcos, restaurantes… Elige un sitio en el mapa, grábalo con tu móvil y cobra comisión cada vez que alguien reserve gracias a tu vídeo."], ["Linkveo · Film places and earn on every booking", "Hotels, museums, tours, boats, restaurants… Pick a place on the map, film it with your phone and earn commission every time someone books thanks to your video."]],
+  "/mapa": [["Mapa de misiones: sitios sin vídeo cerca de ti · Linkveo", "Hoteles, museos, restaurantes y excursiones en el mapa. Elige uno sin vídeo, grábalo con tu móvil y llévate comisión si alguien reserva."], ["Mission map: places with no video near you · Linkveo", "Hotels, museums, restaurants and tours on the map. Pick one with no video, film it with your phone and earn commission if someone books."]],
+  "/creadores": [["Ranking de creadores de Linkveo · Linkveo", "Quién graba más sitios en vídeo verificado por GPS: ranking de la semana, total y reto del fin de semana por ciudad."], ["Linkveo creator ranking · Linkveo", "Who films the most places on GPS-verified video: weekly and all-time ranking, plus the weekend challenge by city."]],
+  "/estado": [["Estado del servicio · Linkveo", "Web, base de datos, vídeos y disponibilidad de los últimos días, medidos cada hora."], ["Service status · Linkveo", "Website, database, videos and uptime over the last days, measured every hour."]],
+  "/viajeros": [["Mira cualquier sitio por dentro antes de ir · Linkveo", "Hoteles, restaurantes y museos grabados allí mismo por viajeros y verificados por GPS. Busca el sitio y mira el vídeo antes de reservar."], ["See any place inside before you go · Linkveo", "Hotels, restaurants and museums filmed on site by travellers and GPS-verified. Search the place and watch the video before you book."]],
+  "/como-ganamos": [["Cómo ganamos dinero · Linkveo", "Linkveo es gratis para viajeros y creadores. Ganamos cuando alguien reserva después de ver un sitio por dentro."], ["How we make money · Linkveo", "Linkveo is free for travellers and creators. We earn when someone books after seeing a place inside."]],
+  "/privacidad": [["Privacidad · Linkveo", "Qué datos guarda Linkveo, para qué y cómo pedir que los borremos."], ["Privacy · Linkveo", "What data Linkveo keeps, why, and how to ask us to delete it."]],
+};
 // Páginas de la app con título y vista previa reales (WhatsApp, Google)
 async function lvPage(req, env, url, enPx = false, ctx = null) {
   // HTML público en caché del borde 10 min (sin cookies; la cookie de dispositivo se pone después)
@@ -1405,7 +1415,7 @@ async function lvPage(req, env, url, enPx = false, ctx = null) {
   const ckey = cacheable ? new Request("https://linkveo.com/__html" + url.pathname + "?l=" + (enPx || /^en/i.test(req.headers.get("accept-language") || "") ? "en" : "es") + "&v=__VER__") : null;
   if (ckey) { try { const hit = await caches.default.match(ckey); if (hit) { const st = +(hit.headers.get("x-st") || 200); const r = page(req, await hit.text()); return st === 200 ? r : new Response(r.body, { status: st, headers: r.headers }); } } catch {} }
   const out0 = await lvPageBuild(req, env, url, enPx, ctx);
-  if (ckey && out0.status !== 500) { try { const body = await out0.clone().text(); ctx && ctx.waitUntil(caches.default.put(ckey, new Response(body, { headers: { "cache-control": "public, max-age=600", "x-st": String(out0.status) } }))); } catch {} }
+  if (ckey && (out0.status === 200 || out0.status === 404)) { try { const body = await out0.clone().text(); ctx && ctx.waitUntil(caches.default.put(ckey, new Response(body, { headers: { "cache-control": "public, max-age=600", "x-st": String(out0.status) } }))); } catch {} }
   return out0;
 }
 async function lvPageBuild(req, env, url, enPx, ctx) {
@@ -1423,7 +1433,7 @@ async function lvPageBuild(req, env, url, enPx, ctx) {
     if (img) html = html.replace(/(<meta property="og:image" content=")[^"]*"/, `$1${img}"`).replace(/(<meta name="twitter:image" content=")[^"]*"/, `$1${img}"`);
   };
   const es = !enPx && !/^en/i.test(req.headers.get("accept-language") || "es");
-  let ld = null, ssr = "", notFound = false;
+  let ld = null, ssr = "", notFound = false, failed = false;
   const E = (x) => String(x == null ? "" : x).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   try {
     const vm = P.match(/^\/v\/([A-Za-z0-9]{8,14})/);
@@ -1736,12 +1746,16 @@ async function lvPageBuild(req, env, url, enPx, ctx) {
       const kit = /kit/.test(P);
       set(kit ? (es ? "Kit de práctica Linkveo para universidades y escuelas de turismo (PDF)" : "Linkveo class project kit for universities and tourism schools (PDF)") : (es ? "Linkveo para universidades y escuelas de turismo: una práctica real en tu ciudad" : "Linkveo for universities and tourism schools: a real project in your city"),
         es ? "Práctica de clase gratis para turismo, hostelería, audiovisual y marketing: los alumnos graban con el móvil los sitios de su ciudad, verificados por GPS, con ranking del grupo. Guía del profesor y kit imprimible." : "Free class project for tourism, hospitality, film and marketing: students film the places of their city on their phone, GPS-verified, with a group ranking. Teacher guide and printable kit.", null, (enPx ? "https://linkveo.com/en" : "https://linkveo.com") + (kit ? "/universidades/kit" : "/universidades"));
+    } else if (LV_STATIC_META[P.replace(/\/$/, "") || "/"] && (P !== "/" || !es)) {
+      // U99: título y descripción propios (antes salía el genérico de la portada, y en /en/ en español)
+      const m = LV_STATIC_META[P.replace(/\/$/, "") || "/"][es ? 0 : 1];
+      set(m[0], m[1], null, "https://linkveo.com" + (P === "/" ? "/" : P.replace(/\/$/, "")));
     } else if (P !== "/") {
       html = html.replace(/(<link rel="canonical" href=")[^"]*"/, `$1https://linkveo.com${P.replace(/\/$/, "")}"`);
     }
-  } catch {}
+  } catch (e) { failed = true; } // U99: antes se servía la portada genérica (canonical a /) con 200 y se guardaba 10 min en caché
   // U90: titular (h1) y entradilla pintados en el servidor en las páginas de la app que aún salían solo con JS; la app los sustituye al pintar
-  if (!ssr && /^\/(mapa|embajadores|creadores\/empezar|widget|universidades(\/kit)?)\/?$/.test(P)) {
+  if (!ssr && /^\/(mapa|embajadores|creadores\/empezar|widget|universidades(\/kit)?|creadores|estado|viajeros|como-ganamos|privacidad)\/?$/.test(P)) {
     const tm = html.match(/<title>([^<]*)<\/title>/), dm = html.match(/<meta name="description" content="([^"]*)"/);
     const h1 = /^\/mapa/.test(P) ? (es ? "Mapa de misiones de Linkveo" : "Linkveo mission map") : tm ? tm[1].replace(/\s*·\s*Linkveo\s*$/, "") : "";
     if (h1) ssr = `<div class="wrap page" data-ssr="h1"><h1>${h1}</h1>${dm && dm[1] ? `<p class="lead">${dm[1]}</p>` : ""}</div>`;
@@ -1779,6 +1793,8 @@ async function lvPageBuild(req, env, url, enPx, ctx) {
   if (abSet) { try { res.headers.append("set-cookie", `lv_ab=${abSet}; Path=/; Max-Age=7776000; Secure; SameSite=Lax`); } catch {} }
   // ficha o vídeo que no existe: 404 de verdad para Google (la app enseña su propia página)
   if (notFound) return new Response(res.body, { status: 404, headers: res.headers });
+  // U99: si la ficha no se pudo construir (base de datos ocupada), 503 para que Google vuelva a pasar en vez de indexar la portada genérica
+  if (failed && /^\/(hotel\/|v\/|c\/|sitios\/|cadena|cerca|gana)/.test(P)) { const h = new Headers(res.headers); h.set("retry-after", "120"); h.set("cache-control", "no-store"); return new Response(res.body, { status: 503, headers: h }); }
   return res;
 }
 
@@ -1811,7 +1827,7 @@ async function lvSector(env, k, es) {
   <p class="muted" style="margin-top:20px">${es ? "Otros sectores:" : "Other sectors:"} ${others.map((o) => `<a href="${px}/negocios/${o}" data-nav>${LV_SECTORS[o].e} ${H((es ? LV_SECTORS[o].es : LV_SECTORS[o].en)[0])}</a>`).join(" · ")}</p></div>`;
   return { title: X[1] + " · Linkveo", desc: X[2].slice(0, 158), h1: X[1], html, faq: X[4], name: X[0] };
 }
-const lvSeoUrls = () => lvSeoEs().concat(lvSeoEs().map((u) => u.replace("https://linkveo.com/", "https://linkveo.com/en/")), lvIntlSeo());
+const lvSeoUrls = () => lvSeoEs().concat(lvSeoEs().filter((u) => !/\/(graba-y-gana|en)\//.test(u)).map((u) => u.replace("https://linkveo.com/", "https://linkveo.com/en/")), lvIntlSeo());
 const lvSeoEs = () => ["<url><loc>https://linkveo.com/destinos</loc><changefreq>monthly</changefreq></url>", ...["mexico", "argentina", "colombia"].map((k) => `<url><loc>https://linkveo.com/graba-y-gana/${k}</loc><changefreq>weekly</changefreq></url>`), "<url><loc>https://linkveo.com/en/film-and-earn/usa</loc><changefreq>weekly</changefreq></url>", "<url><loc>https://linkveo.com/datos</loc><changefreq>monthly</changefreq></url>", "<url><loc>https://linkveo.com/sitios</loc><changefreq>weekly</changefreq></url>", "<url><loc>https://linkveo.com/cadenas</loc><changefreq>weekly</changefreq></url>"].concat(Object.keys(CHAINS).map((k) => `<url><loc>https://linkveo.com/cadena/${k}</loc><changefreq>weekly</changefreq></url>`), ["<url><loc>https://linkveo.com/cerca</loc></url>", "<url><loc>https://linkveo.com/prensa</loc></url>", "<url><loc>https://linkveo.com/cambios</loc><changefreq>weekly</changefreq></url>", "<url><loc>https://linkveo.com/numeros</loc><changefreq>daily</changefreq></url>", "<url><loc>https://linkveo.com/cuanto-se-gana</loc><changefreq>weekly</changefreq></url>", "<url><loc>https://linkveo.com/transparencia</loc><changefreq>daily</changefreq></url>", "<url><loc>https://linkveo.com/ayuda</loc></url>", "<url><loc>https://linkveo.com/embajadores</loc><changefreq>weekly</changefreq></url>", "<url><loc>https://linkveo.com/creadores/empezar</loc></url>", "<url><loc>https://linkveo.com/widget</loc></url>", "<url><loc>https://linkveo.com/universidades</loc></url>", "<url><loc>https://linkveo.com/universidades/kit</loc></url>"], Object.keys(NEAR_POI).map((k) => `<url><loc>https://linkveo.com/cerca/${k}</loc><changefreq>weekly</changefreq></url>`)).concat(["<url><loc>https://linkveo.com/pais</loc></url>"], Object.keys(COUNTRIES).map((k) => `<url><loc>https://linkveo.com/pais/${k}</loc><changefreq>weekly</changefreq></url>`), Object.entries(BARRIOS).flatMap(([c, bs]) => bs.map((b) => `<url><loc>https://linkveo.com/sitios/${c}/barrio/${b[0]}</loc><changefreq>weekly</changefreq></url>`)), SEO_CITIES.map((c) => `<url><loc>https://linkveo.com/gana/${c[0]}</loc><changefreq>weekly</changefreq></url>`), SEO_CITIES.map((c) => `<url><loc>https://linkveo.com/sitios/${c[0]}</loc><changefreq>weekly</changefreq></url>`), SEO_CITIES.flatMap((c) => Object.keys(SEO_FILT).map((k) => `<url><loc>https://linkveo.com/sitios/${c[0]}/${k}</loc><changefreq>weekly</changefreq></url>`))).concat(SEO_CITIES.flatMap((c) => Object.keys(SEO_CATS).map((k) => `<url><loc>https://linkveo.com/sitios/${c[0]}/${k}</loc><changefreq>weekly</changefreq></url>`)));
 // Fotos y resumen de Wikipedia para fichas sin vídeo (v16.2): cada hora recorre 500 sitios más (cursor en extras) y enriquece hasta 12 hoteles 4★+, museos y monumentos
 async function lvPhotoSeed(env) {

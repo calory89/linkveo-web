@@ -217,6 +217,17 @@ check(st.json && st.json.videos === 1 && st.json.sitesV === 1, "estadísticas: 1
   ["wk1", "wk2", "wk3", "wk4", "wk5"].forEach((id) => db.prepare("UPDATE lv_videos SET status = 'hidden' WHERE id = ?").run(id));
 }
 
+// U99: si la base de datos falla al construir una ficha, 503 (no la portada genérica con 200); /en/ con título en inglés; sitemap sin URLs /en/ rotas
+{
+  const real = env.DB.prepare.bind(env.DB);
+  env.DB.prepare = (sql) => { if (/lv_hotels/.test(sql)) throw new Error("db busy"); return real(sql); };
+  const hp = await call("/hotel/" + HID);
+  env.DB.prepare = real;
+  const en = await call("/en/");
+  const sm = await call("/sitemap.xml");
+  check(hp.status === 503 && en.status === 200 && /<title>Linkveo · Film places/.test(en.txt) && !/linkveo\.com\/en\/(graba-y-gana|en)\//.test(sm.txt), "ficha con la base caída da 503; /en/ con título en inglés; sitemap sin /en/ rotas", `hotel=${hp.status} en=${(en.txt.match(/<title>[^<]*/) || [""])[0]} sm=${sm.status}`);
+}
+
 // U92: simulacro de copia de seguridad y restauración (solo en memoria; nunca contra producción)
 // 1) copia como la del cron diario (lvBackup) al R2 falso, 2) se baja a una carpeta temporal, 3) scripts/d1-restore.mjs la pasa a SQL,
 // 4) se carga en una D1 nueva y vacía (schema.sql) y 5) se comparan filas por tabla y el vídeo de la prueba.
