@@ -201,6 +201,22 @@ check(st.json && st.json.videos === 1 && st.json.sitesV === 1, "estadísticas: 1
   delete env.PROXY_SECRET; globalThis.fetch = realFetch;
 }
 
+// U98: reto del finde. Solo cuentan vídeos verificados, primeros de su sitio, dentro del finde y de la ciudad pedida.
+{
+  const uid = (db.prepare("SELECT id FROM users WHERE handle = 'e2etester'").get() || {}).id;
+  const w0 = await call("/api/lv/weekend?city=" + encodeURIComponent("Málaga"));
+  const from = w0.json && w0.json.from, inW = new Date(Date.parse(from) + 3600e3).toISOString(), outW = new Date(Date.parse(from) - 3600e3).toISOString();
+  const H = ["n999000801", "n999000802", "n999000803", "n999000804", "n999000805"];
+  H.forEach((h, i) => db.prepare("INSERT OR REPLACE INTO lv_hotels (id, name, lat, lng, kind, stars, city, country, web, tile, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)").run(h, "Reto E2E " + i, LAT + 0.01 * i, LNG, "hotel", null, i === 4 ? "Sevilla" : "Málaga", "ES", "", "e2e", new Date().toISOString()));
+  const add = (id, h, at, verified, first) => db.prepare("INSERT OR REPLACE INTO lv_videos (id, user_id, hotel_id, r2_key, created_at, status, verified, first) VALUES (?, ?, ?, ?, ?, 'live', ?, ?)").run(id, uid, h, "e2e/" + id, at, verified, first);
+  add("wk1", H[0], inW, 1, 1); add("wk2", H[1], inW, 1, 1); add("wk3", H[2], outW, 1, 1); add("wk4", H[3], inW, 0, 1); add("wk5", H[4], inW, 1, 1);
+  const w1 = await call("/api/lv/weekend?city=" + encodeURIComponent("Málaga"));
+  const me1 = w1.json && (w1.json.rank || []).find((r) => r.handle === "e2etester");
+  const sev = await call("/api/lv/weekend?city=Sevilla"); const me2 = sev.json && (sev.json.rank || []).find((r) => r.handle === "e2etester");
+  check(w0.status === 200 && w0.json.goal === 3 && me1 && me1.firsts === 2 && me1.done === false && me2 && me2.firsts === 1, "reto del finde: cuenta solo vídeos verificados, primeros, del finde y de la ciudad", `mal=${JSON.stringify(me1)} sev=${JSON.stringify(me2)}`);
+  ["wk1", "wk2", "wk3", "wk4", "wk5"].forEach((id) => db.prepare("UPDATE lv_videos SET status = 'hidden' WHERE id = ?").run(id));
+}
+
 // U92: simulacro de copia de seguridad y restauración (solo en memoria; nunca contra producción)
 // 1) copia como la del cron diario (lvBackup) al R2 falso, 2) se baja a una carpeta temporal, 3) scripts/d1-restore.mjs la pasa a SQL,
 // 4) se carga en una D1 nueva y vacía (schema.sql) y 5) se comparan filas por tabla y el vídeo de la prueba.

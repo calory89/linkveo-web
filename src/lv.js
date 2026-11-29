@@ -785,6 +785,7 @@ async function lvApi(req, env, url, ctx) {
       FROM lv_videos v JOIN users u ON u.id = v.user_id ${city ? "JOIN lv_hotels h ON h.id = v.hotel_id" : ""} WHERE v.status = 'live' AND v.created_at > ? ${city ? "AND h.city = ?" : ""} GROUP BY u.id ORDER BY points DESC LIMIT 100`).bind(since, ...(city ? [city] : [])).all()).results || [];
     return out({ creators: rows }, 200, { "cache-control": "public, max-age=60" });
   }
+  if (p === "/api/lv/weekend") return out(await lvWeekendApi(env, (url.searchParams.get("city") || "").slice(0, 80)), 200, { "cache-control": "public, max-age=60" }); // U98
 
   const cm = p.match(/^\/api\/lv\/c\/([a-z0-9_.]{3,20})$/);
   if (cm) {
@@ -2455,6 +2456,26 @@ async function lvMonthlyAdmin(req, env) {
   }
   const preview = c.slice(0, 5).map((r) => ({ to: r.email, user: r.handle, stats: r.st, ...lvMonthlyMail(r.lang === "en", r.name, r.handle, m.ym, r.st) }));
   return new Response(JSON.stringify({ on, since: st ? st.created_at : null, month: m.ym, total: c.length, preview }), { status: 200, headers: { "content-type": "application/json", "cache-control": "no-store" } });
+}
+// U98: reto del fin de semana por ciudad (sábado 00:00 a lunes 00:00 UTC): grabar 3 sitios sin vídeo. Solo cuentan vídeos publicados,
+// verificados por GPS y primeros de su sitio, grabados dentro del finde. Sin premios en dinero: el reto es el ranking.
+const LV_WK_GOAL = 3;
+function lvWeekend(now = new Date()) {
+  const d = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()), dow = now.getUTCDay();
+  const sat = d - (dow === 6 ? 0 : dow === 0 ? 1 : dow - 6) * 864e5;
+  return { from: new Date(sat).toISOString(), to: new Date(sat + 2 * 864e5).toISOString(), live: dow === 6 || dow === 0 };
+}
+async function lvWeekendRank(env, w, city, lim = 20) {
+  const rs = (await env.DB.prepare(`SELECT u.handle, u.name, COUNT(DISTINCT CASE WHEN v.first = 1 THEN v.hotel_id END) firsts, COUNT(DISTINCT v.hotel_id) sites, MIN(v.created_at) t0
+    FROM lv_videos v JOIN users u ON u.id = v.user_id JOIN lv_hotels h ON h.id = v.hotel_id
+    WHERE v.status = 'live' AND v.verified = 1 AND v.created_at >= ? AND v.created_at < ?${city ? " AND h.city = ?" : ""} AND u.handle IS NOT NULL
+    GROUP BY u.id HAVING firsts > 0 ORDER BY firsts DESC, sites DESC, t0 ASC LIMIT ?`).bind(w.from, w.to, ...(city ? [city] : []), lim).all().catch(() => ({ results: [] }))).results || [];
+  return rs.map((r) => ({ handle: r.handle, name: r.name || r.handle, firsts: r.firsts, sites: r.sites, done: r.firsts >= LV_WK_GOAL }));
+}
+async function lvWeekendApi(env, city) {
+  const w = lvWeekend(), prev = { from: new Date(Date.parse(w.from) - 7 * 864e5).toISOString(), to: w.from };
+  const cities = (await env.DB.prepare(`SELECT h.city, COUNT(DISTINCT v.user_id) n FROM lv_videos v JOIN lv_hotels h ON h.id = v.hotel_id WHERE v.status = 'live' AND v.verified = 1 AND v.first = 1 AND v.created_at >= ? AND v.created_at < ? AND COALESCE(h.city, '') != '' GROUP BY h.city ORDER BY n DESC LIMIT 12`).bind(w.from, w.to).all().catch(() => ({ results: [] }))).results || [];
+  return { goal: LV_WK_GOAL, from: w.from, to: w.to, live: w.live, city: city || null, rank: await lvWeekendRank(env, w, city), cities, last: (await lvWeekendRank(env, prev, city, 3)) };
 }
 // U13: embajadores = usuarios cuyos invitados publican vídeos. Orden: invitados activos, luego vídeos traídos.
 async function lvAmbassadors(env, c, lim) {
