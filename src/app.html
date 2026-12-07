@@ -289,6 +289,10 @@ html.noscroll,html.noscroll body{overflow:hidden}
 .mmap{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:8px 0}.mm{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;font-size:13px;line-height:1.35;position:relative}.mm i{font-style:normal;font-weight:800;color:var(--brand);margin-right:4px}
 .mm.c{background:var(--brand);color:var(--brand-ink);display:flex;align-items:center;justify-content:center;text-align:center;font-family:Fraunces,Georgia,serif;font-size:15px;border:0}
 @media(max-width:560px){.mmap{grid-template-columns:1fr}.mmap>div:empty{display:none}.mm.c{order:-1}}
+.reto{list-style:none;padding:0;margin:10px 0;display:grid;gap:8px}.reto li{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}.reto li.ok{opacity:.65}.reto li.ok b{text-decoration:line-through}.reto input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:var(--brand)}.reto small{display:block;color:var(--mut);font-size:12px}.rbar{height:8px;border-radius:9px;background:var(--line);overflow:hidden;margin:6px 0 2px}.rbar b{display:block;height:100%;background:linear-gradient(90deg,var(--brand),#22c55e);transition:width .3s}
+#selbar{position:absolute;z-index:60;display:none;gap:4px;background:#111827;border-radius:12px;padding:5px;box-shadow:0 8px 24px rgba(0,0,0,.25)}#selbar.show{display:flex}#selbar button{background:transparent;border:0;color:#fff;font:600 13px/1 inherit;padding:8px 10px;border-radius:8px;cursor:pointer;min-height:36px}#selbar button:hover,#selbar button:focus-visible{background:rgba(255,255,255,.15)}
+.pcount{float:right;font-size:12px;color:var(--mut)}.pcount.over{color:#dc2626;font-weight:700}.cmpbar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:14px 0}.cmpk{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);border-top:1px solid var(--line);padding-top:8px;margin-top:8px}
+@media(prefers-reduced-motion:reduce){.rbar b{transition:none}}
 .cmp{display:grid;grid-template-columns:1fr 1fr;gap:14px}.cmpc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;min-width:0}.cmpc.win{border:2px solid var(--brand)}
 .cmpc img{width:100%;height:auto;border-radius:10px}.cmpc h2{font:700 17px/1.3 Fraunces,Georgia,serif;margin:10px 0 6px}.cmpc h2 a{text-decoration:none}.cmps{margin:0 0 8px;color:var(--muted)}.cmps b{font:700 26px Fraunces,Georgia,serif;color:var(--brand)}
 .cmpc ol{padding-left:18px;font-size:14px}.cmpv{background:var(--brand-soft);border-radius:12px;padding:10px 14px;margin:0 0 14px}@media(max-width:640px){.cmp{grid-template-columns:1fr}}
@@ -661,7 +665,7 @@ body.reading .rtools{position:sticky;top:0;background:var(--bg);padding:8px 0;z-
     </div>
 
     <section class="lib hidden" id="lib">
-      <div class="libhead"><h2><span data-i18n="libT"></span><small id="libN"></small></h2><span style="display:flex;gap:6px"><button class="lbtn" id="libExport" type="button" data-i18n="exportMd"></button><button class="lbtn" id="libSel" type="button" data-i18n="select"></button></span></div>
+      <div class="libhead"><h2><span data-i18n="libT"></span><small id="libN"></small></h2><span style="display:flex;gap:6px"><button class="lbtn" id="libExport" type="button" data-i18n="exportMd"></button><button class="lbtn" id="libCsv" type="button" title="Excel / Google Sheets">CSV</button><button class="lbtn" id="libSel" type="button" data-i18n="select"></button></span></div>
       <div class="lstats" id="lstats"></div>
       <div class="lsearch" id="lsearch"><input id="lq" type="search" autocomplete="off"><select id="lsort" aria-label="Orden"></select></div>
       <div class="ltags" id="ltags"></div>
@@ -939,7 +943,7 @@ Object.assign(T.es, {
   lq: 'Buscar en tu biblioteca…', sNew: 'Recientes', sProg: 'Progreso', sTitle: 'Título', tagAll: 'Todos', tagFav: '★ Guardados', exportMd: '⬇ Exportar', deleted: 'Quitado de tu biblioteca', undo: 'Deshacer', libNone: 'Nada con ese filtro.',
   setT: '⚙️ Ajustes', setGoals: 'Tus objetivos', setGoalsPh: 'Ej.: ganar más, dormir mejor y ser más constante', setTime: 'Hora de tus recordatorios', setFs: 'Tamaño de letra del resumen', setFx: 'Confeti y vibración al completar', setExport: '⬇ Descargar mis datos', setDelete: '🗑️ Borrar mis datos de este navegador', setDeleteQ: 'Se borrará tu biblioteca, progreso y ajustes de este navegador. Escribe BORRAR para confirmar:', setDeleted: 'Datos borrados', setInstall: '⬇ Instalar la app', setKeys: '⌨️ Atajos de teclado', save: 'Guardar', saved: 'Guardado',
   onb1T: '¿En qué quieres mejorar?', onb1D: 'Elige una o varias. Adaptaremos las acciones a tu vida.', onb2T: '¿A qué hora te recuerdo tu acción del día?', onb2D: 'Los recordatorios de tus planes irán a esta hora en tu calendario.', onb3T: '¿En qué idioma?', onb3D: 'Puedes cambiarlo cuando quieras.', next: 'Siguiente', start: 'Empezar', skip: 'Saltar',
-  keysT: 'Atajos de teclado', keys: [['/', 'Nuevo resumen'], ['h', 'Hoy'], ['b', 'Biblioteca'], ['e', 'Explorar'], ['r', 'Modo lectura'], ['?', 'Esta ayuda']],
+  keysT: 'Atajos de teclado', keys: [['/', 'Nuevo resumen'], ['h', 'Hoy'], ['b', 'Biblioteca'], ['e', 'Explorar'], ['r', 'Modo lectura'], ['m', 'Mapa mental del resumen'], ['p', 'Post para redes'], ['c', 'Reto de 7 días'], ['s', 'Sorpréndeme (en Explorar)'], ['?', 'Esta ayuda']],
   sharedIn: 'Enlace recibido de otra app', installed: '¡App instalada!',
   sFails: 'fallos hoy', sDau: 'activos hoy / 7 días', sRet: 'vuelven día 1 / día 7', failsT: 'Últimos fallos',
 });
@@ -973,7 +977,7 @@ Object.assign(T.en, {
   lq: 'Search your library…', sNew: 'Recent', sProg: 'Progress', sTitle: 'Title', tagAll: 'All', tagFav: '★ Saved', exportMd: '⬇ Export', deleted: 'Removed from your library', undo: 'Undo', libNone: 'Nothing matches that filter.',
   setT: '⚙️ Settings', setGoals: 'Your goals', setGoalsPh: 'E.g.: earn more, sleep better and be more consistent', setTime: 'Reminder time', setFs: 'Summary text size', setFx: 'Confetti and vibration', setExport: '⬇ Download my data', setDelete: '🗑️ Delete my data from this browser', setDeleteQ: 'Your library, progress and settings in this browser will be deleted. Type DELETE to confirm:', setDeleted: 'Data deleted', setInstall: '⬇ Install the app', setKeys: '⌨️ Keyboard shortcuts', save: 'Save', saved: 'Saved',
   onb1T: 'What do you want to improve?', onb1D: 'Pick one or more. We will tailor the actions to your life.', onb2T: 'When should we remind you?', onb2D: 'Your plan reminders will go into your calendar at this time.', onb3T: 'Which language?', onb3D: 'You can change it any time.', next: 'Next', start: 'Start', skip: 'Skip',
-  keysT: 'Keyboard shortcuts', keys: [['/', 'New summary'], ['h', 'Today'], ['b', 'Library'], ['e', 'Explore'], ['r', 'Reading mode'], ['?', 'This help']],
+  keysT: 'Keyboard shortcuts', keys: [['/', 'New summary'], ['h', 'Today'], ['b', 'Library'], ['e', 'Explore'], ['r', 'Reading mode'], ['m', 'Summary mind map'], ['p', 'Social post'], ['c', '7-day challenge'], ['s', 'Surprise me (in Explore)'], ['?', 'This help']],
   sharedIn: 'Link received from another app', installed: 'App installed!',
   sFails: 'failures today', sDau: 'active today / 7 days', sRet: 'return day 1 / day 7', failsT: 'Latest failures',
 });
@@ -1336,6 +1340,7 @@ function renderResult(d){
       <button type="button" id="tStory" class="nr">${t('tStory')}</button>
       <button type="button" id="tPost" class="nr">✍️ ${lang === 'es' ? 'Post para redes' : 'Social post'}</button>
       <button type="button" id="tMap" class="nr">🧠 ${lang === 'es' ? 'Mapa mental' : 'Mind map'}</button>
+      <button type="button" id="tReto" class="nr">${retoLabel(id)}</button>
       <button type="button" id="tRead">${t('tRead')}</button>
       <button type="button" id="tSize" class="nr" aria-label="${t('tSize')} ${t('setFs')}" title="${t('setFs')}">${t('tSize')}</button>
       ${shareToggle(d)}
@@ -1426,6 +1431,7 @@ function renderResult(d){
   $('#tStory').onclick = () => storyImage(d);
   $('#tPost').onclick = () => postSheet(d, r, shareUrl);
   $('#tMap').onclick = () => mindMap(d, r);
+  $('#tReto').onclick = () => retoSheet(d, r);
   bindShareToggle(d);
   $('#tRead').onclick = () => { const on = document.body.classList.toggle('reading'); $('#tRead').setAttribute('aria-pressed', String(on)); window.scrollTo({top: 0}); };
   $('#tSize').onclick = () => { const z = store.get('lv_fs', 1); const n = z >= 1.3 ? 0.9 : Math.round((z + 0.1) * 10) / 10; store.set('lv_fs', n); el.style.zoom = n; toast('A ' + Math.round(n * 100) + '%'); };
@@ -1645,8 +1651,10 @@ function postSheet(d, r, url){
   const li = `${es ? 'He resumido' : 'I summarized'} «${title}» ${es ? 'y me quedo con esto:' : 'and here is what I am keeping:'}\n\n${r.tldr}\n\n${ideas.map((x, i) => `${i + 1}. ${x}`).join('\n')}\n\n${es ? 'Resumen completo (gratis):' : 'Full summary (free):'} ${url}`;
   const th = [`🧵 ${title}\n\n${r.tldr}`.slice(0, 275)].concat(ideas.map((x, i) => `${i + 1}/ ${x}`.slice(0, 275))).concat([`${es ? 'Resumen completo:' : 'Full summary:'} ${url}`]);
   sheet(`<h3>✍️ ${es ? 'Post para redes' : 'Social post'}</h3><p class="hint">${es ? 'Listo para pegar. Edítalo si quieres.' : 'Ready to paste. Edit it if you like.'}</p>
-    <label class="label" for="pLi">LinkedIn</label><textarea id="pLi" rows="9" style="width:100%">${esc(li)}</textarea><button type="button" class="btn" data-cp="pLi" style="margin:6px 0 14px">📋 ${es ? 'Copiar' : 'Copy'}</button>
-    <label class="label" for="pTh">${es ? 'Hilo de X' : 'X thread'} (${th.length})</label><textarea id="pTh" rows="9" style="width:100%">${esc(th.join('\n\n---\n\n'))}</textarea><button type="button" class="btn" data-cp="pTh" style="margin-top:6px">📋 ${es ? 'Copiar' : 'Copy'}</button>`);
+    <label class="label" for="pLi">LinkedIn <span class="pcount" id="pLiN"></span></label><textarea id="pLi" rows="9" style="width:100%">${esc(li)}</textarea><div class="opts" style="margin:6px 0 14px"><button type="button" class="btn" data-cp="pLi">📋 ${es ? 'Copiar' : 'Copy'}</button><a class="btn ghost" id="pLiGo" href="https://www.linkedin.com/feed/?shareActive=true" target="_blank" rel="noopener">in ${es ? 'Abrir LinkedIn' : 'Open LinkedIn'}</a></div>
+    <label class="label" for="pTh">${es ? 'Hilo de X' : 'X thread'} (${th.length})</label><textarea id="pTh" rows="9" style="width:100%">${esc(th.join('\n\n---\n\n'))}</textarea><div class="opts" style="margin-top:6px"><button type="button" class="btn" data-cp="pTh">📋 ${es ? 'Copiar' : 'Copy'}</button><a class="btn ghost" href="https://x.com/intent/post?text=${encodeURIComponent(th[0])}" target="_blank" rel="noopener">𝕏 ${es ? 'Publicar el primero' : 'Post the first one'}</a></div>`);
+  const cnt = () => { const n = $('#pLi').value.length, e2 = $('#pLiN'); e2.textContent = n + '/3000'; e2.classList.toggle('over', n > 3000); $('#pLiGo').href = 'https://www.linkedin.com/feed/?shareActive=true&text=' + encodeURIComponent($('#pLi').value.slice(0, 2800)); };
+  $('#pLi').addEventListener('input', cnt); cnt();
   $('#sheetBox').querySelectorAll('[data-cp]').forEach(b => b.onclick = () => { const v = $('#' + b.dataset.cp).value; (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(() => toast(es ? '✅ Copiado' : '✅ Copied')).catch(() => { $('#' + b.dataset.cp).select(); document.execCommand('copy'); }); });
 }
 // M4: mapa mental de las ideas clave (alrededor del título)
@@ -1654,10 +1662,55 @@ function mindMap(d, r){
   const ideas = (r.key_ideas || []).map(x => x.idea || x).filter(Boolean).slice(0, 8), es = lang === 'es';
   const cells = []; const order = [0, 1, 2, 3, 5, 6, 7, 8]; let k = 0;
   for (let i = 0; i < 9; i++) cells.push(i === 4 ? `<div class="mm c"><b>${esc(d.title || r.title || '')}</b></div>` : (order.includes(i) && ideas[k] != null ? `<div class="mm"><i>${k + 1}</i>${esc(ideas[k++])}</div>` : '<div></div>'));
-  sheet(`<h3>🧠 ${es ? 'Mapa mental' : 'Mind map'}</h3><div class="mmap">${cells.join('')}</div><p class="hint">${es ? 'Haz una captura para guardarlo.' : 'Take a screenshot to keep it.'}</p>`);
+  sheet(`<h3>🧠 ${es ? 'Mapa mental' : 'Mind map'}</h3><div class="mmap">${cells.join('')}</div><div class="opts" style="margin-top:10px"><button type="button" class="btn" id="mmPng">🖼️ ${es ? 'Descargar imagen' : 'Download image'}</button><button type="button" class="btn ghost" id="mmTxt">📋 ${es ? 'Copiar como esquema' : 'Copy as outline'}</button></div>`);
+  const title = d.title || r.title || '';
+  $('#mmTxt').onclick = () => copyTxt('# ' + title + '\n' + ideas.map((x, i) => `  ${i + 1}. ${x}`).join('\n'));
+  $('#mmPng').onclick = () => mmPng(title, ideas);
+}
+function copyTxt(v){ const es = lang === 'es'; (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(() => toast(es ? '✅ Copiado' : '✅ Copied')).catch(() => { const ta = document.createElement('textarea'); ta.value = v; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); toast(es ? '✅ Copiado' : '✅ Copied'); }); }
+function wrapTxt(x, s, w){ const out = []; let line = ''; for (const word of String(s).split(/\s+/)) { const t2 = line ? line + ' ' + word : word; if (x.measureText(t2).width > w && line) { out.push(line); line = word; } else line = t2; } if (line) out.push(line); return out; }
+function mmPng(title, ideas){
+  const W = 1600, H = 1000, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+  x.fillStyle = '#0f172a'; x.fillRect(0, 0, W, H);
+  const cx = W / 2, cy = H / 2, n = ideas.length || 1, R = 360;
+  const pts = ideas.map((_, i) => { const an = -Math.PI / 2 + i * 2 * Math.PI / n; return [cx + Math.cos(an) * R * 1.45, cy + Math.sin(an) * R]; });
+  x.strokeStyle = 'rgba(148,163,184,.5)'; x.lineWidth = 3; pts.forEach(([px, py]) => { x.beginPath(); x.moveTo(cx, cy); x.lineTo(px, py); x.stroke(); });
+  const box = (px, py, w, txt, font, bg, fg, max) => { x.font = font; const L = wrapTxt(x, txt, w - 36).slice(0, max); const lh = parseInt(font.match(/(\d+)px/)[1], 10) * 1.25, h = L.length * lh + 30;
+    x.fillStyle = bg; x.beginPath(); (x.roundRect ? x.roundRect(px - w / 2, py - h / 2, w, h, 20) : x.rect(px - w / 2, py - h / 2, w, h)); x.fill(); x.fillStyle = fg; x.textAlign = 'center'; x.textBaseline = 'middle'; L.forEach((l, i) => x.fillText(l, px, py - h / 2 + 15 + lh * i + lh / 2)); };
+  pts.forEach(([px, py], i) => box(px, py, 330, (i + 1) + '. ' + ideas[i], '600 22px Inter, system-ui, sans-serif', '#1e293b', '#e2e8f0', 4));
+  box(cx, cy, 420, title, '800 30px Inter, system-ui, sans-serif', '#4f46e5', '#ffffff', 4);
+  x.fillStyle = '#94a3b8'; x.font = '600 20px Inter, system-ui, sans-serif'; x.textAlign = 'right'; x.fillText(location.host, W - 30, H - 26);
+  c.toBlob(b => { if (!b) return; const u = URL.createObjectURL(b), l = document.createElement('a'); l.href = u; l.download = (title || 'mapa').slice(0, 50).replace(/[\\/:*?"<>|]+/g, ' ') + '.png'; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); }, 'image/png');
 }
 
-// M9: comparar dos resúmenes (/comparar?a=<id>&b=<id>), desde la biblioteca seleccionando 2
+// M28-M32: reto de 7 días con los hábitos o las ideas del vídeo (se guarda en el navegador)
+function retoItems(r){ const es = lang === 'es'; const hb = (r.habits || []).map(h => ({t: h.habit, s: (es ? 'Cuándo: ' : 'When: ') + h.trigger})); const id2 = (r.key_ideas || []).map(k => ({t: k.idea || k, s: k.why_it_matters || ''})); const all = hb.concat(id2).filter(z => z.t); const out = []; for (let i = 0; i < 7 && all.length; i++) out.push(all[i % all.length]); return out; }
+function retoLabel(id){ const st = store.get('lv_reto_' + id, null), es = lang === 'es'; if (!st) return '🎯 ' + (es ? 'Reto 7 días' : '7-day challenge'); const n = (st.done || []).filter(Boolean).length; return (n >= 7 ? '🏅 ' : '🎯 ') + n + '/7'; }
+function retoSheet(d, r){
+  const id = d.id, es = lang === 'es', items = retoItems(r);
+  if (!items.length) { toast(es ? 'Este resumen no tiene ideas para un reto' : 'No ideas for a challenge here'); return; }
+  const st = store.get('lv_reto_' + id, null) || {start: Date.now(), done: []};
+  const draw = () => { const n = st.done.filter(Boolean).length;
+    sheet(`<h3>🎯 ${es ? 'Reto de 7 días' : '7-day challenge'}</h3><p class="hint">${es ? 'Una acción al día sacada de este vídeo. Marca cada día al hacerlo.' : 'One action a day from this video. Tick each day when done.'}</p>
+      <div class="rbar" role="progressbar" aria-valuemin="0" aria-valuemax="7" aria-valuenow="${n}" aria-label="${es ? 'Progreso' : 'Progress'}"><b style="width:${n / 7 * 100}%"></b></div><p class="hint" style="margin:0">${n}/7 ${es ? 'días' : 'days'}</p>
+      <ol class="reto">${items.map((z, i) => `<li class="${st.done[i] ? 'ok' : ''}"><input type="checkbox" id="rt${i}" data-rt="${i}" ${st.done[i] ? 'checked' : ''}><label for="rt${i}"><b>${es ? 'Día' : 'Day'} ${i + 1}: ${esc(z.t)}</b>${z.s ? `<small>${esc(z.s)}</small>` : ''}</label></li>`).join('')}</ol>
+      <div class="opts"><button type="button" class="btn" id="rtIcs">🔔 ${es ? 'Recordatorios en mi calendario' : 'Reminders in my calendar'}</button>${store.get('lv_reto_' + id, null) ? `<button type="button" class="btn ghost" id="rtReset">↺ ${es ? 'Empezar de nuevo' : 'Start over'}</button>` : ''}</div>`);
+    $('#sheetBox').querySelectorAll('[data-rt]').forEach(cb => cb.onchange = () => { st.done[+cb.dataset.rt] = cb.checked; store.set('lv_reto_' + id, st); const b = $('#tReto'); if (b) b.textContent = retoLabel(id); const m = st.done.filter(Boolean).length; if (cb.checked && m === 7) { confetti(); toast(es ? '🏅 ¡Reto completado!' : '🏅 Challenge complete!'); } draw(); const f = $('#rt' + cb.dataset.rt); if (f) f.focus(); });
+    $('#rtIcs').onclick = () => { store.set('lv_reto_' + id, st); retoIcs(d, items); const b = $('#tReto'); if (b) b.textContent = retoLabel(id); };
+    const rs = $('#rtReset'); if (rs) rs.onclick = () => { store.del ? store.del('lv_reto_' + id) : store.set('lv_reto_' + id, null); st.done = []; st.start = Date.now(); const b = $('#tReto'); if (b) b.textContent = retoLabel(id); draw(); };
+  };
+  draw();
+}
+function retoIcs(d, items){
+  const es = lang === 'es', p = n => String(n).padStart(2, '0'), day = new Date(); day.setDate(day.getDate() + 1);
+  const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//' + location.host + '//reto//ES', 'CALSCALE:GREGORIAN'];
+  const clean = s => String(s).replace(/[\\;,]/g, m => '\\' + m).replace(/\n/g, ' ').slice(0, 200);
+  items.forEach((z, i) => { const dt = new Date(day); dt.setDate(day.getDate() + i); const ds = dt.getFullYear() + p(dt.getMonth() + 1) + p(dt.getDate());
+    L.push('BEGIN:VEVENT', 'UID:' + d.id + '-' + i + '@' + location.host, 'DTSTAMP:' + new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z', 'DTSTART:' + ds + 'T090000', 'DTEND:' + ds + 'T091500', 'SUMMARY:' + clean('🎯 ' + (es ? 'Día ' : 'Day ') + (i + 1) + ': ' + z.t), 'DESCRIPTION:' + clean((d.title || '') + ' · ' + location.origin + '/s/' + d.id), 'BEGIN:VALARM', 'TRIGGER:-PT0M', 'ACTION:DISPLAY', 'DESCRIPTION:' + clean(z.t), 'END:VALARM', 'END:VEVENT'); });
+  L.push('END:VCALENDAR'); download((es ? 'reto-7-dias' : '7-day-challenge') + '.ics', L.join('\r\n'), 'text/calendar');
+}
+
+// M9: comparar dos resúmenes (/versus?a=<id>&b=<id>), desde la biblioteca seleccionando 2
 async function renderCompare(){
   showView('today'); const el = $('#today'), es = lang === 'es';
   const q = new URLSearchParams(location.search), ids = [q.get('a'), q.get('b')].filter(x => /^[A-Za-z0-9]{6,20}$/.test(x || ''));
@@ -1673,6 +1726,9 @@ async function renderCompare(){
       ${s != null ? `<p class="cmps">${s > (so ?? -1) ? '🏆 ' : ''}<b>${(s / 10).toFixed(1).replace('.', es ? ',' : '.')}</b>/10</p>` : ''}
       <p>${esc(r.tldr || '')}</p><ol>${(r.key_ideas || []).slice(0, 5).map(k => `<li>${esc(k.idea || k)}</li>`).join('')}</ol></article>`; };
   $('#cmp').innerHTML = col(A, B) + col(B, A);
+  $('#cmp').insertAdjacentHTML('afterend', `<div class="cmpbar"><button type="button" class="btn" id="cmpLink">🔗 ${es ? 'Copiar enlace de la comparación' : 'Copy comparison link'}</button><a class="btn ghost" href="/#lib" data-nav>⚖️ ${es ? 'Comparar otros dos' : 'Compare two others'}</a></div>`);
+  $('#cmpLink').onclick = () => copyTxt(location.href);
+  [A, B].forEach((x, i) => { const r = x.result || {}; const c = $('#cmp').children[i]; if (c) c.insertAdjacentHTML('beforeend', `<div class="cmpk"><span>💡 ${(r.key_ideas || []).length} ${es ? 'ideas' : 'ideas'}</span><span>🔁 ${(r.habits || []).length} ${es ? 'hábitos' : 'habits'}</span><span>❝ ${(r.quotes || []).length}</span></div>`); });
   const sa = sc(A), sb = sc(B);
   if (sa != null && sb != null && sa !== sb) $('#cmp').insertAdjacentHTML('beforebegin', `<p class="cmpv">${es ? 'Si solo tienes tiempo para uno:' : 'If you only have time for one:'} <b>${esc((sa > sb ? A : B).title || '')}</b></p>`);
 }
@@ -2652,7 +2708,7 @@ async function route(){
   const im = p.match(/^\/i\/([A-Za-z0-9_.]{3,20})$/); if (im) return landInvite(im[1].toLowerCase());
   const pm = p.match(/^\/@([A-Za-z0-9_.]{3,20})$/); if (pm) return renderProfile(pm[1].toLowerCase());
   if (p === '/amigos') return renderFriends();
-  if (p === '/comparar') return renderCompare();
+  if (p === '/versus') return renderCompare();
   const chm = p.match(/^\/canal\/([A-Za-z0-9]{6,20})$/); if (chm) return renderChannel(chm[1]);
   if (p.startsWith('/s/')) {
     const id = p.slice(3);
@@ -2761,7 +2817,7 @@ $('#theme').addEventListener('click', () => {
   const dark = document.documentElement.dataset.theme ? document.documentElement.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
   store.set('lv_theme', dark ? 'light' : 'dark'); applyTheme();
 });
-$('#libCmp').addEventListener('click', () => { const [a, b] = [...sel]; if (a && b) nav('/comparar?a=' + encodeURIComponent(a) + '&b=' + encodeURIComponent(b)); });
+$('#libCmp').addEventListener('click', () => { const [a, b] = [...sel]; if (a && b) nav('/versus?a=' + encodeURIComponent(a) + '&b=' + encodeURIComponent(b)); });
 $('#libSel').addEventListener('click', () => { selMode = !selMode; sel.clear(); if (selMode) libOpen = true; renderHist(); });
 $('#libMore').addEventListener('click', () => { libOpen = !libOpen; renderHist(); });
 $('#libMix').addEventListener('click', () => {
@@ -2775,6 +2831,22 @@ $('#libInstall').addEventListener('click', async () => {
   if (installEvt) { installEvt.prompt(); try { await installEvt.userChoice; } catch {} installEvt = null; renderHist(); }
   else sheet(`<h3>⬇ ${t('install')}</h3><p>${t('iosInstall')}</p>`);
 });
+// M33-M36: al seleccionar texto del resumen, barra para copiar la cita o compartirla
+(function(){
+  const bar = document.createElement('div'); bar.id = 'selbar'; bar.setAttribute('role', 'toolbar'); bar.setAttribute('aria-label', lang === 'es' ? 'Compartir selección' : 'Share selection');
+  bar.innerHTML = `<button type="button" data-sb="c">📋 ${lang === 'es' ? 'Copiar cita' : 'Copy quote'}</button><button type="button" data-sb="x">𝕏</button><button type="button" data-sb="l">in</button>`;
+  document.body.appendChild(bar); let txt = '';
+  const hide = () => bar.classList.remove('show');
+  const link = () => { const m = location.pathname.match(/^\/s\/([A-Za-z0-9]+)/); return m ? location.origin + '/s/' + m[1] : location.href; };
+  const show = () => { const s = getSelection(); if (!s || s.isCollapsed || !s.rangeCount) return hide(); const t0 = s.toString().trim(); const n = s.anchorNode && (s.anchorNode.nodeType === 1 ? s.anchorNode : s.anchorNode.parentElement);
+    if (t0.length < 12 || t0.length > 600 || !n || !n.closest('#result .summary, #result .ideas, #result .tldr, #result .quote')) return hide();
+    txt = t0; const rc = s.getRangeAt(0).getBoundingClientRect(); bar.classList.add('show'); const bw = bar.offsetWidth; bar.style.left = Math.max(8, Math.min(innerWidth - bw - 8, rc.left + rc.width / 2 - bw / 2)) + scrollX + 'px'; bar.style.top = (rc.top + scrollY - bar.offsetHeight - 10 < scrollY + 8 ? rc.bottom + scrollY + 10 : rc.top + scrollY - bar.offsetHeight - 10) + 'px'; };
+  document.addEventListener('mouseup', () => setTimeout(show, 10)); document.addEventListener('touchend', () => setTimeout(show, 250)); document.addEventListener('keyup', e => { if (e.shiftKey) show(); });
+  document.addEventListener('scroll', hide, {passive: true}); document.addEventListener('keydown', e => { if (e.key === 'Escape') hide(); });
+  bar.addEventListener('mousedown', e => e.preventDefault());
+  bar.addEventListener('click', e => { const b = e.target.closest('[data-sb]'); if (!b) return; const q = '«' + txt + '»', u = link();
+    if (b.dataset.sb === 'c') copyTxt(q + '\n' + u); else if (b.dataset.sb === 'x') open('https://x.com/intent/post?text=' + encodeURIComponent(q.slice(0, 240)) + '&url=' + encodeURIComponent(u), '_blank', 'noopener'); else open('https://www.linkedin.com/feed/?shareActive=true&text=' + encodeURIComponent(q + '\n\n' + u), '_blank', 'noopener'); hide(); });
+})();
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') { closeSheet(); document.body.classList.remove('reading'); return; }
   const tg = e.target; if (e.metaKey || e.ctrlKey || e.altKey || (tg && (/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName) || tg.isContentEditable))) return;
@@ -2783,6 +2855,8 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'e') nav('/explorar');
   else if (e.key === 'b') nav('/#lib');
   else if (e.key === 'r' && $('#result').classList.contains('show')) document.body.classList.toggle('reading');
+  else if (/^[mpc]$/.test(e.key) && $('#result').classList.contains('show')) { const b = $({m: '#tMap', p: '#tPost', c: '#tReto'}[e.key]); if (b) b.click(); }
+  else if (e.key === 's' && location.pathname === '/explorar' && $('#xRand')) $('#xRand').click();
   else if (e.key === '?') keysHelp();
 });
 $('#settings').addEventListener('click', settings);
@@ -2792,6 +2866,10 @@ $('#fileIn').addEventListener('change', e => { readFile(e.target.files[0]); e.ta
 $('#lq').addEventListener('input', e => { libQ = e.target.value; renderHist(); });
 $('#lsort').addEventListener('change', e => { store.set('lv_lsort', e.target.value); renderHist(); });
 $('#libExport').addEventListener('click', exportLib);
+// M44: biblioteca en CSV (abre en Excel o Google Sheets)
+$('#libCsv').addEventListener('click', async () => { const q = s => '"' + String(s == null ? '' : s).replace(/"/g, '""') + '"', es = lang === 'es'; const rows = [[es ? 'Título' : 'Title', es ? 'Nota' : 'Score', 'TL;DR', es ? 'Vídeo' : 'Video', es ? 'Resumen' : 'Summary', es ? 'Fecha' : 'Date']];
+  for (const x of libGet()) { const j = store.get('lv_res_' + x.id, null) || {}; const r = j.result || {}; const s = r.score != null ? r.score : j.score; rows.push([x.title, s != null ? (s / 10).toFixed(1) : '', r.tldr || '', j.source_url || (x.vid ? 'https://youtu.be/' + x.vid : ''), location.origin + '/s/' + x.id, x.at ? new Date(x.at).toISOString().slice(0, 10) : '']); }
+  download((es ? 'biblioteca' : 'library') + '-' + location.host + '.csv', '\ufeff' + rows.map(r => r.map(q).join(',')).join('\r\n'), 'text/csv'); toast('✅ CSV'); });
 $('#undoBtn').addEventListener('click', () => { if (undoFn) undoFn(); undoFn = null; $('#undo').classList.remove('show'); });
 addEventListener('offline', () => toast(lang === 'es' ? '📡 Sin conexión: tu biblioteca sigue disponible' : '📡 Offline: your library is still available'));
 addEventListener('online', () => toast(lang === 'es' ? '✅ Conexión recuperada' : '✅ Back online'));

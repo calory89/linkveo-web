@@ -81,7 +81,7 @@ export default {
 
 const LD_HOST = "linkedeo.com";
 // v18.4: solo las rutas del resumidor bajo /es/ y /en/; antes (?:es|en)(?:\/|$) mandaba TODA la versión inglesa de linkveo (/en/mapa, /en/hotel/…) a linkedeo.com
-const LD_PATHS = /^\/(?:youtube\/?$|s\/|canal\/|@|i\/|embed\/|amigos\/?$|explorar\/?$|comparar\/?$|ranking\/?$|share\/?$|es\/?$|(?:es|en)\/(?:resumen|summary|temas|topics|ranking|resumenes|summaries)(?:\/|$))/;
+const LD_PATHS = /^\/(?:youtube\/?$|s\/|canal\/|@|i\/|embed\/|amigos\/?$|explorar\/?$|versus\/?$|ranking\/?$|share\/?$|es\/?$|(?:es|en)\/(?:resumen|summary|temas|topics|ranking|resumenes|summaries)(?:\/|$))/;
 
 // rutas propias de linkedeo que van al sitemap (el resto son de linkveo y redirigen allí)
 const LD_KEEP = /^\/(?:explorar|(?:es|en)\/(?:resumen|summary|temas|topics|ranking|resumenes|summaries)(?:\/[a-z0-9-]+)?)$/;
@@ -213,7 +213,7 @@ async function ldFetch(req, env, ctx, url) {
   if (p === "/opensearch.xml") return new Response(`<?xml version="1.0" encoding="UTF-8"?><OpenSearchDescription xmlns="http://a9.com/-/spec/opensearch/1.1/"><ShortName>Linkedeo</ShortName><Description>Busca resúmenes de vídeos de YouTube</Description><InputEncoding>UTF-8</InputEncoding><Image width="16" height="16" type="image/svg+xml">https://${LD_HOST}/favicon.svg</Image><Url type="text/html" method="get" template="https://${LD_HOST}/explorar?q={searchTerms}"/></OpenSearchDescription>`, { headers: { "content-type": "application/opensearchdescription+xml; charset=utf-8", "cache-control": "public, max-age=86400" } });
   if (p === "/lib/gf-a.css" || p === "/lib/gf-s.css" || p.startsWith("/lib/gf/")) return gFonts(p);
   let res = p === "/" ? page(req) : await route(req, env, ctx, url);
-  if (/^\/(?:explorar|amigos|comparar|hoy|login|verify|plan|mix|admin|share)\/?$/.test(p) && res.status === 200) {
+  if (/^\/(?:explorar|amigos|versus|hoy|login|verify|plan|mix|admin|share)\/?$/.test(p) && res.status === 200) {
     const en = !/^es/i.test(req.headers.get("accept-language") || "es") && cookie(req, "lv_lang") !== "es";
     let h = await res.text();
     if (/^\/explorar\/?$/.test(p)) h = h.replace(/<!--ssr:title-->[\s\S]*?<!--\/ssr-->/, en
@@ -435,7 +435,7 @@ async function route(req, env, ctx, url) {
           return Response.redirect("https://linkveo.com/mapa", 302);
         }
       }
-      if (/^\/(youtube|amigos|explorar|comparar|hoy|login|mix|plan|share|verify|admin)\/?$/.test(url.pathname)) return page(req);
+      if (/^\/(youtube|amigos|explorar|versus|hoy|login|mix|plan|share|verify|admin)\/?$/.test(url.pathname)) return page(req);
       { const r = await lvPage(req, env, new URL("https://linkveo.com/__404"), false, ctx); return new Response(r.body, { status: 404, headers: r.headers }); }
     } catch (e) {
       return json(isAdmin(req, env) ? { error: "server", detail: String(e && e.message || e) } : { error: "server" }, 500);
