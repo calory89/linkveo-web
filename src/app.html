@@ -289,6 +289,9 @@ html.noscroll,html.noscroll body{overflow:hidden}
 .mmap{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:8px 0}.mm{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;font-size:13px;line-height:1.35;position:relative}.mm i{font-style:normal;font-weight:800;color:var(--brand);margin-right:4px}
 .mm.c{background:var(--brand);color:var(--brand-ink);display:flex;align-items:center;justify-content:center;text-align:center;font-family:Fraunces,Georgia,serif;font-size:15px;border:0}
 @media(max-width:560px){.mmap{grid-template-columns:1fr}.mmap>div:empty{display:none}.mm.c{order:-1}}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:14px}.cmpc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;min-width:0}.cmpc.win{border:2px solid var(--brand)}
+.cmpc img{width:100%;height:auto;border-radius:10px}.cmpc h2{font:700 17px/1.3 Fraunces,Georgia,serif;margin:10px 0 6px}.cmpc h2 a{text-decoration:none}.cmps{margin:0 0 8px;color:var(--muted)}.cmps b{font:700 26px Fraunces,Georgia,serif;color:var(--brand)}
+.cmpc ol{padding-left:18px;font-size:14px}.cmpv{background:var(--brand-soft);border-radius:12px;padding:10px 14px;margin:0 0 14px}@media(max-width:640px){.cmp{grid-template-columns:1fr}}
 .sech{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 10px;font-weight:700}
 .how span{color:var(--muted);font-size:14px}
 footer{padding:30px 0 40px;color:var(--muted);font-size:13px;text-align:center}
@@ -666,6 +669,7 @@ body.reading .rtools{position:sticky;top:0;background:var(--bg);padding:8px 0;z-
       <button class="lmore hidden" id="libMore" type="button"></button>
       <div class="lactions" id="libAct">
         <button class="btn" id="libMix" type="button">🧩 <span id="libMixT"></span></button>
+        <button class="btn ghost hidden" id="libCmp" type="button">⚖️ <span class="only-es">Comparar los 2</span><span class="only-en">Compare both</span></button>
         <button class="btn ghost" id="libPhone" type="button">📱 <span data-i18n="toPhone"></span></button>
       </div>
       <button class="lbtn hidden" id="libInstall" type="button" style="margin-top:10px;width:100%">⬇ <span data-i18n="install"></span></button>
@@ -1606,6 +1610,7 @@ function renderHist(){
   $('#libSel').classList.toggle('on', selMode);
   $('#libMixT').textContent = selMode ? t('mixSel')(sel.size >= 2 ? sel.size : 0) : t('mixAll');
   $('#libMix').disabled = selMode ? sel.size < 2 : all.length < 2;
+  $('#libCmp').classList.toggle('hidden', !(selMode && sel.size === 2));
   $('#libMix').classList.toggle('hidden', all.length < 2 && !selMode);
   $('#libInstall').classList.toggle('hidden', !(installEvt || isIos()) || isStandalone());
   const so = $('#lsort'); if (so && !so.options.length) so.innerHTML = [['new', t('sNew')], ['prog', t('sProg')], ['title', t('sTitle')]].map(([k, l]) => `<option value="${k}">${l}</option>`).join('');
@@ -1650,6 +1655,26 @@ function mindMap(d, r){
   const cells = []; const order = [0, 1, 2, 3, 5, 6, 7, 8]; let k = 0;
   for (let i = 0; i < 9; i++) cells.push(i === 4 ? `<div class="mm c"><b>${esc(d.title || r.title || '')}</b></div>` : (order.includes(i) && ideas[k] != null ? `<div class="mm"><i>${k + 1}</i>${esc(ideas[k++])}</div>` : '<div></div>'));
   sheet(`<h3>🧠 ${es ? 'Mapa mental' : 'Mind map'}</h3><div class="mmap">${cells.join('')}</div><p class="hint">${es ? 'Haz una captura para guardarlo.' : 'Take a screenshot to keep it.'}</p>`);
+}
+
+// M9: comparar dos resúmenes (/comparar?a=<id>&b=<id>), desde la biblioteca seleccionando 2
+async function renderCompare(){
+  showView('today'); const el = $('#today'), es = lang === 'es';
+  const q = new URLSearchParams(location.search), ids = [q.get('a'), q.get('b')].filter(x => /^[A-Za-z0-9]{6,20}$/.test(x || ''));
+  el.innerHTML = `<h1 class="today-h">⚖️ ${es ? 'Comparar vídeos' : 'Compare videos'}</h1><div class="cmp" id="cmp"><div class="sk" style="height:260px"></div><div class="sk" style="height:260px"></div></div>`;
+  document.title = (es ? 'Comparar vídeos' : 'Compare videos') + ' · Linkveo';
+  if (ids.length < 2) { $('#cmp').innerHTML = `<p class="hint" style="grid-column:1/-1">${es ? 'Abre tu biblioteca, pulsa «Seleccionar», marca 2 resúmenes y pulsa «Comparar».' : 'Open your library, tap “Select”, pick 2 summaries and tap “Compare”.'}</p>`; return; }
+  const [A, B] = await Promise.all(ids.map(getRes));
+  if (!A || !B) { $('#cmp').innerHTML = `<p class="hint">${es ? 'No he podido cargar uno de los resúmenes.' : 'Could not load one of the summaries.'}</p>`; return; }
+  const sc = x => (x.result && x.result.score != null) ? x.result.score : x.score;
+  const col = (x, other) => { const r = x.result || {}, s = sc(x), so = sc(other), v = ytId(x.source_url || '');
+    return `<article class="cmpc${s != null && so != null && s > so ? ' win' : ''}">${v ? `<img src="https://i.ytimg.com/vi/${esc(v)}/mqdefault.jpg" alt="" width="320" height="180" loading="lazy">` : ''}
+      <h2><a href="/s/${esc(x.id)}" data-nav>${esc(x.title || '')}</a></h2>
+      ${s != null ? `<p class="cmps">${s > (so ?? -1) ? '🏆 ' : ''}<b>${(s / 10).toFixed(1).replace('.', es ? ',' : '.')}</b>/10</p>` : ''}
+      <p>${esc(r.tldr || '')}</p><ol>${(r.key_ideas || []).slice(0, 5).map(k => `<li>${esc(k.idea || k)}</li>`).join('')}</ol></article>`; };
+  $('#cmp').innerHTML = col(A, B) + col(B, A);
+  const sa = sc(A), sb = sc(B);
+  if (sa != null && sb != null && sa !== sb) $('#cmp').insertAdjacentHTML('beforebegin', `<p class="cmpv">${es ? 'Si solo tienes tiempo para uno:' : 'If you only have time for one:'} <b>${esc((sa > sb ? A : B).title || '')}</b></p>`);
 }
 
 let sheetFrom = null;
@@ -2627,6 +2652,7 @@ async function route(){
   const im = p.match(/^\/i\/([A-Za-z0-9_.]{3,20})$/); if (im) return landInvite(im[1].toLowerCase());
   const pm = p.match(/^\/@([A-Za-z0-9_.]{3,20})$/); if (pm) return renderProfile(pm[1].toLowerCase());
   if (p === '/amigos') return renderFriends();
+  if (p === '/comparar') return renderCompare();
   const chm = p.match(/^\/canal\/([A-Za-z0-9]{6,20})$/); if (chm) return renderChannel(chm[1]);
   if (p.startsWith('/s/')) {
     const id = p.slice(3);
@@ -2697,7 +2723,7 @@ document.addEventListener('click', e => {
   if (del) { e.preventDefault(); e.stopPropagation(); removeFromLib(del.dataset.del); return; }
   const li = e.target.closest('.litem');
   if (li && selMode) { e.preventDefault(); const id = li.dataset.id; sel.has(id) ? sel.delete(id) : sel.add(id); li.classList.toggle('sel', sel.has(id));
-    $('#libMixT').textContent = t('mixSel')(sel.size >= 2 ? sel.size : 0); $('#libMix').disabled = sel.size < 2; return; }
+    $('#libMixT').textContent = t('mixSel')(sel.size >= 2 ? sel.size : 0); $('#libMix').disabled = sel.size < 2; $('#libCmp').classList.toggle('hidden', sel.size !== 2); return; }
   if (act && act.dataset.act === 'retry') go();
   if (act && act.dataset.act === 'play') { act.parentNode.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(act.dataset.v)}?autoplay=1" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen title="${lang === 'es' ? 'Vídeo de YouTube' : 'YouTube video'}"></iframe>`; }
   if (act && act.dataset.act === 'howto') { const h = $('#help'); h.open = true; h.scrollIntoView({behavior: 'smooth', block: 'center'}); }
@@ -2735,6 +2761,7 @@ $('#theme').addEventListener('click', () => {
   const dark = document.documentElement.dataset.theme ? document.documentElement.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
   store.set('lv_theme', dark ? 'light' : 'dark'); applyTheme();
 });
+$('#libCmp').addEventListener('click', () => { const [a, b] = [...sel]; if (a && b) nav('/comparar?a=' + encodeURIComponent(a) + '&b=' + encodeURIComponent(b)); });
 $('#libSel').addEventListener('click', () => { selMode = !selMode; sel.clear(); if (selMode) libOpen = true; renderHist(); });
 $('#libMore').addEventListener('click', () => { libOpen = !libOpen; renderHist(); });
 $('#libMix').addEventListener('click', () => {
