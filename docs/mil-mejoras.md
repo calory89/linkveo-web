@@ -38,3 +38,56 @@ Reglas que no cambian: sin escasez falsa ni promesas de ganancias; nada que cobr
 | M20 | Pulido final, auditoría completa e informe a Carlos |
 
 ## Registro
+
+### M1 · Velocidad y errores (7-dic, hecho y probado en vivo)
+Resultado (Lighthouse móvil, rendimiento): portada 76 → 97, mapa 79 → 91, /en/ 96, /ayuda 94, /sitios/malaga 91. Consola sin errores ni avisos en portada, ficha y mapa. 62 comprobaciones en vivo (móvil y escritorio, ES y EN).
+1. Tiempo de la ficha servido por linkveo.com (/api/lv/wx) en vez de llamar a Open-Meteo desde el navegador: se acabaron los errores 429 en consola.
+2. El tiempo se guarda 3 h por zona de ~10 km: una sola consulta sirve a todas las fichas cercanas.
+3. Si Open-Meteo falla, la respuesta no se guarda (se reintenta en la siguiente visita).
+4. El navegador ya no contacta con un tercero para el tiempo (privacidad).
+5. Cabecera Permissions-Policy sin la función "bluetooth" que Chrome no reconoce: fuera el aviso en todas las páginas.
+6. Portada: la app conserva el titular que pinta el servidor en vez de repintarlo; el LCP baja de 2,9 s a ~2,1 s en móvil lento.
+7. Portada: el resto (teléfono de ejemplo, chips de confianza, secciones) se añade alrededor sin mover el titular.
+8. Portada: si el titular del servidor no coincide con la variante A/B de la app, se pinta entero como antes (sin riesgo de mezclar textos).
+9. Portada: ya no se precarga la librería del mapa a los 2,5 s (eran ~170 ms de bloqueo); se calienta al pasar o tocar un enlace al mapa.
+10. Bloqueo total en portada: de 780 ms a ~140 ms.
+11. Mapa: la fachada (titular, entradilla y botón "Toca para abrir el mapa") sale ya pintada desde el servidor.
+12. Mapa: la app reutiliza esa fachada en vez de crear otra; el LCP baja de 4,0 s a 2,4 s.
+13. Mapa: la librería del mapa se baja cuando la página ya ha cargado, no compite con el primer pintado.
+14. Mapa: sin precarga de la librería en /mapa sin parámetros (sí la mantiene /mapa con búsqueda, punto o "cerca de mí", que abren el mapa directo).
+15. Mapa: la sección del mapa sale visible desde el primer byte (sin salto al arrancar la app).
+16. Mapa: titular y entradilla visibles y con texto para Google en la propia fachada.
+17. Ficha: en la primera visita se deja a la vista el texto del servidor en lugar del esqueleto gris hasta tener los datos; LCP de 3,5 s a 2,4 s.
+18. Aviso de cookies: aparece con la primera interacción (tocar, desplazar, rueda o tecla). Era el elemento más grande pintado y marcaba el LCP de la ficha.
+19. La analítica sigue sin cargarse hasta que se pulsa Aceptar (sin cambios legales).
+20. El aviso usa también la rueda del ratón en escritorio (probado).
+21. Preconexión al servidor de teselas del mapa solo en las páginas de mapa y grabar (en las demás era una conexión desperdiciada).
+22. Fuente Inter servida desde linkveo.com: dos conexiones menos al cargar.
+23. Google ya no recibe la IP de cada visitante por las fuentes (privacidad, RGPD).
+24. Fuera las preconexiones a fonts.googleapis.com y fonts.gstatic.com.
+25. Condiciones, privacidad, cookies, cómo ganamos y condiciones de negocios salen a un trozo diferido: la app pasa de 444 a 426 KB.
+26. Ese trozo se baja solo al abrir esas páginas y queda en caché un año.
+27. hreflang ES/EN en /gana/<ciudad> (pendiente del informe final).
+28. hreflang ES/EN en /pais/<país>.
+29. hreflang ES/EN en /ayuda.
+30. hreflang ES/EN en /mapa.
+31. Títulos de 70 caracteres como mucho en todas las páginas del servidor: primero se quita el "(año)", luego la marca final.
+32. /gana/malaga: título de 79 a 61 caracteres.
+33. /pais/espana: título de 76 a 69 caracteres.
+34. Regla aplicada también a las versiones en inglés.
+35. Comprobado: portada con un solo h1 en ES y EN, móvil y escritorio.
+36. Comprobado: la portada se completa (teléfono, categorías, pie) sin repintar el titular.
+37. Comprobado: el mapa abre con un toque en móvil y con un clic en escritorio.
+38. Comprobado: nunca hay dos fachadas en el mapa.
+39. Comprobado: el tiempo aparece en la ficha en ES y EN.
+40. Comprobado: las páginas legales se abren desde el trozo diferido en ES y EN.
+41. Comprobado: cero errores de consola en las 8 combinaciones de dispositivo e idioma.
+42. Comprobado: la API del tiempo devuelve 3 días.
+43. Comprobado: cabecera Permissions-Policy limpia.
+44. Medido el tamaño de cada parte de la app para las próximas tandas (traducciones 91 KB, ficha 32 KB, grabar 24 KB).
+45. Script de Lighthouse en lote (audit/lhall.sh) para medir varias páginas y listar las auditorías que fallan.
+46. Script de prueba en vivo de M1 reutilizable (shots/m1.js).
+47. CLS 0 en portada, ficha y mapa tras los cambios (sin saltos de diseño).
+48. Accesibilidad, buenas prácticas y SEO siguen en 100 en las páginas medidas (la ficha sube de 96 a 100 en buenas prácticas).
+49. Despliegues con pruebas automáticas y vuelta atrás automática: los 5 pasaron.
+50. Pendiente anotado para M3: el bloqueo de la ficha (~350-700 ms) viene de pintar la ficha completa de una vez; se trocea en M3.
