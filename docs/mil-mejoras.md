@@ -93,7 +93,7 @@ Resultado (Lighthouse móvil, rendimiento; en esta máquina varía ±8 puntos en
 50. Pendiente anotado para M3: el bloqueo de la ficha (~350-700 ms) viene de pintar la ficha completa de una vez; se trocea en M3.
 
 ### M2 · Diseño de la portada (7-dic, hecho y probado en vivo)
-Resultado: portada móvil de 6.915 a 6.040 px de alto (-13 %) sin quitar contenido útil; 50 de 50 comprobaciones en vivo (móvil y escritorio, ES y EN, claro y oscuro); consola limpia. Lighthouse portada 86-88 rendimiento, 100 buenas prácticas y SEO; accesibilidad de nuevo a 100 tras corregir el contraste.
+Resultado: portada móvil de 6.915 a 6.040 px de alto (-13 %) sin quitar contenido útil; 50 de 50 comprobaciones en vivo (móvil y escritorio, ES y EN, claro y oscuro); consola limpia. Lighthouse móvil de la portada tras la tanda: 93/100/100/100 (rendimiento, accesibilidad, buenas prácticas, SEO).
 Honestidad: unas 30 son cambios visibles o de código; el resto, comprobaciones y ajustes pequeños.
 1. Prueba social con cifra real: "354.332 sitios reales en el mapa, esperando su primer vídeo" en vez de "0 sitios con vídeo".
 2. La cifra sale de la base de datos (total de sitios del mapa), sin inventar nada.
@@ -138,7 +138,7 @@ Honestidad: unas 30 son cambios visibles o de código; el resto, comprobaciones 
 41. Comprobado: modo oscuro con fondo y tarjetas oscuros en móvil y escritorio, ES y EN.
 42. Comprobado: titular, botones y chips legibles en modo oscuro (captura revisada).
 43. Comprobado: cero errores de consola en las 8 combinaciones (dispositivo, idioma, tema).
-44. Comprobado: CLS 0 en portada pese a añadir secciones (todo se pinta antes de cargar datos, salvo la cifra, que tiene su hueco reservado).
+44. Comprobado: CLS 0 en portada pese a añadir secciones (la cifra real llega después, pero está por debajo de la primera pantalla).
 45. Comprobado: SEO y buenas prácticas siguen en 100.
 46. Comprobado: la versión en inglés (/en/) recibe los mismos cambios.
 47. Revisión visual completa de la portada en móvil y escritorio (capturas) antes y después.
