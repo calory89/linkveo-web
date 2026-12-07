@@ -1791,7 +1791,7 @@ async function lvPageBuild(req, env, url, enPx, ctx) {
   // en el mapa y al grabar, la librería del mapa empieza a bajar desde el primer byte
   if (/^\/(mapa|grabar\/)/.test(P)) html = html.replace("</head>", '<link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>' + (/^\/mapa\/?$/.test(P) && !url.search ? "" : '<link rel="preload" href="/lib/maplibre-gl-4.7.1.js" as="script">') + '<link rel="preload" href="/lib/maplibre-gl-4.7.1.css" as="style"></head>');
   // versiones de idioma: /x (español) y /en/x (inglés) enlazadas con hreflang en las páginas públicas
-  if (/^\/($|sitios|cadena|cerca|hotel\/|v\/|c\/|viajeros|negocios|como-ganamos|creadores|embajadores|universidades|widget|prensa|numeros|cambios|estado|cuanto-se-gana|transparencia|gana\/[a-z0-9-]+|pais\/|ayuda|mapa\/?$)/.test(P)) {
+  if (/^\/($|sitios|cadena|cerca|hotel\/|v\/|c\/|viajeros|negocios|como-ganamos|creadores|embajadores|universidades|widget|prensa|numeros|cambios|estado|cuanto-se-gana|transparencia|gana\/[a-z0-9-]+|pais(\/|$)|ayuda|mapa\/?$)/.test(P)) {
     const base = "https://linkveo.com" + (P === "/" ? "" : P.replace(/\/$/, ""));
     const enU = "https://linkveo.com/en" + (P === "/" ? "/" : P.replace(/\/$/, ""));
     html = html.replace("</head>", `<link rel="alternate" hreflang="es" href="${base || "https://linkveo.com/"}"><link rel="alternate" hreflang="en" href="${enU}"><link rel="alternate" hreflang="x-default" href="${base || "https://linkveo.com/"}"></head>`);
@@ -1804,6 +1804,9 @@ async function lvPageBuild(req, env, url, enPx, ctx) {
   if (/^\/(lista|comparar|panel|moderar|guardados|siguiendo|grabar\/|mi-negocio\/)/.test(P)) html = html.replace("</head>", '<meta name="robots" content="noindex,follow"></head>');
   // home: WebSite con buscador + Organization
   if (P === "/") html = html.replace("</head>", `<script type="application/ld+json">${JSON.stringify([{ "@context": "https://schema.org", "@type": "WebSite", name: "Linkveo", url: "https://linkveo.com/", potentialAction: { "@type": "SearchAction", target: "https://linkveo.com/mapa?q={search_term_string}", "query-input": "required name=search_term_string" } }, { "@context": "https://schema.org", "@type": "Organization", name: "Linkveo", legalName: "Equinox Investment Group LLC", url: "https://linkveo.com/", logo: "https://linkveo.com/icon-512.png", email: "hola@linkveo.com", address: { "@type": "PostalAddress", addressRegion: "WY", addressCountry: "US" } }])}</script></head>`);
+  // M8: red de seguridad para todas las páginas (también las fijas): título de 70 caracteres como mucho y descripción de 160, cortados por palabra
+  html = html.replace(/<title>([^<]*)<\/title>/, (m, tt) => { if (tt.length > 70) tt = tt.replace(/ · Linkveo$/, ""); if (tt.length > 70) tt = tt.slice(0, 69).replace(/\s+\S*$/, "") + "…"; return `<title>${tt}</title>`; })
+    .replace(/<meta name="description" content="([^"]*)"/, (m, d) => d.length > 160 ? `<meta name="description" content="${d.slice(0, 159).replace(/\s+\S*$/, "").replace(/[,;:·]$/, "")}…"` : m);
   const res = page(req, html);
   if (abSet) { try { res.headers.append("set-cookie", `lv_ab=${abSet}; Path=/; Max-Age=7776000; Secure; SameSite=Lax`); } catch {} }
   // ficha o vídeo que no existe: 404 de verdad para Google (la app enseña su propia página)
