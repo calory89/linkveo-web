@@ -1664,9 +1664,11 @@ async function firstMission(){
 // U89: el mapa (MapLibre + teselas) es casi todo el trabajo de /mapa. Se arranca en la primera interacción (tocar, mover el ratón, rueda, tecla); mientras, se ve la página con un botón. Con enlace a un punto, búsqueda o categoría arranca directo.
 function mapFacade(){
   return new Promise((res) => {
-    const m = $('#map'); if (!m || $('#mapFacade')) return res();
-    loadMapLib().catch(() => {});
-    const f = document.createElement('div'); f.id = 'mapFacade'; f.innerHTML = `<button type="button" class="btn acc">🗺️ ${t('mapTap')}</button>`; m.appendChild(f);
+    const m = $('#map'); let f = $('#mapFacade'); if (!m || (f && f.dataset.b)) return res();
+    // M1: la librería se baja cuando la página ya está quieta (antes competía con el primer pintado); al tocar se pide igualmente
+    if (document.readyState === 'complete') setTimeout(() => loadMapLib().catch(() => {}), 1500); else addEventListener('load', () => setTimeout(() => loadMapLib().catch(() => {}), 1500), {once: true});
+    if (!f) { f = document.createElement('div'); f.id = 'mapFacade'; f.innerHTML = `<button type="button" class="btn acc">🗺️ ${t('mapTap')}</button>`; m.appendChild(f); }
+    f.dataset.b = 1;
     const evs = ['pointerdown', 'touchstart', 'keydown', 'wheel', 'mousemove'];
     const go = () => { evs.forEach((e) => removeEventListener(e, go, true)); f.remove(); res(); };
     evs.forEach((e) => addEventListener(e, go, {capture: true, passive: true}));
@@ -1784,7 +1786,10 @@ function svcHtml(h){
   return out.length ? `<h3 style="font-size:18px;margin:0 0 10px">${t('svcH')}</h3><div class="svc">${out.map(([e, l, no]) => `<span${no ? ' class="no"' : ''}><i aria-hidden="true" style="font-style:normal">${e}</i>${esc(l)}</span>`).join('')}</div>` : '';
 }
 async function renderHotel(id, openVid){
-  setView(`<div class="wrap page"><div class="sk" style="height:240px;border-radius:24px"></div><div class="sk" style="height:22px;width:40%;margin:22px 0 12px"></div><div class="vgrid">${'<div class="sk" style="aspect-ratio:9/16"></div>'.repeat(4)}</div></div>`, '');
+  // M1: en la primera visita se deja a la vista el texto del servidor (titular y entradilla) en vez del esqueleto: el LCP es esa pintura temprana
+  const keepSsr = !renderHotel.done && V.querySelector('.wrap.page > h1'); renderHotel.done = 1;
+  if (keepSsr) { closeSheet(); closePlayer(); $('#mapView').classList.add('hidden'); V.classList.remove('hidden'); }
+  else setView(`<div class="wrap page"><div class="sk" style="height:240px;border-radius:24px"></div><div class="sk" style="height:22px;width:40%;margin:22px 0 12px"></div><div class="vgrid">${'<div class="sk" style="aspect-ratio:9/16"></div>'.repeat(4)}</div></div>`, '');
   const hh = hotels.get(id); const j = await api('/api/lv/hotel/' + encodeURIComponent(id) + (hh && hh.src === 'v' ? `?n=${encodeURIComponent(hh.name)}&lat=${hh.lat}&lng=${hh.lng}&c=${hh.cat}` : ''));
   if (!j.hotel) { renderNotFound(); return; }
   const h = j.hotel, vs = j.videos || [], c = h.cat || 'hotel', isH = c === 'hotel'; ev('place_open');

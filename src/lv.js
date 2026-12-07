@@ -1761,7 +1761,12 @@ async function lvPageBuild(req, env, url, enPx, ctx) {
   if (!ssr && /^\/(mapa|embajadores|creadores\/empezar|widget|universidades(\/kit)?|creadores|estado|viajeros|como-ganamos|privacidad)\/?$/.test(P)) {
     const tm = html.match(/<title>([^<]*)<\/title>/), dm = html.match(/<meta name="description" content="([^"]*)"/);
     const h1 = /^\/mapa/.test(P) ? (es ? "Mapa de misiones de Linkveo" : "Linkveo mission map") : tm ? tm[1].replace(/\s*·\s*Linkveo\s*$/, "") : "";
-    if (h1) ssr = `<div class="wrap page" data-ssr="h1"><h1>${h1}</h1>${dm && dm[1] ? `<p class="lead">${dm[1]}</p>` : ""}</div>`;
+    // M1: /mapa sin parámetros sale ya con la sección del mapa visible y la fachada (titular, entradilla y botón) pintada en el servidor;
+    // la app la reutiliza en vez de pintar otra (antes el botón era el LCP a los 4 s en móvil)
+    if (/^\/mapa\/?$/.test(P) && !url.search) {
+      html = html.replace('<section id="mapView" class="hidden"', '<section id="mapView"').replace('<main id="view"></main>', '<main id="view" class="hidden"></main>')
+        .replace('<div id="map"></div>', `<div id="map"><div id="mapFacade" data-ssr="map"><div style="text-align:center;padding:0 22px;max-width:520px"><h1 style="font-size:24px;line-height:1.2;margin:0 0 8px">${h1}</h1>${dm && dm[1] ? `<p class="lead" style="font-size:15px;margin:0 0 16px">${dm[1]}</p>` : ""}<button type="button" class="btn acc">🗺️ ${es ? "Toca para abrir el mapa" : "Tap to open the map"}</button></div></div></div>`);
+    } else if (h1) ssr = `<div class="wrap page" data-ssr="h1"><h1>${h1}</h1>${dm && dm[1] ? `<p class="lead">${dm[1]}</p>` : ""}</div>`;
   }
   // portada pintada ya en el HTML (v16.33): el titular sale sin esperar a la app, mejor LCP en móviles lentos
   // U19: test A/B del titular. Variante estable por navegador (cookie lv_ab, legible por la app para que pinte lo mismo y lo mida)
@@ -1777,7 +1782,7 @@ async function lvPageBuild(req, env, url, enPx, ctx) {
   if (ssr) html = html.replace('<main id="view"></main>', `<main id="view">${ssr}</main>`);
   if (ld) html = html.replace("</head>", `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script></head>`);
   // en el mapa y al grabar, la librería del mapa empieza a bajar desde el primer byte
-  if (/^\/(mapa|grabar\/)/.test(P)) html = html.replace("</head>", '<link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin><link rel="preload" href="/lib/maplibre-gl-4.7.1.js" as="script"><link rel="preload" href="/lib/maplibre-gl-4.7.1.css" as="style"></head>');
+  if (/^\/(mapa|grabar\/)/.test(P)) html = html.replace("</head>", '<link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>' + (/^\/mapa\/?$/.test(P) && !url.search ? "" : '<link rel="preload" href="/lib/maplibre-gl-4.7.1.js" as="script">') + '<link rel="preload" href="/lib/maplibre-gl-4.7.1.css" as="style"></head>');
   // versiones de idioma: /x (español) y /en/x (inglés) enlazadas con hreflang en las páginas públicas
   if (/^\/($|sitios|cadena|cerca|hotel\/|v\/|c\/|viajeros|negocios|como-ganamos|creadores|embajadores|universidades|widget|prensa|numeros|cambios|estado|cuanto-se-gana|transparencia|gana\/[a-z0-9-]+|pais\/|ayuda|mapa\/?$)/.test(P)) {
     const base = "https://linkveo.com" + (P === "/" ? "" : P.replace(/\/$/, ""));
