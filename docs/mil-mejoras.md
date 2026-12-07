@@ -218,3 +218,29 @@ Honestidad: 22 cambios reales y 10 comprobaciones; esta tanda cuenta 32.
 30. Revisión visual del mapa en móvil (mapa, lista, búsqueda) y del plano en claro y oscuro, con 3 rondas de ajustes.
 31. Script de auditoría axe reutilizable (shots/axe.js) y prueba de M4 (shots/m4.js).
 32. Despliegues con pruebas automáticas y vuelta atrás automática: los 6 pasaron.
+
+### M5 · Grabar y subir (7-dic, hecho y probado en vivo)
+Resultado: 36 comprobaciones del flujo completo con cámara y GPS simulados (sin sesión, subida correcta y subida colgada; ES y EN), todas bien tras el ajuste. Ninguna escritura salió de verdad: todas interceptadas en la prueba.
+Honestidad: 9 cambios reales y 13 comprobaciones; el flujo de grabar ya estaba muy completo (guion en pantalla, contador, pausa, portada, borrador en el móvil, reintentos). Esta tanda cuenta 22.
+1. Fallo real arreglado: el aviso de cookies salía encima de la cámara con el primer toque y tapaba el botón rojo de grabar.
+2. En /grabar/ el aviso espera a que la persona salga de la cámara.
+3. Subida colgada (red móvil que no avanza): si en 45 s no sube nada, se corta y entra el camino de corte de red (vídeo guardado en el móvil y hasta 3 reintentos automáticos).
+4. Aviso del navegador si se intenta cerrar la página a mitad de subida.
+5. Ese aviso se quita al terminar, al fallar o al cortar la subida (comprobado en los tres casos).
+6. Antes de publicar se ve la duración y el peso del vídeo ("🎞️ 7 s · 0,6 MB").
+7. Con conexión lenta o ahorro de datos, consejo de subirlo con wifi y aviso de que si se corta se reintenta solo.
+8. Peso con el separador decimal de cada idioma (0,6 / 0.6).
+9. Mismos textos en inglés.
+10. Comprobado: "Graba al menos 5 segundos" si se para antes.
+11. Comprobado: guion en pantalla por pasos ("1 · La entrada y la recepción").
+12. Comprobado: GPS dentro de los 150 m ("Estás en el sitio (102 m)").
+13. Comprobado: normas antes de grabar (sin personas reconocibles, sin niños, solo zonas públicas, parar si lo pide el personal).
+14. Comprobado: elección de portada con 3 fotogramas.
+15. Comprobado: sin sesión, "Guarda tu vídeo" pide email sin perder el vídeo (ES y EN).
+16. Comprobado: con sesión simulada, la subida correcta lleva a "¡Misión completada!" y sube portada y fotogramas.
+17. Comprobado: con la subida colgada, a los ~50 s aparece "El vídeo se guarda en tu móvil y se sube solo al volver la conexión" con botón Reintentar.
+18. Comprobado: reintentos automáticos (4, 8 y 12 s) tras el corte.
+19. Comprobado: cero errores de consola en los 6 escenarios.
+20. Comprobado: ninguna escritura real (normas, subida, portada y fotogramas interceptados).
+21. Script de prueba del flujo completo reutilizable (shots/m5.js), con cámara y GPS simulados y API simulada.
+22. Despliegues con pruebas automáticas y vuelta atrás automática: los 2 pasaron.
