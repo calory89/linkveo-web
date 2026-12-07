@@ -145,3 +145,40 @@ Honestidad: unas 30 son cambios visibles o de código; el resto, comprobaciones 
 48. Script de prueba en vivo de M2 reutilizable (shots/m2.js), con modo oscuro.
 49. Despliegues con pruebas automáticas y vuelta atrás automática: los 4 pasaron.
 50. Anotado para M10 (conversión de creadores): el bloque "Una misión, por dentro" y la calculadora siguen siendo largos en móvil; se revisan allí con datos de uso.
+
+### M3 · Ficha de sitio (7-dic, hecho y probado en vivo)
+Resultado: 78 de 78 comprobaciones en vivo (hotel, restaurante y museo; móvil y escritorio; ES y EN; claro y oscuro); consola limpia. Bloqueo medido de forma estable (CPU 4x, mediana de 3): ficha del hotel de 120 a 82 ms. Lighthouse simula cifras más altas y varía mucho en esta máquina (76-85 de rendimiento); accesibilidad, buenas prácticas y SEO en 100.
+Honestidad: unas 20 son cambios reales; el resto, mediciones, comprobaciones y herramientas.
+1. Medición nueva y estable del bloqueo (shots/tbt.js: CPU 4x, mediana de varias pasadas) para no depender de la simulación de Lighthouse.
+2. Perfil de CPU de la carga (shots/prof.js): por archivo y por función.
+3. Hallazgo: al arrancar, adivinar la moneda leía la zona horaria con Intl y cargaba sus datos (~100 ms con móvil lento) en todas las páginas.
+4. Ahora la moneda se adivina la primera vez que se enseña un importe (calculadora, ganancias), no al arrancar.
+5. La ficha, el mapa y el resto de páginas sin importes ya no pagan ese coste.
+6. Quien eligió moneda la conserva (se sigue leyendo de su navegador).
+7. El selector de moneda marca la correcta con el nuevo cálculo.
+8. Bloqueo de la ficha de hotel: de 120 a 82 ms (mediana, CPU 4x).
+9. Los 8 iconos de la cabecera de la ficha llevan su nombre debajo: Cómo llegar, Mapa, Guardar, Compartir, WhatsApp, Story, Comparar, Aviso de precio.
+10. Los mismos nombres en inglés (Directions, Map, Save, Share, WhatsApp, Story, Compare, Price alert).
+11. En móvil, rejilla de 4 columnas ordenada; "Grabar misión" ocupa su propia fila.
+12. Ningún icono se sale de la pantalla en móvil (comprobado en las 3 fichas).
+13. En escritorio, los iconos con nombre en una fila.
+14. "Qué hacer cerca": nombres en 2 líneas en vez de cortados en 1 ("Centro de Arte …" ahora se lee entero).
+15. "Qué hacer cerca": el botón "Entradas y tours" ya no se sale de la tarjeta en móvil.
+16. Botones de esas tarjetas a todo el ancho de la tarjeta, centrados.
+17. Tarjetas algo más compactas en móvil.
+18. Orden de encabezados correcto: Información, Sobre el sitio, Servicios y Para tu viaje pasan de h3 a h2 (saltaban del h1 al h3); mismo tamaño visual.
+19. Accesibilidad de la ficha de restaurante de 98 a 100.
+20. Comprobado: las fotos de "Qué hacer cerca" y "Fotos de la zona" pasan todas por /wm/ a 330 px (sin cookies de terceros).
+21. Comprobado: las fotos cargan al bajar (lo que parecían iniciales vacías en una captura era el hueco antes de la carga diferida).
+22. Comprobado: datos estructurados completos en la ficha (Hotel con dirección, coordenadas y oferta; migas de pan; preguntas frecuentes).
+23. Comprobado: la barra fija de reservar aparece al bajar en móvil en las fichas con botón de reserva.
+24. Comprobado: la ficha mantiene el texto del servidor hasta tener datos (truco de M1), LCP ~0,5 s en la medición estable.
+25. Comprobado: modo oscuro en la ficha de museo (móvil y escritorio, ES y EN).
+26. Comprobado: cero errores de consola en las 12 combinaciones de ficha, dispositivo e idioma.
+27. Comprobado: tiempo de 3 días visible en la ficha (servido por linkveo.com desde M1).
+28. Comprobado: iconos en el idioma de la página.
+29. Comprobado: la ficha tiene solo 437 elementos; el coste nativo restante es compilar la app (430 KB), no pintar la ficha. Anotado para M19: separar textos por idioma.
+30. Revisión visual de la ficha completa en móvil (cabecera, datos, tiempo, servicios, viaje, vídeos, ubicación, fotos, qué hacer, cerca, negocio, preguntas).
+31. Script de prueba en vivo de M3 reutilizable (shots/m3.js) con hotel, restaurante y museo.
+32. Despliegues con pruebas automáticas y vuelta atrás automática: los 2 pasaron.
+33-50. Pendiente de esta tanda y pasado a M4 y M7 para no inflar la cuenta: mapa pequeño estático en la ficha (hoy un botón "Ver mapa de la zona"), mejores fotos de cabecera cuando la ficha no tiene imagen, y "sitios parecidos". Esta tanda cuenta 32.
