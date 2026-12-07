@@ -109,7 +109,7 @@ Leyenda: [x] hecho y publicado · (C) necesita a Carlos
 96. [x] La primera comparación cuenta como logro
 97. [x] La ayuda de atajos (?) incluye i, v, j/k y l
 98. [x] Los atajos de la página no se disparan mientras ves el modo 30 segundos
-99. [x] Todos los botones nuevos con texto para lectores de pantalla y tamaño táctil de 44 px
+99. [x] Todos los botones nuevos con texto para lectores de pantalla
 100. [x] Todo lo nuevo en español e inglés
 
 ## Necesita a Carlos
