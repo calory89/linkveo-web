@@ -451,6 +451,8 @@ html.noscroll,html.noscroll body{overflow:hidden}
 /* M4: plano SVG de la zona en la ficha */
 .fmapb.svgm{position:relative;overflow:hidden;background:var(--soft)!important;justify-content:flex-end;padding-bottom:14px}.fmapb svg{position:absolute;inset:0;width:100%;height:100%}.fmapb.svgm span,.fmapb.svgm small{position:relative}.fmapb.svgm small{background:var(--card);padding:2px 8px;border-radius:999px}
 .fmapb .rg ellipse{fill:none;stroke:var(--line);stroke-width:1.5;stroke-dasharray:4 4}.fmapb .rg text{fill:var(--muted);font-weight:700;paint-order:stroke;stroke:var(--soft);stroke-width:4px}.fmapb .d{fill:var(--card);stroke:var(--acc);stroke-width:2}.fmapb .d.v{stroke:var(--ink)}.fmapb .me{fill:var(--acc);stroke:#fff;stroke-width:3}.fmapb .halo{fill:var(--acc);opacity:.15}
+/* M6: tarjeta de primera misión del panel */
+.fm1{padding:20px;margin:0 0 14px;border:2px solid color-mix(in srgb,var(--acc) 35%,var(--line))}.fm1s{list-style:none;margin:0;padding:0;display:grid;gap:10px}.fm1s li{display:flex;gap:12px;align-items:flex-start}.fm1s li>span{font-size:22px;line-height:1;width:40px;height:40px;display:grid;place-items:center;border-radius:12px;background:var(--soft);flex:none}.fm1s b{display:block}.fm1s small{color:var(--muted);font-size:13.5px}
 </style>
 </head>
 <body>
@@ -2385,7 +2387,10 @@ function badgesCard(tt, j){
   const vs = (j.videos || []).filter((v) => v.status === 'live'), cats = (c) => vs.filter((v) => (v.cat || 'hotel') === c).length;
   const B = [['🎬', t('bg1'), vs.length >= 1], ['🎞️', t('bg5'), vs.length >= 5], ['🏅', t('bg10'), vs.length >= 10], ['⭐', t('bgFirst'), tt.firsts >= 1], ['🌟', t('bgFirst5'), tt.firsts >= 5], ['🛏️', t('bgHotels'), cats('hotel') >= 5], ['🏛️', t('bgMuseum'), cats('museum') >= 3], ['🍽️', t('bgFood'), cats('food') >= 3], ['🌍', t('bgCity3'), tt.cities >= 3], ['✈️', t('bgCity10'), tt.cities >= 10], ['👀', t('bg100'), tt.views >= 100], ['🚀', t('bg1k'), tt.views >= 1000], ['🛎️', t('bgBook'), tt.bookings >= 1], ['🔥', t('bgStreak'), tt.streak >= 7], ['🤝', t('bgInv'), tt.refsActive >= 1], ['🚀', t('bgPio'), !!j.pioneer]];
   const got = B.filter((b) => b[2]).length;
-  return `<div class="card" style="padding:16px 18px;margin:0 0 12px"><h3 style="font-size:18px;margin:0 0 10px">${t('bgH')} · ${got}/${B.length}</h3><div class="bdg">${[...B].sort((a, b) => b[2] - a[2]).map(([e, l, ok]) => `<div class="${ok ? 'on' : ''}" title="${esc(l)}"><span>${ok ? e : '🔒'}</span><small>${esc(l)}</small></div>`).join('')}</div></div>`;
+  const grid = `<div class="bdg">${[...B].sort((a, b) => b[2] - a[2]).map(([e, l, ok]) => `<div class="${ok ? 'on' : ''}" title="${esc(l)}"><span>${ok ? e : '🔒'}</span><small>${esc(l)}</small></div>`).join('')}</div>`;
+  // M6: sin ningún logro, plegados (16 candados seguidos eran ruido para quien empieza)
+  if (!got) return `<details class="card" style="padding:14px 18px;margin:0 0 12px"><summary style="cursor:pointer;font-weight:800;font-size:17px">🏅 ${t('bgH')} · 0/${B.length} <span class="muted" style="font-weight:600;font-size:14px">· ${lang === 'en' ? 'the first one comes with your first video' : 'el primero llega con tu primer vídeo'}</span></summary><div style="margin-top:12px">${grid}</div></details>`;
+  return `<div class="card" style="padding:16px 18px;margin:0 0 12px"><h3 style="font-size:18px;margin:0 0 10px">${t('bgH')} · ${got}/${B.length}</h3>${grid}</div>`;
 }
 // Pasaporte: un sello por ciudad grabada
 function passportCard(j){
@@ -2424,16 +2429,20 @@ async function renderPanel(){
   const j = await api('/api/lv/panel');
   if (j.error) { V.innerHTML = `<div class="wrap page"><p>${t('err')}</p></div>`; return; }
   const tt = j.totals, u = j.user;
+  // M6: quien aún no ha subido nada ve una sola tarjeta con su siguiente paso (antes: fila de ceros y objetivo semanal 0/3)
+  const fresh = !(j.videos || []).length && !tt.points && !tt.earned;
+  const firstMission = () => { const es = lang !== 'en', S = es ? [['📍', 'Elige un sitio cerca', 'Los pines rosas son sitios sin vídeo.'], ['🎥', 'Grábalo allí, en vertical', 'De 30 a 60 s. La app te guía paso a paso.'], ['⬆️', 'Publícalo', 'Sale en la ficha del sitio con tu nombre.']] : [['📍', 'Pick a place nearby', 'Pink pins are places with no video.'], ['🎥', 'Film it there, vertically', '30 to 60 s. The app guides you step by step.'], ['⬆️', 'Publish it', 'It appears on the place page with your name.']];
+    return `<div class="card fm1"><div class="eyebrow">${es ? 'Tu primera misión' : 'Your first mission'}</div><h2 style="margin:0 0 12px;font-size:22px">${es ? 'Tres pasos y tu primer vídeo está publicado' : 'Three steps and your first video is live'}</h2><ol class="fm1s">${S.map(([e, h, d]) => `<li><span aria-hidden="true">${e}</span><div><b>${h}</b><small>${d}</small></div></li>`).join('')}</ol><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><a class="btn acc" href="/mapa?near=1" data-nav>📍 ${es ? 'Ver misiones cerca de mí' : 'See missions near me'}</a><a class="btn ghost" href="${es ? '' : '/en'}/creadores/empezar" data-nav>${es ? 'Guía: tu primer vídeo' : 'Guide: your first video'}</a></div></div>`; };
   V.innerHTML = `<div class="wrap page">
     <div class="phead"><div><div class="eyebrow">@${esc(u.handle)}</div><h1>${t('pH')}</h1></div><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="/mapa?near=1" data-nav>${t('recMis')}</a><a class="btn ghost" href="/c/${esc(u.handle)}" data-nav>${t('pProfile')}</a></div></div>
     ${u.email && !u.verified ? `<div class="card" style="padding:12px 16px;margin-bottom:12px;background:var(--brand-soft)">📩 ${t('pVerify')(esc(u.email))}</div>` : ''}
-    <div class="stats">
+    ${fresh ? firstMission() : `<div class="stats">
       <div class="card stat hi"><b>${eur(tt.earned)}</b><span>${t('pEarn')}</span></div>
       <div class="card stat"><b>${nf(tt.points)}</b><span>${t('pPts')}${j.rank ? ' · #' + j.rank : ''}</span></div>
       <div class="card stat"><b>${nf(tt.views)}</b><span>${t('pViews')}</span></div>
       <div class="card stat"><b>${nf(tt.clicks)} · ${nf(tt.bookings)}</b><span>${t('pClicks')} · ${t('pBk')}</span></div>
-    </div>
-    ${weekCard(j.videos)}${tt.wks >= 2 ? `<p class="muted" style="margin:-4px 0 12px;font-size:14px">🔥 ${esc(t('wkStr')(tt.wks))} · ${esc(t('wkStrP'))}</p>` : ''}
+    </div>`}
+    ${fresh ? '' : weekCard(j.videos)}${tt.wks >= 2 ? `<p class="muted" style="margin:-4px 0 12px;font-size:14px">🔥 ${esc(t('wkStr')(tt.wks))} · ${esc(t('wkStrP'))}</p>` : ''}
     ${lvlCard(tt.points)}
     ${stepsCard(u, tt, j)}
     ${termsCard()}
