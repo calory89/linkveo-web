@@ -2775,6 +2775,8 @@ function conqCard(vs){
   if (location.hash === '#conq') setTimeout(() => { const c = $('#conq'); if (c) c.scrollIntoView({block: 'start'}); }, 50);
 }
 
+// M1: condiciones y páginas legales salen de la app (≈17 KB menos que analizar en cada visita); se bajan al abrirlas
+/*@LZ:y:renderTerms,renderLegal*/
 // ---------- terms ----------
 function renderTerms(){
   const es = lang === 'es';
@@ -2843,6 +2845,7 @@ function renderLegal(kind){
   document.title = h + ' · Linkveo';
 }
 
+/*@/LZ*/
 // ---------- moderation ----------
 // U1 (v19.3): dashboard de KPIs de Linkveo para Carlos, arriba de /moderar
 /*@ADM*/
