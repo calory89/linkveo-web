@@ -279,3 +279,21 @@ Honestidad: 6 cambios reales y 5 comprobaciones; /viajeros ya tenía buscador, f
 9. Comprobado: cero errores de consola.
 10. Script de prueba (shots/m7.js).
 11. Despliegue con pruebas automáticas y vuelta atrás automática: pasó.
+
+### M8 · SEO técnico (7-dic, hecho y probado en vivo)
+Resultado: rastreo del HTML del servidor sobre una muestra de 240 URLs de 30 tipos (de 14.119 en los sitemaps): de 22 problemas a 0. Revisa código de respuesta, título, descripción, canonical, noindex, h1, JSON-LD y hreflang de ida y vuelta.
+Honestidad: 10 cambios reales y 4 comprobaciones; esta tanda cuenta 14.
+1. Rastreador SEO propio (shots/seo.mjs): lee los sitemaps, toma una muestra por tipo de página y lista los fallos.
+2. Títulos de más de 70 caracteres: 11 → 0 (se quita "· Linkveo" y, si hace falta, se corta por palabra).
+3. Descripciones de más de 160 caracteres: 8 → 0 (portada, universidades, destinos, datos… cortadas por palabra).
+4. La regla vale para todas las páginas de Linkveo, también las fijas: función común lvMeta.
+5. Aplicada en las páginas en alemán, francés, portugués e italiano.
+6. Aplicada en /destinos y /datos.
+7. Fuera del sitemap /en/destinos y /en/datos, que daban 404.
+8. Fuera del sitemap /explorar, que redirigía a otra web.
+9. hreflang en /pais (el índice de países no lo tenía).
+10. Las páginas de linkedeo (la otra cuenta) no se tocan.
+11. Comprobado: muestra de 240 URLs sin ningún problema tras los cambios.
+12. Comprobado: las páginas en otros idiomas, /destinos y /datos responden 200 con el título corregido.
+13. Comprobado: JSON-LD válido y canonical correcto en toda la muestra.
+14. Despliegues con pruebas automáticas y vuelta atrás automática: los 3 pasaron.
