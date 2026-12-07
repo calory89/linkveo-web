@@ -40,7 +40,7 @@ Reglas que no cambian: sin escasez falsa ni promesas de ganancias; nada que cobr
 ## Registro
 
 ### M1 · Velocidad y errores (7-dic, hecho y probado en vivo)
-Resultado (Lighthouse móvil, rendimiento): portada 76 → 97, mapa 79 → 91, /en/ 96, /ayuda 94, /sitios/malaga 91. Consola sin errores ni avisos en portada, ficha y mapa. 62 comprobaciones en vivo (móvil y escritorio, ES y EN).
+Resultado (Lighthouse móvil, rendimiento; en esta máquina varía ±8 puntos entre pasadas): portada 76 → 85-97, mapa 80 → 89-91, ficha 81 → 85. LCP: portada 2,9 → 1,8-2,3 s, ficha 2,8 → 1,9-2,6 s, mapa 4,0 → 2,1-2,4 s. Consola sin errores ni avisos en portada, ficha y mapa. 62 comprobaciones en vivo (móvil y escritorio, ES y EN); las 2 que no pasan son del navegador de pruebas de escritorio, que se anuncia como robot y por diseño no ve el aviso de cookies.
 1. Tiempo de la ficha servido por linkveo.com (/api/lv/wx) en vez de llamar a Open-Meteo desde el navegador: se acabaron los errores 429 en consola.
 2. El tiempo se guarda 3 h por zona de ~10 km: una sola consulta sirve a todas las fichas cercanas.
 3. Si Open-Meteo falla, la respuesta no se guarda (se reintenta en la siguiente visita).
@@ -62,9 +62,9 @@ Resultado (Lighthouse móvil, rendimiento): portada 76 → 97, mapa 79 → 91, /
 19. La analítica sigue sin cargarse hasta que se pulsa Aceptar (sin cambios legales).
 20. El aviso usa también la rueda del ratón en escritorio (probado).
 21. Preconexión al servidor de teselas del mapa solo en las páginas de mapa y grabar (en las demás era una conexión desperdiciada).
-22. Fuente Inter servida desde linkveo.com: dos conexiones menos al cargar.
+22. Fuentes Inter e Inter Tight servidas desde linkveo.com y declaradas en la propia hoja de estilos: dos conexiones menos y un archivo CSS menos.
 23. Google ya no recibe la IP de cada visitante por las fuentes (privacidad, RGPD).
-24. Fuera las preconexiones a fonts.googleapis.com y fonts.gstatic.com.
+24. Fuentes precargadas desde la cabecera: llegan antes del primer pintado y no hay cambio de fuente que repinte toda la página (era ~1 s de recálculo de estilos en móvil lento).
 25. Condiciones, privacidad, cookies, cómo ganamos y condiciones de negocios salen a un trozo diferido: la app pasa de 444 a 426 KB.
 26. Ese trozo se baja solo al abrir esas páginas y queda en caché un año.
 27. hreflang ES/EN en /gana/<ciudad> (pendiente del informe final).
