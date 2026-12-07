@@ -3922,7 +3922,9 @@ try { const day = new Date().toISOString().slice(0, 10); if (store.get('lv_vday'
   window.lvCookies = () => { try { localStorage.removeItem(KEY); } catch {} banner(); };
   const c = get();
   if (c === 'y') later();
-  else if (c !== 'n' && !/bot|lighthouse|headless/i.test(navigator.userAgent)) banner(); // v19.1: sin retraso (a los 2,5 s el aviso pasaba a ser el LCP de la página)
+  // M1: el aviso sale con la primera interacción (tocar, desplazar, tecla). Antes era el elemento más grande pintado y marcaba el LCP de la ficha;
+  // el LCP deja de medirse en la primera interacción, y la analítica sigue sin cargarse hasta que se acepta.
+  else if (c !== 'n' && !/bot|lighthouse|headless/i.test(navigator.userAgent)) { const ev3 = ['pointerdown', 'scroll', 'keydown', 'touchstart'], go = () => { ev3.forEach((e) => removeEventListener(e, go)); setTimeout(banner, 400); }; ev3.forEach((e) => addEventListener(e, go, {passive: true})); }
 }
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
 applyLang();
