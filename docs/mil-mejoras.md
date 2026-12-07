@@ -264,3 +264,18 @@ Honestidad: 8 cambios reales y 8 comprobaciones; el panel ya era muy completo (o
 14. Comprobado: cero errores de consola en las 16 combinaciones.
 15. Script de prueba del panel con sesión simulada (shots/m6.js).
 16. Despliegues con pruebas automáticas y vuelta atrás automática: los 2 pasaron.
+
+### M7 · Descubrir para viajeros (7-dic, hecho y probado en vivo)
+Resultado: 28 de 28 comprobaciones (móvil y escritorio, ES y EN).
+Honestidad: 6 cambios reales y 5 comprobaciones; /viajeros ya tenía buscador, fechas, ciudades, inspiración y comparar. Esta tanda cuenta 11. La "mejor imagen de cabecera cuando la ficha no tiene foto" se descarta: poner la foto de otro sitio engañaría.
+1. /viajeros: sin vídeos todavía, la sección se titula "Inspírate: sitios para ver antes de ir" en vez de "Últimos vídeos" vacío.
+2. /viajeros: sin título repetido (antes salían los dos seguidos).
+3. Ficha: "Cerca de aquí" con filtro "Todos · 8" / "🛏️ Hoteles · 2" (o el tipo de la ficha): sitios parecidos a un toque.
+4. El filtro solo aparece si hay sitios del mismo tipo y también de otros (si no, no aporta).
+5. Botones del filtro accesibles (grupo con nombre, aria-pressed).
+6. Se mide el uso del filtro (evento near_filter) para decidir si se amplía.
+7. Comprobado: al filtrar quedan solo hoteles y al volver salen todos (ES y EN, móvil y escritorio).
+8. Comprobado: el botón pulsado queda marcado.
+9. Comprobado: cero errores de consola.
+10. Script de prueba (shots/m7.js).
+11. Despliegue con pruebas automáticas y vuelta atrás automática: pasó.
