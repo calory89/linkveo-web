@@ -285,6 +285,9 @@ html.noscroll,html.noscroll body{overflow:hidden}
 .skipl{position:absolute;left:-9999px;top:8px;z-index:60;background:var(--brand);color:var(--brand-ink);padding:8px 14px;border-radius:10px;font-weight:700;text-decoration:none}.skipl:focus{left:8px}
 #ckb{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:75;max-width:520px;margin:0 auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.18);padding:14px 16px;font-size:14px;line-height:1.45}
 @media(max-width:760px){#ckb{bottom:calc(76px + env(safe-area-inset-bottom))}}
+.mmap{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:8px 0}.mm{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;font-size:13px;line-height:1.35;position:relative}.mm i{font-style:normal;font-weight:800;color:var(--brand);margin-right:4px}
+.mm.c{background:var(--brand);color:var(--brand-ink);display:flex;align-items:center;justify-content:center;text-align:center;font-family:Fraunces,Georgia,serif;font-size:15px;border:0}
+@media(max-width:560px){.mmap{grid-template-columns:1fr}.mmap>div:empty{display:none}.mm.c{order:-1}}
 .sech{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 10px;font-weight:700}
 .how span{color:var(--muted);font-size:14px}
 footer{padding:30px 0 40px;color:var(--muted);font-size:13px;text-align:center}
@@ -1325,6 +1328,8 @@ function renderResult(d){
       <button type="button" id="tTr" class="nr">${d._showTr ? t('tOrig') : t('tTr')(other)}</button>
       <button type="button" id="tFav" class="${fav ? 'on' : ''}">${fav ? t('tFaved') : t('tFav')}</button>
       <button type="button" id="tStory" class="nr">${t('tStory')}</button>
+      <button type="button" id="tPost" class="nr">✍️ ${lang === 'es' ? 'Post para redes' : 'Social post'}</button>
+      <button type="button" id="tMap" class="nr">🧠 ${lang === 'es' ? 'Mapa mental' : 'Mind map'}</button>
       <button type="button" id="tRead">${t('tRead')}</button>
       <button type="button" id="tSize" class="nr" aria-label="${t('tSize')} ${t('setFs')}" title="${t('setFs')}">${t('tSize')}</button>
       ${shareToggle(d)}
@@ -1413,6 +1418,8 @@ function renderResult(d){
   $('#tTr').onclick = () => translateResult(d);
   $('#tFav').onclick = () => { toggleFav(id); renderResult(d); };
   $('#tStory').onclick = () => storyImage(d);
+  $('#tPost').onclick = () => postSheet(d, r, shareUrl);
+  $('#tMap').onclick = () => mindMap(d, r);
   bindShareToggle(d);
   $('#tRead').onclick = () => { const on = document.body.classList.toggle('reading'); $('#tRead').setAttribute('aria-pressed', String(on)); window.scrollTo({top: 0}); };
   $('#tSize').onclick = () => { const z = store.get('lv_fs', 1); const n = z >= 1.3 ? 0.9 : Math.round((z + 0.1) * 10) / 10; store.set('lv_fs', n); el.style.zoom = n; toast('A ' + Math.round(n * 100) + '%'); };
@@ -1623,6 +1630,24 @@ let installEvt = null;
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; renderHist(); });
 
 // hoja inferior (móvil / compartir)
+// M3: textos listos para publicar (sin IA, a partir del propio resumen)
+function postSheet(d, r, url){
+  const es = lang === 'es', title = d.title || r.title || '', ideas = (r.key_ideas || []).map(x => x.idea || x).filter(Boolean).slice(0, 5);
+  const li = `${es ? 'He resumido' : 'I summarized'} «${title}» ${es ? 'y me quedo con esto:' : 'and here is what I am keeping:'}\n\n${r.tldr}\n\n${ideas.map((x, i) => `${i + 1}. ${x}`).join('\n')}\n\n${es ? 'Resumen completo (gratis):' : 'Full summary (free):'} ${url}`;
+  const th = [`🧵 ${title}\n\n${r.tldr}`.slice(0, 275)].concat(ideas.map((x, i) => `${i + 1}/ ${x}`.slice(0, 275))).concat([`${es ? 'Resumen completo:' : 'Full summary:'} ${url}`]);
+  sheet(`<h3>✍️ ${es ? 'Post para redes' : 'Social post'}</h3><p class="hint">${es ? 'Listo para pegar. Edítalo si quieres.' : 'Ready to paste. Edit it if you like.'}</p>
+    <label class="label" for="pLi">LinkedIn</label><textarea id="pLi" rows="9" style="width:100%">${esc(li)}</textarea><button type="button" class="btn" data-cp="pLi" style="margin:6px 0 14px">📋 ${es ? 'Copiar' : 'Copy'}</button>
+    <label class="label" for="pTh">${es ? 'Hilo de X' : 'X thread'} (${th.length})</label><textarea id="pTh" rows="9" style="width:100%">${esc(th.join('\n\n---\n\n'))}</textarea><button type="button" class="btn" data-cp="pTh" style="margin-top:6px">📋 ${es ? 'Copiar' : 'Copy'}</button>`);
+  $('#sheetBox').querySelectorAll('[data-cp]').forEach(b => b.onclick = () => { const v = $('#' + b.dataset.cp).value; (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(() => toast(es ? '✅ Copiado' : '✅ Copied')).catch(() => { $('#' + b.dataset.cp).select(); document.execCommand('copy'); }); });
+}
+// M4: mapa mental de las ideas clave (alrededor del título)
+function mindMap(d, r){
+  const ideas = (r.key_ideas || []).map(x => x.idea || x).filter(Boolean).slice(0, 8), es = lang === 'es';
+  const cells = []; const order = [0, 1, 2, 3, 5, 6, 7, 8]; let k = 0;
+  for (let i = 0; i < 9; i++) cells.push(i === 4 ? `<div class="mm c"><b>${esc(d.title || r.title || '')}</b></div>` : (order.includes(i) && ideas[k] != null ? `<div class="mm"><i>${k + 1}</i>${esc(ideas[k++])}</div>` : '<div></div>'));
+  sheet(`<h3>🧠 ${es ? 'Mapa mental' : 'Mind map'}</h3><div class="mmap">${cells.join('')}</div><p class="hint">${es ? 'Haz una captura para guardarlo.' : 'Take a screenshot to keep it.'}</p>`);
+}
+
 let sheetFrom = null;
 function sheet(html){
   if (!$('#sheet').classList.contains('show')) sheetFrom = document.activeElement;
