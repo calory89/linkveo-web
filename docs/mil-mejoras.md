@@ -91,3 +91,57 @@ Resultado (Lighthouse móvil, rendimiento; en esta máquina varía ±8 puntos en
 48. Accesibilidad, buenas prácticas y SEO siguen en 100 en las páginas medidas (la ficha sube de 96 a 100 en buenas prácticas).
 49. Despliegues con pruebas automáticas y vuelta atrás automática: los 5 pasaron.
 50. Pendiente anotado para M3: el bloqueo de la ficha (~350-700 ms) viene de pintar la ficha completa de una vez; se trocea en M3.
+
+### M2 · Diseño de la portada (7-dic, hecho y probado en vivo)
+Resultado: portada móvil de 6.915 a 6.040 px de alto (-13 %) sin quitar contenido útil; 50 de 50 comprobaciones en vivo (móvil y escritorio, ES y EN, claro y oscuro); consola limpia. Lighthouse portada 86-88 rendimiento, 100 buenas prácticas y SEO; accesibilidad de nuevo a 100 tras corregir el contraste.
+Honestidad: unas 30 son cambios visibles o de código; el resto, comprobaciones y ajustes pequeños.
+1. Prueba social con cifra real: "354.332 sitios reales en el mapa, esperando su primer vídeo" en vez de "0 sitios con vídeo".
+2. La cifra sale de la base de datos (total de sitios del mapa), sin inventar nada.
+3. Si algún día hay vídeos verificados, vuelve a enseñar esa cifra (la métrica estrella) automáticamente.
+4. Etiqueta flotante del móvil de ejemplo con el número real de sitios por grabar (antes decía "misiones abiertas" sin número).
+5. Fuera "Si tu vídeo se hace viral: ≈ 200 €/mes": sonaba a promesa de ganancias.
+6. En su lugar, el cálculo por reserva: "el 2 % de cada reserva que salga de tu vídeo. Con una de 120 €, 2,40 € para ti. Ejemplo, no previsión."
+7. Mismo cambio en las 9 categorías (hoteles, comida, noche, playa, spa, barcos, museos, qué ver, coches) en español.
+8. Y en las 9 en inglés.
+9. Nueva sección "Para viajeros": ver el sitio por dentro antes de reservar, al mismo precio.
+10. Nueva sección "Para negocios": la ficha ya está en el mapa, reclámala gratis.
+11. Cada tarjeta lleva a su página (/viajeros, /negocios) en el idioma de quien visita.
+12. Textos de esas tarjetas sin promesas: solo lo que hace el producto hoy.
+13. CTA final doble: "Abrir el mapa" y, para quien aún duda, "Antes, leer la guía" (/gana).
+14. Con el ranking vacío se quita ese bloque ("aún no hay nadie") y las preguntas ocupan el ancho, con un máximo de 780 px para leerse bien.
+15. Cuando haya creadores en el ranking, el bloque vuelve solo.
+16. Móvil: el teléfono de ejemplo pasa de 300 a 230 px de ancho (ocupaba una pantalla entera).
+17. Móvil: categorías en 4 columnas x 2 filas con icono y nombre (antes 2 columnas y 4 filas altas).
+18. Móvil: los 4 pasos en carrusel horizontal con imán al deslizar (antes 4 tarjetas apiladas).
+19. Móvil: el carrusel deja margen a la izquierda y se ve que hay más tarjetas a la derecha.
+20. Móvil: sin barra de desplazamiento visible en el carrusel.
+21. Móvil: secciones con 44 px de aire arriba y abajo en vez de 64 px.
+22. Escritorio: tarjetas de categorías, pasos y lados se elevan al pasar el ratón.
+23. Transiciones suaves de 180 ms; se desactivan solas con "reducir movimiento" del sistema.
+24. Foco de teclado visible (contorno de 3 px) en tarjetas y categorías.
+25. Enlaces de las tarjetas con contraste AA: texto en color tinta con subrayado rosa (el rosa sobre blanco daba 3,5:1).
+26. Accesibilidad de la portada de vuelta a 100 tras ese ajuste.
+27. /api/lv/stats devuelve el total de sitios del mapa ("places").
+28. /api/lv/stats: los dos recuentos que recorrían toda la tabla de sitios cada minuto se guardan 6 h (menos lecturas de base de datos, menos coste).
+29. Si el recuento falla, no se guarda vacío en la caché.
+30. El titular del servidor sigue intacto (no se tocó el hero: el LCP de M1 se mantiene, elemento LCP = h1).
+31. Comprobado: un solo h1 en las 4 combinaciones de dispositivo e idioma.
+32. Comprobado: cifra real visible en ES (354.332) y EN (354,332) con el separador de cada idioma.
+33. Comprobado: la palabra "viral" ya no aparece en la portada.
+34. Comprobado: las 2 tarjetas nuevas y sus enlaces en ES y EN.
+35. Comprobado: sin bloque de ranking vacío.
+36. Comprobado: CTA final con 2 botones.
+37. Comprobado: subrayado de acento en las tarjetas.
+38. Comprobado: pasos en carrusel desplazable en móvil.
+39. Comprobado: móvil de ejemplo de 230 px.
+40. Comprobado: altura de la portada en ES (6.040 px) y EN (6.036 px).
+41. Comprobado: modo oscuro con fondo y tarjetas oscuros en móvil y escritorio, ES y EN.
+42. Comprobado: titular, botones y chips legibles en modo oscuro (captura revisada).
+43. Comprobado: cero errores de consola en las 8 combinaciones (dispositivo, idioma, tema).
+44. Comprobado: CLS 0 en portada pese a añadir secciones (todo se pinta antes de cargar datos, salvo la cifra, que tiene su hueco reservado).
+45. Comprobado: SEO y buenas prácticas siguen en 100.
+46. Comprobado: la versión en inglés (/en/) recibe los mismos cambios.
+47. Revisión visual completa de la portada en móvil y escritorio (capturas) antes y después.
+48. Script de prueba en vivo de M2 reutilizable (shots/m2.js), con modo oscuro.
+49. Despliegues con pruebas automáticas y vuelta atrás automática: los 4 pasaron.
+50. Anotado para M10 (conversión de creadores): el bloque "Una misión, por dentro" y la calculadora siguen siendo largos en móvil; se revisan allí con datos de uso.
