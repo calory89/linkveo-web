@@ -495,9 +495,16 @@ async function lvApi(req, env, url, ctx) {
   if (p === "/api/lv/stats") {
     const r = await env.DB.prepare("SELECT COUNT(*) videos, COUNT(DISTINCT user_id) creators, COUNT(DISTINCT hotel_id) hotels FROM lv_videos WHERE status = 'live'").first();
     const c = await env.DB.prepare("SELECT COUNT(DISTINCT h.city) n FROM lv_videos v JOIN lv_hotels h ON h.id = v.hotel_id WHERE v.status = 'live' AND h.city != ''").first();
-    const vb = await env.DB.prepare("SELECT COUNT(*) n FROM lv_hotels WHERE json_extract(ex, '$.cl') = 1").first().catch(() => ({ n: 0 }));
+    // M2: los dos recuentos que recorren toda la tabla de sitios (fichas reclamadas y total de sitios en el mapa) se guardan 6 h
+    const sk = new Request("https://linkveo.com/__stats_slow_v1"); let slow = null;
+    try { const hit = await caches.default.match(sk); if (hit) slow = await hit.json(); } catch {}
+    if (!slow) {
+      const [vb, pl] = await Promise.all([env.DB.prepare("SELECT COUNT(*) n FROM lv_hotels WHERE json_extract(ex, '$.cl') = 1").first().catch(() => ({ n: 0 })), env.DB.prepare("SELECT COUNT(*) n FROM lv_hotels").first().catch(() => ({ n: 0 }))]);
+      slow = { verified: (vb && vb.n) || 0, places: (pl && pl.n) || 0 };
+      if (slow.places) { try { await caches.default.put(sk, new Response(JSON.stringify(slow), { headers: { "content-type": "application/json", "cache-control": "public, max-age=21600" } })); } catch {} }
+    }
     const sv = await env.DB.prepare("SELECT COUNT(DISTINCT hotel_id) n FROM lv_videos WHERE status = 'live' AND verified = 1").first().catch(() => ({ n: 0 })); // U86: métrica estrella
-    return out({ ...r, cities: c.n, verified: vb ? vb.n : 0, sitesV: (sv && sv.n) || 0 }, 200, { "cache-control": "public, max-age=60" });
+    return out({ ...r, cities: c.n, verified: slow.verified, places: slow.places, sitesV: (sv && sv.n) || 0 }, 200, { "cache-control": "public, max-age=60" });
   }
 
   if (p === "/api/lv/hotels") {
