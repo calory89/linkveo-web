@@ -182,3 +182,39 @@ Honestidad: unas 20 son cambios reales; el resto, mediciones, comprobaciones y h
 31. Script de prueba en vivo de M3 reutilizable (shots/m3.js) con hotel, restaurante y museo.
 32. Despliegues con pruebas automáticas y vuelta atrás automática: los 2 pasaron.
 33-50. Pendiente de esta tanda y pasado a M4 y M7 para no inflar la cuenta: mapa pequeño estático en la ficha (hoy un botón "Ver mapa de la zona"), mejores fotos de cabecera cuando la ficha no tiene imagen, y "sitios parecidos". Esta tanda cuenta 32.
+
+### M4 · Mapa (7-dic, hecho y probado en vivo)
+Resultado: 88 de 88 comprobaciones en vivo (móvil y escritorio, ES y EN, claro y oscuro); auditoría axe del mapa abierto, la lista y la búsqueda: 0 fallos (33-37 reglas que pasan en cada estado). Desde aquí las tandas van seguidas, sin esperar 30 minutos (pedido de Carlos, 7-dic 11:54).
+Honestidad: 22 cambios reales y 10 comprobaciones; esta tanda cuenta 32.
+1. Sugerencias del buscador del mapa a todo el ancho de la barra (antes asomaban los filtros por la derecha).
+2. Las sugerencias quedan por encima de los filtros.
+3. Sin icono repetido en cada sugerencia (salía el de la categoría dos veces).
+4. Flecha abajo desde el buscador entra en las sugerencias.
+5. Flechas arriba y abajo recorren las sugerencias; arriba del todo vuelve al buscador.
+6. Enter elige la sugerencia marcada.
+7. Esc cierra las sugerencias y devuelve el foco al buscador.
+8. Foco de teclado visible en la sugerencia marcada (fondo y raya de color).
+9. El buscador anuncia que controla la lista de sugerencias (aria-controls, aria-autocomplete) y la lista tiene nombre accesible.
+10. Contador del mapa más claro cuando nada tiene vídeo: "494 sitios, ninguno grabado aún: todos son misiones" en vez de "494 sitios · 494 misiones abiertas".
+11. Lo mismo en inglés.
+12. El contador se anuncia a lectores de pantalla al cambiar (role=status).
+13. Ficha: plano de la zona en SVG con los sitios cercanos reales (antes un rectángulo rayado con un botón).
+14. El plano usa el rumbo real de cada sitio y su distancia en escala de raíz cuadrada (lo muy cercano no se amontona).
+15. Anillos de distancia (100, 250, 500 m o 1 km, según la zona) con su etiqueta.
+16. Los puntos que se solaparían no se dibujan (nunca hay iconos montados).
+17. El sitio de la ficha va en el centro con su icono y un halo; los sitios con vídeo se distinguen por el borde.
+18. El plano deja libre la parte de abajo para el botón "Ver mapa de la zona" y la dirección.
+19. Cabe en móvil (todos los puntos dentro del recuadro, comprobado).
+20. Colores del plano según el tema: claro y oscuro.
+21. No carga teselas ni librerías: el mapa real (OpenStreetMap) solo se carga al tocar, como antes.
+22. Al tocar el plano se abre el mapa real (comprobado).
+23. Comprobado: axe del mapa abierto, lista y búsqueda en ES claro: 0 fallos.
+24. Comprobado: axe en EN oscuro: 0 fallos.
+25. Comprobado: agrupación de pines en el mapa ya funcionaba (números en los círculos).
+26. Comprobado: lista "Sitios en esta zona" con orden por cercanía, vídeos, más buscados y estrellas ya existía y funciona.
+27. Comprobado: búsqueda de categoría ("museo") ofrece "Ver museos en esta zona".
+28. Comprobado: cero errores de consola en las 8 combinaciones.
+29. Comprobado: el plano tiene al menos 3 puntos, el centro y un anillo en la ficha de prueba.
+30. Revisión visual del mapa en móvil (mapa, lista, búsqueda) y del plano en claro y oscuro, con 3 rondas de ajustes.
+31. Script de auditoría axe reutilizable (shots/axe.js) y prueba de M4 (shots/m4.js).
+32. Despliegues con pruebas automáticas y vuelta atrás automática: los 6 pasaron.
