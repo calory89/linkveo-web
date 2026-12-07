@@ -181,6 +181,8 @@ function ldManifest(req) {
 const GF = {
   "/lib/gf-a.css": "https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600;700&display=swap",
   "/lib/gf-s.css": "https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;600;700;800&display=swap",
+  // M1: Linkveo (Inter + Inter Tight) desde su dominio: dos conexiones menos y Google no ve la IP de quien visita
+  "/lib/gf-lv.css": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Inter+Tight:wght@700;800&display=swap",
 };
 async function gFonts(p) {
   const ua = { "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36" };
@@ -382,7 +384,7 @@ async function route(req, env, ctx, url) {
         if (!up || !up.ok) return Response.redirect("https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl." + ml[1], 302);
         return new Response(up.body, { headers: { "content-type": ml[1] === "js" ? "application/javascript; charset=utf-8" : "text/css; charset=utf-8", "cache-control": "public, max-age=31536000, immutable", "access-control-allow-origin": "*", "x-content-type-options": "nosniff" } });
       } }
-      if (url.pathname === "/lib/gf-a.css" || url.pathname === "/lib/gf-s.css" || url.pathname.startsWith("/lib/gf/")) return await gFonts(url.pathname);
+      if (GF[url.pathname] || url.pathname.startsWith("/lib/gf/")) return await gFonts(url.pathname);
       if (url.pathname === "/ld.js") return new Response(LD_JS, { headers: { "content-type": "application/javascript; charset=utf-8", "cache-control": url.searchParams.get("v") ? "public, max-age=31536000, immutable" : "no-cache", "x-content-type-options": "nosniff" } });
       if (url.pathname === "/app.css") return new Response(LV_CSS, { headers: { "content-type": "text/css; charset=utf-8", "cache-control": url.searchParams.get("v") ? "public, max-age=31536000, immutable" : "no-cache", "x-content-type-options": "nosniff" } });
       { const lz = url.pathname.match(/^\/lz\/(\w+)\.js$/); if (lz && LV_LZ[lz[1]]) return new Response(LV_LZ[lz[1]], { headers: { "content-type": "text/plain; charset=utf-8", "cache-control": url.searchParams.get("v") ? "public, max-age=31536000, immutable" : "no-cache", "x-content-type-options": "nosniff", "x-robots-tag": "noindex" } }); }

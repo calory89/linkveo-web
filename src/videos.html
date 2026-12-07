@@ -23,9 +23,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Linkveo","url":"https://linkveo.com/","applicationCategory":"TravelApplication","operatingSystem":"Any","inLanguage":["es","en"],"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"description":"Graba hoteles, restaurantes, museos y planes con tu móvil y gana comisión por cada reserva. Mira cualquier sitio por dentro antes de ir."}</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Inter+Tight:wght@700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Inter+Tight:wght@700;800&display=swap" rel="stylesheet"></noscript>
+<link href="/lib/gf-lv.css" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="/lib/gf-lv.css" rel="stylesheet"></noscript>
 <style>
 :root{
   --bg:#ffffff;--card:#fff;--ink:#222222;--muted:#6a6a6a;--line:#ebebeb;--soft:#f7f7f7;--chip:#f2f2f2;
@@ -3932,7 +3930,7 @@ try { const day = new Date().toISOString().slice(0, 10); if (store.get('lv_vday'
   if (c === 'y') later();
   // M1: el aviso sale con la primera interacción (tocar, desplazar, tecla). Antes era el elemento más grande pintado y marcaba el LCP de la ficha;
   // el LCP deja de medirse en la primera interacción, y la analítica sigue sin cargarse hasta que se acepta.
-  else if (c !== 'n' && !/bot|lighthouse|headless/i.test(navigator.userAgent)) { const ev3 = ['pointerdown', 'scroll', 'keydown', 'touchstart'], go = () => { ev3.forEach((e) => removeEventListener(e, go)); setTimeout(banner, 400); }; ev3.forEach((e) => addEventListener(e, go, {passive: true})); }
+  else if (c !== 'n' && !/bot|lighthouse|headless/i.test(navigator.userAgent)) { const ev3 = ['pointerdown', 'scroll', 'wheel', 'keydown', 'touchstart'], go = () => { ev3.forEach((e) => removeEventListener(e, go)); setTimeout(banner, 400); }; ev3.forEach((e) => addEventListener(e, go, {passive: true})); }
 }
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
 applyLang();
