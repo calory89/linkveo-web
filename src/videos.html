@@ -433,11 +433,11 @@ html.noscroll,html.noscroll body{overflow:hidden}
 .player .preply{position:absolute;left:16px;right:70px;bottom:calc(150px + env(safe-area-inset-bottom));color:#fff;font-size:13.5px;background:rgba(0,0,0,.45);border-radius:12px;padding:8px 10px}
 .wxr{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:0 0 18px;font-size:14px}.wxr span em{font-style:normal;color:var(--muted)}.wxr a{font-weight:700;color:var(--ink);text-decoration:underline}
 /* M2: portada más corta y viva en móvil; tarjetas con respuesta al pasar el ratón */
-.sides{display:grid;grid-template-columns:1fr 1fr;gap:14px}.side{display:flex;flex-direction:column;gap:8px;padding:24px;text-decoration:none;color:inherit;transition:transform .18s ease,box-shadow .18s ease}.side-e{font-size:34px;line-height:1}.side-h{font-size:21px;line-height:1.25;letter-spacing:-.01em}.side-b{margin-top:auto;padding-top:6px;font-weight:700;color:var(--brand)}
-.side:hover,.ctile:hover,.step:hover{transform:translateY(-3px);box-shadow:0 12px 30px rgba(0,0,0,.10)}.ctile,.step{transition:transform .18s ease,box-shadow .18s ease}.side:focus-visible,.ctile:focus-visible{outline:3px solid var(--brand);outline-offset:3px}
+.sides{display:grid;grid-template-columns:1fr 1fr;gap:14px}.side{display:flex;flex-direction:column;gap:8px;padding:24px;text-decoration:none;color:inherit;transition:transform .18s ease,box-shadow .18s ease}.side-e{font-size:34px;line-height:1}.side-h{font-size:21px;line-height:1.25;letter-spacing:-.01em}.side-b{margin-top:auto;padding-top:6px;font-weight:700;color:var(--acc)}
+.side:hover,.ctile:hover,.step:hover{transform:translateY(-3px);box-shadow:0 12px 30px rgba(0,0,0,.10)}.ctile,.step{transition:transform .18s ease,box-shadow .18s ease}.side:focus-visible,.ctile:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 @media (max-width:760px){.sec{padding:44px 0}.sides{grid-template-columns:1fr}.phone{width:min(230px,60vw)}
 .ctiles{grid-template-columns:repeat(4,1fr);gap:8px}.ctile{padding:12px 6px;align-items:center;text-align:center;gap:4px;font-size:13px}.ctile span{display:none}.ctile i{font-size:26px}
-.steps{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;margin:22px -18px 0;padding:0 18px 8px;scrollbar-width:none}.steps::-webkit-scrollbar{display:none}.steps .step{flex:0 0 78%;scroll-snap-align:start}}
+.steps{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-left:18px;gap:12px;margin:22px -18px 0;padding:0 18px 8px;scrollbar-width:none}.steps::-webkit-scrollbar{display:none}.steps .step{flex:0 0 78%;scroll-snap-align:start}}
 </style>
 </head>
 <body>
