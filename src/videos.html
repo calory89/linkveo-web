@@ -2276,9 +2276,9 @@ async function upload(m){
   const k = store.get('lv_admin', ''); if (k) x.setRequestHeader('x-admin-key', k);
   x.setRequestHeader('content-type', s.blob.type);
   // M5: si la subida no avanza en 45 s (red móvil colgada), se corta y entra el camino de corte de red: vídeo guardado y reintento automático
-  let lastP = Date.now(); const wd = setInterval(() => { if (Date.now() - lastP > 45000) { clearInterval(wd); try { x.abort(); } catch {} x.onerror && x.onerror(); } }, 5000);
   const leave = (e) => { e.preventDefault(); e.returnValue = ''; }; addEventListener('beforeunload', leave);
-  const done = () => { clearInterval(wd); removeEventListener('beforeunload', leave); };
+  let wd = 0; const done = () => { clearInterval(wd); removeEventListener('beforeunload', leave); };
+  let lastP = Date.now(); wd = setInterval(() => { if (Date.now() - lastP > 45000) { done(); try { x.abort(); } catch {} x.onerror && x.onerror(); } }, 5000);
   x.addEventListener('loadend', done);
   x.upload.addEventListener('progress', () => { lastP = Date.now(); });
   x.upload.onprogress = (e) => { if (e.lengthComputable) { const p = Math.round(e.loaded / e.total * 100); $('#rPg', m).style.width = p + '%'; $('#rPct', m).textContent = p + ' %'; } };
