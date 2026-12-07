@@ -450,7 +450,7 @@ html.noscroll,html.noscroll body{overflow:hidden}
 .mbar .search{position:static}.mbar .sres{top:52px;left:0;right:0;z-index:5}.sres button:focus-visible{outline:none;background:var(--soft);box-shadow:inset 3px 0 0 var(--acc)}
 /* M4: plano SVG de la zona en la ficha */
 .fmapb.svgm{position:relative;overflow:hidden;background:var(--soft)!important;justify-content:flex-end;padding-bottom:14px}.fmapb svg{position:absolute;inset:0;width:100%;height:100%}.fmapb.svgm span,.fmapb.svgm small{position:relative}.fmapb.svgm small{background:var(--card);padding:2px 8px;border-radius:999px}
-.fmapb .g line{stroke:var(--line);stroke-width:1}.fmapb .d{fill:var(--card);stroke:var(--acc);stroke-width:2}.fmapb .d.v{stroke:var(--ink)}.fmapb .me{fill:var(--acc);stroke:#fff;stroke-width:3}.fmapb .halo{fill:var(--acc);opacity:.15}.fmapb .sc line{stroke:var(--ink);stroke-width:2.5}.fmapb .sc text{fill:var(--ink);font-weight:700}
+.fmapb .rg ellipse{fill:none;stroke:var(--line);stroke-width:1.5;stroke-dasharray:4 4}.fmapb .rg text{fill:var(--muted);font-weight:600}.fmapb .d{fill:var(--card);stroke:var(--acc);stroke-width:2}.fmapb .d.v{stroke:var(--ink)}.fmapb .me{fill:var(--acc);stroke:#fff;stroke-width:3}.fmapb .halo{fill:var(--acc);opacity:.15}
 </style>
 </head>
 <body>
@@ -1842,14 +1842,15 @@ async function renderHotel(id, openVid){
   const hkey = [h.rating ? `⭐ ${String(h.rating.avg).replace('.', lang === 'es' ? ',' : '.')} (${nf(h.rating.n)})` : '', opn === true ? `<span class="op">● ${t('openNow')}</span>` : (opn === false ? `<span class="cl">● ${t('closedNow')}</span>` : ''), j.center && j.center.d > 150 && j.center.d < 30000 ? `📍 ${dist(j.center.d)} ${t('centerOf')(esc(cityL(j.center.name)))}` : ''].filter(Boolean);
   // M4: plano ligero de la zona en la ficha (SVG, sin teselas ni librerías): el sitio en el centro y los sitios cercanos reales a su distancia y rumbo
   const miniSvg = (() => { const pts = [...(j.near || []), ...(j.todo || [])].filter((x) => x && isFinite(+x.lat) && isFinite(+x.lng) && x.id !== h.id).slice(0, 14);
-    if (pts.length < 2) return ''; const la0 = +h.lat, lo0 = +h.lng, cs = Math.cos(la0 * Math.PI / 180), W = 600, H = 220;
-    const xy = (x) => [((+x.lng) - lo0) * 111320 * cs, ((+x.lat) - la0) * 111320];
-    const ms = pts.map(xy), mx = Math.max(60, ...ms.map((m) => Math.abs(m[0]))), my = Math.max(60, ...ms.map((m) => Math.abs(m[1])));
-    const k = Math.min(145 / mx, (H / 2 - 22) / my) /* cabe también en móvil, donde el recorte deja ~350 de ancho */, P = (m) => [W / 2 + m[0] * k, H / 2 - m[1] * k];
-    const sc = [50, 100, 200, 250, 500, 1000].find((v) => v * k >= 60) || 1000;
-    const grid = [1, 2, 3, 4, 5].map((i) => `<line x1="${i * 100}" y1="0" x2="${i * 100}" y2="${H}"/>`).join('') + [1, 2, 3].map((i) => `<line x1="0" y1="${i * 55}" x2="${W}" y2="${i * 55}"/>`).join('');
-    const dots = pts.map((x, i) => { const [a, b] = P(ms[i]); return `<g><circle cx="${a.toFixed(1)}" cy="${b.toFixed(1)}" r="13" class="d${x.nv ? ' v' : ''}"/><text x="${a.toFixed(1)}" y="${(b + 5).toFixed(1)}" text-anchor="middle" font-size="13">${catE(x.cat)}</text></g>`; }).join('');
-    return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><g class="g">${grid}</g>${dots}<circle cx="${W / 2}" cy="${H / 2}" r="30" class="halo"/><circle cx="${W / 2}" cy="${H / 2}" r="17" class="me"/><text x="${W / 2}" y="${H / 2 + 6}" text-anchor="middle" font-size="16">${catE(c)}</text><g class="sc"><line x1="${W / 2 - 160}" y1="${H - 14}" x2="${(W / 2 - 160 + sc * k).toFixed(1)}" y2="${H - 14}"/><text x="${W / 2 - 160}" y="${H - 20}" font-size="12">${sc < 1000 ? sc + ' m' : '1 km'}</text></g></svg>`; })();
+    if (pts.length < 2) return ''; const la0 = +h.lat, lo0 = +h.lng, cs = Math.cos(la0 * Math.PI / 180), W = 600, H = 220, cx = W / 2, cy = 76, RX = 140, RY = 54;
+    // rumbo real y distancia en escala de raíz cuadrada (separa lo que está muy cerca); centro arriba para que la etiqueta no tape los puntos
+    const pol = (x) => { const dx = ((+x.lng) - lo0) * 111320 * cs, dy = ((+x.lat) - la0) * 111320; return [Math.hypot(dx, dy), Math.atan2(dy, dx)]; };
+    const ps = pts.map(pol), rmax = Math.max(120, ...ps.map((q) => q[0])), f = (d) => Math.sqrt(Math.min(d, rmax) / rmax);
+    const P = (d, an) => [cx + Math.cos(an) * f(d) * RX, cy - Math.sin(an) * f(d) * RY];
+    const placed = [[cx, cy]], dots = [];
+    pts.forEach((x, i) => { const [a, b2] = P(ps[i][0], ps[i][1]); if (placed.some(([u, v]) => Math.hypot(u - a, v - b2) < 24)) return; placed.push([a, b2]); dots.push(`<g><circle cx="${a.toFixed(1)}" cy="${b2.toFixed(1)}" r="11" class="d${x.nv ? ' v' : ''}"/><text x="${a.toFixed(1)}" y="${(b2 + 4.5).toFixed(1)}" text-anchor="middle" font-size="11">${catE(x.cat)}</text></g>`); });
+    const rings = [100, 250, 500, 1000].filter((r) => r < rmax * .95).slice(-2).map((r) => { const q = f(r); return `<ellipse cx="${cx}" cy="${cy}" rx="${(q * RX).toFixed(1)}" ry="${(q * RY).toFixed(1)}"/><text x="${(cx + q * RX * .72 + 4).toFixed(1)}" y="${(cy - q * RY * .7 - 3).toFixed(1)}" font-size="11">${r < 1000 ? r + ' m' : '1 km'}</text>`; }).join('');
+    return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><g class="rg">${rings}</g>${dots.join('')}<circle cx="${cx}" cy="${cy}" r="24" class="halo"/><circle cx="${cx}" cy="${cy}" r="14" class="me"/><text x="${cx}" y="${cy + 5}" text-anchor="middle" font-size="13">${catE(c)}</text></svg>`; })();
   V.innerHTML = `<div class="wrap page">${bc}
     <div class="hhero${img ? ' ph' : ''}" ${img ? `style="background-image:url('${esc(img)}')"` : ''}><div style="display:flex;gap:6px;flex-wrap:wrap"><span class="chip">${esc(kindTxt(h))}${h.city ? ' · ' + esc(h.city) : ''}</span>${h.claimed ? `<span class="chip" style="background:#008a05;color:#fff">${t('claimed')}</span>` : ''}${vs.length ? `<span class="chip">${t('hasV')(vs.length)}</span>` : `<span class="chip" style="background:#ff385c;color:#fff">${t('open')}</span>`}${!vs.length && h.hot ? `<span class="chip" style="background:#ff8a00;color:#fff">${t('hot')}</span>` : ''}</div><h1>${esc(h.name)}</h1>
       ${hkey.length ? `<div class="hkey">${hkey.map((x) => `<span>${x}</span>`).join('')}</div>` : ''}
