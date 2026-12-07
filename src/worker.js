@@ -2654,7 +2654,27 @@ function ytChannelRef(s) {
   const m = s.match(/^(?:https?:\/\/)?(?:www\.|m\.)?youtube\.com\/(@[^\/?#\s]{2,60}|channel\/UC[\w-]{22}|c\/[^\/?#\s]{2,60}|user\/[^\/?#\s]{2,60})/i);
   if (m) return "https://www.youtube.com/" + m[1];
   const h = s.match(/^@([\w.\-]{2,40})$/);
-  return h ? "https://www.youtube.com/@" + h[1] : null;
+  if (h) return "https://www.youtube.com/@" + h[1];
+  const pl = s.match(/^(?:https?:\/\/)?(?:www\.|m\.|music\.)?youtube\.com\/playlist\?(?:.*&)?list=([\w-]{12,64})/i);
+  return pl ? "playlist:" + pl[1] : null;
+}
+
+async function ytPlaylistVideos(lid) {
+  const out = [], seen = new Set(); let title = "", desc = "";
+  try {
+    const j = await ytInner("browse", { browseId: "VL" + lid });
+    const md = j?.metadata?.playlistMetadataRenderer || {}; title = md.title || ""; desc = md.description || "";
+    ytWalkVideos(j?.contents, out, seen);
+  } catch {}
+  if (out.length < 3) {
+    try {
+      const x = await (await fetch("https://www.youtube.com/feeds/videos.xml?playlist_id=" + lid)).text();
+      title = title || tidy(((x.match(/<title>([^<]*)<\/title>/) || [])[1] || "").replace(/&amp;/g, "&"));
+      for (const e of x.split("<entry>").slice(1)) { const vid = (e.match(/<yt:videoId>([\w-]{11})</) || [])[1]; if (!vid || seen.has(vid)) continue; seen.add(vid);
+        out.push({ vid, title: tidy(((e.match(/<title>([^<]*)<\/title>/) || [])[1] || "").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'")), views: "", ago: "", dur: "" }); if (out.length >= CH_MAX) break; }
+    } catch {}
+  }
+  return { title, avatar: out[0] ? "https://i.ytimg.com/vi/" + out[0].vid + "/mqdefault.jpg" : "", desc: desc.slice(0, 400), videos: out.slice(0, CH_MAX) };
 }
 
 async function ytInner(path, body) {
@@ -2681,7 +2701,7 @@ async function ytChannelId(ref) {
 function ytWalkVideos(o, out, seen) {
   if (!o || typeof o !== "object" || out.length >= CH_MAX) return;
   if (Array.isArray(o)) { for (const x of o) ytWalkVideos(x, out, seen); return; }
-  const v = o.videoRenderer || o.gridVideoRenderer;
+  const v = o.videoRenderer || o.gridVideoRenderer || o.playlistVideoRenderer;
   if (v && v.videoId && !seen.has(v.videoId)) {
     seen.add(v.videoId);
     const txt = (x) => x ? (x.simpleText || (x.runs || []).map((r) => r.text).join("")) : "";
@@ -2751,11 +2771,12 @@ async function chCreate(req, env, admin, id, b) {
   const ref = ytChannelRef(b.input);
   if (!ref) return { error: "bad_channel" };
   const lang = b.lang === "en" ? "en" : "es";
-  const cid = await ytChannelId(ref);
+  const isPl = ref.startsWith("playlist:");
+  const cid = isPl ? "VL" + ref.slice(9) : await ytChannelId(ref);
   if (!cid) return { error: "channel_not_found" };
   const prev = await env.DB.prepare("SELECT json FROM extras WHERE k = ? AND created_at > ?").bind("chk:" + cid + "|" + lang, new Date(Date.now() - 864e5).toISOString()).first();
   if (prev && !(admin && b.fresh) && await chLoad(env, prev.json)) return { id: prev.json, cached: true };
-  const list = await ytChannelVideos(cid);
+  const list = isPl ? await ytPlaylistVideos(ref.slice(9)) : await ytChannelVideos(cid);
   if (!list.videos.length) return { error: "channel_empty" };
   const day = today();
   if (!admin) {
@@ -2765,7 +2786,7 @@ async function chCreate(req, env, admin, id, b) {
     await bump(env, day, id, 1);
   }
   await bumpKey(env, day, "ch_all", 1);
-  const job = { id: randomId(10), cid, ref: "https://www.youtube.com/channel/" + cid, lang, title: list.title || ref.split("/").pop(), avatar: list.avatar, desc: list.desc,
+  const job = { id: randomId(10), cid, ref: isPl ? "https://www.youtube.com/playlist?list=" + ref.slice(9) : "https://www.youtube.com/channel/" + cid, kind: isPl ? "playlist" : "channel", lang, title: list.title || ref.split("/").pop(), avatar: list.avatar, desc: list.desc,
     created_at: new Date().toISOString(), videos: list.videos.map((v) => ({ ...v, st: "wait" })), best: null };
   await chSave(env, job);
   await env.DB.prepare("INSERT OR REPLACE INTO extras (k, created_at, json) VALUES (?, ?, ?)").bind("chk:" + cid + "|" + lang, job.created_at, job.id).run();
