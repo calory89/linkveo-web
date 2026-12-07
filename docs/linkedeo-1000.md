@@ -60,5 +60,57 @@ Leyenda: [x] hecho y publicado · (C) necesita a Carlos
 49. [x] /versus: "Comparar otros dos" vuelve a la biblioteca
 50. [x] /versus: fila con nº de ideas, hábitos y citas de cada vídeo
 
+## Tanda 2: modo 30 segundos, logros, objetivo semanal, copia de seguridad (M51-M100)
+51. [x] El resumen en 30 segundos: las ideas a pantalla completa, una a una (botón ⚡ en cada resumen)
+52. [x] Avance automático cada 6 s con barras de progreso arriba
+53. [x] Tocar a la derecha avanza, a la izquierda vuelve
+54. [x] Pausa y reanudar (botón y tecla p); parado por defecto si el sistema pide menos movimiento
+55. [x] Flechas, espacio y Escape con teclado; el foco queda dentro y vuelve al botón al cerrar
+56. [x] Pantalla final: compartir, convertir en reto de 7 días o verlo otra vez
+57. [x] Atajo i para abrirlo
+58. [x] "Comparar con…" desde cualquier resumen: eliges otro de tu biblioteca
+59. [x] Si no tienes otro guardado, te lleva a Explorar
+60. [x] Atajo v para comparar
+61. [x] Botón de copiar en cada idea (idea, por qué importa y enlace)
+62. [x] Atajos j / k para moverte idea a idea
+63. [x] La idea activa queda centrada y marcada
+64. [x] Dictar la pregunta del chat con el micrófono (donde el navegador lo permite)
+65. [x] El micrófono se pone rojo mientras escucha y se para con otro toque
+66. [x] Aviso claro si el micrófono no tiene permiso
+67. [x] Barra de progreso de lectura arriba del resumen
+68. [x] Botón de volver arriba al bajar mucho
+69. [x] Ninguno de los dos sale al imprimir
+70. [x] Objetivo semanal en la biblioteca (x/5 esta semana)
+71. [x] Toca para cambiarlo: 3, 5, 7 o 10 por semana
+72. [x] Celebra una sola vez por semana al cumplirlo
+73. [x] Las estadísticas de la biblioteca pasan a 4 casillas (2x2 en móvil estrecho)
+74. [x] Idea de hoy en la portada, sacada de tus propios resúmenes
+75. [x] Cambia cada día y enlaza al resumen de origen
+76. [x] Botón "Otra" para ver una idea distinta
+77. [x] Panel "Tus números y logros" (botón 🏅 en la biblioteca, atajo l)
+78. [x] Horas ahorradas aproximadas
+79. [x] Racha, acciones hechas, ideas favoritas y retos completados
+80. [x] 12 logros con su avance (1, 10, 25 y 50 resúmenes, rachas de 3 y 7 días, reto, favoritas, acciones, comparación, repasos, 30 segundos)
+81. [x] Aviso con confeti al conseguir un logro nuevo
+82. [x] Los logros ya ganados no vuelven a avisar
+83. [x] "Compartir mis números" (menú del móvil o copiar)
+84. [x] Copia de seguridad: descarga tu biblioteca en un archivo
+85. [x] Restaurar la copia en otro navegador o dispositivo
+86. [x] Al restaurar se suma a lo que ya hay, sin pisar nada
+87. [x] La copia solo acepta datos de la biblioteca y rechaza archivos que no son suyos
+88. [x] "Novedades" en el pie con las últimas funciones
+89. [x] Punto rojo hasta que las abres
+90. [x] Novedades en español e inglés
+91. [x] linkedeo.com/azar abre un resumen al azar con nota 6/10 o más
+92. [x] /azar respeta el idioma elegido y, si no hay candidatos, cae en cualquier resumen o en Explorar
+93. [x] Enlace "Un resumen al azar" en el pie
+94. [x] /azar fuera de buscadores (robots y noindex)
+95. [x] /versus: botón Compartir con el menú del móvil
+96. [x] La primera comparación cuenta como logro
+97. [x] La ayuda de atajos (?) incluye i, v, j/k y l
+98. [x] Los atajos de la página no se disparan mientras ves el modo 30 segundos
+99. [x] Todos los botones nuevos con texto para lectores de pantalla y tamaño táctil de 44 px
+100. [x] Todo lo nuevo en español e inglés
+
 ## Necesita a Carlos
 - (C) La zona linkedeo.com sigue inyectando Google Analytics y Clarity sin consentimiento (Worker analytics-all y/o Zaraz). La app ya los carga sola tras "Aceptar"; falta quitar la inyección de la zona como se hizo en linkveo el 26-nov. El entorno me bloqueó hacerlo desde su Chrome.

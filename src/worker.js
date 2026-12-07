@@ -205,7 +205,14 @@ async function ldFetch(req, env, ctx, url) {
   if (p.length > 1 && p.endsWith("/") && req.method === "GET" && !p.startsWith("/api/")) return Response.redirect("https://" + LD_HOST + p.replace(/\/+$/, "") + url.search, 301);
   if (/^\/youtube\/?$/.test(p)) return Response.redirect("https://" + LD_HOST + "/" + url.search, 301);
   if (p !== "/" && (lvIsPath(p) || /^\/(?:go|goh|e|w|cartel|media)\//.test(p) || (p.startsWith("/en/") && lvIsPath(p.slice(3))) || /^\/(?:baja|sitemap-videos\.xml|og-videos\.png)$/.test(p))) return Response.redirect("https://linkveo.com" + p + url.search, 301);
-  if (p === "/robots.txt") return text("User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /admin\nDisallow: /hoy\nDisallow: /login\nDisallow: /verify\nDisallow: /share\nDisallow: /plan\nDisallow: /mix\nDisallow: /embed/\n# Guía para asistentes de IA: https://" + LD_HOST + "/llms.txt\nSitemap: https://" + LD_HOST + "/sitemap.xml\n");
+  // M92-M94: /azar abre un resumen al azar de los mejor valorados (nota 6/10 o más)
+  if (p === "/azar") {
+    const lg = url.searchParams.get("lang") === "en" || (!url.searchParams.get("lang") && /lv_lang=en/.test(req.headers.get("cookie") || "")) ? "en" : "es";
+    let row = await env.DB.prepare("SELECT id FROM summaries WHERE source_url IS NOT NULL AND lang = ? AND score >= 60 ORDER BY RANDOM() LIMIT 1").bind(lg).first().catch(() => null);
+    if (!row) row = await env.DB.prepare("SELECT id FROM summaries WHERE source_url IS NOT NULL ORDER BY RANDOM() LIMIT 1").first().catch(() => null);
+    return new Response(null, { status: 302, headers: { location: "https://" + LD_HOST + (row ? "/s/" + row.id : "/explorar"), "cache-control": "no-store", "x-robots-tag": "noindex" } });
+  }
+  if (p === "/robots.txt") return text("User-agent: *\nAllow: /\nDisallow: /azar\nDisallow: /api/\nDisallow: /admin\nDisallow: /hoy\nDisallow: /login\nDisallow: /verify\nDisallow: /share\nDisallow: /plan\nDisallow: /mix\nDisallow: /embed/\n# Guía para asistentes de IA: https://" + LD_HOST + "/llms.txt\nSitemap: https://" + LD_HOST + "/sitemap.xml\n");
   { const v = p === "/watch" ? url.searchParams.get("v") : (p.match(/^\/(?:shorts|live)\/([A-Za-z0-9_-]{11})$/) || [])[1];
     if (v && /^[A-Za-z0-9_-]{11}$/.test(v)) return Response.redirect("https://" + LD_HOST + "/share?url=" + encodeURIComponent("https://www.youtube.com/watch?v=" + v), 302); }
   if (p === "/sitemap.xml") return ldSitemap(env);
