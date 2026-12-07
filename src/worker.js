@@ -619,6 +619,7 @@ async function api(req, env, url, ctx) {
     const q = (url.searchParams.get("q") || "").trim().slice(0, 60);
     let where = q ? "source_url IS NOT NULL" : "source_url IS NOT NULL AND lang = ?", args = q ? [] : [lg];
     if (sort === "week" && !q) where += " AND created_at >= ?", args.push(new Date(Date.now() - 7 * 864e5).toISOString());
+    { const tp = url.searchParams.get("topic") || ""; if (TOPICS[tp]) where += " AND topic = ?", args.push(tp); }
     if (q) { const lk = "%" + q.replace(/[\\%_]/g, (c) => "\\" + c) + "%"; where += " AND (title LIKE ? ESCAPE '\\' OR author LIKE ? ESCAPE '\\' OR json_extract(result_json, '$.tldr') LIKE ? ESCAPE '\\')"; args.push(lk, lk, lk); }
     const order = sort === "new" ? "created_at DESC" : "(COALESCE(likes,0) * 5 + COALESCE(views,0) - COALESCE(dislikes,0) * 3) DESC, created_at DESC";
     const order2 = (q ? `(lang != '${lg}'), ` : "") + (sort === "top" ? "lv IS NULL, lv DESC, created_at DESC" : order);

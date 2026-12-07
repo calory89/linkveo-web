@@ -212,6 +212,7 @@ section.blk h3,.blk h2.bh,.ntop h2.bh{font-size:13px;font-family:Inter,system-ui
 .lib{margin:22px 0 4px;padding:18px;border-radius:20px;background:var(--card);border:1px solid var(--line);box-shadow:0 1px 0 rgba(0,0,0,.02)}
 .libhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
 .libhead h2{margin:0;font-family:Fraunces,Georgia,serif;font-size:21px;letter-spacing:-.01em}
+.streak{color:var(--accent-ink,#b45309)!important;font-weight:700}
 .libhead h2 small{font-family:Inter,system-ui,sans-serif;font-size:13px;color:var(--muted);font-weight:500;margin-left:6px}
 .lbtn{border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:999px;padding:7px 12px;font:600 13px/1 Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
 .lbtn.on{background:var(--brand);border-color:var(--brand);color:#fff}
@@ -479,6 +480,7 @@ details.opts summary::-webkit-details-marker{display:none}
 .xgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;min-height:60vh;align-content:start}
 .xgrid.clip>.rcard:nth-child(n+13){display:none}#xmore{display:block;margin:14px auto 0}
 .xnone{grid-column:1/-1;text-align:center;padding:18px 0}.xnone .btn{margin-top:6px}
+.xtopics{margin-top:8px}.xtopics button{font-size:13px}#xRand{border-style:dashed}
 .xmeta{font-size:12px;color:var(--muted);padding:0 12px 12px;display:flex;gap:4px 10px;flex-wrap:wrap;margin-top:auto;align-items:center}.xsc{font-weight:700;color:var(--ink)}.xsc small{font-weight:500;color:var(--muted);margin-left:1px}
 .xmeta span:first-child:not(.xsc){flex:1 1 100%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rcard span{flex:none}.xmeta span{margin:0;display:inline;-webkit-line-clamp:unset}
@@ -1572,6 +1574,8 @@ function renderHist(){
   { const bl = document.querySelector('.bnav [data-tab="lib"] i'); if (bl) { bl.dataset.n = all.length ? (all.length > 99 ? '99+' : all.length) : ''; } }
   if (!all.length) return;
   $('#libN').textContent = all.length;
+  { const days = new Set(all.map(x => new Date(x.at || 0).toISOString().slice(0, 10))); let st = 0; const d0 = new Date(); if (!days.has(d0.toISOString().slice(0, 10))) d0.setDate(d0.getDate() - 1); while (days.has(d0.toISOString().slice(0, 10))) { st++; d0.setDate(d0.getDate() - 1); }
+    let sk = $('#libStreak'); if (!sk) { sk = document.createElement('small'); sk.id = 'libStreak'; sk.className = 'streak'; $('#libN').after(sk); } sk.textContent = st >= 2 ? ' 🔥 ' + st + (lang === 'es' ? ' días seguidos' : ' days in a row') : ''; }
   const p = points(), lv = level(p);
   $('#lstats').innerHTML = `<div><b>${all.length}</b><span>${t('lsSum')}</span></div><div><b>${totalDone()}</b><span>${t('lsDone')}</span></div><div><b>${streak()}🔥</b><span>${t('lsStreak')}</span></div>`;
   // etiquetas disponibles
@@ -2030,7 +2034,8 @@ async function renderToday(){
 }
 
 // ---------- explorar ----------
-let xSort = 'week', xQ = '';
+let xSort = 'week', xQ = '', xTopic = '';
+const XTOPICS = [['', '✨ Todos', '✨ All'], ['business', '💼 Negocios', '💼 Business'], ['marketing', '📣 Marketing', '📣 Marketing'], ['productivity', '⚡ Productividad', '⚡ Productivity'], ['health', '💪 Salud', '💪 Health'], ['money', '💰 Dinero', '💰 Money'], ['mindset', '🧠 Mente', '🧠 Mindset'], ['relationships', '❤️ Relaciones', '❤️ Relationships'], ['tech', '🤖 Tecnología e IA', '🤖 Tech & AI']];
 const relDay = (at) => { const d = Math.floor((Date.now() - new Date(at).getTime()) / 864e5); try { const f = new Intl.RelativeTimeFormat(lang, {numeric: 'auto'}); return d < 1 ? f.format(0, 'day') : d < 30 ? f.format(-d, 'day') : d < 365 ? f.format(-Math.round(d / 30), 'month') : f.format(-Math.round(d / 365), 'year'); } catch { return ''; } };
 async function renderExplore(){
   { const u = new URLSearchParams(location.search); if (u.has('q')) xQ = u.get('q').slice(0, 80); if (['week', 'top', 'new'].includes(u.get('sort'))) xSort = u.get('sort'); }
@@ -2041,16 +2046,19 @@ async function renderExplore(){
     <a class="artlink" href="/${lang}/ranking">🏆 ${lang === 'es' ? 'Ranking: los vídeos más útiles de emprendimiento y desarrollo personal' : 'Ranking: the most useful entrepreneurship and growth videos'} →</a>
     <div class="lsearch"><input id="xq" type="search" enterkeyhint="search" autocomplete="off" aria-label="${t('xSearch')}" placeholder="${t('xSearch')}" value="${esc(xQ)}"></div>
     <div class="ltags">${[['week', t('xWeek')], ['top', t('xTop')], ['new', t('xNew')]].map(([k, l]) => `<button type="button" data-xs="${k}" class="${k === xSort ? 'on' : ''}" aria-pressed="${k === xSort}">${l}</button>`).join('')}</div>
+    <div class="ltags xtopics" role="group" aria-label="${lang === 'es' ? 'Temas' : 'Topics'}">${XTOPICS.map(([k, es, en]) => `<button type="button" data-xt="${k}" class="${k === xTopic ? 'on' : ''}" aria-pressed="${k === xTopic}">${lang === 'es' ? es : en}</button>`).join('')}<button type="button" id="xRand" title="${lang === 'es' ? 'Un resumen al azar de los mejores' : 'A random top summary'}">🎲 ${lang === 'es' ? 'Sorpréndeme' : 'Surprise me'}</button></div>
     <p class="hint" id="xcount" aria-live="polite" style="margin:4px 2px 8px;min-height:1em"></p>
     <div class="xgrid" id="xgrid">${'<div class="skel" style="height:190px"></div>'.repeat(6)}</div>`;
   el.querySelectorAll('[data-xs]').forEach(b => b.onclick = () => { xSort = b.dataset.xs; renderExplore(); });
+  el.querySelectorAll('[data-xt]').forEach(b => b.onclick = () => { xTopic = b.dataset.xt; renderExplore(); });
+  $('#xRand').onclick = async () => { try { const j = await (await fetch(`/api/explore?lang=${lang}&sort=top&q=`)).json(); const it = (j.items || []).filter(x => x.lv != null && x.lv >= 60); const p = it.length ? it[Math.floor(Math.random() * it.length)] : (j.items || [])[0]; if (p) nav('/s/' + p.id); } catch {} };
   let tm = null; $('#xq').oninput = e => { clearTimeout(tm); tm = setTimeout(() => { xQ = e.target.value; loadX(); }, 350); };
   $('#xq').addEventListener('search', e => { if (!e.target.value && xQ) { xQ = ''; loadX(); } });
   $('#xq').onkeydown = e => { if (e.key === 'Escape' && e.target.value) { e.stopPropagation(); e.target.value = ''; xQ = ''; loadX(); return; } if (e.key === 'Enter') { e.preventDefault(); clearTimeout(tm); xQ = e.target.value; loadX(); e.target.blur(); } };
   const loadX = async () => {
     document.title = (xQ ? '«' + xQ + '» · ' : '') + t('exploreT') + ' · Linkveo';
     $('#xgrid').setAttribute('aria-busy', 'true');
-    let j; try { j = await (await fetch(`/api/explore?lang=${lang}&sort=${xSort}&q=${encodeURIComponent(xQ)}`)).json(); } catch { j = {items: []}; }
+    let j; try { j = await (await fetch(`/api/explore?lang=${lang}&sort=${xSort}&q=${encodeURIComponent(xQ)}${xTopic ? '&topic=' + xTopic : ''}`)).json(); } catch { j = {items: []}; }
     let items = j.items || [];
     { const u = new URLSearchParams(); if (xQ) u.set('q', xQ); if (xSort !== 'week') u.set('sort', xSort); const qs = u.toString(); if (location.pathname === '/explorar') history.replaceState(null, '', '/explorar' + (qs ? '?' + qs : '')); }
     if (!items.length && xQ && xSort !== 'top') { try { items = (await (await fetch(`/api/explore?lang=${lang}&sort=top&q=${encodeURIComponent(xQ)}`)).json()).items || []; } catch {} }
