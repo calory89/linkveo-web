@@ -25,7 +25,6 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Linkveo","url":"https://linkveo.com/","applicationCategory":"TravelApplication","operatingSystem":"Any","inLanguage":["es","en"],"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"description":"Graba hoteles, restaurantes, museos y planes con tu móvil y gana comisión por cada reserva. Mira cualquier sitio por dentro antes de ir."}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Inter+Tight:wght@700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Inter+Tight:wght@700;800&display=swap" rel="stylesheet"></noscript>
 <style>
 :root{
@@ -1205,9 +1204,23 @@ const LV_HERO_C = {
 };
 const abV = () => { const m = document.cookie.match(/(?:^|;\s*)lv_ab=([abc])/); return m ? m[1] : ''; };
 const heroTxt = () => { const v = abV(), H = v && LV_HERO_C[v] && LV_HERO_C[v][lang === 'en' ? 'en' : 'es']; return H ? H : [t('heroEy'), t('heroH'), t('heroP')]; };
+// M1: si el servidor ya pintó el titular de la portada (mismo texto A/B), se conserva tal cual y solo se completa lo demás.
+// Rehacerlo contaba como una pintura nueva y retrasaba el LCP unos 2 s en móvil.
+function homeView(HV, html, tab){
+  const ss = V.firstElementChild, h1 = ss && ss.matches('section.hero') && V.children.length === 1 && ss.querySelector('h1');
+  if (!h1 || h1.textContent !== new DOMParser().parseFromString(HV[1], 'text/html').body.textContent) return setView(html, tab);
+  closeSheet(); closePlayer(); $('#mapView').classList.add('hidden'); V.classList.remove('hidden');
+  const tp = document.createElement('template'); tp.innerHTML = html; const nh = tp.content.querySelector('section.hero');
+  const oc = ss.querySelector('.hgrid > div'), nc = nh.querySelector('.hgrid > div');
+  const ocCta = oc.querySelector('.hcta'), ncCta = nc.querySelector('.hcta'); if (ocCta && ncCta) ocCta.replaceWith(ncCta);
+  const tr = nc.querySelector('.trust'); if (tr) oc.appendChild(tr);
+  const col2 = nh.querySelector('.hgrid > div:nth-child(2)'); if (col2) ss.querySelector('.hgrid').appendChild(col2);
+  nh.remove(); ss.after(tp.content);
+  $$('[data-tab]').forEach((a) => a.classList.toggle('on', a.dataset.tab === tab));
+}
 async function renderHome(){
   const HV = heroTxt(), AB = abV();
-  setView(`
+  homeView(HV, `
   <section class="hero"><div class="wrap hgrid">
     <div>
       <div class="eyebrow">${HV[0]}</div>
@@ -1277,7 +1290,7 @@ async function renderHome(){
   rotate();
   const calc = () => { const r = +$('#cR').value, p = +$('#cP').value, n = +$('#cV').value; $('#cRv').textContent = r; $('#cPv').textContent = cmoney(p); $('#cVv').textContent = n; $('#cOut').textContent = cmoney(r * p * SHARE * n); $('#cSub').textContent = t('cSub')(n); };
   ['#cR', '#cP', '#cV'].forEach((s) => $(s).addEventListener('input', calc)); curBind('cCur', calc); calc();
-  setTimeout(() => (window.requestIdleCallback || setTimeout)(() => loadMapLib().catch(() => {})), 2500);
+  // M1: sin precarga de MapLibre en portada (contaba como bloqueo); se calienta al pasar o tocar un enlace al mapa
   const [top, feed] = await Promise.all([api('/api/lv/top?scope=all'), api('/api/lv/feed')]);
   const ht = $('#hTop'); if (ht) ht.innerHTML = rankList((top.creators || []).slice(0, 5)) || `<div style="padding:10px 0;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span style="font-size:34px" aria-hidden="true">🥇</span><p class="muted" style="margin:0;flex:1;min-width:200px">${t('topEmpty')}</p><a class="btn acc sm" href="/mapa?near=1" data-nav>📍 ${t('heroCta')}</a></div>`;
   api('/api/lv/stats').then((st) => { const el = $('#hStar'); if (!el || !st || typeof st.sitesV !== 'number') return; el.innerHTML = st.sitesV ? `⭐ <b>${nf(st.sitesV)}</b> ${t('starH')(st.sitesV)}` : `⭐ <b>0</b> ${t('starH0')} <a href="/mapa?near=1" data-nav>${t('starCta')}</a>`; el.hidden = false; }); // U86
@@ -1843,7 +1856,7 @@ async function renderHotel(id, openVid){
       else { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }
     } catch { toast(t('err')); } };
   // tiempo de hoy y 2 días (Open-Meteo, sin clave); si llueve, sugerir planes bajo techo
-  fetch(`https://api.open-meteo.com/v1/forecast?latitude=${(+h.lat).toFixed(3)}&longitude=${(+h.lng).toFixed(3)}&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=3`).then((r) => r.json()).then((w) => {
+  fetch(`/api/lv/wx?lat=${(+h.lat).toFixed(3)}&lng=${(+h.lng).toFixed(3)}`).then((r) => r.json()).then((w) => {
     const d = w && w.daily; if (!d || !$('#wx')) return; const ic = (c) => c === 0 ? '☀️' : c <= 2 ? '🌤️' : c <= 3 ? '☁️' : c <= 48 ? '🌫️' : c <= 67 ? '🌧️' : c <= 77 ? '❄️' : c <= 82 ? '🌦️' : '⛈️';
     const day = (i) => i === 0 ? t('wxToday') : i === 1 ? t('wxTom') : new Date(d.time[i] + 'T12:00').toLocaleDateString(lang === 'es' ? 'es-ES' : 'en-GB', {weekday: 'short'});
     const F = /^en-us/i.test(navigator.language || '') ? (x) => Math.round(x * 9 / 5 + 32) + '°F' : (x) => Math.round(x) + '°';

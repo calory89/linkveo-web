@@ -274,6 +274,7 @@ async function route(req, env, ctx, url) {
       { const om = url.pathname.match(/^\/api\/lv\/owner\/([nwr]\d{1,14})\/stats$/); if (om) return await lvOwnerStats(req, env, om[1]); }
       if (url.pathname === "/api/lv/req" || url.pathname.startsWith("/api/lv/req/")) return await lvReq(req, env, url);
       if (url.pathname === "/api/lv/gal") return await lvGal(url);
+      if (url.pathname === "/api/lv/wx") return await lvWx(url);
       if (url.pathname === "/api/lv/alert" && req.method === "POST") return await lvAlertSave(req, env);
       if (url.pathname === "/api/lv/biz" && req.method === "POST") return await lvBizInterest(req, env);
       if (url.pathname === "/api/lv/edu" && req.method === "POST") return await lvEduLead(req, env);
@@ -556,7 +557,7 @@ function page(req, html = HTML) {
     "referrer-policy": "strict-origin-when-cross-origin",
     "strict-transport-security": "max-age=31536000; includeSubDomains",
     "x-frame-options": "SAMEORIGIN",
-    "permissions-policy": "camera=(self), microphone=(self), geolocation=(self), payment=(), usb=(), bluetooth=(), serial=(), browsing-topics=()",
+    "permissions-policy": "camera=(self), microphone=(self), geolocation=(self), payment=(), usb=(), serial=(), browsing-topics=()",
     "cross-origin-opener-policy": "same-origin-allow-popups",
     "x-lv-build": "__VER__",
     "content-security-policy": "base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'; upgrade-insecure-requests",
@@ -3161,6 +3162,20 @@ async function lvActAdmin(req, env) {
 }
 
 // v20.5: fotos libres de la zona (Wikimedia Commons) pedidas desde el servidor con caché de 1 día
+// M1: tiempo por zona desde el servidor (Open-Meteo), redondeado a ~10 km y en caché 3 h; evita 429 y llamadas a terceros desde el navegador.
+async function lvWx(url) {
+  const la = Number(url.searchParams.get("lat")), ln = Number(url.searchParams.get("lng"));
+  if (!isFinite(la) || !isFinite(ln) || Math.abs(la) > 90 || Math.abs(ln) > 180) return json({ error: "bad" }, 400);
+  const a = la.toFixed(1), b = ln.toFixed(1), hd = { "content-type": "application/json", "cache-control": "public, max-age=10800" };
+  const key = new Request("https://linkveo.com/__wx?" + a + "," + b);
+  try { const hit = await caches.default.match(key); if (hit) return new Response(hit.body, { headers: hd }); } catch {}
+  let body = "{}";
+  try { const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${a}&longitude=${b}&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=3`, { signal: AbortSignal.timeout(4000) }); if (r.ok) body = await r.text(); } catch {}
+  const res = new Response(body, { headers: body === "{}" ? { "content-type": "application/json", "cache-control": "no-store" } : hd });
+  if (body !== "{}") { try { await caches.default.put(key, res.clone()); } catch {} }
+  return res;
+}
+
 async function lvGal(url) {
   const la = Number(url.searchParams.get("lat")), ln = Number(url.searchParams.get("lng"));
   if (!isFinite(la) || !isFinite(ln) || Math.abs(la) > 90 || Math.abs(ln) > 180) return json({ error: "bad" }, 400);

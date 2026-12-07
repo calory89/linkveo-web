@@ -1423,6 +1423,9 @@ async function lvPageBuild(req, env, url, enPx, ctx) {
   let html = LV_HTML;
   const set = (t, d, img, canon) => {
     if (!es) { t = cityEn(t); d = cityEn(d); }
+    // M1: títulos de 70 caracteres como mucho (Google corta los largos): primero fuera el "(año)", luego la marca final
+    if (t.length > 70) t = t.replace(/ \(20\d\d\)/, "");
+    if (t.length > 70) t = t.replace(/ · Linkveo$/, "");
     t = escAttr(t); d = escAttr(d);
     html = html.replace(/<title>[^<]*<\/title>/, `<title>${t}</title>`)
       .replace(/(<meta name="description" content=")[^"]*"/, `$1${d}"`)
@@ -1774,9 +1777,9 @@ async function lvPageBuild(req, env, url, enPx, ctx) {
   if (ssr) html = html.replace('<main id="view"></main>', `<main id="view">${ssr}</main>`);
   if (ld) html = html.replace("</head>", `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script></head>`);
   // en el mapa y al grabar, la librería del mapa empieza a bajar desde el primer byte
-  if (/^\/(mapa|grabar\/)/.test(P)) html = html.replace("</head>", '<link rel="preload" href="/lib/maplibre-gl-4.7.1.js" as="script"><link rel="preload" href="/lib/maplibre-gl-4.7.1.css" as="style"></head>');
+  if (/^\/(mapa|grabar\/)/.test(P)) html = html.replace("</head>", '<link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin><link rel="preload" href="/lib/maplibre-gl-4.7.1.js" as="script"><link rel="preload" href="/lib/maplibre-gl-4.7.1.css" as="style"></head>');
   // versiones de idioma: /x (español) y /en/x (inglés) enlazadas con hreflang en las páginas públicas
-  if (/^\/($|sitios|cadena|cerca|hotel\/|v\/|c\/|viajeros|negocios|como-ganamos|creadores|embajadores|universidades|widget|prensa|numeros|cambios|estado|cuanto-se-gana|transparencia)/.test(P)) {
+  if (/^\/($|sitios|cadena|cerca|hotel\/|v\/|c\/|viajeros|negocios|como-ganamos|creadores|embajadores|universidades|widget|prensa|numeros|cambios|estado|cuanto-se-gana|transparencia|gana\/[a-z0-9-]+|pais\/|ayuda|mapa\/?$)/.test(P)) {
     const base = "https://linkveo.com" + (P === "/" ? "" : P.replace(/\/$/, ""));
     const enU = "https://linkveo.com/en" + (P === "/" ? "/" : P.replace(/\/$/, ""));
     html = html.replace("</head>", `<link rel="alternate" hreflang="es" href="${base || "https://linkveo.com/"}"><link rel="alternate" hreflang="en" href="${enU}"><link rel="alternate" hreflang="x-default" href="${base || "https://linkveo.com/"}"></head>`);
