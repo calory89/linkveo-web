@@ -295,7 +295,7 @@ async function route(req, env, ctx, url) {
       if (go) { ctx.waitUntil(lvLogClick(req, env, url, "go", go[1], null)); return await lvGo(req, env, go[1], ctx); }
       const goh = url.pathname.match(/^\/goh\/([nwr]\d{1,14})$/);
       if (goh) { ctx.waitUntil(lvLogClick(req, env, url, "goh", null, goh[1])); return await lvGoHotel(req, env, goh[1]); }
-      if (/^\/(de|fr|pt|it)(\/|$)/.test(url.pathname) && intlIsPath(url.pathname.replace(/\/$/, "") || "/")) { const ir = await lvIntl(req, env, url); if (ir) return ir; }
+      if (/^\/(de|fr|pt|it)(\/|$)/.test(url.pathname) && intlIsPath(url.pathname.replace(/\/$/, "") || "/")) { const ir = await lvIntl(req, env, url); if (ir) { if (ir.status === 200 && /text\/html/.test(ir.headers.get("content-type") || "")) return new Response(lvMeta(await ir.text()), { status: 200, headers: ir.headers }); return ir; } }
       if (url.pathname.startsWith("/en/") && lvIsPath(url.pathname.slice(3))) return await lvPage(req, env, url, true, ctx);
       if (lvIsPath(url.pathname)) return await lvPage(req, env, url, false, ctx);
       if (url.pathname === "/youtube/") return Response.redirect("https://linkveo.com/youtube", 301);
@@ -350,8 +350,8 @@ async function route(req, env, ctx, url) {
       { const im = url.pathname.match(/^\/informe\/([a-z-]{2,40})\/?$/); if (im) { const h = await lvInformePage(env, im[1]); return h ? new Response(h, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=3600", "x-robots-tag": "noindex" } }) : new Response("Not found", { status: 404 }); } } // U79
       { const cm = url.pathname.match(/^\/(?:graba-y-gana\/(mexico|argentina|colombia)|en\/film-and-earn\/(usa))\/?$/); if (cm) { const h = await lvCreatorCountryPage(env, cm[1] || cm[2]); if (h) return new Response(h, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=3600" } }); } } // U83
       if (url.pathname === "/inversores" || url.pathname === "/inversores/" || url.pathname === "/investors") return new Response(await lvInvestorPage(env), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=600", "x-robots-tag": "noindex, nofollow" } }); // U84
-      if (url.pathname === "/datos" || url.pathname === "/datos/" || url.pathname === "/data") return new Response(await lvDatosPage(env), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=3600" } }); // U78
-      if (url.pathname === "/destinos" || url.pathname === "/destinos/") return new Response(await lvDestinosPage(env), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=3600" } }); // U77
+      if (url.pathname === "/datos" || url.pathname === "/datos/" || url.pathname === "/data") return new Response(lvMeta(await lvDatosPage(env)), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=3600" } }); // U78
+      if (url.pathname === "/destinos" || url.pathname === "/destinos/") return new Response(lvMeta(await lvDestinosPage(env)), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=3600" } }); // U77
       if (url.pathname === "/lv-shorts") return new Response(lvShortsPage(), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex" } }); // U74: montador de shorts (los datos piden admin)
       if (url.pathname === "/hlc" || url.pathname === "/hlc/") return new Response(lvHlcPage(), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=600" } }); // U69 // U68: tarjeta por nombre del hotel
       if (url.pathname === "/w/embed.js") return new Response(LV_EMBED_JS, { headers: { "content-type": "application/javascript; charset=utf-8", "cache-control": "public, max-age=3600", "access-control-allow-origin": "*" } });

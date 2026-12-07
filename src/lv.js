@@ -1805,8 +1805,7 @@ async function lvPageBuild(req, env, url, enPx, ctx) {
   // home: WebSite con buscador + Organization
   if (P === "/") html = html.replace("</head>", `<script type="application/ld+json">${JSON.stringify([{ "@context": "https://schema.org", "@type": "WebSite", name: "Linkveo", url: "https://linkveo.com/", potentialAction: { "@type": "SearchAction", target: "https://linkveo.com/mapa?q={search_term_string}", "query-input": "required name=search_term_string" } }, { "@context": "https://schema.org", "@type": "Organization", name: "Linkveo", legalName: "Equinox Investment Group LLC", url: "https://linkveo.com/", logo: "https://linkveo.com/icon-512.png", email: "hola@linkveo.com", address: { "@type": "PostalAddress", addressRegion: "WY", addressCountry: "US" } }])}</script></head>`);
   // M8: red de seguridad para todas las páginas (también las fijas): título de 70 caracteres como mucho y descripción de 160, cortados por palabra
-  html = html.replace(/<title>([^<]*)<\/title>/, (m, tt) => { if (tt.length > 70) tt = tt.replace(/ · Linkveo$/, ""); if (tt.length > 70) tt = tt.slice(0, 69).replace(/\s+\S*$/, "") + "…"; return `<title>${tt}</title>`; })
-    .replace(/<meta name="description" content="([^"]*)"/, (m, d) => d.length > 160 ? `<meta name="description" content="${d.slice(0, 159).replace(/\s+\S*$/, "").replace(/[,;:·]$/, "")}…"` : m);
+  html = lvMeta(html);
   const res = page(req, html);
   if (abSet) { try { res.headers.append("set-cookie", `lv_ab=${abSet}; Path=/; Max-Age=7776000; Secure; SameSite=Lax`); } catch {} }
   // ficha o vídeo que no existe: 404 de verdad para Google (la app enseña su propia página)
@@ -2094,6 +2093,11 @@ async function lvDmoStats(env) {
   const at = new Date().toISOString(), j = { places: r.n || 0, hotels: r.h || 0, cities: SEO_CITIES.length, at };
   await env.DB.prepare("INSERT OR REPLACE INTO extras (k, created_at, json) VALUES ('dmo:stats', ?, ?)").bind(at, JSON.stringify(j)).run().catch(() => {});
   return j;
+}
+// M8: título de 70 caracteres como mucho y descripción de 160, cortados por palabra (red de seguridad para todas las páginas de Linkveo)
+function lvMeta(html) {
+  return String(html).replace(/<title>([^<]*)<\/title>/, (m, tt) => { if (tt.length > 70) tt = tt.replace(/ · Linkveo$/, ""); if (tt.length > 70) tt = tt.slice(0, 69).replace(/\s+\S*$/, "") + "…"; return `<title>${tt}</title>`; })
+    .replace(/<meta name="description" content="([^"]*)"/, (m, d) => d.length > 160 ? `<meta name="description" content="${d.slice(0, 159).replace(/\s+\S*$/, "").replace(/[,;:·]$/, "")}…"` : m);
 }
 async function lvDestinosPage(env) {
   const s = await lvDmoStats(env), N = (x) => Number(x || 0).toLocaleString("es-ES");
