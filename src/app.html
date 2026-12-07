@@ -283,6 +283,8 @@ html.noscroll,html.noscroll body{overflow:hidden}
 .more{margin-top:26px}@media(max-width:560px){.more .rgrid{grid-template-columns:1fr 1fr}.more .rcard:nth-child(3){display:none}}
 .sechrow{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.seeall{font-size:13px;font-weight:700;color:var(--brand);text-decoration:none}.seeall:hover{text-decoration:underline}
 .skipl{position:absolute;left:-9999px;top:8px;z-index:60;background:var(--brand);color:var(--brand-ink);padding:8px 14px;border-radius:10px;font-weight:700;text-decoration:none}.skipl:focus{left:8px}
+#ckb{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:75;max-width:520px;margin:0 auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.18);padding:14px 16px;font-size:14px;line-height:1.45}
+@media(max-width:760px){#ckb{bottom:calc(76px + env(safe-area-inset-bottom))}}
 .sech{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 10px;font-weight:700}
 .how span{color:var(--muted);font-size:14px}
 footer{padding:30px 0 40px;color:var(--muted);font-size:13px;text-align:center}
@@ -726,7 +728,7 @@ body.reading .rtools{position:sticky;top:0;background:var(--bg);padding:8px 0;z-
     <p data-i18n="foot"></p>
     <p data-i18n="privacy"></p>
     <p class="flinks"><a href="/explorar" data-nav data-i18n="navExplore"></a> · <a href="/ranking">🏆 Ranking</a> · <a class="only-es" href="/es/resumenes">Todos los resúmenes</a><a class="only-en" href="/en/summaries">All summaries</a> · <a class="only-es" href="/feed.xml">RSS</a><a class="only-en" href="/en/feed.xml">RSS</a></p>
-    <p class="flegal"><a href="https://linkveo.com/privacidad">Privacidad · Privacy</a> · <a href="https://linkveo.com/cookies">Cookies</a> · © 2026 Equinox Investment Group LLC</p>
+    <p class="flegal"><a href="https://linkveo.com/privacidad">Privacidad · Privacy</a> · <a href="https://linkveo.com/cookies">Cookies</a> · <button type="button" class="lnk" onclick="window.lvCookies&&lvCookies()"><span class="only-es">Ajustes de cookies</span><span class="only-en">Cookie settings</span></button> · © 2026 Equinox Investment Group LLC</p>
     <p id="adminLink" class="hidden"><a href="/admin" data-nav>admin</a></p>
   </footer>
 </div>
@@ -2736,6 +2738,34 @@ addEventListener('online', () => toast(lang === 'es' ? '✅ Conexión recuperada
 document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-keys]')) keysHelp(); });
 if (matchMedia('(pointer:coarse)').matches) { document.addEventListener('focusin', e => { if (e.target.matches && e.target.matches('textarea,input:not([type=checkbox]):not([type=radio]):not([type=range])')) document.body.classList.add('kb'); }); document.addEventListener('focusout', () => setTimeout(() => { if (!document.activeElement || !document.activeElement.matches('textarea,input')) document.body.classList.remove('kb'); }, 80)); }
 addEventListener('beforeunload', e => { if (busy) { e.preventDefault(); e.returnValue = ''; } });
+// M1 (1000 mejoras): analítica solo tras "Aceptar" y cargada cuando la página ya está pintada (antes la inyectaba la zona sin consentimiento: ~1 s de bloqueo en móvil y 8 cookies de terceros)
+{ const KEY = 'lv_ck', SIX = 182 * 864e5;
+  const get = () => { try { const v = JSON.parse(localStorage.getItem(KEY) || 'null'); return v && Date.now() - v.t < SIX ? v.c : null; } catch { return null; } };
+  const put = (c) => { try { localStorage.setItem(KEY, JSON.stringify({c, t: Date.now()})); } catch {} };
+  let loaded = false;
+  const load = () => {
+    if (loaded || /^\/(admin|hoy)/.test(location.pathname)) return; loaded = true;
+    const add = (src) => { const s = document.createElement('script'); s.async = true; s.src = src; document.head.appendChild(s); };
+    if (!document.querySelector('script[src*="googletagmanager.com/gtag"]')) {
+      window.dataLayer = window.dataLayer || []; window.gtag = window.gtag || function(){ dataLayer.push(arguments); };
+      gtag('js', new Date()); gtag('config', 'G-FJKJE77K4V', {anonymize_ip: true}); gtag('config', 'G-H5TGZJ1KNG', {anonymize_ip: true}); add('https://www.googletagmanager.com/gtag/js?id=G-FJKJE77K4V');
+    }
+    if (!window.clarity) { window.clarity = function(){ (window.clarity.q = window.clarity.q || []).push(arguments); }; add('https://www.clarity.ms/tag/wqn50nb6kp'); clarity('set', 'site', 'linkedeo'); }
+  };
+  const later = () => { let done = false; const go = () => { if (done) return; done = true; ['pointerdown', 'keydown', 'scroll'].forEach((e) => removeEventListener(e, go)); (window.requestIdleCallback || setTimeout)(load); };
+    ['pointerdown', 'keydown', 'scroll'].forEach((e) => addEventListener(e, go, {once: true, passive: true})); setTimeout(go, 5000); };
+  const banner = () => {
+    if (document.getElementById('ckb')) return;
+    const es = lang !== 'en', d = document.createElement('div'); d.id = 'ckb'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Cookies');
+    d.innerHTML = `<p style="margin:0 0 10px">${es ? '🍪 Usamos analítica (Google Analytics y Clarity) para mejorar Linkedeo, solo si la aceptas.' : '🍪 We use analytics (Google Analytics and Clarity) to improve Linkedeo, only if you accept.'} <a href="https://linkveo.com/cookies" style="text-decoration:underline">${es ? 'Cómo usamos las cookies' : 'How we use cookies'}</a></p><div style="display:flex;gap:8px"><button type="button" class="btn ghost" data-c="n" style="flex:1;min-height:44px;justify-content:center">${es ? 'Rechazar' : 'Reject'}</button><button type="button" class="btn" data-c="y" style="flex:1;min-height:44px;justify-content:center">${es ? 'Aceptar' : 'Accept'}</button></div>`;
+    d.addEventListener('click', (e) => { const b = e.target.closest('button[data-c]'); if (!b) return; put(b.dataset.c); d.remove(); if (b.dataset.c === 'y') load(); });
+    document.body.appendChild(d);
+  };
+  window.lvCookies = () => { try { localStorage.removeItem(KEY); } catch {} banner(); };
+  const c = get();
+  if (c === 'y') later();
+  else if (c !== 'n' && !/bot|lighthouse|headless/i.test(navigator.userAgent)) setTimeout(banner, 1200);
+}
 window.addEventListener('appinstalled', () => { toast(t('installed')); ev('install'); });
 document.addEventListener('dragover', e => { if ($('#home') && !$('#home').classList.contains('hidden')) { e.preventDefault(); $('#input').classList.add('drop'); } });
 document.addEventListener('dragleave', e => { if (!e.relatedTarget) $('#input').classList.remove('drop'); });
