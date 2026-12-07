@@ -2190,7 +2190,7 @@ function reviewRec(){
   const m = document.createElement('div'); m.className = 'rmsg'; m.style.background = 'rgba(0,0,0,.88)';
   const u = URL.createObjectURL(s.blob);
   m.innerHTML = `<div class="box" style="width:100%"><h3>${t('rReview')}</h3><video src="${u}" playsinline controls autoplay loop style="width:100%;max-height:52vh;border-radius:16px;background:#000;position:static"></video>
-    <div id="rUpBox" style="margin-top:14px"><div style="display:flex;gap:10px"><button class="btn ghost" type="button" id="rAg" style="flex:1">${t('rAgain')}</button><button class="btn acc" type="button" id="rUp" style="flex:2">⬆ ${t('rUp')}</button></div>${!s.ok && me && me.admin ? `<p style="font-size:13px;opacity:.8">${t('rAdmin')}</p>` : ''}</div></div>`;
+    <div id="rUpBox" style="margin-top:14px"><p style="margin:0 0 10px;font-size:13px;opacity:.85">${(() => { const mb = (s.blob && s.blob.size || 0) / 1048576, slow = navigator.connection && (navigator.connection.saveData || /(^|-)2g$/.test(navigator.connection.effectiveType || '')); return `🎞️ ${Math.round(s.dur || 0)} s · ${mb < 10 ? mb.toFixed(1).replace('.', lang === 'es' ? ',' : '.') : Math.round(mb)} MB${slow ? (lang === 'es' ? ' · Tu conexión es lenta: si puedes, súbelo con wifi. Si se corta, se guarda y se reintenta solo.' : ' · Your connection is slow: use wifi if you can. If it drops, it is saved and retried automatically.') : ''}`; })()}</p><div style="display:flex;gap:10px"><button class="btn ghost" type="button" id="rAg" style="flex:1">${t('rAgain')}</button><button class="btn acc" type="button" id="rUp" style="flex:2">⬆ ${t('rUp')}</button></div>${!s.ok && me && me.admin ? `<p style="font-size:13px;opacity:.8">${t('rAdmin')}</p>` : ''}</div></div>`;
   s.el.appendChild(m);
   // elegir miniatura entre 3 fotogramas (20 %, 50 %, 80 %)
   (async () => { const rv = m.querySelector('video'); try { await new Promise((ok, ko) => { if (rv.readyState >= 1) ok(); else { rv.addEventListener('loadedmetadata', ok, {once: true}); setTimeout(ko, 4000); } }); } catch { return; }
@@ -2275,6 +2275,12 @@ async function upload(m){
   x.withCredentials = true;
   const k = store.get('lv_admin', ''); if (k) x.setRequestHeader('x-admin-key', k);
   x.setRequestHeader('content-type', s.blob.type);
+  // M5: si la subida no avanza en 45 s (red móvil colgada), se corta y entra el camino de corte de red: vídeo guardado y reintento automático
+  let lastP = Date.now(); const wd = setInterval(() => { if (Date.now() - lastP > 45000) { clearInterval(wd); try { x.abort(); } catch {} x.onerror && x.onerror(); } }, 5000);
+  const leave = (e) => { e.preventDefault(); e.returnValue = ''; }; addEventListener('beforeunload', leave);
+  const done = () => { clearInterval(wd); removeEventListener('beforeunload', leave); };
+  x.addEventListener('loadend', done);
+  x.upload.addEventListener('progress', () => { lastP = Date.now(); });
   x.upload.onprogress = (e) => { if (e.lengthComputable) { const p = Math.round(e.loaded / e.total * 100); $('#rPg', m).style.width = p + '%'; $('#rPct', m).textContent = p + ' %'; } };
   x.onload = async () => {
     let j = {}; try { j = JSON.parse(x.responseText); } catch {}
@@ -3968,6 +3974,8 @@ try { const day = new Date().toISOString().slice(0, 10); if (store.get('lv_vday'
     ['pointerdown', 'keydown', 'scroll'].forEach((e) => addEventListener(e, go, {once: true, passive: true})); setTimeout(go, 5000); };
   const banner = () => {
     if (document.getElementById('ckb')) return;
+    // M5: nunca encima de la cámara (tapaba el botón de grabar); sale al salir de la pantalla de grabación
+    if (/^\/(en\/)?grabar\//.test(location.pathname)) { const iv = setInterval(() => { if (!/^\/(en\/)?grabar\//.test(location.pathname)) { clearInterval(iv); banner(); } }, 1500); return; }
     const es = lang !== 'en', d = document.createElement('div'); d.id = 'ckb'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Cookies');
     d.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:75;max-width:520px;margin:0 auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.18);padding:14px 16px;font-size:14px;line-height:1.45';
     d.innerHTML = `<p style="margin:0 0 10px">${es ? '🍪 Usamos analítica (Google Analytics y Clarity) para mejorar Linkveo, solo si la aceptas.' : '🍪 We use analytics (Google Analytics and Clarity) to improve Linkveo, only if you accept.'} <a href="${es ? '' : '/en'}/cookies" data-nav style="text-decoration:underline">${es ? 'Cómo usamos las cookies' : 'How we use cookies'}</a></p><div style="display:flex;gap:8px"><button type="button" class="btn ghost" data-c="n" style="flex:1;min-height:44px">${es ? 'Rechazar' : 'Reject'}</button><button type="button" class="btn" data-c="y" style="flex:1;min-height:44px">${es ? 'Aceptar' : 'Accept'}</button></div>`;
