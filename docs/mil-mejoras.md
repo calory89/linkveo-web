@@ -244,3 +244,23 @@ Honestidad: 9 cambios reales y 13 comprobaciones; el flujo de grabar ya estaba m
 20. Comprobado: ninguna escritura real (normas, subida, portada y fotogramas interceptados).
 21. Script de prueba del flujo completo reutilizable (shots/m5.js), con cámara y GPS simulados y API simulada.
 22. Despliegues con pruebas automáticas y vuelta atrás automática: los 2 pasaron.
+
+### M6 · Panel del creador (7-dic, hecho y probado en vivo)
+Resultado: 44 de 44 comprobaciones con sesión y datos simulados (creador nuevo y creador con vídeos; móvil y escritorio; ES y EN); ninguna escritura real.
+Honestidad: 8 cambios reales y 8 comprobaciones; el panel ya era muy completo (objetivo semanal, niveles, primeros pasos, ganancias, pagos, logros, pasaporte, invitaciones, perfil). Esta tanda cuenta 16.
+1. Creador sin vídeos: arriba una sola tarjeta "Tu primera misión" con 3 pasos (elige un sitio, grábalo allí, publícalo) en vez de una fila de ceros.
+2. Esa tarjeta lleva a "Ver misiones cerca de mí" y a la guía del primer vídeo (/creadores/empezar, comprobada).
+3. Sin objetivo semanal "0/3" para quien aún no ha grabado.
+4. Sin tarjeta "Estimado ≈ 0,00 € · te faltan 20 €" hasta el primer vídeo.
+5. Logros plegados mientras no hay ninguno ("el primero llega con tu primer vídeo"); 16 candados seguidos eran ruido.
+6. En cuanto hay un vídeo o puntos, el panel vuelve a ser el de siempre (cifras, objetivo, ganancias, logros abiertos).
+7. Textos de la tarjeta en inglés.
+8. Estilo de la tarjeta con borde de acento y pasos con icono (claro y oscuro).
+9. Comprobado: tarjeta presente y fila de cifras ausente para el creador nuevo (8 combinaciones).
+10. Comprobado: logros plegados para el nuevo y abiertos para el activo.
+11. Comprobado: con 2 vídeos simulados se ven las cifras (40 puntos) y no aparece la tarjeta.
+12. Comprobado: enlaces de la tarjeta correctos en ES y EN.
+13. Comprobado: la guía responde 200 en ES y EN (un primer enlace a /guia daba 404 y se corrigió antes de publicar).
+14. Comprobado: cero errores de consola en las 16 combinaciones.
+15. Script de prueba del panel con sesión simulada (shots/m6.js).
+16. Despliegues con pruebas automáticas y vuelta atrás automática: los 2 pasaron.
