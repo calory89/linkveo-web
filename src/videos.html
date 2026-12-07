@@ -2446,7 +2446,7 @@ async function renderPanel(){
     ${lvlCard(tt.points)}
     ${stepsCard(u, tt, j)}
     ${termsCard()}
-    ${earnCard(tt, j)}
+    ${fresh ? '' : earnCard(tt, j)}
     ${payHistCard(j)}
     ${kycCard(tt, j)}
     ${chartCard(j)}
