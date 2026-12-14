@@ -461,6 +461,7 @@ select[id$="Cur"]{color:var(--ink);background-color:var(--card);border:1px solid
 .shr{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}.shr .btn{justify-content:flex-start;gap:8px}
 /* M9: tarjetas de sitio con botones con nombre (antes 🎥 y ⚖️ sueltos) y alineados al pie de la tarjeta */
 .pc{display:flex;flex-direction:column}.pc .pcb{flex:1;display:flex;flex-direction:column}.pcb .row{margin-top:auto;padding-top:10px}.pcb .row .pcbk{flex:1 1 100%;justify-content:center}.pcb .row .pcx{flex:1 1 0;justify-content:center;font-size:12.5px;padding-left:6px;padding-right:6px;white-space:nowrap;min-height:36px}
+.pcb .row{gap:6px}.pcb .row .pcx{min-width:0;overflow:hidden;text-overflow:ellipsis}@media (max-width:480px){.pcb .row .pcx>span{display:none}.pcb .row .pcx{font-size:12px;padding-left:4px;padding-right:4px}}
 </style>
 </head>
 <body>
