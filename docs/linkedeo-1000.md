@@ -112,5 +112,57 @@ Leyenda: [x] hecho y publicado · (C) necesita a Carlos
 99. [x] Todos los botones nuevos con texto para lectores de pantalla
 100. [x] Todo lo nuevo en español e inglés
 
+## Tanda 3: paleta Ctrl+K, Tu 2026, actividad, lectura, nube de palabras, recomendados (M101-M150)
+101. [x] Paleta "Buscar y acciones" con Ctrl+K (o Cmd+K en Mac)
+102. [x] Busca a la vez en tu biblioteca, tus ideas favoritas y todas las acciones
+103. [x] Si no lo tienes, busca en todos los resúmenes de Linkedeo con Enter
+104. [x] Navegación con flechas, Enter y Escape; agrupada por secciones
+105. [x] Acciones del resumen abierto (30 segundos, mapa, nube, post, reto, comparar, copiar)
+106. [x] Búsqueda sin tildes ni mayúsculas
+107. [x] Botón "Buscar Ctrl K" en la cabecera (ordenador) y en el pie (móvil)
+108. [x] La paleta incluye idioma, tema, novedades, logros y atajos
+109. [x] Tu 2026: tu año en Linkedeo en formato historias
+110. [x] Tu 2026: número de resúmenes y horas ahorradas del año
+111. [x] Tu 2026: tu mes más activo y tu día favorito de la semana
+112. [x] Tu 2026: tu vídeo con mejor nota y tus ideas favoritas del año
+113. [x] Tu 2026: compartir tu año al final
+114. [x] Tu 2026 desde el pie, la paleta y el panel de logros
+115. [x] Si aún no hay datos del año, te lleva a Explorar
+116. [x] Mapa de actividad de 6 meses (estilo GitHub) en "Tus números"
+117. [x] Leyenda de intensidad y nº de días activos
+118. [x] Gráfico "Lo que más aprendes" por temas
+119. [x] La API devuelve el tema de cada resumen (/api/s y /api/explore)
+120. [x] Tu biblioteca guarda tema, autor y nota de cada resumen para las estadísticas
+121. [x] Ajustes de lectura: letra normal, serif o muy legible
+122. [x] Interlineado amplio
+123. [x] Ancho de texto estrecho para leer más cómodo
+124. [x] 6 colores de acento para toda la app
+125. [x] Velocidad de la voz de "Escuchar" (0,8x a 2x)
+126. [x] Botón restablecer y todo guardado en el navegador
+127. [x] Atajo a: ajustes de lectura
+128. [x] Nube de palabras de cada resumen (sin palabras vacías, en ES y EN)
+129. [x] Tamaño y peso según la frecuencia
+130. [x] Tocar una palabra te lleva a donde aparece en el resumen y la resalta
+131. [x] Atajo w: nube de palabras
+132. [x] Tiempo de lectura del resumen junto a la fecha (📖 3 min)
+133. [x] "Copiar todo": el resumen completo como texto
+134. [x] "Aplicar a mi caso" en cada idea: prepara la pregunta en el chat
+135. [x] Dos sugerencias nuevas en el chat: "Explícamelo como si tuviera 12 años" y "Dame un plan de 7 días"
+136. [x] Copiar la conversación del chat con el título y el enlace
+137. [x] "Sigue aprendiendo": 3 resúmenes del mismo tema al final de cada resumen
+138. [x] Excluye los que ya tienes y el mismo vídeo
+139. [x] Atajo n: abrir el primer recomendado
+140. [x] Recomendados en una columna con miniatura en móvil
+141. [x] Menú "⋯ Más": las herramientas secundarias del resumen se agrupan y la barra queda limpia
+142. [x] El menú Más abre cada herramienta igual que antes (atajos incluidos)
+143. [x] Consejo de Ctrl+K dentro del menú Más
+144. [x] Nada de lo nuevo sale al imprimir
+145. [x] Animación de resaltado desactivada si el sistema pide menos movimiento
+146. [x] La ayuda de atajos (?) incluye Ctrl+K, n, w y a
+147. [x] Paleta accesible: combobox con opción activa anunciada al lector de pantalla
+148. [x] Colores del mapa de actividad con texto alternativo
+149. [x] Botones nuevos con etiqueta para lectores de pantalla
+150. [x] Todo lo nuevo en español e inglés
+
 ## Necesita a Carlos
 - (C) La zona linkedeo.com sigue inyectando Google Analytics y Clarity sin consentimiento (Worker analytics-all y/o Zaraz). La app ya los carga sola tras "Aceptar"; falta quitar la inyección de la zona como se hizo en linkveo el 26-nov. El entorno me bloqueó hacerlo desde su Chrome.

@@ -233,7 +233,20 @@ section.blk h3,.blk h2.bh,.ntop h2.bh{font-size:13px;font-family:Inter,system-ui
 #chatMic{padding:10px 12px;font-size:16px}#chatMic.rec{background:#dc2626;color:#fff;border-color:#dc2626}
 .vspick{display:grid;gap:6px;margin-top:10px;max-height:52vh;overflow:auto}.vspick button{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;font:inherit;color:var(--ink)}.vspick button:hover,.vspick button:focus-visible{border-color:var(--brand)}
 .newdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#dc2626;margin-left:4px;vertical-align:middle}
-@media print{#rprog,#toTop,#sto,#selbar{display:none!important}}
+@media print{#rprog,#toTop,#sto,#selbar,#cmdk,.more3,.relx{display:none!important}}
+.cmdb{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);color:var(--mut);border-radius:999px;padding:6px 10px;font:600 12.5px/1 Inter,system-ui,sans-serif;cursor:pointer}.cmdb kbd{font:600 11px/1 ui-monospace,monospace;border:1px solid var(--line);border-radius:5px;padding:2px 4px}@media(max-width:760px){.cmdb{display:none}}
+#cmdk{position:fixed;inset:0;z-index:95;background:rgba(15,23,42,.45);display:none;align-items:flex-start;justify-content:center;padding:10vh 12px 12px}#cmdk.show{display:flex}
+.cmdbox{width:100%;max-width:620px;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.3);overflow:hidden}.cmdbox input{width:100%;border:0;border-bottom:1px solid var(--line);padding:16px 18px;font:500 17px/1.3 Inter,system-ui,sans-serif;background:transparent;color:var(--ink);outline:none}
+.cmdl{max-height:56vh;overflow:auto;margin:0;padding:6px;list-style:none}.cmdl li{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:10px;cursor:pointer;color:var(--ink);font-size:14.5px}.cmdl li small{margin-left:auto;color:var(--mut);font-size:12px;white-space:nowrap}.cmdl li[aria-selected=true]{background:var(--brand-soft)}.cmdl .grp{font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--mut);padding:10px 12px 4px;cursor:default;text-transform:uppercase}
+.hm{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,1fr);gap:3px;margin:8px 0 4px;overflow-x:auto}.hm i{width:12px;height:12px;border-radius:3px;background:var(--line)}.hm i.l1{background:#bbf7d0}.hm i.l2{background:#4ade80}.hm i.l3{background:#16a34a}.hm i.l4{background:#14532d}.hmk{display:flex;gap:4px;align-items:center;font-size:11px;color:var(--mut)}.hmk i{width:10px;height:10px;border-radius:2px;display:inline-block}
+.tbars{display:grid;gap:6px;margin:8px 0}.tbars div{display:grid;grid-template-columns:120px 1fr 30px;gap:8px;align-items:center;font-size:13px}.tbars i{height:9px;border-radius:9px;background:var(--line);overflow:hidden}.tbars i b{display:block;height:100%;background:var(--brand)}
+.relx{margin:22px 0 8px}.relg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.relg a{display:block;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card);color:var(--ink);text-decoration:none;font-size:13.5px;line-height:1.35}.relg img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:var(--line)}.relg span{display:block;padding:8px 10px}.relg b{color:var(--brand)}@media(max-width:620px){.relg{grid-template-columns:1fr}.relg a{display:grid;grid-template-columns:120px 1fr}.relg img{height:100%}}
+.rdopt{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 14px}.rdopt button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 12px;cursor:pointer;color:var(--ink);font:600 13px/1 Inter,system-ui,sans-serif;min-height:36px}.rdopt button[aria-pressed=true]{background:var(--brand-soft);border-color:var(--brand)}.rdopt .sw{width:34px;height:34px;padding:0;border-radius:50%}
+html.rd-serif #result{font-family:Georgia,'Times New Roman',serif}html.rd-legible #result{font-family:Verdana,Tahoma,sans-serif;letter-spacing:.01em}html.rd-wide #result .summary p,html.rd-wide #result .ideas li{line-height:1.85}html.rd-narrow #result{max-width:640px;margin-left:auto;margin-right:auto}
+.wcl{display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:center;align-items:center;padding:14px;border:1px solid var(--line);border-radius:16px;margin:8px 0}.wcl button{background:none;border:0;cursor:pointer;color:var(--ink);font-family:inherit;line-height:1.1;padding:2px}.wcl button:hover,.wcl button:focus-visible{color:var(--brand);text-decoration:underline}
+.rmin{font-size:12.5px;color:var(--mut)}.flash{animation:fl 1.6s ease}@keyframes fl{0%,40%{background:var(--accent-soft)}100%{background:transparent}}@media(prefers-reduced-motion:reduce){.flash{animation:none;outline:2px solid var(--brand)}}
+.iap{background:none;border:0;cursor:pointer;font-size:13px;opacity:.55;padding:4px 6px;min-width:32px;min-height:32px;float:right}.iap:hover,.iap:focus-visible{opacity:1}
+.more3{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.more3 button{text-align:left;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px;cursor:pointer;color:var(--ink);font:600 14px/1.3 Inter,system-ui,sans-serif;min-height:48px}.more3 button:hover,.more3 button:focus-visible{border-color:var(--brand)}
 .lstats div{background:var(--soft);border-radius:12px;padding:10px 12px}
 .lstats b{display:block;font-family:Fraunces,Georgia,serif;font-size:22px;line-height:1.1}
 .lstats span{font-size:12px;color:var(--muted)}
@@ -622,6 +635,7 @@ body.reading .rtools{position:sticky;top:0;background:var(--bg);padding:8px 0;z-
     <div class="hright">
       <span class="pill" id="quota" aria-live="polite"></span>
       <button class="acct" id="acct" type="button"></button>
+      <button class="cmdb" id="cmdBtn" type="button" aria-label="Buscar y acciones (Ctrl+K)">🔍 <span class="only-es">Buscar</span><span class="only-en">Search</span> <kbd>Ctrl K</kbd></button>
       <button class="iconbtn" id="settings" type="button" aria-label="Ajustes">⚙️</button>
       <button class="theme" id="theme" type="button" aria-label="Tema claro / oscuro"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button>
       <div class="lang" role="group" aria-label="Idioma / Language">
@@ -760,7 +774,7 @@ body.reading .rtools{position:sticky;top:0;background:var(--bg);padding:8px 0;z-
     <p data-i18n="privacy"></p>
     <p class="flinks"><a href="/explorar" data-nav data-i18n="navExplore"></a> · <a href="/ranking">🏆 Ranking</a> · <a class="only-es" href="/es/resumenes">Todos los resúmenes</a><a class="only-en" href="/en/summaries">All summaries</a> · <a class="only-es" href="/feed.xml">RSS</a><a class="only-en" href="/en/feed.xml">RSS</a></p>
     <p class="flegal"><a href="https://linkveo.com/privacidad">Privacidad · Privacy</a> · <a href="https://linkveo.com/cookies">Cookies</a> · <button type="button" class="lnk" onclick="window.lvCookies&&lvCookies()"><span class="only-es">Ajustes de cookies</span><span class="only-en">Cookie settings</span></button> · © 2026 Equinox Investment Group LLC</p>
-    <p class="flinks"><a href="/azar">🎲 <span class="only-es">Un resumen al azar</span><span class="only-en">A random summary</span></a> · <button type="button" class="lnk" id="newsBtn">✨ <span class="only-es">Novedades</span><span class="only-en">What's new</span></button></p>
+    <p class="flinks"><a href="/azar">🎲 <span class="only-es">Un resumen al azar</span><span class="only-en">A random summary</span></a> · <a href="#" id="wrapLink">🎁 <span class="only-es">Tu 2026</span><span class="only-en">Your 2026</span></a> · <button type="button" class="lnk" id="cmdFoot">🔍 <span class="only-es">Buscar y acciones</span><span class="only-en">Search and actions</span></button> · <button type="button" class="lnk" id="newsBtn">✨ <span class="only-es">Novedades</span><span class="only-en">What's new</span></button></p>
     <p id="adminLink" class="hidden"><a href="/admin" data-nav>admin</a></p>
   </footer>
 </div>
@@ -946,7 +960,7 @@ Object.assign(T.es, {
   tListen: '🔊 Escuchar', tStop: '⏹ Parar', tAsk: '💬 Preguntar', tQuiz: '🃏 Repasar', tTr: l => '🌐 Ver en ' + (l === 'en' ? 'inglés' : 'español'), tOrig: '↩ Original', tFav: '☆ Guardar', tFaved: '★ Guardado', tStory: '🖼️ Imagen', tRead: '📖 Lectura', tSize: 'A±', tMd: '⬇ Markdown', tEmbed: '</> Insertar', tIn: 'LinkedIn',
   byAuthor: a => 'de ' + a, totalTime: (n, m) => n + ' acciones · ' + m + ' min en total', diff: ['fácil', 'media', 'exigente'], diffL: 'dificultad',
   gloss: 'Glosario', res: 'Libros, herramientas y personas que menciona', rk: {book: '📕', tool: '🛠️', person: '👤', website: '🌐', other: '•'},
-  chatT: 'Pregúntale al vídeo', chatPh: 'Escribe tu pregunta…', chatSend: 'Enviar', chatNote: 'Responde solo con lo que dice el contenido. Pulsa un minuto para ir a ese momento del vídeo.', chatSugg: ['¿Qué es lo más importante?', 'Dame un ejemplo práctico', '¿Por dónde empiezo hoy?', '¿Qué errores debo evitar?'], chatThinking: 'Pensando…', chatSummaryOnly: 'Basado en el resumen',
+  chatT: 'Pregúntale al vídeo', chatPh: 'Escribe tu pregunta…', chatSend: 'Enviar', chatNote: 'Responde solo con lo que dice el contenido. Pulsa un minuto para ir a ese momento del vídeo.', chatSugg: ['Explícamelo como si tuviera 12 años', 'Dame un plan de 7 días', '¿Qué es lo más importante?', 'Dame un ejemplo práctico', '¿Por dónde empiezo hoy?', '¿Qué errores debo evitar?'], chatThinking: 'Pensando…', chatSummaryOnly: 'Basado en el resumen',
   quizT: 'Repasa con tarjetas', quizTap: 'Toca la tarjeta para ver la respuesta', quizNext: 'Siguiente →', quizPrev: '← Anterior', quizKnow: '✓ Me la sé', quizLoading: 'Preparando tus tarjetas…', quizDone: (a, b) => '¡Repaso hecho! ' + a + ' de ' + b + ' a la primera.',
   trLoading: 'Traduciendo…', rateQ: '¿Te ha sido útil?', rateThanks: '¡Gracias! Así mejoramos los resúmenes.',
   noteAdd: 'Nota', notePh: 'Cómo te fue, qué aprendiste…', timerT: 'Modo foco', timerStart: 'Empezar', timerPause: 'Pausa', timerDone: '⏰ ¡Tiempo! ¿Lo has hecho?', moveTomorrow: 'Pasar a mañana', moved: 'Pasado a mañana: lo verás en Hoy',
@@ -962,7 +976,7 @@ Object.assign(T.es, {
   lq: 'Buscar en tu biblioteca…', sNew: 'Recientes', sProg: 'Progreso', sTitle: 'Título', tagAll: 'Todos', tagFav: '★ Guardados', exportMd: '⬇ Exportar', deleted: 'Quitado de tu biblioteca', undo: 'Deshacer', libNone: 'Nada con ese filtro.',
   setT: '⚙️ Ajustes', setGoals: 'Tus objetivos', setGoalsPh: 'Ej.: ganar más, dormir mejor y ser más constante', setTime: 'Hora de tus recordatorios', setFs: 'Tamaño de letra del resumen', setFx: 'Confeti y vibración al completar', setExport: '⬇ Descargar mis datos', setDelete: '🗑️ Borrar mis datos de este navegador', setDeleteQ: 'Se borrará tu biblioteca, progreso y ajustes de este navegador. Escribe BORRAR para confirmar:', setDeleted: 'Datos borrados', setInstall: '⬇ Instalar la app', setKeys: '⌨️ Atajos de teclado', save: 'Guardar', saved: 'Guardado',
   onb1T: '¿En qué quieres mejorar?', onb1D: 'Elige una o varias. Adaptaremos las acciones a tu vida.', onb2T: '¿A qué hora te recuerdo tu acción del día?', onb2D: 'Los recordatorios de tus planes irán a esta hora en tu calendario.', onb3T: '¿En qué idioma?', onb3D: 'Puedes cambiarlo cuando quieras.', next: 'Siguiente', start: 'Empezar', skip: 'Saltar',
-  keysT: 'Atajos de teclado', keys: [['/', 'Nuevo resumen'], ['h', 'Hoy'], ['b', 'Biblioteca'], ['e', 'Explorar'], ['r', 'Modo lectura'], ['m', 'Mapa mental del resumen'], ['p', 'Post para redes'], ['c', 'Reto de 7 días'], ['i', 'El resumen en 30 segundos'], ['v', 'Comparar con otro'], ['j / k', 'Idea siguiente / anterior'], ['l', 'Logros y números'], ['s', 'Sorpréndeme (en Explorar)'], ['?', 'Esta ayuda']],
+  keysT: 'Atajos de teclado', keys: [['/', 'Nuevo resumen'], ['h', 'Hoy'], ['b', 'Biblioteca'], ['e', 'Explorar'], ['r', 'Modo lectura'], ['m', 'Mapa mental del resumen'], ['p', 'Post para redes'], ['c', 'Reto de 7 días'], ['i', 'El resumen en 30 segundos'], ['v', 'Comparar con otro'], ['j / k', 'Idea siguiente / anterior'], ['l', 'Logros y números'], ['Ctrl K', 'Buscar y acciones'], ['n', 'Siguiente recomendado'], ['w', 'Nube de palabras'], ['a', 'Ajustes de lectura'], ['s', 'Sorpréndeme (en Explorar)'], ['?', 'Esta ayuda']],
   sharedIn: 'Enlace recibido de otra app', installed: '¡App instalada!',
   sFails: 'fallos hoy', sDau: 'activos hoy / 7 días', sRet: 'vuelven día 1 / día 7', failsT: 'Últimos fallos',
 });
@@ -980,7 +994,7 @@ Object.assign(T.en, {
   tListen: '🔊 Listen', tStop: '⏹ Stop', tAsk: '💬 Ask', tQuiz: '🃏 Review', tTr: l => '🌐 View in ' + (l === 'en' ? 'English' : 'Spanish'), tOrig: '↩ Original', tFav: '☆ Save', tFaved: '★ Saved', tStory: '🖼️ Image', tRead: '📖 Reading', tSize: 'A±', tMd: '⬇ Markdown', tEmbed: '</> Embed', tIn: 'LinkedIn',
   byAuthor: a => 'by ' + a, totalTime: (n, m) => n + ' actions · ' + m + ' min in total', diff: ['easy', 'medium', 'demanding'], diffL: 'difficulty',
   gloss: 'Glossary', res: 'Books, tools and people mentioned', rk: {book: '📕', tool: '🛠️', person: '👤', website: '🌐', other: '•'},
-  chatT: 'Ask the video', chatPh: 'Type your question…', chatSend: 'Send', chatNote: 'Answers use only the content. Tap a timestamp to jump to that moment.', chatSugg: ['What matters most?', 'Give me a practical example', 'Where do I start today?', 'What mistakes should I avoid?'], chatThinking: 'Thinking…', chatSummaryOnly: 'Based on the summary',
+  chatT: 'Ask the video', chatPh: 'Type your question…', chatSend: 'Send', chatNote: 'Answers use only the content. Tap a timestamp to jump to that moment.', chatSugg: ['Explain it like I am 12', 'Give me a 7-day plan', 'What matters most?', 'Give me a practical example', 'Where do I start today?', 'What mistakes should I avoid?'], chatThinking: 'Thinking…', chatSummaryOnly: 'Based on the summary',
   quizT: 'Review with cards', quizTap: 'Tap the card to see the answer', quizNext: 'Next →', quizPrev: '← Back', quizKnow: '✓ I know it', quizLoading: 'Preparing your cards…', quizDone: (a, b) => 'Review done! ' + a + ' of ' + b + ' on the first try.',
   trLoading: 'Translating…', rateQ: 'Was this useful?', rateThanks: 'Thanks! This helps us improve.',
   noteAdd: 'Note', notePh: 'How it went, what you learned…', timerT: 'Focus mode', timerStart: 'Start', timerPause: 'Pause', timerDone: '⏰ Time! Did you do it?', moveTomorrow: 'Move to tomorrow', moved: 'Moved to tomorrow: you will see it in Today',
@@ -996,7 +1010,7 @@ Object.assign(T.en, {
   lq: 'Search your library…', sNew: 'Recent', sProg: 'Progress', sTitle: 'Title', tagAll: 'All', tagFav: '★ Saved', exportMd: '⬇ Export', deleted: 'Removed from your library', undo: 'Undo', libNone: 'Nothing matches that filter.',
   setT: '⚙️ Settings', setGoals: 'Your goals', setGoalsPh: 'E.g.: earn more, sleep better and be more consistent', setTime: 'Reminder time', setFs: 'Summary text size', setFx: 'Confetti and vibration', setExport: '⬇ Download my data', setDelete: '🗑️ Delete my data from this browser', setDeleteQ: 'Your library, progress and settings in this browser will be deleted. Type DELETE to confirm:', setDeleted: 'Data deleted', setInstall: '⬇ Install the app', setKeys: '⌨️ Keyboard shortcuts', save: 'Save', saved: 'Saved',
   onb1T: 'What do you want to improve?', onb1D: 'Pick one or more. We will tailor the actions to your life.', onb2T: 'When should we remind you?', onb2D: 'Your plan reminders will go into your calendar at this time.', onb3T: 'Which language?', onb3D: 'You can change it any time.', next: 'Next', start: 'Start', skip: 'Skip',
-  keysT: 'Keyboard shortcuts', keys: [['/', 'New summary'], ['h', 'Today'], ['b', 'Library'], ['e', 'Explore'], ['r', 'Reading mode'], ['m', 'Summary mind map'], ['p', 'Social post'], ['c', '7-day challenge'], ['i', 'The summary in 30 seconds'], ['v', 'Compare with another'], ['j / k', 'Next / previous idea'], ['l', 'Badges and numbers'], ['s', 'Surprise me (in Explore)'], ['?', 'This help']],
+  keysT: 'Keyboard shortcuts', keys: [['/', 'New summary'], ['h', 'Today'], ['b', 'Library'], ['e', 'Explore'], ['r', 'Reading mode'], ['m', 'Summary mind map'], ['p', 'Social post'], ['c', '7-day challenge'], ['i', 'The summary in 30 seconds'], ['v', 'Compare with another'], ['j / k', 'Next / previous idea'], ['l', 'Badges and numbers'], ['Ctrl K', 'Search and actions'], ['n', 'Next recommended'], ['w', 'Word cloud'], ['a', 'Reading settings'], ['s', 'Surprise me (in Explore)'], ['?', 'This help']],
   sharedIn: 'Link received from another app', installed: 'App installed!',
   sFails: 'failures today', sDau: 'active today / 7 days', sRet: 'return day 1 / day 7', failsT: 'Latest failures',
 });
@@ -1456,6 +1470,7 @@ function renderResult(d){
   $('#tFlash').onclick = () => stories(d, r);
   $('#tVs').onclick = () => pickVs(d);
   resultExtras(d, r);
+  resultExtras2(d, r);
   bindShareToggle(d);
   $('#tRead').onclick = () => { const on = document.body.classList.toggle('reading'); $('#tRead').setAttribute('aria-pressed', String(on)); window.scrollTo({top: 0}); };
   $('#tSize').onclick = () => { const z = store.get('lv_fs', 1); const n = z >= 1.3 ? 0.9 : Math.round((z + 0.1) * 10) / 10; store.set('lv_fs', n); el.style.zoom = n; toast('A ' + Math.round(n * 100) + '%'); };
@@ -1589,7 +1604,7 @@ function addHist(j, top = true){
   if (j.result) cacheRes(j);
   renderHist();
 }
-function cacheRes(j){ try { store.set('lv_res_' + j.id, {id: j.id, title: j.title, source_url: j.source_url, created_at: j.created_at, lang: j.lang, result: j.result}); } catch {} }
+function cacheRes(j){ try { store.set('lv_res_' + j.id, {id: j.id, title: j.title, source_url: j.source_url, created_at: j.created_at, lang: j.lang, result: j.result, topic: j.topic || null, author: j.author || null, score: j.score != null ? j.score : null}); } catch {} }
 async function getRes(id){
   const c = store.get('lv_res_' + id, null); if (c && c.result) return c;
   try { const r = await fetch('/api/s/' + encodeURIComponent(id)); if (!r.ok) return null; const j = await r.json(); cacheRes(j); return j; } catch { return null; }
@@ -1736,13 +1751,114 @@ function retoIcs(d, items){
 }
 
 
+
+// ===== Tanda 3 (M101-M150) =====
+// M101-M108: paleta de búsqueda y acciones (Ctrl+K)
+function cmdActions(){ const es = lang === 'es', onR = $('#result') && $('#result').classList.contains('show');
+  const A = [['✍️', es ? 'Nuevo resumen' : 'New summary', '/', () => { nav(HOMEP); setTimeout(() => $('#input').focus(), 80); }], ['🧭', es ? 'Explorar' : 'Explore', 'e', () => nav('/explorar')], ['📚', es ? 'Mi biblioteca' : 'My library', 'b', () => nav('/#lib')], ['🎲', es ? 'Un resumen al azar' : 'A random summary', '', () => { location.href = '/azar'; }], ['🏆', 'Ranking', 'h', () => { location.href = '/ranking'; }], ['🏅', es ? 'Logros y números' : 'Badges and numbers', 'l', badgeSheet], ['🎁', es ? 'Tu 2026' : 'Your 2026', '', wrapped], ['🅰️', es ? 'Ajustes de lectura' : 'Reading settings', 'a', readSettings], ['⭐', es ? 'Mis ideas favoritas' : 'My favorite ideas', '', () => nav('/mis-ideas')], ['✨', es ? 'Novedades' : "What's new", '', newsSheet], ['🌓', es ? 'Tema claro / oscuro' : 'Light / dark theme', '', () => $('#theme').click()], ['🌐', es ? 'Switch to English' : 'Cambiar a español', '', () => { const b = document.querySelector(`[data-lang="${es ? 'en' : 'es'}"]`); if (b) b.click(); }], ['⌨️', es ? 'Atajos de teclado' : 'Keyboard shortcuts', '?', keysHelp]];
+  if (onR) A.unshift(['⚡', es ? 'Este resumen en 30 segundos' : 'This summary in 30 seconds', 'i', () => $('#tFlash').click()], ['🧠', es ? 'Mapa mental' : 'Mind map', 'm', () => $('#tMap').click()], ['☁️', es ? 'Nube de palabras' : 'Word cloud', 'w', () => $('#tCloud').click()], ['✍️', es ? 'Post para redes' : 'Social post', 'p', () => $('#tPost').click()], ['🎯', es ? 'Reto de 7 días' : '7-day challenge', 'c', () => $('#tReto').click()], ['⚖️', es ? 'Comparar con…' : 'Compare with…', 'v', () => $('#tVs').click()], ['📋', es ? 'Copiar todo el resumen' : 'Copy the whole summary', '', () => $('#tCopyAll').click()]);
+  return A; }
+const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+function cmdk(){ const es = lang === 'es'; let el = $('#cmdk'); const from = document.activeElement;
+  if (!el) { el = document.createElement('div'); el.id = 'cmdk'; el.innerHTML = `<div class="cmdbox" role="dialog" aria-modal="true" aria-label="${es ? 'Buscar y acciones' : 'Search and actions'}"><input id="cmdQ" type="search" autocomplete="off" role="combobox" aria-expanded="true" aria-controls="cmdL" aria-autocomplete="list" placeholder="${es ? 'Busca en tu biblioteca o escribe una acción…' : 'Search your library or type an action…'}"><ul class="cmdl" id="cmdL" role="listbox"></ul></div>`; document.body.appendChild(el); el.addEventListener('mousedown', e => { if (e.target === el) close(); }); }
+  let items = [], sel = 0;
+  const close = () => { el.classList.remove('show'); document.documentElement.classList.remove('noscroll'); if (from && document.contains(from)) from.focus({preventScroll: true}); };
+  const run = it => { close(); setTimeout(() => it.fn(), 10); };
+  const draw = () => { const q = norm($('#cmdQ').value).trim(), W = q.split(/\s+/).filter(Boolean), ok = s => W.every(w => norm(s).includes(w));
+    const acts = cmdActions().filter(x => !W.length || ok(x[1])).map(x => ({g: es ? 'Acciones' : 'Actions', ic: x[0], t: x[1], k: x[2], fn: x[3]}));
+    const lib = W.length ? libGet().filter(x => ok(x.title)).slice(0, 8).map(x => ({g: es ? 'Tu biblioteca' : 'Your library', ic: '📄', t: x.title, k: '', fn: () => nav('/s/' + x.id)})) : libGet().slice(0, 4).map(x => ({g: es ? 'Recientes' : 'Recent', ic: '🕘', t: x.title, k: '', fn: () => nav('/s/' + x.id)}));
+    const ide = W.length ? favIdeas().filter(x => ok(x.idea)).slice(0, 5).map(x => ({g: es ? 'Ideas favoritas' : 'Favorite ideas', ic: '⭐', t: x.idea, k: '', fn: () => nav('/s/' + x.id)})) : [];
+    const web = W.length ? [{g: es ? 'Buscar en Linkedeo' : 'Search Linkedeo', ic: '🔎', t: (es ? 'Buscar «' : 'Search “') + $('#cmdQ').value.trim() + (es ? '» en todos los resúmenes' : '” in all summaries'), k: '↵', fn: () => { xQ = $('#cmdQ').value.trim(); nav('/explorar?q=' + encodeURIComponent(xQ)); }}] : [];
+    items = lib.concat(ide, acts, web); sel = Math.min(sel, Math.max(0, items.length - 1)); let g = '';
+    $('#cmdL').innerHTML = items.length ? items.map((it, i) => { const h = it.g !== g ? `<li class="grp" role="presentation">${esc(it.g)}</li>` : ''; g = it.g; return h + `<li role="option" id="cmo${i}" data-i="${i}" aria-selected="${i === sel}"><span aria-hidden="true">${it.ic}</span><span>${esc(String(it.t).slice(0, 110))}</span>${it.k ? `<small>${esc(it.k)}</small>` : ''}</li>`; }).join('') : `<li class="grp">${es ? 'Nada encontrado' : 'Nothing found'}</li>`;
+    $('#cmdQ').setAttribute('aria-activedescendant', items.length ? 'cmo' + sel : ''); const c = $('#cmo' + sel); if (c) c.scrollIntoView({block: 'nearest'}); };
+  $('#cmdQ').value = ''; $('#cmdQ').oninput = () => { sel = 0; draw(); };
+  $('#cmdQ').onkeydown = e => { if (e.key === 'ArrowDown') { e.preventDefault(); sel = Math.min(items.length - 1, sel + 1); draw(); } else if (e.key === 'ArrowUp') { e.preventDefault(); sel = Math.max(0, sel - 1); draw(); } else if (e.key === 'Enter') { e.preventDefault(); if (items[sel]) run(items[sel]); } else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); } };
+  $('#cmdL').onclick = e => { const li = e.target.closest('[data-i]'); if (li) run(items[+li.dataset.i]); };
+  el.classList.add('show'); document.documentElement.classList.add('noscroll'); draw(); setTimeout(() => $('#cmdQ').focus(), 20); }
+function favIdeas(){ const out = []; for (const x of libGet()) { const m = store.get('lv_hl_' + x.id, null); if (!m) continue; const c = store.get('lv_res_' + x.id, null); if (!c || !c.result) continue; Object.keys(m).filter(k => m[k]).forEach(k => { const it = (c.result.key_ideas || [])[+k]; if (it) out.push({id: x.id, title: x.title, idea: it.idea || it, why: it.why_it_matters || '', at: x.at}); }); } return out; }
+
+// M109-M115: Tu 2026 (resumen del año en historias)
+function wrapped(){ const es = lang === 'es', Y = new Date().getFullYear(), lib = libGet().filter(x => x.at && new Date(x.at).getFullYear() === Y);
+  if (lib.length < 2) { sheet(`<h3>🎁 ${es ? 'Tu ' + Y : 'Your ' + Y}</h3><p>${es ? 'Resume al menos 2 vídeos este año para ver tu resumen del año.' : 'Summarize at least 2 videos this year to see your year in review.'}</p><p><a class="btn" href="/explorar" data-nav>${es ? 'Ir a Explorar' : 'Go to Explore'}</a></p>`); return; }
+  const M = es ? ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'] : ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const D = es ? ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'] : ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const cm = {}, cd = {}; lib.forEach(x => { const d = new Date(x.at); cm[d.getMonth()] = (cm[d.getMonth()] || 0) + 1; cd[d.getDay()] = (cd[d.getDay()] || 0) + 1; });
+  const tm = Object.entries(cm).sort((p, q) => q[1] - p[1])[0], td = Object.entries(cd).sort((p, q) => q[1] - p[1])[0];
+  let best = null; lib.forEach(x => { const c = store.get('lv_res_' + x.id, null); const s = c && (c.score != null ? c.score : c.result && c.result.score); if (s != null && (!best || s > best.s)) best = {s, t: x.title}; });
+  const h = Math.round(lib.length * 15 / 6) / 10, f1 = v => String(v).replace('.', es ? ',' : '.'), fav = favIdeas().filter(x => x.at && new Date(x.at).getFullYear() === Y).length;
+  const S = [{k: '🎁 ' + location.host, h: es ? `Tu ${Y} en Linkedeo` : `Your ${Y} on Linkedeo`, p: es ? 'Toca para empezar.' : 'Tap to begin.'},
+    {k: es ? 'Resúmenes' : 'Summaries', h: String(lib.length), p: es ? 'vídeos convertidos en ideas este año.' : 'videos turned into ideas this year.'},
+    {k: es ? 'Tiempo' : 'Time', h: '~' + f1(h) + ' h', p: es ? 'que no pasaste viendo vídeos enteros (aprox.).' : 'you did not spend watching full videos (approx.).'},
+    {k: es ? 'Tu mes' : 'Your month', h: M[tm[0]], p: es ? `Tu mes más activo, con ${tm[1]} resúmenes.` : `Your busiest month, with ${tm[1]} summaries.`},
+    {k: es ? 'Tu día' : 'Your day', h: D[td[0]], p: es ? 'El día de la semana en que más aprendes.' : 'The weekday you learn the most.'}]
+    .concat(best ? [{k: es ? 'Tu mejor vídeo' : 'Your best video', h: best.t, p: (es ? 'Nota ' : 'Score ') + f1((best.s / 10).toFixed(1)) + '/10'}] : [])
+    .concat(fav ? [{k: es ? 'Ideas guardadas' : 'Saved ideas', h: '⭐ ' + fav, p: es ? 'ideas marcadas como favoritas.' : 'ideas starred as favorites.'}] : [])
+    .concat([{end: 1, k: es ? 'Gracias' : 'Thanks', h: es ? `¿A por ${Y + 1}?` : `Ready for ${Y + 1}?`, p: es ? 'Comparte tu año.' : 'Share your year.'}]);
+  stories(null, null, {S, label: es ? 'Tu ' + Y : 'Your ' + Y, text: es ? `Mi ${Y} en ${location.host}: ${lib.length} resúmenes y ~${f1(h)} h ahorradas.` : `My ${Y} on ${location.host}: ${lib.length} summaries and ~${f1(h)} h saved.`}); }
+
+// M116-M120: mapa de actividad y temas en "Tus números"
+function actHeat(){ const es = lang === 'es', c = dayCounts(), W = 26, end = new Date(), start = addDays(-(W * 7 - 1) - ((end.getDay() + 6) % 7 === 6 ? 0 : 0), end); let cells = '', act = 0;
+  const s0 = addDays(-((start.getDay() + 6) % 7), start);
+  for (let d = new Date(s0); d <= end; d = addDays(1, d)) { const n = c[dkey(d)] || 0; if (n) act++; cells += `<i class="${n >= 4 ? 'l4' : n >= 3 ? 'l3' : n >= 2 ? 'l2' : n ? 'l1' : ''}" title="${dkey(d)}: ${n}"></i>`; }
+  return `<h3 style="margin-top:14px">📅 ${es ? 'Tu actividad (6 meses)' : 'Your activity (6 months)'}</h3><div class="hm" role="img" aria-label="${es ? act + ' días con actividad en 6 meses' : act + ' active days in 6 months'}">${cells}</div><div class="hmk">${es ? 'Menos' : 'Less'} <i style="background:var(--line)"></i><i style="background:#bbf7d0"></i><i style="background:#4ade80"></i><i style="background:#16a34a"></i><i style="background:#14532d"></i> ${es ? 'Más' : 'More'} · ${act} ${es ? 'días activos' : 'active days'}</div>`; }
+function topicBars(){ const es = lang === 'es', cnt = {}; libGet().forEach(x => { const c = store.get('lv_res_' + x.id, null); if (c && c.topic) cnt[c.topic] = (cnt[c.topic] || 0) + 1; });
+  const E = Object.entries(cnt).sort((p, q) => q[1] - p[1]).slice(0, 6); if (!E.length) return ''; const mx = E[0][1], nm = k => { const t2 = XTOPICS.find(z => z[0] === k); return t2 ? (es ? t2[1] : t2[2]) : k; };
+  return `<h3 style="margin-top:14px">🧩 ${es ? 'Lo que más aprendes' : 'What you learn most'}</h3><div class="tbars">${E.map(([k, n]) => `<div><span>${esc(nm(k))}</span><i><b style="width:${n / mx * 100}%"></b></i><span>${n}</span></div>`).join('')}</div>`; }
+
+// M121-M127: ajustes de lectura (letra, interlineado, ancho, color, voz)
+const ACC = [['', '#4f46e5'], ['teal', '#0d9488'], ['rose', '#e11d48'], ['amber', '#d97706'], ['blue', '#2563eb'], ['violet', '#7c3aed']];
+function applyRead(){ const o = store.get('lv_read', {}), h = document.documentElement; h.classList.remove('rd-serif', 'rd-legible', 'rd-wide', 'rd-narrow'); if (o.f) h.classList.add('rd-' + o.f); if (o.lh) h.classList.add('rd-wide'); if (o.w) h.classList.add('rd-narrow'); const c = ACC.find(z => z[0] && z[0] === o.c); if (c) h.style.setProperty('--brand', c[1]); else h.style.removeProperty('--brand'); }
+function readSettings(){ const es = lang === 'es', o = store.get('lv_read', {}), rt = store.get('lv_rate', 1.03);
+  const opt = (k, v, l) => `<button type="button" data-rk="${k}" data-rv="${v}" aria-pressed="${(o[k] || '') === v}">${l}</button>`;
+  sheet(`<h3>🅰️ ${es ? 'Ajustes de lectura' : 'Reading settings'}</h3>
+    <p class="label">${es ? 'Letra' : 'Font'}</p><div class="rdopt">${opt('f', '', es ? 'Normal' : 'Default')}${opt('f', 'serif', '<span style="font-family:Georgia,serif">Serif</span>')}${opt('f', 'legible', '<span style="font-family:Verdana,sans-serif">' + (es ? 'Muy legible' : 'Extra legible') + '</span>')}</div>
+    <p class="label">${es ? 'Interlineado' : 'Line spacing'}</p><div class="rdopt">${opt('lh', '', es ? 'Normal' : 'Normal')}${opt('lh', '1', es ? 'Amplio' : 'Wide')}</div>
+    <p class="label">${es ? 'Ancho del texto' : 'Text width'}</p><div class="rdopt">${opt('w', '', es ? 'Completo' : 'Full')}${opt('w', '1', es ? 'Estrecho (más cómodo)' : 'Narrow (easier)')}</div>
+    <p class="label">${es ? 'Color de acento' : 'Accent color'}</p><div class="rdopt">${ACC.map(([k, c]) => `<button type="button" class="sw" data-rk="c" data-rv="${k}" aria-pressed="${(o.c || '') === k}" aria-label="${es ? 'Color' : 'Color'} ${c}" style="background:${c}"></button>`).join('')}</div>
+    <p class="label">${es ? 'Velocidad de la voz (Escuchar)' : 'Voice speed (Listen)'}</p><div class="rdopt">${[0.8, 1.03, 1.25, 1.5, 2].map(v => `<button type="button" data-rate="${v}" aria-pressed="${rt === v}">${v === 1.03 ? '1x' : String(v).replace('.', es ? ',' : '.') + 'x'}</button>`).join('')}</div>
+    <div class="opts"><button type="button" class="btn ghost" id="rdReset">↺ ${es ? 'Restablecer' : 'Reset'}</button></div>`);
+  $('#sheetBox').querySelectorAll('[data-rk]').forEach(b => b.onclick = () => { const n = store.get('lv_read', {}); n[b.dataset.rk] = b.dataset.rv; store.set('lv_read', n); applyRead(); readSettings(); const f = $(`#sheetBox [data-rk="${b.dataset.rk}"][data-rv="${b.dataset.rv}"]`); if (f) f.focus(); });
+  $('#sheetBox').querySelectorAll('[data-rate]').forEach(b => b.onclick = () => { store.set('lv_rate', +b.dataset.rate); readSettings(); toast('🔊 ' + b.textContent); });
+  $('#rdReset').onclick = () => { store.del('lv_read'); store.del('lv_rate'); applyRead(); readSettings(); }; }
+applyRead();
+
+// M128-M131: nube de palabras
+const STOP = new Set('a al algo como con cual cuando de del desde donde el ella ellas ellos en entre era es esa ese eso esta este esto estos fue ha hace hacer hay la las le les lo los mas más me mi muy no nos o otra otro para pero poco por porque que qué se ser si sí sin sobre son su sus tambien también te tiene tu tus un una uno unos y ya yo the and for that with this from you your are was were have has will can not but they their them what when how all more about into than then also just like its it is in on of to be or as at by an we our if so do does'.split(' '));
+function wordCloud(d, r){ const es = lang === 'es', txt = [r.tldr, r.summary, ...(r.key_ideas || []).map(k => (k.idea || k) + ' ' + (k.why_it_matters || ''))].join(' ');
+  const cnt = {}; (norm(txt).match(/[a-zñ]{4,}/g) || []).forEach(w => { if (!STOP.has(w)) cnt[w] = (cnt[w] || 0) + 1; });
+  const E = Object.entries(cnt).sort((p, q) => q[1] - p[1]).slice(0, 36); if (!E.length) return; const mx = E[0][1], mn = E[E.length - 1][1];
+  const sh = E.slice().sort(() => 0.5 - Math.random());
+  sheet(`<h3>☁️ ${es ? 'Nube de palabras' : 'Word cloud'}</h3><p class="hint">${es ? 'Las palabras que más se repiten. Toca una para verla en el resumen.' : 'The most repeated words. Tap one to find it in the summary.'}</p><div class="wcl">${sh.map(([w, n]) => { const k = mx === mn ? 0.5 : (n - mn) / (mx - mn); return `<button type="button" data-w="${esc(w)}" style="font-size:${Math.round(13 + k * 26)}px;font-weight:${k > 0.5 ? 800 : 600};opacity:${0.55 + k * 0.45}">${esc(w)}</button>`; }).join('')}</div>`);
+  $('#sheetBox').querySelectorAll('[data-w]').forEach(b => b.onclick = () => { const w = b.dataset.w; closeSheet(); const el = [...document.querySelectorAll('#result .ideas li, #result .summary p, #result .tldr')].find(x => norm(x.textContent).includes(w)); if (el) { el.scrollIntoView({block: 'center'}); el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); } }); }
+
+// M132-M145: extras del resumen (tiempo de lectura, copiar todo, aplicar a mi caso, copiar chat, recomendados, menú Más)
+function resultExtras2(d, r){ const es = lang === 'es';
+  const words = [r.tldr, r.summary, ...(r.key_ideas || []).map(k => (k.idea || k) + ' ' + (k.why_it_matters || ''))].join(' ').split(/\s+/).length, mins = Math.max(1, Math.round(words / 220));
+  const meta = document.querySelector('#result .rmeta'); if (meta && !meta.querySelector('.rmin')) meta.insertAdjacentHTML('beforeend', `<span class="rmin">📖 ${mins} min ${es ? 'de lectura' : 'read'}</span>`);
+  const tools = document.querySelector('#result .rtools');
+  if (tools && !$('#tCloud')) { tools.insertAdjacentHTML('beforeend', `<button type="button" id="tCloud" class="nr">☁️ ${es ? 'Nube de palabras' : 'Word cloud'}</button><button type="button" id="tCopyAll" class="nr">📋 ${es ? 'Copiar todo' : 'Copy all'}</button><button type="button" id="tRdSet" class="nr">🅰️ ${es ? 'Lectura' : 'Reading'}</button>`);
+    $('#tCloud').onclick = () => wordCloud(d, r); $('#tCopyAll').onclick = () => copyTxt(toMd(d).replace(/\*\*/g, '')); $('#tRdSet').onclick = readSettings;
+    const keep = new Set(['tListen', 'tQuiz', 'tFav', 'tFlash', 'tRead', 'tShare', 'tMore']); const extra = [...tools.querySelectorAll('button[id]')].filter(b => !keep.has(b.id) && !b.hidden);
+    if (extra.length > 3) { extra.forEach(b => b.hidden = true); tools.insertAdjacentHTML('beforeend', `<button type="button" id="tMore" aria-haspopup="dialog">⋯ ${es ? 'Más' : 'More'} (${extra.length})</button>`);
+      $('#tMore').onclick = () => { sheet(`<h3>⋯ ${es ? 'Más herramientas' : 'More tools'}</h3><div class="more3">${extra.map(b => `<button type="button" data-px="${b.id}">${esc(b.textContent.trim())}</button>`).join('')}</div><p class="hint" style="margin-top:12px">${es ? 'Consejo: Ctrl+K busca cualquier acción.' : 'Tip: Ctrl+K finds any action.'}</p>`); $('#sheetBox').querySelectorAll('[data-px]').forEach(x => x.onclick = () => { const o = document.getElementById(x.dataset.px); closeSheet(); if (o) setTimeout(() => o.click(), 20); }); }; } }
+  document.querySelectorAll('#result ol.ideas li').forEach((li, i) => { if (li.querySelector('.iap')) return; const k = (r.key_ideas || [])[i]; if (!k || !$('#chatQ')) return; const b = document.createElement('button'); b.type = 'button'; b.className = 'iap nr'; b.textContent = '💬'; b.setAttribute('aria-label', (es ? 'Preguntar cómo aplicar la idea ' : 'Ask how to apply idea ') + (i + 1)); b.title = es ? 'Aplicar a mi caso' : 'Apply to my case';
+    b.onclick = () => { const q = $('#chatQ'); q.value = (es ? '¿Cómo aplico esta idea a mi caso? «' : 'How do I apply this idea to my case? “') + (k.idea || k).slice(0, 300) + (es ? '» Mi situación: ' : '” My situation: '); $('#s-chat').scrollIntoView({block: 'center'}); setTimeout(() => { q.focus(); q.setSelectionRange(q.value.length, q.value.length); }, 300); }; li.insertBefore(b, li.firstChild); });
+  const chat = $('#s-chat'); if (chat && !$('#chatCopy')) { chat.querySelector('.hint') && chat.querySelector('.hint').insertAdjacentHTML('afterend', `<button type="button" class="lnk" id="chatCopy" style="margin-top:6px">📋 ${es ? 'Copiar la conversación' : 'Copy the conversation'}</button>`); const cc = $('#chatCopy'); if (cc) cc.onclick = () => { const t2 = ($('#msgs').innerText || '').trim(); if (!t2) { toast(es ? 'Aún no hay conversación' : 'No conversation yet'); return; } copyTxt((d.title || '') + '\n\n' + t2 + '\n\n' + location.origin + '/s/' + d.id); }; }
+  relSummaries(d); }
+async function relSummaries(d){ const es = lang === 'es', anchor = $('#rate'); if (!anchor || $('#relx')) return; const box = document.createElement('section'); box.id = 'relx'; box.className = 'relx'; box.setAttribute('aria-label', es ? 'Sigue aprendiendo' : 'Keep learning'); anchor.insertAdjacentElement('afterend', box);
+  try { const mine = new Set(libGet().map(x => x.id)); const q = `/api/explore?lang=${d.lang === 'en' ? 'en' : 'es'}&sort=top${d.topic ? '&topic=' + encodeURIComponent(d.topic) : ''}`; const j = await (await fetch(q)).json();
+    const it = (j.items || []).filter(x => x.id !== d.id && !mine.has(x.id) && x.vid !== ytId(d.source_url || '')).slice(0, 3); if (!it.length) { box.remove(); return; }
+    box.innerHTML = `<h2 class="bh">📚 ${es ? 'Sigue aprendiendo' : 'Keep learning'}</h2><div class="relg">${it.map(x => `<a href="/s/${esc(x.id)}" data-nav><img src="https://i.ytimg.com/vi/${esc(x.vid || '')}/mqdefault.jpg" alt="" loading="lazy" width="320" height="180"><span>${esc(x.title || '')}${x.lv != null ? ` · <b>${(x.lv / 10).toFixed(1).replace('.', es ? ',' : '.')}</b>` : ''}</span></a>`).join('')}</div><p class="hint" style="margin-top:6px">${es ? 'Tecla n: abrir el primero' : 'Key n: open the first one'}</p>`;
+  } catch { box.remove(); } }
+
 // ===== Tanda 2 (M51-M100) =====
 // M51-M57: el resumen en 30 segundos (historias a pantalla completa)
-function stories(d, r){
-  const es = lang === 'es', ideas = (r.key_ideas || []).slice(0, 8), url = location.origin + '/s/' + d.id;
-  const S = [{k: es ? 'En una frase' : 'In one line', h: d.title || r.title || '', p: r.tldr || ''}].concat(ideas.map((x, i) => ({k: (es ? 'Idea ' : 'Idea ') + (i + 1) + '/' + ideas.length, h: x.idea || x, p: x.why_it_matters || ''}))).concat([{end: 1, k: es ? 'Listo' : 'Done', h: es ? 'Ya tienes lo esencial' : 'You have the essentials', p: es ? 'Compártelo o conviértelo en un reto de 7 días.' : 'Share it or turn it into a 7-day challenge.'}]);
+function stories(d, r, X){
+  const es = lang === 'es', ideas = ((r && r.key_ideas) || []).slice(0, 8), url = X ? (X.url || location.origin) : location.origin + '/s/' + d.id;
+  const S = X ? X.S : [{k: es ? 'En una frase' : 'In one line', h: d.title || r.title || '', p: r.tldr || ''}].concat(ideas.map((x, i) => ({k: (es ? 'Idea ' : 'Idea ') + (i + 1) + '/' + ideas.length, h: x.idea || x, p: x.why_it_matters || ''}))).concat([{end: 1, k: es ? 'Listo' : 'Done', h: es ? 'Ya tienes lo esencial' : 'You have the essentials', p: es ? 'Compártelo o conviértelo en un reto de 7 días.' : 'Share it or turn it into a 7-day challenge.'}]);
   let el = $('#sto'); if (!el) { el = document.createElement('div'); el.id = 'sto'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.tabIndex = -1; document.body.appendChild(el); }
-  el.setAttribute('aria-label', es ? 'El resumen en 30 segundos' : 'The summary in 30 seconds');
+  el.setAttribute('aria-label', X ? X.label : (es ? 'El resumen en 30 segundos' : 'The summary in 30 seconds'));
   const from = document.activeElement, still = matchMedia('(prefers-reduced-motion: reduce)').matches; let i = 0, paused = still, t0 = 0, acc = 0, raf = 0; const DUR = 6000;
   const close = () => { cancelAnimationFrame(raf); el.classList.remove('show'); document.documentElement.classList.remove('noscroll'); document.removeEventListener('keydown', key, true); if (from && document.contains(from)) from.focus({preventScroll: true}); };
   const go = n => { if (n < 0) n = 0; if (n >= S.length) return close(); i = n; acc = 0; t0 = performance.now(); draw(); };
@@ -1751,11 +1867,11 @@ function stories(d, r){
   function draw(){ const s = S[i];
     el.innerHTML = `<div class="stobars" aria-hidden="true">${S.map((_, n) => `<i class="${n < i ? 'done' : n === i ? 'cur' : ''}"><b></b></i>`).join('')}</div>
       <div class="stotop"><span>${i + 1}/${S.length} · ${esc(location.host)}</span><span><button type="button" id="stoPause" aria-label="${paused ? (es ? 'Reproducir' : 'Play') : (es ? 'Pausar' : 'Pause')}">${paused ? '▶' : '⏸'}</button> <button type="button" id="stoX" aria-label="${es ? 'Cerrar' : 'Close'}">✕</button></span></div>
-      <div class="stobody" id="stoBody" aria-live="polite"><small>${esc(s.k)}</small><h2>${esc(s.h)}</h2><p>${esc(s.p)}</p>${s.end ? `<div class="stoend"><button type="button" class="btn" id="stoShare">📤 ${es ? 'Compartir' : 'Share'}</button><button type="button" class="btn ghost" id="stoReto">🎯 ${es ? 'Reto de 7 días' : '7-day challenge'}</button><button type="button" class="btn ghost" id="stoAgain">↺ ${es ? 'Otra vez' : 'Again'}</button></div>` : ''}</div>
+      <div class="stobody" id="stoBody" aria-live="polite"><small>${esc(s.k)}</small><h2>${esc(s.h)}</h2><p>${esc(s.p)}</p>${s.end ? `<div class="stoend"><button type="button" class="btn" id="stoShare">📤 ${es ? 'Compartir' : 'Share'}</button>${X ? '' : `<button type="button" class="btn ghost" id="stoReto">🎯 ${es ? 'Reto de 7 días' : '7-day challenge'}</button>`}<button type="button" class="btn ghost" id="stoAgain">↺ ${es ? 'Otra vez' : 'Again'}</button></div>` : ''}</div>
       <p style="text-align:center;font-size:12px;opacity:.6;margin:8px 0 0">${es ? 'Toca a la derecha para seguir, a la izquierda para volver' : 'Tap right to continue, left to go back'}</p>`;
     $('#stoX').onclick = close; $('#stoPause').onclick = e => { e.stopPropagation(); pause(!paused); };
     $('#stoBody').onclick = e => { if (e.target.closest('button')) return; go(e.clientX < innerWidth * 0.33 ? i - 1 : i + 1); };
-    if (s.end) { $('#stoShare').onclick = () => (navigator.share ? navigator.share({title: d.title || '', text: r.tldr || '', url}).catch(() => {}) : copyTxt(url)); $('#stoReto').onclick = () => { close(); retoSheet(d, r); }; $('#stoAgain').onclick = () => go(0); store.set('lv_sto', store.get('lv_sto', 0) + 1); }
+    if (s.end) { const tx = X ? X.text : (r.tldr || ''); $('#stoShare').onclick = () => (navigator.share ? navigator.share({title: X ? X.label : (d.title || ''), text: tx, url}).catch(() => {}) : copyTxt(tx + '\n' + url)); if ($('#stoReto')) $('#stoReto').onclick = () => { close(); retoSheet(d, r); }; $('#stoAgain').onclick = () => go(0); if (!X) store.set('lv_sto', store.get('lv_sto', 0) + 1); }
   }
   function key(e){ if (e.key === 'Escape') { e.stopPropagation(); close(); } else if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); go(i + 1); } else if (e.key === 'ArrowLeft') { e.stopPropagation(); go(i - 1); } else if (e.key === 'p') { e.stopPropagation(); pause(!paused); } else if (e.key === 'Tab') { const f = [...el.querySelectorAll('button')]; if (!f.length) return; const a0 = f[0], z = f[f.length - 1]; if (e.shiftKey && document.activeElement === a0) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a0.focus(); } } else if (/^[a-z?\/]$/.test(e.key)) e.stopPropagation(); }
   el.classList.add('show'); document.documentElement.classList.add('noscroll'); document.addEventListener('keydown', key, true); go(0); el.focus({preventScroll: true}); raf = requestAnimationFrame(tick);
@@ -1812,11 +1928,13 @@ function badgeSheet(){ const es = lang === 'es', m = myNums(), B = badgeList(m),
   const txt = (es ? `Mis números en ${location.host}: ${m.n} resúmenes, unas ${f1(m.hours)} horas ahorradas, racha de ${m.streak} días y ${ok}/${B.length} logros.` : `My numbers on ${location.host}: ${m.n} summaries, about ${f1(m.hours)} hours saved, a ${m.streak}-day streak and ${ok}/${B.length} badges.`) + ' ' + location.origin;
   sheet(`<h3>🏅 ${es ? 'Tus números y logros' : 'Your numbers and badges'}</h3>
     <div class="nums"><div><b>${m.n}</b><span>${es ? 'resúmenes' : 'summaries'}</span></div><div><b>~${f1(m.hours)} h</b><span>${es ? 'ahorradas (aprox.)' : 'saved (approx.)'}</span></div><div><b>${m.streak}🔥</b><span>${es ? 'días de racha' : 'day streak'}</span></div><div><b>${m.done}</b><span>${es ? 'acciones hechas' : 'actions done'}</span></div><div><b>${m.hl}</b><span>${es ? 'ideas favoritas' : 'favorite ideas'}</span></div><div><b>${m.retos}</b><span>${es ? 'retos completados' : 'challenges done'}</span></div></div>
+    ${actHeat()}${topicBars()}<div class="opts" style="margin:6px 0 12px"><button type="button" class="btn ghost" id="bdWrap">🎁 ${es ? 'Ver tu 2026' : 'See your 2026'}</button></div>
     <p class="hint">${ok}/${B.length} ${es ? 'logros' : 'badges'}</p><div class="bdg">${B.map(b => `<div class="${b[3] >= b[4] ? '' : 'off'}"><span aria-hidden="true">${b[1]}</span>${esc(b[2])}<small>${b[3] >= b[4] ? (es ? 'Conseguido' : 'Unlocked') : Math.min(b[3], b[4]) + '/' + b[4]}</small></div>`).join('')}</div>
     <div class="opts"><button type="button" class="btn" id="bdShare">📤 ${es ? 'Compartir mis números' : 'Share my numbers'}</button></div>
     <h3 style="margin-top:18px">💾 ${es ? 'Copia de seguridad' : 'Backup'}</h3><p class="hint">${es ? 'Tu biblioteca vive en este navegador. Descarga una copia y restáurala en otro dispositivo.' : 'Your library lives in this browser. Download a copy and restore it on another device.'}</p>
     <div class="opts"><button type="button" class="btn ghost" id="bkDown">⬇ ${es ? 'Descargar copia' : 'Download backup'}</button><button type="button" class="btn ghost" id="bkUp">⬆ ${es ? 'Restaurar copia' : 'Restore backup'}</button><input type="file" id="bkFile" accept="application/json,.json" hidden></div>`);
   $('#bdShare').onclick = () => (navigator.share ? navigator.share({text: txt}).catch(() => {}) : copyTxt(txt));
+  $('#bdWrap').onclick = () => { closeSheet(); wrapped(); };
   $('#bkDown').onclick = backupDown; $('#bkUp').onclick = () => $('#bkFile').click(); $('#bkFile').onchange = e => backupUp(e.target.files[0]);
 }
 const BK_OK = k => /^lv_(hist|res_|done_|notes_|hl_|reto_|fav|wgoal|revs|sto|vs|goals|fs|badges|days|tags)/.test(k);
@@ -2056,7 +2174,7 @@ function speak(d){
   u.lang = lg === 'en' ? 'en-US' : 'es-ES';
   const v = s.getVoices().find(x => x.lang && x.lang.startsWith(u.lang.slice(0, 2)) && /Google|Natural|Premium|Enhanced/i.test(x.name)) || s.getVoices().find(x => x.lang && x.lang.startsWith(u.lang.slice(0, 2)));
   if (v) u.voice = v;
-  u.rate = 1.03;
+  u.rate = store.get('lv_rate', 1.03);
   u.onend = () => { speaking = false; const b = $('#tListen'); if (b) b.textContent = t('tListen'); };
   s.cancel(); s.speak(u); speaking = true;
   const b = $('#tListen'); if (b) b.textContent = t('tStop');
@@ -2972,6 +3090,7 @@ $('#libInstall').addEventListener('click', async () => {
   bar.addEventListener('click', e => { const b = e.target.closest('[data-sb]'); if (!b) return; const q = '«' + txt + '»', u = link();
     if (b.dataset.sb === 'c') copyTxt(q + '\n' + u); else if (b.dataset.sb === 'x') open('https://x.com/intent/post?text=' + encodeURIComponent(q.slice(0, 240)) + '&url=' + encodeURIComponent(u), '_blank', 'noopener'); else open('https://www.linkedin.com/feed/?shareActive=true&text=' + encodeURIComponent(q + '\n\n' + u), '_blank', 'noopener'); hide(); });
 })();
+document.addEventListener('keydown', e => { if ((e.metaKey || e.ctrlKey) && (e.key === 'k' || e.key === 'K')) { e.preventDefault(); cmdk(); } });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') { closeSheet(); document.body.classList.remove('reading'); return; }
   const tg = e.target; if (e.metaKey || e.ctrlKey || e.altKey || (tg && (/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName) || tg.isContentEditable))) return;
@@ -2983,6 +3102,9 @@ document.addEventListener('keydown', e => {
   else if (/^[mpciv]$/.test(e.key) && $('#result').classList.contains('show')) { const b = $({m: '#tMap', p: '#tPost', c: '#tReto', i: '#tFlash', v: '#tVs'}[e.key]); if (b) b.click(); }
   else if ((e.key === 'j' || e.key === 'k') && $('#result').classList.contains('show')) { const li = [...document.querySelectorAll('#result ol.ideas li')]; if (li.length) { let n = li.indexOf(document.activeElement); n = e.key === 'j' ? Math.min(li.length - 1, n + 1) : Math.max(0, n < 0 ? 0 : n - 1); li[n].tabIndex = -1; li[n].focus({preventScroll: true}); li[n].scrollIntoView({block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'}); } }
   else if (e.key === 'l') badgeSheet();
+  else if (e.key === 'n' && $('#result').classList.contains('show')) { const f = document.querySelector('.relg a'); if (f) f.click(); }
+  else if (e.key === 'w' && $('#result').classList.contains('show')) { const b = $('#tCloud'); if (b) b.click(); }
+  else if (e.key === 'a') readSettings();
   else if (e.key === 's' && location.pathname === '/explorar' && $('#xRand')) $('#xRand').click();
   else if (e.key === '?') keysHelp();
 });
@@ -2994,6 +3116,9 @@ $('#lq').addEventListener('input', e => { libQ = e.target.value; renderHist(); }
 $('#lsort').addEventListener('change', e => { store.set('lv_lsort', e.target.value); renderHist(); });
 $('#libExport').addEventListener('click', exportLib);
 $('#libBadges').addEventListener('click', badgeSheet);
+$('#cmdBtn').addEventListener('click', cmdk);
+$('#cmdFoot').addEventListener('click', cmdk);
+$('#wrapLink').addEventListener('click', e => { e.preventDefault(); wrapped(); });
 $('#newsBtn').addEventListener('click', newsSheet);
 if (store.get('lv_news', '') !== NEWS_V) $('#newsBtn').insertAdjacentHTML('beforeend', '<i class="newdot" aria-hidden="true"></i>');
 // M44: biblioteca en CSV (abre en Excel o Google Sheets)

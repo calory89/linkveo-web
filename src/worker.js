@@ -633,12 +633,12 @@ async function api(req, env, url, ctx) {
     if (q) { const lk = "%" + q.replace(/[\\%_]/g, (c) => "\\" + c) + "%"; where += " AND (title LIKE ? ESCAPE '\\' OR author LIKE ? ESCAPE '\\' OR json_extract(result_json, '$.tldr') LIKE ? ESCAPE '\\')"; args.push(lk, lk, lk); }
     const order = sort === "new" ? "created_at DESC" : "(COALESCE(likes,0) * 5 + COALESCE(views,0) - COALESCE(dislikes,0) * 3) DESC, created_at DESC";
     const order2 = (q ? `(lang != '${lg}'), ` : "") + (sort === "top" ? "lv IS NULL, lv DESC, created_at DESC" : order);
-    const rows = (await env.DB.prepare(`SELECT id, title, source_url, author, views, likes, result_json, created_at, lang, (SELECT MAX(s2.score) FROM summaries s2 WHERE s2.source_url = summaries.source_url) lv FROM summaries WHERE ${where} ORDER BY ${order2} LIMIT 40`).bind(...args).all()).results || [];
+    const rows = (await env.DB.prepare(`SELECT id, title, source_url, author, views, likes, result_json, created_at, lang, topic, (SELECT MAX(s2.score) FROM summaries s2 WHERE s2.source_url = summaries.source_url) lv FROM summaries WHERE ${where} ORDER BY ${order2} LIMIT 40`).bind(...args).all()).results || [];
     const seen = new Set(), items = [];
     for (const r of rows) {
       if (seen.has(r.source_url)) continue; seen.add(r.source_url);
       let j; try { j = JSON.parse(r.result_json); } catch { continue; }
-      items.push({ id: r.id, title: r.title, vid: youtubeId(r.source_url || ""), author: r.author, views: r.views || 0, likes: r.likes || 0, tldr: j.tldr, score: j.actionability, lv: r.lv, at: r.created_at, lang: r.lang });
+      items.push({ id: r.id, title: r.title, vid: youtubeId(r.source_url || ""), author: r.author, views: r.views || 0, likes: r.likes || 0, tldr: j.tldr, score: j.actionability, lv: r.lv, at: r.created_at, lang: r.lang, topic: TOPICS[r.topic] ? r.topic : null });
     }
     return json({ items }, 200, { "cache-control": "public, max-age=120" });
   }
@@ -714,7 +714,7 @@ async function api(req, env, url, ctx) {
   const m = p.match(/^\/api\/s\/([A-Za-z0-9]{6,20})$/);
   if (m && req.method === "GET") {
     const row = await env.DB.prepare(
-      "SELECT id, created_at, lang, source_url, title, result_json, author, views, likes, dislikes, slug, score, score_json, rank_cat, source_text IS NOT NULL AS has_src FROM summaries WHERE id = ?"
+      "SELECT id, created_at, lang, source_url, title, result_json, author, views, likes, dislikes, slug, score, score_json, rank_cat, topic, source_text IS NOT NULL AS has_src FROM summaries WHERE id = ?"
     ).bind(m[1]).first();
     if (!row) return json({ error: "not_found" }, 404);
     if (row.score == null && row.source_url) { const o = await env.DB.prepare("SELECT score, score_json, rank_cat FROM summaries WHERE source_url = ? AND score IS NOT NULL ORDER BY score DESC LIMIT 1").bind(row.source_url).first(); if (o) Object.assign(row, o); }
@@ -723,7 +723,7 @@ async function api(req, env, url, ctx) {
     const mine = sd ? await env.DB.prepare("SELECT a.shared FROM acts a JOIN user_devices d ON d.user_id = a.user_id WHERE d.device = ? AND a.summary_id = ?").bind(sd, row.id).first().catch(() => null) : null;
     if (!admin && ctx) ctx.waitUntil(env.DB.prepare("UPDATE summaries SET views = COALESCE(views, 0) + 1 WHERE id = ?").bind(row.id).run().catch(() => {}));
     return json({
-      id: row.id, created_at: row.created_at, lang: row.lang, author: row.author, views: row.views || 0, likes: row.likes || 0,
+      id: row.id, created_at: row.created_at, lang: row.lang, topic: TOPICS[row.topic] ? row.topic : null, author: row.author, views: row.views || 0, likes: row.likes || 0,
       chat: !!row.has_src, source_url: row.source_url, title: row.title, result: JSON.parse(row.result_json),
       article: row.slug ? artUrl(row.lang === "en" ? "en" : "es", row.slug) : null,
       score: row.score, score_parts: row.score_json ? JSON.parse(row.score_json) : null, mine: mine ? { shared: !!mine.shared } : null,
