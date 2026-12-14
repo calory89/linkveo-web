@@ -462,6 +462,7 @@ select[id$="Cur"]{color:var(--ink);background-color:var(--card);border:1px solid
 /* M9: tarjetas de sitio con botones con nombre (antes 🎥 y ⚖️ sueltos) y alineados al pie de la tarjeta */
 .pc{display:flex;flex-direction:column}.pc .pcb{flex:1;display:flex;flex-direction:column}.pcb .row{margin-top:auto;padding-top:10px}.pcb .row .pcbk{flex:1 1 100%;justify-content:center}.pcb .row .pcx{flex:1 1 0;justify-content:center;font-size:12.5px;padding-left:6px;padding-right:6px;white-space:nowrap;min-height:36px}
 .pcb .row{gap:6px}.pcb .row .pcx{min-width:0;overflow:hidden;text-overflow:ellipsis}@media (max-width:480px){.pcb .row .pcx>span{display:none}.pcb .row .pcx{font-size:12px;padding-left:4px;padding-right:4px}}
+.pcb>a{display:block;padding:2px 0;min-height:24px} /* M10: nombre de la tarjeta con objetivo táctil de 24 px */
 </style>
 </head>
 <body>
@@ -3502,7 +3503,7 @@ async function renderStart(){
     <h2 style="font-size:22px;margin:0 0 12px">${es ? 'Errores típicos (y cómo evitarlos)' : 'Usual mistakes (and how to avoid them)'}</h2>
     <div class="card" style="padding:6px 18px;margin:0 0 24px">${ER.map(([h, x]) => `<p style="margin:10px 0"><b>✗ ${h}.</b> <span class="muted">${x}</span></p>`).join('')}</div>
     <div class="card" id="ckl" style="padding:18px 20px;margin:0 0 24px;scroll-margin-top:80px"><h2 style="font-size:22px;margin:0 0 8px">✅ ${es ? 'Lista antes de grabar' : 'Checklist before filming'}</h2>
-      <ul style="list-style:none;padding:0;margin:0">${CK.map((x, i) => `<li style="margin:8px 0"><label style="display:flex;gap:10px;align-items:center;cursor:pointer"><input type="checkbox" data-ck="${i}" style="width:20px;height:20px"> ${x}</label></li>`).join('')}</ul>
+      <ul style="list-style:none;padding:0;margin:0">${CK.map((x, i) => `<li style="margin:8px 0"><label style="display:flex;gap:10px;align-items:center;cursor:pointer"><input type="checkbox" data-ck="${i}"> ${x}</label></li>`).join('')}</ul>
       <p class="muted noprint" style="margin:10px 0 0;font-size:14px"><span id="ckN">0</span>/${CK.length} · <button class="btn soft sm" type="button" id="ckP">🖨️ ${es ? 'Imprimir o guardar PDF' : 'Print or save PDF'}</button></p></div>
     <div class="card" style="padding:16px 18px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between"><b>${es ? '¿Y después?' : 'What next?'}</b><div class="xrow" style="margin:0"><a class="btn soft sm" href="/gana" data-nav>💸 ${es ? 'Cómo se gana' : 'How earning works'}</a><a class="btn soft sm" href="/embajadores" data-nav>🤝 ${es ? 'Invita a tu ciudad' : 'Invite your city'}</a><a class="btn sm" href="/mapa?near=1" data-nav>🎥 ${es ? 'Grabar ahora' : 'Film now'}</a></div></div>
   </div>${footer()}`, '');
