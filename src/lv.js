@@ -719,7 +719,8 @@ async function lvApi(req, env, url, ctx) {
     const sp = url.searchParams, hint = sp.get("n") && CATS[sp.get("c")] && isFinite(+sp.get("lat")) && isFinite(+sp.get("lng")) ? { name: sp.get("n").slice(0, 120), lat: +sp.get("lat"), lng: +sp.get("lng"), cat: sp.get("c") } : null;
     const h = await hotelById(env, hm[1], hint, ctx);
     if (!h) return out({ error: "not_found" }, 404);
-    if (ctx) ctx.waitUntil((async () => { const k = "lvh:" + h.id + ":" + id.device; if (await usedKey(env, today(), k)) return; await bumpKey(env, today(), k, 1); await env.DB.prepare("UPDATE lv_hotels SET views = COALESCE(views, 0) + 1 WHERE id = ?").bind(h.id).run(); })().catch(() => {}));
+    // M10: las visitas de robots no suben el contador de vistas (decide "Muy buscado" y los rankings de más buscados)
+    if (ctx && !LV_BOT.test(req.headers.get("user-agent") || "")) ctx.waitUntil((async () => { const k = "lvh:" + h.id + ":" + id.device; if (await usedKey(env, today(), k)) return; await bumpKey(env, today(), k, 1); await env.DB.prepare("UPDATE lv_hotels SET views = COALESCE(views, 0) + 1 WHERE id = ?").bind(h.id).run(); })().catch(() => {}));
     const vids = (await env.DB.prepare(`SELECT ${VCOLS} FROM lv_videos v JOIN users u ON u.id = v.user_id WHERE v.hotel_id = ? AND v.status = 'live' ORDER BY (v.bookings * 50 + v.clicks * 3 + v.views / 20) DESC, v.created_at DESC LIMIT 60`).bind(h.id).all()).results || [];
     // ciudad y Wikipedia: como mucho 1,5 s; si tardan, siguen en segundo plano para la próxima visita
     const enrich = Promise.all([ensureCity(env, h), ensureWiki(env, h)]).catch(() => {});
@@ -892,7 +893,7 @@ async function lvApi(req, env, url, ctx) {
   }
   if (p === "/api/lv/ev" && req.method === "POST") {
     // M10: los robots que ejecutan JavaScript (Googlebot, Bing, herramientas de pruebas…) no cuentan en las métricas; inflaban "visitas" y "abrir grabar" (8.481 de 8.483 en 14 días)
-    if (/bot|crawl|spider|slurp|headless|lighthouse|preview|facebookexternalhit|embedly|quora|pingdom|uptime|python|curl|wget/i.test(req.headers.get("user-agent") || "")) return new Response(null, { status: 204 });
+    if (LV_BOT.test(req.headers.get("user-agent") || "")) return new Response(null, { status: 204 });
     const b = await req.json().catch(() => ({}));
     const ev = String(b.ev || "").replace(/[^a-z_]/g, "").slice(0, 24);
     if (ev) await env.DB.prepare("INSERT OR IGNORE INTO events (day, device, ev) VALUES (?, ?, ?)").bind(today(), id.device, "lv_" + ev).run().catch(() => {});
@@ -2113,6 +2114,8 @@ async function lvDmoStats(env) {
   await env.DB.prepare("INSERT OR REPLACE INTO extras (k, created_at, json) VALUES ('dmo:stats', ?, ?)").bind(at, JSON.stringify(j)).run().catch(() => {});
   return j;
 }
+// M10: navegadores de robots y herramientas (no cuentan en eventos ni en vistas)
+const LV_BOT = /bot|crawl|spider|slurp|headless|lighthouse|preview|facebookexternalhit|embedly|quora|pingdom|uptime|python|curl|wget/i;
 // M8: título de 70 caracteres como mucho y descripción de 160, cortados por palabra (red de seguridad para todas las páginas de Linkveo)
 function lvMeta(html) {
   return String(html).replace(/<title>([^<]*)<\/title>/, (m, tt) => { if (tt.length > 70) tt = tt.replace(/ · Linkveo$/, ""); if (tt.length > 70) tt = tt.slice(0, 69).replace(/\s+\S*$/, "") + "…"; return `<title>${tt}</title>`; })
