@@ -445,3 +445,15 @@ Segunda pasada (otra sesión, mismo encargo):
 24. Fallo: al editar un contacto de tipo Educación se guardaba como Negocio (el servidor no aceptaba "edu").
 25. El CRM de usuarios sale de la app a un trozo diferido (solo se baja en /panel y /mi-negocio): la app vuelve de 411 a 397,5 KB.
 Pruebas (c2.js, con datos simulados, sin cuentas reales): 13 de 13; la API responde 401 sin sesión o si no eres el dueño.
+Tercera pasada (14-dic, "sigue mejorando"):
+26. CRM interno: etiquetas con # en las notas (#vip, #hotel-lujo) y botones para filtrar por las 12 más usadas.
+27. Cada contacto muestra hace cuántos días tuvo actividad.
+28. Negocios: enlaces directos para buscarlos en Google y verlos en Google Maps.
+29. "📅 Agenda al calendario": todas las próximas acciones con fecha en un .ics para Google Calendar u Outlook.
+30. "🔁 Cadencia de 3 toques" para los seleccionados: toque 1 hoy; al marcarlo hecho se programa el toque 2 a 3 días y luego el toque 3 a 4 días (etiqueta #cadencia).
+31. Tus creadores (negocios): ordenados por clics a reservar y vistas, con "⭐ Tu mejor creador".
+32. Botón "🙏 Agradecer" con mensaje listo que incluye sus reproducciones y clics, para mandar por sus redes.
+33. Texto corregido: el estado y las notas se guardan en la cuenta (antes decía "solo en este navegador").
+34. Mis negocios (creadores): filtro por estado con chips.
+35. "📅 Fechas al calendario": las próximas acciones de sus negocios en un .ics.
+36. "Avisar al negocio" con dos plantillas: aviso del vídeo y "📊 Sus números" (reproducciones y clics de su vídeo, widget y oferta de volver a grabar).
