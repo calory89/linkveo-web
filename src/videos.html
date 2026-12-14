@@ -905,6 +905,7 @@ const post = (p, b) => api(p, {method:'POST', body: JSON.stringify(b || {})});
 
 let me = null, myPos = null, posWatch = null;
 const ev = (e) => { try { navigator.sendBeacon ? navigator.sendBeacon('/api/lv/ev', new Blob([JSON.stringify({ev: e})], {type: 'application/json'})) : post('/api/lv/ev', {ev: e}); } catch {} };
+window.ev = ev; // M9: los onclick="ev(...)" del HTML no la veían (era interna) y esos toques nunca se registraban
 const favs = () => store.get('lv_favs', []);
 const isFav = (id) => favs().some((f) => f.id === id);
 function toggleFav(h){ let f = favs(); if (isFav(h.id)) f = f.filter((x) => x.id !== h.id); else { f.unshift({id: h.id, name: h.name, city: h.city || '', lat: h.lat, lng: h.lng, cat: h.cat || 'hotel'}); offKeep([h.id]); } store.set('lv_favs', f.slice(0, 200)); return isFav(h.id); }
@@ -2775,7 +2776,9 @@ function bindBizPlans(np){
 function renderBiz(){
   const es = lang !== 'en';
   const H1 = `<div class="eyebrow">${t('nBiz')}</div><h1>${t('bH')}</h1><p class="lead">${t('bP')}</p>`;
-  const STEPS = `      <div class="steps" style="grid-template-columns:1fr;gap:10px;margin-top:22px">${[['🎬', 'b1'], ['🤝', 'b2'], ['🆓', 'b3']].map(([e, k]) => `<div class="card ben"><span class="e">${e}</span><h2>${t(k + 'h')}</h2><p>${t(k + 'p')}</p></div>`).join('')}</div>`;
+  // M9: dos botones bajo el titular (antes el formulario quedaba debajo de tres tarjetas, sin ninguna llamada a la acción arriba)
+  const STEPS = `      <div class="xrow" style="margin-top:18px;gap:10px;flex-wrap:wrap"><a class="btn acc" href="#bf" onclick="event.preventDefault();document.getElementById('bf').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});setTimeout(function(){document.getElementById('bh').focus({preventScroll:true})},450);ev('biz_cta_claim')">📝 ${es ? 'Reclamar mi ficha gratis' : 'Claim my page for free'}</a><a class="btn ghost" href="${es ? '' : '/en'}/mapa" data-nav onclick="ev('biz_cta_find')">🔎 ${es ? 'Buscar mi negocio en el mapa' : 'Find my business on the map'}</a></div>
+      <div class="steps" style="grid-template-columns:1fr;gap:10px;margin-top:22px">${[['🎬', 'b1'], ['🤝', 'b2'], ['🆓', 'b3']].map(([e, k]) => `<div class="card ben"><span class="e">${e}</span><h2>${t(k + 'h')}</h2><p>${t(k + 'p')}</p></div>`).join('')}</div>`;
   const FORM = `
     <form class="card" id="bf" style="padding:24px"><h2 style="font-size:24px;margin-bottom:14px">${t('bForm')}</h2>
       <label class="field"><span>${t('bHotel')}</span><input id="bh" required maxlength="120"></label>
