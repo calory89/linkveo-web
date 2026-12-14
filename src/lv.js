@@ -1813,7 +1813,7 @@ async function lvPageBuild(req, env, url, enPx, ctx) {
   if (/^\/(mapa|grabar\/)/.test(P)) html = html.replace("</head>", '<link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>' + (/^\/mapa\/?$/.test(P) && !url.search ? "" : '<link rel="preload" href="/lib/maplibre-gl-4.7.1.js" as="script">') + '<link rel="preload" href="/lib/maplibre-gl-4.7.1.css" as="style"></head>');
   // versiones de idioma: /x (español) y /en/x (inglés) enlazadas con hreflang en las páginas públicas
   if (/^\/($|sitios|cadena|cerca|hotel\/|v\/|c\/|viajeros|negocios|como-ganamos|creadores|embajadores|universidades|widget|prensa|numeros|cambios|estado|cuanto-se-gana|transparencia|gana\/[a-z0-9-]+|pais(\/|$)|ayuda|mapa\/?$)/.test(P)) {
-    const base = "https://linkveo.com" + (P === "/" ? "" : P.replace(/\/$/, ""));
+    const base = "https://linkveo.com" + (P === "/" ? "/" : P.replace(/\/$/, "")); // M10: en la portada, con barra final igual que el canonical
     const enU = "https://linkveo.com/en" + (P === "/" ? "/" : P.replace(/\/$/, ""));
     html = html.replace("</head>", `<link rel="alternate" hreflang="es" href="${base || "https://linkveo.com/"}"><link rel="alternate" hreflang="en" href="${enU}"><link rel="alternate" hreflang="x-default" href="${base || "https://linkveo.com/"}"></head>`);
     const ik = P === "/" ? "home" : (/^\/sitios\/[a-z0-9-]{2,40}\/?$/.test(P) && SEO_CITIES.some((c) => c[0] === P.split("/")[2]) ? "city" : null);
