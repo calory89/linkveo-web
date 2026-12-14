@@ -439,3 +439,9 @@ CRM de los creadores (panel):
 19. Estado por negocio (Por grabar, Grabado, Avisado, Lo comparte, Colaboración), nota y fecha de próxima acción; avisa de las vencidas.
 20. "📨 Avisar al negocio": mensaje listo (ES/EN) con su vídeo, el widget gratis y la ficha, para copiar, WhatsApp o email; queda marcado como avisado con seguimiento a 5 días.
 21. Añadir sitios que quiere grabar (prospectos) y quitarlos.
+Segunda pasada (otra sesión, mismo encargo):
+22. "Mis negocios" y "Tus creadores" se guardan también en la cuenta (/api/lv/ucrm, tabla lv_ucrm_kv): mismo CRM en el móvil y en el ordenador; se une por elemento (gana el cambio más reciente, los borrados viajan) y lo que ya había solo en el navegador se sube al abrir.
+23. Ficha interna del contacto: registro rápido con un toque (Llamé, Le escribí, Respondió, Acuerdo, No le interesa): nota en el historial y sube la etapa; al contactar sin tarea, seguimiento a 3 días.
+24. Fallo: al editar un contacto de tipo Educación se guardaba como Negocio (el servidor no aceptaba "edu").
+25. El CRM de usuarios sale de la app a un trozo diferido (solo se baja en /panel y /mi-negocio): la app vuelve de 411 a 397,5 KB.
+Pruebas (c2.js, con datos simulados, sin cuentas reales): 13 de 13; la API responde 401 sin sesión o si no eres el dueño.
