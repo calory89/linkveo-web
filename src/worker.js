@@ -294,6 +294,7 @@ async function route(req, env, ctx, url) {
       }
       { const om = url.pathname.match(/^\/api\/lv\/owner\/([nwr]\d{1,14})\/stats$/); if (om) return await lvOwnerStats(req, env, om[1]); }
       if (url.pathname === "/api/lv/req" || url.pathname.startsWith("/api/lv/req/")) return await lvReq(req, env, url);
+      if (url.pathname === "/api/lv/ucrm") return await lvUcrmKv(req, env, url); // C2: CRM de creadores y negocios guardado en la cuenta
       if (url.pathname === "/api/lv/gal") return await lvGal(url);
       if (url.pathname === "/api/lv/wx") return await lvWx(url);
       if (url.pathname === "/api/lv/alert" && req.method === "POST") return await lvAlertSave(req, env);
@@ -3141,7 +3142,7 @@ async function lvCrm(req, env) {
     if (b.note != null && b.name == null) { if (c(b.note, 2000)) await log(k, b.kind === "email" ? "email" : "nota", c(b.note, 2000)); return json({ ok: true, k }); }
     const prev = await env.DB.prepare("SELECT status, next_action, next_date FROM lv_crm WHERE k = ?").bind(k).first().catch(() => null);
     const st = ["new", "contacted", "active", "lost"].includes(b.status) ? b.status : "new";
-    const ty = ["creator", "business", "press", "partner"].includes(b.type) ? b.type : "business";
+    const ty = ["creator", "business", "edu", "press", "partner"].includes(b.type) ? b.type : "business"; // C2: "edu" faltaba: al editar un contacto de universidad pasaba a negocio
     const nd = /^\d{4}-\d{2}-\d{2}$/.test(b.next_date || "") ? b.next_date : null;
     await env.DB.prepare("INSERT INTO lv_crm (k, type, name, email, city, url, status, notes, next_action, next_date, source, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(k) DO UPDATE SET type = excluded.type, name = excluded.name, email = excluded.email, city = excluded.city, url = excluded.url, status = excluded.status, notes = excluded.notes, next_action = excluded.next_action, next_date = excluded.next_date, updated_at = excluded.updated_at")
       .bind(k, ty, c(b.name, 120), c(b.email, 160), c(b.city, 80), c(b.url, 300), st, c(b.notes, 4000), c(b.next_action, 200), nd, c(b.source, 40) || "manual", now, now).run();
@@ -3298,6 +3299,28 @@ async function lvReq(req, env, url) {
     return json({ ok: true });
   }
   return json({ error: "not_found" }, 404);
+}
+
+// C2: el CRM de los usuarios ("Mis negocios" del creador, "Tus creadores" del negocio) se guarda también en el servidor para tenerlo igual en todos sus dispositivos.
+// lv_ccrm = creador con sesión; lv_ocrm_<id> = dueño verificado de esa ficha (o admin). Une por elemento: gana el cambio más reciente ("at"); "del" marca un borrado. Sin emails ni pagos.
+async function lvUcrmKv(req, env, url) {
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS lv_ucrm_kv (owner TEXT PRIMARY KEY, json TEXT, updated_at TEXT)").run().catch(() => {});
+  const id = await identity(req, env), me = id.user, admin = isAdmin(req, env) || !!(me && me.is_admin);
+  const b = req.method === "POST" ? await req.json().catch(() => ({})) : {}, key = String((req.method === "POST" ? b.key : url.searchParams.get("key")) || "");
+  let owner;
+  if (key === "lv_ccrm") { if (!me) return json({ error: "auth" }, 401); owner = "u:" + me.id; }
+  else { const m = key.match(/^lv_ocrm_([nwr]\d{1,14})$/); if (!m) return json({ error: "bad" }, 400);
+    const em = await ownerOf(env, m[1]); if (!admin && !(me && em && em === String(me.email || "").toLowerCase() && me.email_verified)) return json({ error: me ? "forbidden" : "auth" }, me ? 403 : 401);
+    owner = "h:" + m[1]; }
+  const row = await env.DB.prepare("SELECT json FROM lv_ucrm_kv WHERE owner = ?").bind(owner).first().catch(() => null);
+  let cur = {}; try { cur = row ? JSON.parse(row.json) || {} : {}; } catch {}
+  if (req.method !== "POST") return json({ data: cur }, 200, { "cache-control": "no-store" });
+  const inc = b.data && typeof b.data === "object" && !Array.isArray(b.data) ? b.data : null; if (!inc) return json({ error: "bad" }, 400);
+  const clean = (v) => { const o = {}; for (const [k, x] of Object.entries(v || {}).slice(0, 20)) { if (!/^[a-z_]{1,12}$/i.test(k)) continue; o[k] = typeof x === "number" ? x : String(x == null ? "" : x).replace(/[<>]/g, "").slice(0, 2000); } return o; };
+  for (const [k, v] of Object.entries(inc).slice(0, 600)) { if (!/^[A-Za-z0-9_.:-]{1,40}$/.test(k) || !v || typeof v !== "object") continue; const nv = clean(v); if (!cur[k] || (+nv.at || 0) >= (+cur[k].at || 0)) cur[k] = nv; }
+  const out = JSON.stringify(cur); if (out.length > 200000) return json({ error: "too_big" }, 413);
+  await env.DB.prepare("INSERT INTO lv_ucrm_kv (owner, json, updated_at) VALUES (?, ?, ?) ON CONFLICT(owner) DO UPDATE SET json = excluded.json, updated_at = excluded.updated_at").bind(owner, out, new Date().toISOString()).run();
+  return json({ ok: true, data: cur });
 }
 
 // U22: alerta de precio. Solo guarda (no envía nada). Límite: 10 por IP y día.

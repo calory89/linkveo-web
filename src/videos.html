@@ -524,6 +524,21 @@ const store = {
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
   del(k){ try { localStorage.removeItem(k); } catch {} }
 };
+// C2: "Mis negocios" y "Tus creadores" se guardan también en tu cuenta (antes solo en este navegador): mismo CRM en el móvil y en el ordenador.
+// Cada cambio se sube a los 1,5 s; al abrir el panel se baja y se une por elemento (gana el cambio más reciente). Un borrado viaja como "del".
+const ucK = (k) => /^lv_(ccrm|ocrm_[nwr]\d{1,14})$/.test(k), ucT = {}, ucPend = {}, ucDone = {};
+{ const set0 = store.set.bind(store); store.set = (k, v) => { if (ucK(k) && !store._uc) { const prev = store.get(k, {}) || {}, P = ucPend[k] = ucPend[k] || {};
+      for (const id of Object.keys(prev)) if (!(id in (v || {}))) P[id] = {del: 1, at: Date.now()};
+      for (const [id, x] of Object.entries(v || {})) if (JSON.stringify(x) !== JSON.stringify(prev[id])) P[id] = x;
+      clearTimeout(ucT[k]); ucT[k] = setTimeout(() => ucPush(k), 1500); } set0(k, v); }; }
+async function ucPush(k){ const d = ucPend[k]; if (!d || !Object.keys(d).length) return; ucPend[k] = {}; const r = await post('/api/lv/ucrm', {key: k, data: d}).catch(() => null); if (!r || !r.ok) ucPend[k] = {...d, ...ucPend[k]}; }
+async function ucPull(k){ if (ucDone[k]) return false; ucDone[k] = 1; const r = await api('/api/lv/ucrm?key=' + encodeURIComponent(k)).catch(() => null); if (!r || !r.data) return false;
+  const loc = store.get(k, {}) || {}, up = {}; let ch = false;
+  for (const [id, x] of Object.entries(r.data)) { const l = loc[id]; if (x.del) { if (l && (+l.at || 0) < (+x.at || 0)) { delete loc[id]; ch = true; } } else if (!l || (+x.at || 0) > (+l.at || 0)) { loc[id] = x; ch = true; } }
+  for (const [id, l] of Object.entries(loc)) { const x = r.data[id]; if (!x || (+l.at || 0) > (+x.at || 0)) up[id] = {...l, at: l.at || Date.now()}; }
+  if (ch) { store._uc = 1; store.set(k, loc); store._uc = 0; }
+  if (Object.keys(up).length) post('/api/lv/ucrm', {key: k, data: up}).catch(() => {});
+  return ch; }
 if (location.hash.startsWith('#k=')) { store.set('lv_admin', decodeURIComponent(location.hash.slice(3))); history.replaceState(null, '', location.pathname); }
 let lang = /^\/en(\/|$)/.test(location.pathname) ? 'en' : store.get('lv_lang', null) || ((navigator.language || 'es').toLowerCase().startsWith('es') ? 'es' : 'en');
 const SHARE = 0.02;
@@ -3209,9 +3224,15 @@ async function crmCard(c){
   sheet(`<h3 style="margin-bottom:2px">${esc(c.name || '-')}</h3><p class="muted" style="margin:0 0 10px">${CRM_TY[c.type] || ''}${c.city ? ' · ' + esc(c.city) : ''} · <b style="color:${st[1]}">${st[0]}</b></p>
     <div class="card" style="padding:10px 14px;box-shadow:none;margin-bottom:10px;font-size:14px">${c.contact ? `<div>👤 ${esc(c.contact)}</div>` : ''}${c.email ? `<div>✉️ <a href="mailto:${esc(c.email)}">${esc(c.email)}</a></div>` : ''}${c.url ? `<div>🔗 <a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.url)}</a></div>` : ''}${c.info ? `<div class="muted">${esc(c.info)}</div>` : ''}${c.next_action ? `<div style="margin-top:6px">📌 <b>${esc(c.next_action)}</b>${c.next_date ? ' · ' + esc(c.next_date) : ''}</div>` : ''}${c.notes ? `<div class="muted" style="margin-top:6px;white-space:pre-wrap">${esc(c.notes)}</div>` : ''}</div>
     <div style="display:flex;gap:8px;margin-bottom:12px"><textarea id="ccN" rows="2" placeholder="Añadir nota: llamada, respuesta, acuerdo…" aria-label="Nueva nota" style="flex:1;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit"></textarea><button class="btn acc sm" type="button" id="ccAdd">Añadir</button></div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin:-4px 0 12px" role="group" aria-label="Registro rápido">${[['📞', 'Llamé', ''], ['✉️', 'Le escribí', 'contacted'], ['💬', 'Respondió', 'contacted'], ['🤝', 'Acuerdo', 'active'], ['🙅', 'No le interesa', 'lost']].map(([i, l, st]) => `<button type="button" class="chip" data-ql="${esc(l)}" data-st="${st}" style="cursor:pointer;border:1px solid var(--line)">${i} ${l}</button>`).join('')}</div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><button class="btn acc sm" type="button" id="ccMail">✉️ Escribir</button>${c.email ? `<button class="btn ghost sm" type="button" id="ccCopy">📋 Copiar email</button>` : ''}<button class="btn ghost sm" type="button" id="ccEdit">✏️ Editar datos, estado o próxima acción</button></div>
     <b style="display:block;margin-bottom:6px">Historial</b><div id="ccT"><p class="muted">Cargando…</p></div>`);
   $('#ccEdit').onclick = () => crmEdit(c);
+  // C2: registro rápido con un toque: deja la nota en el historial y, si toca, sube la etapa (solo baja con "No le interesa"); al contactar sin tarea, seguimiento a 3 días
+  $$('[data-ql]').forEach((b) => b.onclick = async () => { b.disabled = true; const st = b.dataset.st, rank = {new: 0, contacted: 1, active: 2, lost: 3};
+    await post('/api/lv/admin/crm', {k: c.k, note: b.dataset.ql, kind: b.dataset.ql === 'Le escribí' ? 'email' : 'nota'});
+    if (st && (st === 'lost' || (rank[st] > (rank[c.status] || 0) && c.status !== 'lost'))) { c.status = st; if (st === 'contacted' && !c.next_date) { c.next_action = c.next_action || 'Seguimiento'; c.next_date = new Date(Date.now() + 3 * 864e5).toISOString().slice(0, 10); } await post('/api/lv/admin/crm', c); }
+    c.last = new Date().toISOString(); toast('Apuntado'); b.disabled = false; load(); drawCrm(); });
   $('#ccMail').onclick = () => crmCompose(c);
   if ($('#ccCopy')) $('#ccCopy').onclick = async () => { try { await navigator.clipboard.writeText(c.email); toast('Email copiado'); } catch { toast(c.email); } };
   const load = async () => { const j = await api('/api/lv/admin/crm?k=' + encodeURIComponent(c.k)); const ev = (j && j.events) || [];
@@ -3813,10 +3834,12 @@ async function renderOwner(hid){
 }
 /*@/LZ*/
 
+/*@LZ:k:ownerCrm,creatorCrm*/ // C2: CRM de creadores y negocios en trozo diferido (solo se baja en /panel y /mi-negocio)
 // ===== CRM de los usuarios (14-dic) =====
 // Negocio: "Tus creadores": quién ha grabado tu sitio o se ha apuntado a tus peticiones, con estado y nota privada (en tu navegador)
 const OC_ST = {es: [['new', '🆕 Nuevo'], ['talk', '💬 Hablando'], ['film', '🎬 Grabando'], ['done', '✅ Hecho'], ['again', '🔁 Repetir']], en: [['new', '🆕 New'], ['talk', '💬 Talking'], ['film', '🎬 Filming'], ['done', '✅ Done'], ['again', '🔁 Again']]};
 function ownerCrm(hid, vids, reqs){
+  if (!ucDone['lv_ocrm_' + hid]) ucPull('lv_ocrm_' + hid).then((ch) => { if (ch) ownerCrm(hid, vids, reqs); }); // C2
   const box = $('#ownCrm'); if (!box) return; const es = lang !== 'en', K = 'lv_ocrm_' + hid, st = store.get(K, {}) || {}, P = {};
   vids.forEach((v) => { const h = v.handle; if (!h) return; const p = P[h] = P[h] || {h, vids: 0, views: 0, clicks: 0, offers: [], last: ''}; p.vids++; p.views += v.views || 0; p.clicks += v.clicks || 0; if ((v.created_at || '') > p.last) p.last = v.created_at || ''; });
   reqs.forEach((q) => (q.offers || []).forEach((o) => { const p = P[o.handle] = P[o.handle] || {h: o.handle, vids: 0, views: 0, clicks: 0, offers: [], last: ''}; p.offers.push(q.text); if ((o.at || '') > p.last) p.last = o.at || ''; }));
@@ -3838,6 +3861,7 @@ function ownerCrm(hid, vids, reqs){
 // Creador: "Mis negocios": los sitios que has grabado y los que quieres grabar, con estado, próxima acción y mensaje listo para avisarles
 const CC_ST = {es: [['todo', '🎯 Por grabar'], ['filmed', '🎥 Grabado'], ['told', '📨 Avisado'], ['shares', '🔗 Lo comparte'], ['collab', '🤝 Colaboración']], en: [['todo', '🎯 To film'], ['filmed', '🎥 Filmed'], ['told', '📨 Told them'], ['shares', '🔗 They share it'], ['collab', '🤝 Partnership']]};
 function creatorCrm(j, tries = 0){
+  if (!ucDone.lv_ccrm && me && me.user) ucPull('lv_ccrm').then((ch) => { if (ch) creatorCrm(j); }); // C2
   const host = V && V.querySelector('.wrap.page'); if (!host || host.querySelector('.sk')) { if (tries < 20) setTimeout(() => creatorCrm(j, tries + 1), 250); return; }
   let box = $('#myBiz'); if (!box) { box = document.createElement('section'); box.id = 'myBiz'; box.setAttribute('aria-labelledby', 'myBizH'); const ft = host.querySelector('.fine:last-of-type'); host.appendChild(box); }
   const es = lang !== 'en', SS = CC_ST[es ? 'es' : 'en'], st = store.get('lv_ccrm', {}) || {}, B = {}, today = new Date().toISOString().slice(0, 10);
@@ -3846,7 +3870,7 @@ function creatorCrm(j, tries = 0){
   const L = Object.values(B).sort((x, y) => { const dx = (st[x.id] || {}).d || '9999', dy = (st[y.id] || {}).d || '9999'; return dx.localeCompare(dy) || y.clicks - x.clicks; });
   const sOf = (b) => (st[b.id] || {}).s || (b.vids.length ? 'filmed' : 'todo'); const due = L.filter((b) => (st[b.id] || {}).d && st[b.id].d <= today).length;
   box.innerHTML = `<h2 id="myBizH" style="font-size:22px;margin:24px 0 6px">🤝 ${es ? 'Mis negocios' : 'My businesses'} <span class="muted" style="font-size:15px">${L.length}</span></h2>
-    <p class="muted" style="margin:0 0 10px;font-size:14px">${es ? 'Tu pequeño CRM: avisa a cada sitio de que lo has grabado (si lo comparten, tu vídeo tiene más vistas y clics), apunta lo hablado y qué toca después. Se guarda en este navegador.' : 'Your mini CRM: tell each place you filmed it (if they share it, your video gets more views and clicks), note what you agreed and what comes next. Saved in this browser.'}${due ? ` <b style="color:#c13515">⏰ ${due} ${es ? 'para hoy o vencidas' : 'due today or overdue'}</b>` : ''}</p>
+    <p class="muted" style="margin:0 0 10px;font-size:14px">${es ? 'Tu pequeño CRM: avisa a cada sitio de que lo has grabado (si lo comparten, tu vídeo tiene más vistas y clics), apunta lo hablado y qué toca después. Se guarda en tu cuenta: lo verás igual en el móvil y en el ordenador.' : 'Your mini CRM: tell each place you filmed it (if they share it, your video gets more views and clicks), note what you agreed and what comes next. Saved to your account: the same on your phone and computer.'}${due ? ` <b style="color:#c13515">⏰ ${due} ${es ? 'para hoy o vencidas' : 'due today or overdue'}</b>` : ''}</p>
     ${L.length ? `<div class="card" style="padding:4px 14px">${L.map((b) => { const s = st[b.id] || {}, late = s.d && s.d <= today; return `<div style="border-top:1px solid var(--line);padding:12px 0;display:grid;gap:6px">
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${b.manual ? `<b>${esc(b.name)}</b>` : `<a href="/hotel/${esc(b.id)}" data-nav style="font-weight:800">${esc(b.name)}</a>`}<span class="muted" style="font-size:13px">${esc(b.city)}${b.vids.length ? ` · 🎥 ${b.vids.length} · ▶ ${nf(b.views)} · 🛎️ ${nf(b.clicks)}` : ''}</span>
         <select data-ccs="${esc(b.id)}" aria-label="${es ? 'Estado de' : 'Status of'} ${esc(b.name)}" style="margin-left:auto;padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)">${SS.map(([k, l]) => `<option value="${k}" ${sOf(b) === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
@@ -3873,6 +3897,7 @@ function ccTell(b, done){
   $('#ccCp').onclick = async () => { try { await navigator.clipboard.writeText($('#ccMsg').value); toast(es ? 'Copiado · marcado como avisado' : 'Copied · marked as told'); } catch { toast(es ? 'No se pudo copiar' : 'Could not copy'); } done(); };
   $('#ccWa').addEventListener('click', done); $('#ccMl').addEventListener('click', done);
 }
+/*@/LZ*/
 
 // U75: tiempo que queda de una petición "Vídeo en 48 h"
 function rqLeft(due, es){ const h = Math.ceil((Date.parse(due) - Date.now()) / 36e5); return h > 0 ? `⚡ ${es ? 'quedan' : ''} ${h} h${es ? '' : ' left'}` : (es ? '⚡ 48 h vencidas' : '⚡ 48 h passed'); }
