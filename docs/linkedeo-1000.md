@@ -164,5 +164,57 @@ Leyenda: [x] hecho y publicado · (C) necesita a Carlos
 149. [x] Botones nuevos con etiqueta para lectores de pantalla
 150. [x] Todo lo nuevo en español e inglés
 
+## Tanda 4: para luego, mis ideas, colecciones, temas con recuento, recordatorio diario (M151-M200)
+151. [x] "Para luego": botón 🔖 en cada tarjeta de Explorar
+152. [x] Y en los resúmenes recomendados al final de cada resumen
+153. [x] Lista "Para luego" en tu biblioteca con quitar uno a uno
+154. [x] Al abrir un resumen guardado para luego sale solo de la lista
+155. [x] Aviso al guardar o quitar
+156. [x] "Para luego" también en la paleta Ctrl+K
+157. [x] Botón 🔖 accesible (estado pulsado anunciado) y que no abre la tarjeta
+158. [x] Nº de resúmenes junto a cada tema en Explorar
+159. [x] Se ocultan los temas sin resúmenes
+160. [x] Nueva API /api/topics con el recuento por idioma (caché 10 min)
+161. [x] Etiqueta del tema en cada tarjeta de Explorar
+162. [x] Filtro "⭐ Solo nota 7+" en Explorar (se recuerda)
+163. [x] Mensaje claro si el filtro deja la lista vacía
+164. [x] Vista de lista compacta en Explorar (se recuerda)
+165. [x] Enlace a la página del tema (SEO interno) al elegir un tema
+166. [x] "Sorpréndeme" respeta el tema elegido (/azar?topic=)
+167. [x] /azar?topic= en el servidor, con caída a cualquier tema si no hay
+168. [x] Página /mis-ideas: todas tus ideas favoritas de todos los resúmenes
+169. [x] Buscador dentro de tus ideas (sin tildes)
+170. [x] Copiar cada idea con su enlace
+171. [x] Copiar todas o descargarlas en Markdown
+172. [x] "Repasar 5 al azar" en modo historias
+173. [x] El repaso cuenta para el logro de repasos
+174. [x] Estado vacío que explica cómo marcar ideas con ☆
+175. [x] "Mis ideas" en el pie, en la paleta y en los accesos directos de la app instalada
+176. [x] Colecciones: selecciona 2 o más resúmenes en la biblioteca y "Compartir colección"
+177. [x] Página /coleccion con portada, título y TL;DR de cada resumen (hasta 12)
+178. [x] Título de la colección editable que viaja en el enlace
+179. [x] Copiar enlace y compartir con el menú del móvil
+180. [x] "Guardar todos en mi biblioteca" para quien recibe la colección
+181. [x] "Compartir mis 6 últimos resúmenes" desde la paleta
+182. [x] /mis-ideas y /coleccion fuera de buscadores
+183. [x] Anterior / siguiente de tu biblioteca al final de cada resumen
+184. [x] Con el título de cada uno
+185. [x] Atajos [ y ] para moverte por tu biblioteca
+186. [x] Solo aparece si tienes más de un resumen
+187. [x] Recordatorio diario en tu calendario (se repite cada día, con aviso)
+188. [x] Eliges la hora (de 7:00 a 22:00)
+189. [x] El aviso enlaza a un resumen al azar; también desde la paleta
+190. [x] Accesos directos de la app instalada: Un resumen al azar y Mis ideas favoritas
+191. [x] Nube de palabras con las palabras originales (con tildes)
+192. [x] Botón Buscar de la cabecera compacto en pantallas medianas (ya no empuja ES/EN fuera)
+193. [x] Colores de acento con versión clara para el tema oscuro
+194. [x] El color de acento por defecto es el verde de Linkedeo
+195. [x] Cambiar de tema reaplica el color de acento
+196. [x] La ayuda de atajos (?) incluye [ y ]
+197. [x] Tarjetas de colección en una columna en móvil
+198. [x] Lista "Para luego" con títulos recortados que no rompen el diseño
+199. [x] Nada nuevo rompe la impresión (se oculta lo interactivo)
+200. [x] Todo lo nuevo en español e inglés
+
 ## Necesita a Carlos
 - (C) La zona linkedeo.com sigue inyectando Google Analytics y Clarity sin consentimiento (Worker analytics-all y/o Zaraz). La app ya los carga sola tras "Aceptar"; falta quitar la inyección de la zona como se hizo en linkveo el 26-nov. El entorno me bloqueó hacerlo desde su Chrome.

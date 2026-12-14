@@ -81,7 +81,7 @@ export default {
 
 const LD_HOST = "linkedeo.com";
 // v18.4: solo las rutas del resumidor bajo /es/ y /en/; antes (?:es|en)(?:\/|$) mandaba TODA la versión inglesa de linkveo (/en/mapa, /en/hotel/…) a linkedeo.com
-const LD_PATHS = /^\/(?:youtube\/?$|s\/|canal\/|@|i\/|embed\/|amigos\/?$|explorar\/?$|versus\/?$|ranking\/?$|share\/?$|es\/?$|(?:es|en)\/(?:resumen|summary|temas|topics|ranking|resumenes|summaries)(?:\/|$))/;
+const LD_PATHS = /^\/(?:youtube\/?$|s\/|canal\/|@|i\/|embed\/|amigos\/?$|explorar\/?$|versus\/?$|mis-ideas\/?$|coleccion\/?$|ranking\/?$|share\/?$|es\/?$|(?:es|en)\/(?:resumen|summary|temas|topics|ranking|resumenes|summaries)(?:\/|$))/;
 
 // rutas propias de linkedeo que van al sitemap (el resto son de linkveo y redirigen allí)
 const LD_KEEP = /^\/(?:explorar|(?:es|en)\/(?:resumen|summary|temas|topics|ranking|resumenes|summaries)(?:\/[a-z0-9-]+)?)$/;
@@ -170,7 +170,7 @@ function ldManifest(req) {
     id: "/", name: en ? "Linkedeo · YouTube summaries" : "Linkedeo · resúmenes de YouTube", short_name: "Linkedeo", lang: en ? "en" : "es",
     start_url: "/?src=app", scope: "/", display: "standalone", background_color: "#f7f4ee", theme_color: "#14532d", categories: ["education", "productivity"],
     description: en ? "Paste a YouTube video and keep its best ideas in under 1 minute." : "Pega un vídeo de YouTube y quédate con sus mejores ideas en menos de 1 minuto.",
-    shortcuts: [{ name: en ? "New summary" : "Nuevo resumen", url: "/?src=shortcut" }, { name: en ? "My library" : "Mi biblioteca", url: "/#lib" }, { name: en ? "Explore" : "Explorar", url: "/explorar" }, { name: "Ranking", url: en ? "/en/ranking" : "/es/ranking" }],
+    shortcuts: [{ name: en ? "New summary" : "Nuevo resumen", url: "/?src=shortcut" }, { name: en ? "My library" : "Mi biblioteca", url: "/#lib" }, { name: en ? "Explore" : "Explorar", url: "/explorar" }, { name: en ? "A random summary" : "Un resumen al azar", url: "/azar" }, { name: en ? "My favorite ideas" : "Mis ideas favoritas", url: "/mis-ideas" }],
     share_target: { action: "/share", method: "GET", params: { title: "title", text: "text", url: "url" } },
     launch_handler: { client_mode: ["navigate-existing", "auto"] }, dir: "ltr", orientation: "portrait",
     icons: [{ src: "/icon-192.png", sizes: "192x192", type: "image/png" }, { src: "/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any maskable" }],
@@ -208,7 +208,9 @@ async function ldFetch(req, env, ctx, url) {
   // M92-M94: /azar abre un resumen al azar de los mejor valorados (nota 6/10 o más)
   if (p === "/azar") {
     const lg = url.searchParams.get("lang") === "en" || (!url.searchParams.get("lang") && /lv_lang=en/.test(req.headers.get("cookie") || "")) ? "en" : "es";
-    let row = await env.DB.prepare("SELECT id FROM summaries WHERE source_url IS NOT NULL AND lang = ? AND score >= 60 ORDER BY RANDOM() LIMIT 1").bind(lg).first().catch(() => null);
+    const tp = TOPICS[url.searchParams.get("topic") || ""] ? url.searchParams.get("topic") : null;
+    let row = tp ? await env.DB.prepare("SELECT id FROM summaries WHERE source_url IS NOT NULL AND lang = ? AND topic = ? ORDER BY (score >= 60) DESC, RANDOM() LIMIT 1").bind(lg, tp).first().catch(() => null) : null;
+    if (!row) row = await env.DB.prepare("SELECT id FROM summaries WHERE source_url IS NOT NULL AND lang = ? AND score >= 60 ORDER BY RANDOM() LIMIT 1").bind(lg).first().catch(() => null);
     if (!row) row = await env.DB.prepare("SELECT id FROM summaries WHERE source_url IS NOT NULL ORDER BY RANDOM() LIMIT 1").first().catch(() => null);
     return new Response(null, { status: 302, headers: { location: "https://" + LD_HOST + (row ? "/s/" + row.id : "/explorar"), "cache-control": "no-store", "x-robots-tag": "noindex" } });
   }
@@ -222,7 +224,7 @@ async function ldFetch(req, env, ctx, url) {
   if (p === "/opensearch.xml") return new Response(`<?xml version="1.0" encoding="UTF-8"?><OpenSearchDescription xmlns="http://a9.com/-/spec/opensearch/1.1/"><ShortName>Linkedeo</ShortName><Description>Busca resúmenes de vídeos de YouTube</Description><InputEncoding>UTF-8</InputEncoding><Image width="16" height="16" type="image/svg+xml">https://${LD_HOST}/favicon.svg</Image><Url type="text/html" method="get" template="https://${LD_HOST}/explorar?q={searchTerms}"/></OpenSearchDescription>`, { headers: { "content-type": "application/opensearchdescription+xml; charset=utf-8", "cache-control": "public, max-age=86400" } });
   if (p === "/lib/gf-a.css" || p === "/lib/gf-s.css" || p.startsWith("/lib/gf/")) return gFonts(p);
   let res = p === "/" ? page(req) : await route(req, env, ctx, url);
-  if (/^\/(?:explorar|amigos|versus|hoy|login|verify|plan|mix|admin|share)\/?$/.test(p) && res.status === 200) {
+  if (/^\/(?:explorar|amigos|versus|mis-ideas|coleccion|hoy|login|verify|plan|mix|admin|share)\/?$/.test(p) && res.status === 200) {
     const en = !/^es/i.test(req.headers.get("accept-language") || "es") && cookie(req, "lv_lang") !== "es";
     let h = await res.text();
     if (/^\/explorar\/?$/.test(p)) h = h.replace(/<!--ssr:title-->[\s\S]*?<!--\/ssr-->/, en
@@ -444,7 +446,7 @@ async function route(req, env, ctx, url) {
           return Response.redirect("https://linkveo.com/mapa", 302);
         }
       }
-      if (/^\/(youtube|amigos|explorar|versus|hoy|login|mix|plan|share|verify|admin)\/?$/.test(url.pathname)) return page(req);
+      if (/^\/(youtube|amigos|explorar|versus|mis-ideas|coleccion|hoy|login|mix|plan|share|verify|admin)\/?$/.test(url.pathname)) return page(req);
       { const r = await lvPage(req, env, new URL("https://linkveo.com/__404"), false, ctx); return new Response(r.body, { status: 404, headers: r.headers }); }
     } catch (e) {
       return json(isAdmin(req, env) ? { error: "server", detail: String(e && e.message || e) } : { error: "server" }, 500);
@@ -623,6 +625,12 @@ async function api(req, env, url, ctx) {
   }
 
   // Explorar resúmenes públicos
+  if (p === "/api/topics" && req.method === "GET") {
+    const lg = url.searchParams.get("lang") === "en" ? "en" : "es", out = {};
+    const rows = (await env.DB.prepare("SELECT topic, COUNT(DISTINCT source_url) n FROM summaries WHERE source_url IS NOT NULL AND lang = ? AND topic IS NOT NULL GROUP BY topic").bind(lg).all().catch(() => ({ results: [] }))).results || [];
+    for (const r of rows) if (TOPICS[r.topic]) out[r.topic] = r.n;
+    return new Response(JSON.stringify(out), { headers: { "content-type": "application/json; charset=utf-8", "cache-control": "public, max-age=600" } });
+  }
   if (p === "/api/explore" && req.method === "GET") {
     const lg = url.searchParams.get("lang") === "en" ? "en" : "es";
     const sort = url.searchParams.get("sort") || "week";

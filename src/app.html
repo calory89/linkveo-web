@@ -234,7 +234,7 @@ section.blk h3,.blk h2.bh,.ntop h2.bh{font-size:13px;font-family:Inter,system-ui
 .vspick{display:grid;gap:6px;margin-top:10px;max-height:52vh;overflow:auto}.vspick button{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;font:inherit;color:var(--ink)}.vspick button:hover,.vspick button:focus-visible{border-color:var(--brand)}
 .newdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#dc2626;margin-left:4px;vertical-align:middle}
 @media print{#rprog,#toTop,#sto,#selbar,#cmdk,.more3,.relx{display:none!important}}
-.cmdb{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);color:var(--mut);border-radius:999px;padding:6px 10px;font:600 12.5px/1 Inter,system-ui,sans-serif;cursor:pointer}.cmdb kbd{font:600 11px/1 ui-monospace,monospace;border:1px solid var(--line);border-radius:5px;padding:2px 4px}@media(max-width:760px){.cmdb{display:none}}
+.cmdb{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);color:var(--mut);border-radius:999px;padding:6px 10px;font:600 12.5px/1 Inter,system-ui,sans-serif;cursor:pointer}.cmdb kbd{font:600 11px/1 ui-monospace,monospace;border:1px solid var(--line);border-radius:5px;padding:2px 4px}@media(max-width:1440px){.cmdb .only-es,.cmdb .only-en,.cmdb kbd{display:none!important}.cmdb{padding:0;width:34px;height:34px;justify-content:center}}@media(max-width:760px){.cmdb{display:none}}
 #cmdk{position:fixed;inset:0;z-index:95;background:rgba(15,23,42,.45);display:none;align-items:flex-start;justify-content:center;padding:10vh 12px 12px}#cmdk.show{display:flex}
 .cmdbox{width:100%;max-width:620px;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.3);overflow:hidden}.cmdbox input{width:100%;border:0;border-bottom:1px solid var(--line);padding:16px 18px;font:500 17px/1.3 Inter,system-ui,sans-serif;background:transparent;color:var(--ink);outline:none}
 .cmdl{max-height:56vh;overflow:auto;margin:0;padding:6px;list-style:none}.cmdl li{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:10px;cursor:pointer;color:var(--ink);font-size:14.5px}.cmdl li small{margin-left:auto;color:var(--mut);font-size:12px;white-space:nowrap}.cmdl li[aria-selected=true]{background:var(--brand-soft)}.cmdl .grp{font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--mut);padding:10px 12px 4px;cursor:default;text-transform:uppercase}
@@ -515,7 +515,15 @@ details.opts summary::-webkit-details-marker{display:none}
 .undo.show{display:flex}
 .undo button{border:0;background:var(--accent);color:#1c1917;border-radius:999px;padding:7px 13px;font-weight:700;cursor:pointer}
 .xgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;min-height:60vh;align-content:start}
-.xgrid.clip>.rcard:nth-child(n+13){display:none}#xmore{display:block;margin:14px auto 0}
+.xgrid.clip>.rcard:nth-child(n+13),.xgrid.clip>.rwrap:nth-child(n+13){display:none}
+.rwrap{position:relative;display:flex}.rwrap>.rcard{flex:1;min-width:0}.lbm{position:absolute;top:8px;right:8px;z-index:2;width:38px;height:38px;border-radius:50%;border:0;background:rgba(17,24,39,.72);color:#fff;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center}.lbm[aria-pressed=true]{background:var(--brand)}.lbm:focus-visible{outline:3px solid #fff;outline-offset:1px}
+.xtag{display:inline-block;font-size:11px;font-weight:700;color:var(--brand);background:var(--brand-soft);border-radius:999px;padding:2px 8px;margin:6px 10px 0;align-self:flex-start}
+.xgrid.xlist{grid-template-columns:1fr!important;gap:8px}.xgrid.xlist .rcard{flex-direction:row;align-items:center}.xgrid.xlist .rcard img{width:150px;flex:none;aspect-ratio:16/9;height:auto}.xgrid.xlist .rcard>span{display:none}.xgrid.xlist .xtag{display:none}
+.xtools{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0 2px}.xtools button,.xtools a{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 11px;font:600 13px/1 Inter,system-ui,sans-serif;cursor:pointer;color:var(--ink);text-decoration:none}.xtools button[aria-pressed=true]{background:var(--brand-soft);border-color:var(--brand)}
+.later{border:1px dashed var(--line);border-radius:14px;padding:10px 12px;margin:0 0 12px}.later h3{font-size:14px;margin:0 0 6px}.later ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}.later li{display:flex;gap:8px;align-items:center;font-size:14px}.later li a{flex:1;min-width:0;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.later li button{background:none;border:0;cursor:pointer;color:var(--mut);min-width:32px;min-height:32px}
+.fidl{list-style:none;padding:0;margin:10px 0;display:grid;gap:10px}.fidl li{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:12px 14px}.fidl b{display:block;font-size:15.5px;color:var(--ink)}.fidl span{display:block;color:var(--mut);font-size:13.5px;margin-top:4px}.fidl a{font-size:12.5px}.fidl .row{display:flex;gap:8px;align-items:center;margin-top:6px}.fidl .row button{background:none;border:0;cursor:pointer;font-size:13px;color:var(--mut);min-height:32px}
+.colg{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:12px 0}.colg a{display:block;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card);color:var(--ink);text-decoration:none}.colg img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:var(--line)}.colg div{padding:10px 12px}.colg b{display:block;font-size:15px}.colg span{display:block;font-size:13px;color:var(--mut);margin-top:4px}@media(max-width:620px){.colg{grid-template-columns:1fr}}
+.libnav{display:flex;justify-content:space-between;gap:10px;margin:18px 0 6px}.libnav a{flex:1;min-width:0;border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:var(--ink);text-decoration:none;font-size:13.5px;background:var(--card)}.libnav a small{display:block;color:var(--mut);font-size:11.5px}.libnav a span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.libnav a.nx{text-align:right}#xmore{display:block;margin:14px auto 0}
 .xnone{grid-column:1/-1;text-align:center;padding:18px 0}.xnone .btn{margin-top:6px}
 .xtopics{margin-top:8px}.xtopics button{font-size:13px}#xRand{border-style:dashed}
 .xmeta{font-size:12px;color:var(--muted);padding:0 12px 12px;display:flex;gap:4px 10px;flex-wrap:wrap;margin-top:auto;align-items:center}.xsc{font-weight:700;color:var(--ink)}.xsc small{font-weight:500;color:var(--muted);margin-left:1px}
@@ -701,11 +709,13 @@ body.reading .rtools{position:sticky;top:0;background:var(--bg);padding:8px 0;z-
       <div class="lstats" id="lstats"></div>
       <div class="lsearch" id="lsearch"><input id="lq" type="search" autocomplete="off"><select id="lsort" aria-label="Orden"></select></div>
       <div class="ltags" id="ltags"></div>
+      <div id="laterBox"></div>
       <div class="llist" id="libList"></div>
       <button class="lmore hidden" id="libMore" type="button"></button>
       <div class="lactions" id="libAct">
         <button class="btn" id="libMix" type="button">🧩 <span id="libMixT"></span></button>
         <button class="btn ghost hidden" id="libCmp" type="button">⚖️ <span class="only-es">Comparar los 2</span><span class="only-en">Compare both</span></button>
+        <button class="btn ghost hidden" id="libCol" type="button">🔗 <span class="only-es">Compartir colección</span><span class="only-en">Share collection</span></button>
         <button class="btn ghost" id="libPhone" type="button">📱 <span data-i18n="toPhone"></span></button>
       </div>
       <button class="lbtn hidden" id="libInstall" type="button" style="margin-top:10px;width:100%">⬇ <span data-i18n="install"></span></button>
@@ -774,7 +784,7 @@ body.reading .rtools{position:sticky;top:0;background:var(--bg);padding:8px 0;z-
     <p data-i18n="privacy"></p>
     <p class="flinks"><a href="/explorar" data-nav data-i18n="navExplore"></a> · <a href="/ranking">🏆 Ranking</a> · <a class="only-es" href="/es/resumenes">Todos los resúmenes</a><a class="only-en" href="/en/summaries">All summaries</a> · <a class="only-es" href="/feed.xml">RSS</a><a class="only-en" href="/en/feed.xml">RSS</a></p>
     <p class="flegal"><a href="https://linkveo.com/privacidad">Privacidad · Privacy</a> · <a href="https://linkveo.com/cookies">Cookies</a> · <button type="button" class="lnk" onclick="window.lvCookies&&lvCookies()"><span class="only-es">Ajustes de cookies</span><span class="only-en">Cookie settings</span></button> · © 2026 Equinox Investment Group LLC</p>
-    <p class="flinks"><a href="/azar">🎲 <span class="only-es">Un resumen al azar</span><span class="only-en">A random summary</span></a> · <a href="#" id="wrapLink">🎁 <span class="only-es">Tu 2026</span><span class="only-en">Your 2026</span></a> · <button type="button" class="lnk" id="cmdFoot">🔍 <span class="only-es">Buscar y acciones</span><span class="only-en">Search and actions</span></button> · <button type="button" class="lnk" id="newsBtn">✨ <span class="only-es">Novedades</span><span class="only-en">What's new</span></button></p>
+    <p class="flinks"><a href="/azar">🎲 <span class="only-es">Un resumen al azar</span><span class="only-en">A random summary</span></a> · <a href="/mis-ideas" data-nav>⭐ <span class="only-es">Mis ideas</span><span class="only-en">My ideas</span></a> · <a href="#" id="wrapLink">🎁 <span class="only-es">Tu 2026</span><span class="only-en">Your 2026</span></a> · <button type="button" class="lnk" id="cmdFoot">🔍 <span class="only-es">Buscar y acciones</span><span class="only-en">Search and actions</span></button> · <button type="button" class="lnk" id="newsBtn">✨ <span class="only-es">Novedades</span><span class="only-en">What's new</span></button></p>
     <p id="adminLink" class="hidden"><a href="/admin" data-nav>admin</a></p>
   </footer>
 </div>
@@ -976,7 +986,7 @@ Object.assign(T.es, {
   lq: 'Buscar en tu biblioteca…', sNew: 'Recientes', sProg: 'Progreso', sTitle: 'Título', tagAll: 'Todos', tagFav: '★ Guardados', exportMd: '⬇ Exportar', deleted: 'Quitado de tu biblioteca', undo: 'Deshacer', libNone: 'Nada con ese filtro.',
   setT: '⚙️ Ajustes', setGoals: 'Tus objetivos', setGoalsPh: 'Ej.: ganar más, dormir mejor y ser más constante', setTime: 'Hora de tus recordatorios', setFs: 'Tamaño de letra del resumen', setFx: 'Confeti y vibración al completar', setExport: '⬇ Descargar mis datos', setDelete: '🗑️ Borrar mis datos de este navegador', setDeleteQ: 'Se borrará tu biblioteca, progreso y ajustes de este navegador. Escribe BORRAR para confirmar:', setDeleted: 'Datos borrados', setInstall: '⬇ Instalar la app', setKeys: '⌨️ Atajos de teclado', save: 'Guardar', saved: 'Guardado',
   onb1T: '¿En qué quieres mejorar?', onb1D: 'Elige una o varias. Adaptaremos las acciones a tu vida.', onb2T: '¿A qué hora te recuerdo tu acción del día?', onb2D: 'Los recordatorios de tus planes irán a esta hora en tu calendario.', onb3T: '¿En qué idioma?', onb3D: 'Puedes cambiarlo cuando quieras.', next: 'Siguiente', start: 'Empezar', skip: 'Saltar',
-  keysT: 'Atajos de teclado', keys: [['/', 'Nuevo resumen'], ['h', 'Hoy'], ['b', 'Biblioteca'], ['e', 'Explorar'], ['r', 'Modo lectura'], ['m', 'Mapa mental del resumen'], ['p', 'Post para redes'], ['c', 'Reto de 7 días'], ['i', 'El resumen en 30 segundos'], ['v', 'Comparar con otro'], ['j / k', 'Idea siguiente / anterior'], ['l', 'Logros y números'], ['Ctrl K', 'Buscar y acciones'], ['n', 'Siguiente recomendado'], ['w', 'Nube de palabras'], ['a', 'Ajustes de lectura'], ['s', 'Sorpréndeme (en Explorar)'], ['?', 'Esta ayuda']],
+  keysT: 'Atajos de teclado', keys: [['/', 'Nuevo resumen'], ['h', 'Hoy'], ['b', 'Biblioteca'], ['e', 'Explorar'], ['r', 'Modo lectura'], ['m', 'Mapa mental del resumen'], ['p', 'Post para redes'], ['c', 'Reto de 7 días'], ['i', 'El resumen en 30 segundos'], ['v', 'Comparar con otro'], ['j / k', 'Idea siguiente / anterior'], ['l', 'Logros y números'], ['Ctrl K', 'Buscar y acciones'], ['n', 'Siguiente recomendado'], ['w', 'Nube de palabras'], ['a', 'Ajustes de lectura'], ['[ / ]', 'Anterior / siguiente de tu biblioteca'], ['s', 'Sorpréndeme (en Explorar)'], ['?', 'Esta ayuda']],
   sharedIn: 'Enlace recibido de otra app', installed: '¡App instalada!',
   sFails: 'fallos hoy', sDau: 'activos hoy / 7 días', sRet: 'vuelven día 1 / día 7', failsT: 'Últimos fallos',
 });
@@ -1010,7 +1020,7 @@ Object.assign(T.en, {
   lq: 'Search your library…', sNew: 'Recent', sProg: 'Progress', sTitle: 'Title', tagAll: 'All', tagFav: '★ Saved', exportMd: '⬇ Export', deleted: 'Removed from your library', undo: 'Undo', libNone: 'Nothing matches that filter.',
   setT: '⚙️ Settings', setGoals: 'Your goals', setGoalsPh: 'E.g.: earn more, sleep better and be more consistent', setTime: 'Reminder time', setFs: 'Summary text size', setFx: 'Confetti and vibration', setExport: '⬇ Download my data', setDelete: '🗑️ Delete my data from this browser', setDeleteQ: 'Your library, progress and settings in this browser will be deleted. Type DELETE to confirm:', setDeleted: 'Data deleted', setInstall: '⬇ Install the app', setKeys: '⌨️ Keyboard shortcuts', save: 'Save', saved: 'Saved',
   onb1T: 'What do you want to improve?', onb1D: 'Pick one or more. We will tailor the actions to your life.', onb2T: 'When should we remind you?', onb2D: 'Your plan reminders will go into your calendar at this time.', onb3T: 'Which language?', onb3D: 'You can change it any time.', next: 'Next', start: 'Start', skip: 'Skip',
-  keysT: 'Keyboard shortcuts', keys: [['/', 'New summary'], ['h', 'Today'], ['b', 'Library'], ['e', 'Explore'], ['r', 'Reading mode'], ['m', 'Summary mind map'], ['p', 'Social post'], ['c', '7-day challenge'], ['i', 'The summary in 30 seconds'], ['v', 'Compare with another'], ['j / k', 'Next / previous idea'], ['l', 'Badges and numbers'], ['Ctrl K', 'Search and actions'], ['n', 'Next recommended'], ['w', 'Word cloud'], ['a', 'Reading settings'], ['s', 'Surprise me (in Explore)'], ['?', 'This help']],
+  keysT: 'Keyboard shortcuts', keys: [['/', 'New summary'], ['h', 'Today'], ['b', 'Library'], ['e', 'Explore'], ['r', 'Reading mode'], ['m', 'Summary mind map'], ['p', 'Social post'], ['c', '7-day challenge'], ['i', 'The summary in 30 seconds'], ['v', 'Compare with another'], ['j / k', 'Next / previous idea'], ['l', 'Badges and numbers'], ['Ctrl K', 'Search and actions'], ['n', 'Next recommended'], ['w', 'Word cloud'], ['a', 'Reading settings'], ['[ / ]', 'Previous / next in your library'], ['s', 'Surprise me (in Explore)'], ['?', 'This help']],
   sharedIn: 'Link received from another app', installed: 'App installed!',
   sFails: 'failures today', sDau: 'active today / 7 days', sRet: 'return day 1 / day 7', failsT: 'Latest failures',
 });
@@ -1657,6 +1667,8 @@ function renderHist(){
   $('#libMixT').textContent = selMode ? t('mixSel')(sel.size >= 2 ? sel.size : 0) : t('mixAll');
   $('#libMix').disabled = selMode ? sel.size < 2 : all.length < 2;
   $('#libCmp').classList.toggle('hidden', !(selMode && sel.size === 2));
+  $('#libCol').classList.toggle('hidden', !(selMode && sel.size >= 2));
+  laterDraw();
   $('#libMix').classList.toggle('hidden', all.length < 2 && !selMode);
   $('#libInstall').classList.toggle('hidden', !(installEvt || isIos()) || isStandalone());
   const so = $('#lsort'); if (so && !so.options.length) so.innerHTML = [['new', t('sNew')], ['prog', t('sProg')], ['title', t('sTitle')]].map(([k, l]) => `<option value="${k}">${l}</option>`).join('');
@@ -1752,10 +1764,76 @@ function retoIcs(d, items){
 
 
 
+
+// ===== Tanda 4 (M151-M200) =====
+// M151-M157: "Para luego" desde Explorar y los recomendados
+const laterGet = () => store.get('lv_later', []).filter(x => x && okId(x.id));
+function laterToggle(it){ const L = laterGet(), i = L.findIndex(x => x.id === it.id), es = lang === 'es'; if (i >= 0) L.splice(i, 1); else L.unshift({id: it.id, title: String(it.title || '').slice(0, 200), vid: it.vid || null, at: Date.now()}); store.set('lv_later', L.slice(0, 100)); toast(i >= 0 ? (es ? 'Quitado de «Para luego»' : 'Removed from “Later”') : (es ? '🔖 Guardado para luego' : '🔖 Saved for later')); laterDraw(); return i < 0; }
+function laterBtn(el, it){ const es = lang === 'es', on = laterGet().some(x => x.id === it.id); const w = document.createElement('div'); w.className = 'rwrap'; el.replaceWith(w); w.appendChild(el);
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'lbm'; b.textContent = '🔖'; b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', (es ? 'Guardar para luego: ' : 'Save for later: ') + (it.title || '')); b.onclick = e => { e.preventDefault(); e.stopPropagation(); b.setAttribute('aria-pressed', String(laterToggle(it))); }; w.appendChild(b); }
+function laterDraw(){ const box = $('#laterBox'); if (!box) return; const es = lang === 'es', mine = new Set(libGet().map(x => x.id)); let L = laterGet(); const keep = L.filter(x => !mine.has(x.id)); if (keep.length !== L.length) { store.set('lv_later', keep); L = keep; }
+  if (!L.length) { box.innerHTML = ''; return; }
+  box.innerHTML = `<div class="later"><h3>🔖 ${es ? 'Para luego' : 'Later'} (${L.length})</h3><ul>${L.slice(0, 8).map(x => `<li><a href="/s/${esc(x.id)}" data-nav>${esc(x.title)}</a><button type="button" data-lrm="${esc(x.id)}" aria-label="${es ? 'Quitar' : 'Remove'}: ${esc(x.title)}">✕</button></li>`).join('')}</ul></div>`;
+  box.querySelectorAll('[data-lrm]').forEach(b => b.onclick = () => { store.set('lv_later', laterGet().filter(x => x.id !== b.dataset.lrm)); laterDraw(); }); }
+function xPost(items){ const es = lang === 'es', byId = {}; items.forEach(x => byId[x.id] = x);
+  const g = $('#xgrid'); if (!g) return; g.classList.toggle('xlist', store.get('lv_xview', '') === 'list');
+  [...g.querySelectorAll(':scope > a.rcard')].forEach(a2 => { const id = (a2.getAttribute('href') || '').split('/').pop(), it = byId[id]; if (!it) return;
+    if (store.get('lv_xgood', 0) && !(it.lv != null && it.lv >= 70)) { a2.remove(); return; }
+    if (it.topic) { const t2 = XTOPICS.find(z => z[0] === it.topic); if (t2) a2.insertAdjacentHTML('beforeend', `<i class="xtag">${esc((es ? t2[1] : t2[2]).replace(/^\S+\s/, ''))}</i>`); }
+    laterBtn(a2, it); });
+  const tl = $('#xTopicLink'); if (tl) { if (xTopic) { const t2 = XTOPICS.find(z => z[0] === xTopic); tl.href = es ? '/es/temas/' + xTopic : '/en/topics/' + xTopic; tl.textContent = (es ? 'Página del tema ' : 'Topic page ') + (t2 ? (es ? t2[1] : t2[2]) : '') + ' →'; tl.classList.remove('hidden'); } else tl.classList.add('hidden'); }
+  const rb = $('#xRand'); if (rb) rb.onclick = () => { location.href = '/azar' + (xTopic ? '?topic=' + encodeURIComponent(xTopic) : ''); };
+  const gb = $('#xGood'); if (gb) gb.onclick = () => { const v = !store.get('lv_xgood', 0); store.set('lv_xgood', v ? 1 : 0); gb.setAttribute('aria-pressed', String(v)); route(); };
+  if (!g.querySelector('.rcard')) g.innerHTML = `<p class="hint" style="grid-column:1/-1">${es ? 'Ningún resumen con nota 7 o más aquí. Quita el filtro ⭐ o prueba otro tema.' : 'No summaries scored 7+ here. Remove the ⭐ filter or try another topic.'}</p>`;
+  const vb = $('#xView'); if (vb) vb.onclick = () => { const on = store.get('lv_xview', '') !== 'list'; store.set('lv_xview', on ? 'list' : ''); vb.setAttribute('aria-pressed', String(on)); g.classList.toggle('xlist', on); }; }
+// M158-M161: nº de resúmenes por tema en los botones de Explorar
+async function xCounts(){ try { if (!xCounts.c || xCounts.l !== lang) { xCounts.c = await (await fetch('/api/topics?lang=' + lang)).json(); xCounts.l = lang; } const c = xCounts.c || {};
+  document.querySelectorAll('[data-xt]').forEach(b => { const k = b.dataset.xt; if (!k || b.querySelector('small')) return; const n = c[k] || 0; if (!n) { b.hidden = true; return; } b.insertAdjacentHTML('beforeend', ` <small style="opacity:.6">${n}</small>`); }); } catch {} }
+
+// M162-M170: /mis-ideas, todas tus ideas favoritas
+function renderFavIdeas(){ showView('today'); const el = $('#today'), es = lang === 'es', all = favIdeas().sort((p, q) => (q.at || 0) - (p.at || 0));
+  document.title = (es ? 'Mis ideas favoritas' : 'My favorite ideas') + ' · Linkedeo';
+  el.innerHTML = `<h1 class="today-h">⭐ ${es ? 'Mis ideas favoritas' : 'My favorite ideas'} <small style="font-size:15px;color:var(--mut)">${all.length}</small></h1>
+    ${all.length ? `<div class="lsearch"><input id="fiQ" type="search" autocomplete="off" placeholder="${es ? 'Buscar en tus ideas…' : 'Search your ideas…'}" aria-label="${es ? 'Buscar en tus ideas' : 'Search your ideas'}"></div>
+    <div class="opts" style="margin:8px 0"><button type="button" class="btn" id="fiRev">⚡ ${es ? 'Repasar 5 al azar' : 'Review 5 at random'}</button><button type="button" class="btn ghost" id="fiCopy">📋 ${es ? 'Copiar todas' : 'Copy all'}</button><button type="button" class="btn ghost" id="fiMd">⬇ Markdown</button></div><ul class="fidl" id="fiL"></ul>`
+    : `<p>${es ? 'Aún no tienes ideas favoritas. En cualquier resumen, toca la ☆ junto a una idea para guardarla aquí.' : 'No favorite ideas yet. In any summary, tap the ☆ next to an idea to keep it here.'}</p><p><a class="btn" href="/explorar" data-nav>${es ? 'Ir a Explorar' : 'Go to Explore'}</a></p>`}`;
+  if (!all.length) return;
+  const draw = () => { const q = norm($('#fiQ').value).trim(), L = q ? all.filter(x => norm(x.idea + ' ' + x.why + ' ' + x.title).includes(q)) : all;
+    $('#fiL').innerHTML = L.length ? L.map((x, i) => `<li><b>${esc(x.idea)}</b>${x.why ? `<span>${esc(x.why)}</span>` : ''}<div class="row"><a href="/s/${esc(x.id)}" data-nav>${esc(x.title || '')} →</a><button type="button" data-fc="${i}" aria-label="${es ? 'Copiar idea' : 'Copy idea'}">📋</button></div></li>`).join('') : `<li>${es ? 'Nada con esa búsqueda.' : 'Nothing matches.'}</li>`;
+    $('#fiL').querySelectorAll('[data-fc]').forEach(b => b.onclick = () => { const x = L[+b.dataset.fc]; copyTxt(x.idea + (x.why ? '\n' + x.why : '') + '\n' + location.origin + '/s/' + x.id); }); };
+  $('#fiQ').oninput = draw; draw();
+  const md = () => (es ? '# Mis ideas favoritas\n\n' : '# My favorite ideas\n\n') + all.map(x => `- **${x.idea}**${x.why ? ': ' + x.why : ''} ([${x.title}](${location.origin}/s/${x.id}))`).join('\n');
+  $('#fiCopy').onclick = () => copyTxt(md().replace(/\*\*/g, '')); $('#fiMd').onclick = () => download((es ? 'mis-ideas' : 'my-ideas') + '.md', md(), 'text/markdown');
+  $('#fiRev').onclick = () => { const p = all.slice().sort(() => 0.5 - Math.random()).slice(0, 5); stories(null, null, {label: es ? 'Repaso de ideas' : 'Idea review', url: location.origin + '/mis-ideas', text: es ? 'Repasando mis ideas favoritas' : 'Reviewing my favorite ideas', S: p.map((x, i) => ({k: (es ? 'Idea ' : 'Idea ') + (i + 1) + '/' + p.length + ' · ' + (x.title || '').slice(0, 50), h: x.idea, p: x.why})).concat([{end: 1, k: es ? 'Repaso hecho' : 'Review done', h: es ? '¡Bien!' : 'Nice!', p: es ? 'Repasar lo que ya sabes es lo que más ayuda a recordarlo.' : 'Reviewing what you know is what helps you remember it.'}])}); store.set('lv_revs', store.get('lv_revs', 0) + 1); }; }
+
+// M171-M177: /coleccion?ids=a,b,c, una colección compartible de resúmenes
+async function renderCollection(){ showView('today'); const el = $('#today'), es = lang === 'es', q = new URLSearchParams(location.search);
+  const ids = (q.get('ids') || '').split(',').filter(okId).slice(0, 12), title = (q.get('t') || '').slice(0, 80);
+  document.title = (title || (es ? 'Colección' : 'Collection')) + ' · Linkedeo';
+  el.innerHTML = `<h1 class="today-h">📚 ${esc(title || (es ? 'Colección de resúmenes' : 'Summary collection'))}</h1><p class="hint">${ids.length} ${es ? 'resúmenes' : 'summaries'}</p><div class="colg" id="colg">${'<div class="sk" style="height:220px"></div>'.repeat(Math.min(4, ids.length || 2))}</div>
+    <div class="opts" id="colAct"><label class="label" for="colT" style="width:100%">${es ? 'Título de la colección (opcional)' : 'Collection title (optional)'}</label><input id="colT" maxlength="80" value="${esc(title)}" style="flex:1;min-width:200px"><button type="button" class="btn" id="colLink">🔗 ${es ? 'Copiar enlace' : 'Copy link'}</button>${navigator.share ? `<button type="button" class="btn ghost" id="colShare">📤 ${es ? 'Compartir' : 'Share'}</button>` : ''}<button type="button" class="btn ghost" id="colSave">📥 ${es ? 'Guardar todos en mi biblioteca' : 'Save all to my library'}</button></div>`;
+  if (!ids.length) { $('#colg').innerHTML = `<p>${es ? 'Abre tu biblioteca, pulsa «Seleccionar», marca 2 o más resúmenes y pulsa «Compartir colección».' : 'Open your library, tap “Select”, pick 2 or more summaries and tap “Share collection”.'}</p>`; $('#colAct').remove(); return; }
+  const L = (await Promise.all(ids.map(id => getRes(id).catch(() => null)))).filter(Boolean);
+  $('#colg').innerHTML = L.map(x => { const r = x.result || {}, v = ytId(x.source_url || ''); return `<a href="/s/${esc(x.id)}" data-nav>${v ? `<img src="https://i.ytimg.com/vi/${esc(v)}/mqdefault.jpg" alt="" loading="lazy" width="320" height="180">` : ''}<div><b>${esc(x.title || '')}</b><span>${esc(r.tldr || '')}</span></div></a>`; }).join('') || `<p>${es ? 'No he podido cargar estos resúmenes.' : 'Could not load these summaries.'}</p>`;
+  const link = () => { const t2 = $('#colT').value.trim(); return location.origin + '/coleccion?ids=' + ids.join(',') + (t2 ? '&t=' + encodeURIComponent(t2) : ''); };
+  $('#colT').oninput = () => history.replaceState(null, '', link().replace(location.origin, ''));
+  $('#colLink').onclick = () => copyTxt(link()); if ($('#colShare')) $('#colShare').onclick = () => navigator.share({title: $('#colT').value.trim() || document.title, url: link()}).catch(() => {});
+  $('#colSave').onclick = () => { L.forEach(x => addHist(x, false)); toast(es ? `✅ ${L.length} resúmenes en tu biblioteca` : `✅ ${L.length} summaries in your library`); }; }
+
+// M178-M181: anterior / siguiente de tu biblioteca al final del resumen
+function libNav(d){ const es = lang === 'es', L = libGet(), i = L.findIndex(x => x.id === d.id), anchor = $('#rate'); if (i < 0 || !anchor || $('#libnav') || L.length < 2) return;
+  const pv = L[i + 1], nx = L[i - 1]; if (!pv && !nx) return;
+  anchor.insertAdjacentHTML('beforebegin', `<nav class="libnav" id="libnav" aria-label="${es ? 'Tu biblioteca' : 'Your library'}">${pv ? `<a href="/s/${esc(pv.id)}" data-nav id="lnPrev"><small>← ${es ? 'Anterior en tu biblioteca' : 'Previous in your library'} [</small><span>${esc(pv.title)}</span></a>` : '<span></span>'}${nx ? `<a class="nx" href="/s/${esc(nx.id)}" data-nav id="lnNext"><small>] ${es ? 'Siguiente' : 'Next'} →</small><span>${esc(nx.title)}</span></a>` : ''}</nav>`); }
+
+// M182-M184: recordatorio diario en el calendario
+function dailyIcs(h){ const es = lang === 'es', p = n => String(n).padStart(2, '0'), d = addDays(1), ds = d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate());
+  const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//' + location.host + '//habito//ES', 'BEGIN:VEVENT', 'UID:diario-' + Date.now() + '@' + location.host, 'DTSTAMP:' + new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z', 'DTSTART:' + ds + 'T' + p(h) + '0000', 'DTEND:' + ds + 'T' + p(h) + '1000', 'RRULE:FREQ=DAILY', 'SUMMARY:' + (es ? '📚 10 minutos de aprendizaje en Linkedeo' : '📚 10 minutes of learning on Linkedeo'), 'DESCRIPTION:' + location.origin + '/azar', 'URL:' + location.origin + '/azar', 'BEGIN:VALARM', 'TRIGGER:-PT0M', 'ACTION:DISPLAY', 'DESCRIPTION:Linkedeo', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'];
+  download((es ? 'recordatorio-diario' : 'daily-reminder') + '.ics', L.join('\r\n'), 'text/calendar'); toast(es ? '🔔 Ábrelo para añadirlo a tu calendario' : '🔔 Open it to add it to your calendar'); }
+
 // ===== Tanda 3 (M101-M150) =====
 // M101-M108: paleta de búsqueda y acciones (Ctrl+K)
 function cmdActions(){ const es = lang === 'es', onR = $('#result') && $('#result').classList.contains('show');
-  const A = [['✍️', es ? 'Nuevo resumen' : 'New summary', '/', () => { nav(HOMEP); setTimeout(() => $('#input').focus(), 80); }], ['🧭', es ? 'Explorar' : 'Explore', 'e', () => nav('/explorar')], ['📚', es ? 'Mi biblioteca' : 'My library', 'b', () => nav('/#lib')], ['🎲', es ? 'Un resumen al azar' : 'A random summary', '', () => { location.href = '/azar'; }], ['🏆', 'Ranking', 'h', () => { location.href = '/ranking'; }], ['🏅', es ? 'Logros y números' : 'Badges and numbers', 'l', badgeSheet], ['🎁', es ? 'Tu 2026' : 'Your 2026', '', wrapped], ['🅰️', es ? 'Ajustes de lectura' : 'Reading settings', 'a', readSettings], ['⭐', es ? 'Mis ideas favoritas' : 'My favorite ideas', '', () => nav('/mis-ideas')], ['✨', es ? 'Novedades' : "What's new", '', newsSheet], ['🌓', es ? 'Tema claro / oscuro' : 'Light / dark theme', '', () => $('#theme').click()], ['🌐', es ? 'Switch to English' : 'Cambiar a español', '', () => { const b = document.querySelector(`[data-lang="${es ? 'en' : 'es'}"]`); if (b) b.click(); }], ['⌨️', es ? 'Atajos de teclado' : 'Keyboard shortcuts', '?', keysHelp]];
+  const A = [['✍️', es ? 'Nuevo resumen' : 'New summary', '/', () => { nav(HOMEP); setTimeout(() => $('#input').focus(), 80); }], ['🧭', es ? 'Explorar' : 'Explore', 'e', () => nav('/explorar')], ['📚', es ? 'Mi biblioteca' : 'My library', 'b', () => nav('/#lib')], ['🎲', es ? 'Un resumen al azar' : 'A random summary', '', () => { location.href = '/azar'; }], ['🏆', 'Ranking', 'h', () => { location.href = '/ranking'; }], ['🏅', es ? 'Logros y números' : 'Badges and numbers', 'l', badgeSheet], ['🎁', es ? 'Tu 2026' : 'Your 2026', '', wrapped], ['🅰️', es ? 'Ajustes de lectura' : 'Reading settings', 'a', readSettings], ['⭐', es ? 'Mis ideas favoritas' : 'My favorite ideas', '', () => nav('/mis-ideas')], ['🔗', es ? 'Compartir mis 6 últimos resúmenes' : 'Share my last 6 summaries', '', () => { const ids = libGet().slice(0, 6).map(x => x.id); if (ids.length >= 2) nav('/coleccion?ids=' + ids.join(',') + '&t=' + encodeURIComponent(es ? 'Lo último que he aprendido' : 'What I learned lately')); else toast(es ? 'Necesitas al menos 2 resúmenes' : 'You need at least 2 summaries'); }], ['🔔', es ? 'Recordatorio diario en el calendario' : 'Daily calendar reminder', '', () => dailyIcs(9)], ['✨', es ? 'Novedades' : "What's new", '', newsSheet], ['🌓', es ? 'Tema claro / oscuro' : 'Light / dark theme', '', () => $('#theme').click()], ['🌐', es ? 'Switch to English' : 'Cambiar a español', '', () => { const b = document.querySelector(`[data-lang="${es ? 'en' : 'es'}"]`); if (b) b.click(); }], ['⌨️', es ? 'Atajos de teclado' : 'Keyboard shortcuts', '?', keysHelp]];
   if (onR) A.unshift(['⚡', es ? 'Este resumen en 30 segundos' : 'This summary in 30 seconds', 'i', () => $('#tFlash').click()], ['🧠', es ? 'Mapa mental' : 'Mind map', 'm', () => $('#tMap').click()], ['☁️', es ? 'Nube de palabras' : 'Word cloud', 'w', () => $('#tCloud').click()], ['✍️', es ? 'Post para redes' : 'Social post', 'p', () => $('#tPost').click()], ['🎯', es ? 'Reto de 7 días' : '7-day challenge', 'c', () => $('#tReto').click()], ['⚖️', es ? 'Comparar con…' : 'Compare with…', 'v', () => $('#tVs').click()], ['📋', es ? 'Copiar todo el resumen' : 'Copy the whole summary', '', () => $('#tCopyAll').click()]);
   return A; }
 const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
@@ -1767,9 +1845,10 @@ function cmdk(){ const es = lang === 'es'; let el = $('#cmdk'); const from = doc
   const draw = () => { const q = norm($('#cmdQ').value).trim(), W = q.split(/\s+/).filter(Boolean), ok = s => W.every(w => norm(s).includes(w));
     const acts = cmdActions().filter(x => !W.length || ok(x[1])).map(x => ({g: es ? 'Acciones' : 'Actions', ic: x[0], t: x[1], k: x[2], fn: x[3]}));
     const lib = W.length ? libGet().filter(x => ok(x.title)).slice(0, 8).map(x => ({g: es ? 'Tu biblioteca' : 'Your library', ic: '📄', t: x.title, k: '', fn: () => nav('/s/' + x.id)})) : libGet().slice(0, 4).map(x => ({g: es ? 'Recientes' : 'Recent', ic: '🕘', t: x.title, k: '', fn: () => nav('/s/' + x.id)}));
+    const lat = laterGet().filter(x => !W.length || ok(x.title)).slice(0, W.length ? 5 : 3).map(x => ({g: es ? 'Para luego' : 'Later', ic: '🔖', t: x.title, k: '', fn: () => nav('/s/' + x.id)}));
     const ide = W.length ? favIdeas().filter(x => ok(x.idea)).slice(0, 5).map(x => ({g: es ? 'Ideas favoritas' : 'Favorite ideas', ic: '⭐', t: x.idea, k: '', fn: () => nav('/s/' + x.id)})) : [];
     const web = W.length ? [{g: es ? 'Buscar en Linkedeo' : 'Search Linkedeo', ic: '🔎', t: (es ? 'Buscar «' : 'Search “') + $('#cmdQ').value.trim() + (es ? '» en todos los resúmenes' : '” in all summaries'), k: '↵', fn: () => { xQ = $('#cmdQ').value.trim(); nav('/explorar?q=' + encodeURIComponent(xQ)); }}] : [];
-    items = lib.concat(ide, acts, web); sel = Math.min(sel, Math.max(0, items.length - 1)); let g = '';
+    items = lib.concat(lat, ide, acts, web); sel = Math.min(sel, Math.max(0, items.length - 1)); let g = '';
     $('#cmdL').innerHTML = items.length ? items.map((it, i) => { const h = it.g !== g ? `<li class="grp" role="presentation">${esc(it.g)}</li>` : ''; g = it.g; return h + `<li role="option" id="cmo${i}" data-i="${i}" aria-selected="${i === sel}"><span aria-hidden="true">${it.ic}</span><span>${esc(String(it.t).slice(0, 110))}</span>${it.k ? `<small>${esc(it.k)}</small>` : ''}</li>`; }).join('') : `<li class="grp">${es ? 'Nada encontrado' : 'Nothing found'}</li>`;
     $('#cmdQ').setAttribute('aria-activedescendant', items.length ? 'cmo' + sel : ''); const c = $('#cmo' + sel); if (c) c.scrollIntoView({block: 'nearest'}); };
   $('#cmdQ').value = ''; $('#cmdQ').oninput = () => { sel = 0; draw(); };
@@ -1807,8 +1886,8 @@ function topicBars(){ const es = lang === 'es', cnt = {}; libGet().forEach(x => 
   return `<h3 style="margin-top:14px">🧩 ${es ? 'Lo que más aprendes' : 'What you learn most'}</h3><div class="tbars">${E.map(([k, n]) => `<div><span>${esc(nm(k))}</span><i><b style="width:${n / mx * 100}%"></b></i><span>${n}</span></div>`).join('')}</div>`; }
 
 // M121-M127: ajustes de lectura (letra, interlineado, ancho, color, voz)
-const ACC = [['', '#4f46e5'], ['teal', '#0d9488'], ['rose', '#e11d48'], ['amber', '#d97706'], ['blue', '#2563eb'], ['violet', '#7c3aed']];
-function applyRead(){ const o = store.get('lv_read', {}), h = document.documentElement; h.classList.remove('rd-serif', 'rd-legible', 'rd-wide', 'rd-narrow'); if (o.f) h.classList.add('rd-' + o.f); if (o.lh) h.classList.add('rd-wide'); if (o.w) h.classList.add('rd-narrow'); const c = ACC.find(z => z[0] && z[0] === o.c); if (c) h.style.setProperty('--brand', c[1]); else h.style.removeProperty('--brand'); }
+const ACC = [['', '#14532d', '#86efac'], ['teal', '#0f766e', '#5eead4'], ['rose', '#be123c', '#fda4af'], ['amber', '#b45309', '#fcd34d'], ['blue', '#1d4ed8', '#93c5fd'], ['violet', '#6d28d9', '#c4b5fd']];
+function applyRead(){ const o = store.get('lv_read', {}), h = document.documentElement; h.classList.remove('rd-serif', 'rd-legible', 'rd-wide', 'rd-narrow'); if (o.f) h.classList.add('rd-' + o.f); if (o.lh) h.classList.add('rd-wide'); if (o.w) h.classList.add('rd-narrow'); const c = ACC.find(z => z[0] && z[0] === o.c), dk = h.dataset.theme ? h.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; if (c) h.style.setProperty('--brand', dk ? c[2] : c[1]); else h.style.removeProperty('--brand'); }
 function readSettings(){ const es = lang === 'es', o = store.get('lv_read', {}), rt = store.get('lv_rate', 1.03);
   const opt = (k, v, l) => `<button type="button" data-rk="${k}" data-rv="${v}" aria-pressed="${(o[k] || '') === v}">${l}</button>`;
   sheet(`<h3>🅰️ ${es ? 'Ajustes de lectura' : 'Reading settings'}</h3>
@@ -1826,10 +1905,10 @@ applyRead();
 // M128-M131: nube de palabras
 const STOP = new Set('a al algo como con cual cuando de del desde donde el ella ellas ellos en entre era es esa ese eso esta este esto estos fue ha hace hacer hay la las le les lo los mas más me mi muy no nos o otra otro para pero poco por porque que qué se ser si sí sin sobre son su sus tambien también te tiene tu tus un una uno unos y ya yo the and for that with this from you your are was were have has will can not but they their them what when how all more about into than then also just like its it is in on of to be or as at by an we our if so do does'.split(' '));
 function wordCloud(d, r){ const es = lang === 'es', txt = [r.tldr, r.summary, ...(r.key_ideas || []).map(k => (k.idea || k) + ' ' + (k.why_it_matters || ''))].join(' ');
-  const cnt = {}; (norm(txt).match(/[a-zñ]{4,}/g) || []).forEach(w => { if (!STOP.has(w)) cnt[w] = (cnt[w] || 0) + 1; });
+  const cnt = {}, orig = {}; (txt.toLowerCase().match(/[a-záéíóúüñ]{4,}/g) || []).forEach(w0 => { const w = norm(w0); if (STOP.has(w)) return; cnt[w] = (cnt[w] || 0) + 1; if (!orig[w]) orig[w] = w0; });
   const E = Object.entries(cnt).sort((p, q) => q[1] - p[1]).slice(0, 36); if (!E.length) return; const mx = E[0][1], mn = E[E.length - 1][1];
   const sh = E.slice().sort(() => 0.5 - Math.random());
-  sheet(`<h3>☁️ ${es ? 'Nube de palabras' : 'Word cloud'}</h3><p class="hint">${es ? 'Las palabras que más se repiten. Toca una para verla en el resumen.' : 'The most repeated words. Tap one to find it in the summary.'}</p><div class="wcl">${sh.map(([w, n]) => { const k = mx === mn ? 0.5 : (n - mn) / (mx - mn); return `<button type="button" data-w="${esc(w)}" style="font-size:${Math.round(13 + k * 26)}px;font-weight:${k > 0.5 ? 800 : 600};opacity:${0.55 + k * 0.45}">${esc(w)}</button>`; }).join('')}</div>`);
+  sheet(`<h3>☁️ ${es ? 'Nube de palabras' : 'Word cloud'}</h3><p class="hint">${es ? 'Las palabras que más se repiten. Toca una para verla en el resumen.' : 'The most repeated words. Tap one to find it in the summary.'}</p><div class="wcl">${sh.map(([w, n]) => { const k = mx === mn ? 0.5 : (n - mn) / (mx - mn); return `<button type="button" data-w="${esc(w)}" style="font-size:${Math.round(13 + k * 26)}px;font-weight:${k > 0.5 ? 800 : 600};opacity:${0.55 + k * 0.45}">${esc(orig[w] || w)}</button>`; }).join('')}</div>`);
   $('#sheetBox').querySelectorAll('[data-w]').forEach(b => b.onclick = () => { const w = b.dataset.w; closeSheet(); const el = [...document.querySelectorAll('#result .ideas li, #result .summary p, #result .tldr')].find(x => norm(x.textContent).includes(w)); if (el) { el.scrollIntoView({block: 'center'}); el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); } }); }
 
 // M132-M145: extras del resumen (tiempo de lectura, copiar todo, aplicar a mi caso, copiar chat, recomendados, menú Más)
@@ -1845,11 +1924,12 @@ function resultExtras2(d, r){ const es = lang === 'es';
   document.querySelectorAll('#result ol.ideas li').forEach((li, i) => { if (li.querySelector('.iap')) return; const k = (r.key_ideas || [])[i]; if (!k || !$('#chatQ')) return; const b = document.createElement('button'); b.type = 'button'; b.className = 'iap nr'; b.textContent = '💬'; b.setAttribute('aria-label', (es ? 'Preguntar cómo aplicar la idea ' : 'Ask how to apply idea ') + (i + 1)); b.title = es ? 'Aplicar a mi caso' : 'Apply to my case';
     b.onclick = () => { const q = $('#chatQ'); q.value = (es ? '¿Cómo aplico esta idea a mi caso? «' : 'How do I apply this idea to my case? “') + (k.idea || k).slice(0, 300) + (es ? '» Mi situación: ' : '” My situation: '); $('#s-chat').scrollIntoView({block: 'center'}); setTimeout(() => { q.focus(); q.setSelectionRange(q.value.length, q.value.length); }, 300); }; li.insertBefore(b, li.firstChild); });
   const chat = $('#s-chat'); if (chat && !$('#chatCopy')) { chat.querySelector('.hint') && chat.querySelector('.hint').insertAdjacentHTML('afterend', `<button type="button" class="lnk" id="chatCopy" style="margin-top:6px">📋 ${es ? 'Copiar la conversación' : 'Copy the conversation'}</button>`); const cc = $('#chatCopy'); if (cc) cc.onclick = () => { const t2 = ($('#msgs').innerText || '').trim(); if (!t2) { toast(es ? 'Aún no hay conversación' : 'No conversation yet'); return; } copyTxt((d.title || '') + '\n\n' + t2 + '\n\n' + location.origin + '/s/' + d.id); }; }
-  relSummaries(d); }
+  relSummaries(d); libNav(d); }
 async function relSummaries(d){ const es = lang === 'es', anchor = $('#rate'); if (!anchor || $('#relx')) return; const box = document.createElement('section'); box.id = 'relx'; box.className = 'relx'; box.setAttribute('aria-label', es ? 'Sigue aprendiendo' : 'Keep learning'); anchor.insertAdjacentElement('afterend', box);
   try { const mine = new Set(libGet().map(x => x.id)); const q = `/api/explore?lang=${d.lang === 'en' ? 'en' : 'es'}&sort=top${d.topic ? '&topic=' + encodeURIComponent(d.topic) : ''}`; const j = await (await fetch(q)).json();
     const it = (j.items || []).filter(x => x.id !== d.id && !mine.has(x.id) && x.vid !== ytId(d.source_url || '')).slice(0, 3); if (!it.length) { box.remove(); return; }
     box.innerHTML = `<h2 class="bh">📚 ${es ? 'Sigue aprendiendo' : 'Keep learning'}</h2><div class="relg">${it.map(x => `<a href="/s/${esc(x.id)}" data-nav><img src="https://i.ytimg.com/vi/${esc(x.vid || '')}/mqdefault.jpg" alt="" loading="lazy" width="320" height="180"><span>${esc(x.title || '')}${x.lv != null ? ` · <b>${(x.lv / 10).toFixed(1).replace('.', es ? ',' : '.')}</b>` : ''}</span></a>`).join('')}</div><p class="hint" style="margin-top:6px">${es ? 'Tecla n: abrir el primero' : 'Key n: open the first one'}</p>`;
+    box.querySelectorAll('.relg a').forEach((a2, k) => laterBtn(a2, it[k]));
   } catch { box.remove(); } }
 
 // ===== Tanda 2 (M51-M100) =====
@@ -1931,10 +2011,12 @@ function badgeSheet(){ const es = lang === 'es', m = myNums(), B = badgeList(m),
     ${actHeat()}${topicBars()}<div class="opts" style="margin:6px 0 12px"><button type="button" class="btn ghost" id="bdWrap">🎁 ${es ? 'Ver tu 2026' : 'See your 2026'}</button></div>
     <p class="hint">${ok}/${B.length} ${es ? 'logros' : 'badges'}</p><div class="bdg">${B.map(b => `<div class="${b[3] >= b[4] ? '' : 'off'}"><span aria-hidden="true">${b[1]}</span>${esc(b[2])}<small>${b[3] >= b[4] ? (es ? 'Conseguido' : 'Unlocked') : Math.min(b[3], b[4]) + '/' + b[4]}</small></div>`).join('')}</div>
     <div class="opts"><button type="button" class="btn" id="bdShare">📤 ${es ? 'Compartir mis números' : 'Share my numbers'}</button></div>
+    <h3 style="margin-top:18px">🔔 ${es ? 'Hábito diario' : 'Daily habit'}</h3><p class="hint">${es ? 'Un aviso diario en tu calendario con un resumen al azar.' : 'A daily reminder in your calendar with a random summary.'}</p><div class="opts"><select id="dHour" aria-label="${es ? 'Hora' : 'Time'}">${[7, 8, 9, 12, 13, 18, 20, 21, 22].map(h => `<option value="${h}" ${h === 9 ? 'selected' : ''}>${h}:00</option>`).join('')}</select><button type="button" class="btn ghost" id="dIcs">📅 ${es ? 'Añadir a mi calendario' : 'Add to my calendar'}</button></div>
     <h3 style="margin-top:18px">💾 ${es ? 'Copia de seguridad' : 'Backup'}</h3><p class="hint">${es ? 'Tu biblioteca vive en este navegador. Descarga una copia y restáurala en otro dispositivo.' : 'Your library lives in this browser. Download a copy and restore it on another device.'}</p>
     <div class="opts"><button type="button" class="btn ghost" id="bkDown">⬇ ${es ? 'Descargar copia' : 'Download backup'}</button><button type="button" class="btn ghost" id="bkUp">⬆ ${es ? 'Restaurar copia' : 'Restore backup'}</button><input type="file" id="bkFile" accept="application/json,.json" hidden></div>`);
   $('#bdShare').onclick = () => (navigator.share ? navigator.share({text: txt}).catch(() => {}) : copyTxt(txt));
   $('#bdWrap').onclick = () => { closeSheet(); wrapped(); };
+  $('#dIcs').onclick = () => dailyIcs(+$('#dHour').value);
   $('#bkDown').onclick = backupDown; $('#bkUp').onclick = () => $('#bkFile').click(); $('#bkFile').onchange = e => backupUp(e.target.files[0]);
 }
 const BK_OK = k => /^lv_(hist|res_|done_|notes_|hl_|reto_|fav|wgoal|revs|sto|vs|goals|fs|badges|days|tags)/.test(k);
@@ -2371,6 +2453,7 @@ async function renderExplore(){
     <div class="lsearch"><input id="xq" type="search" enterkeyhint="search" autocomplete="off" aria-label="${t('xSearch')}" placeholder="${t('xSearch')}" value="${esc(xQ)}"></div>
     <div class="ltags">${[['week', t('xWeek')], ['top', t('xTop')], ['new', t('xNew')]].map(([k, l]) => `<button type="button" data-xs="${k}" class="${k === xSort ? 'on' : ''}" aria-pressed="${k === xSort}">${l}</button>`).join('')}</div>
     <div class="ltags xtopics" role="group" aria-label="${lang === 'es' ? 'Temas' : 'Topics'}">${XTOPICS.map(([k, es, en]) => `<button type="button" data-xt="${k}" class="${k === xTopic ? 'on' : ''}" aria-pressed="${k === xTopic}">${lang === 'es' ? es : en}</button>`).join('')}<button type="button" id="xRand" title="${lang === 'es' ? 'Un resumen al azar de los mejores' : 'A random top summary'}">🎲 ${lang === 'es' ? 'Sorpréndeme' : 'Surprise me'}</button></div>
+    <div class="xtools"><button type="button" id="xGood" aria-pressed="${!!store.get('lv_xgood', 0)}">⭐ ${lang === 'es' ? 'Solo nota 7+' : 'Only 7+ score'}</button><button type="button" id="xView" aria-pressed="${store.get('lv_xview', '') === 'list'}">☰ ${lang === 'es' ? 'Vista de lista' : 'List view'}</button><a id="xTopicLink" class="hidden" href="#"></a></div>
     <p class="hint" id="xcount" aria-live="polite" style="margin:4px 2px 8px;min-height:1em"></p>
     <div class="xgrid" id="xgrid">${'<div class="skel" style="height:190px"></div>'.repeat(6)}</div>`;
   el.querySelectorAll('[data-xs]').forEach(b => b.onclick = () => { xSort = b.dataset.xs; renderExplore(); });
@@ -2384,12 +2467,14 @@ async function renderExplore(){
     $('#xgrid').setAttribute('aria-busy', 'true');
     let j; try { j = await (await fetch(`/api/explore?lang=${lang}&sort=${xSort}&q=${encodeURIComponent(xQ)}${xTopic ? '&topic=' + xTopic : ''}`)).json(); } catch { j = {items: []}; }
     let items = j.items || [];
+    xCounts();
     { const u = new URLSearchParams(); if (xQ) u.set('q', xQ); if (xSort !== 'week') u.set('sort', xSort); const qs = u.toString(); if (location.pathname === '/explorar') history.replaceState(null, '', '/explorar' + (qs ? '?' + qs : '')); }
     if (!items.length && xQ && xSort !== 'top') { try { items = (await (await fetch(`/api/explore?lang=${lang}&sort=top&q=${encodeURIComponent(xQ)}`)).json()).items || []; } catch {} }
     if (items.length < 6 && xSort === 'week' && !xQ) { try { const more = (await (await fetch(`/api/explore?lang=${lang}&sort=top${xTopic ? '&topic=' + xTopic : ''}`)).json()).items || []; const ids = new Set(items.map(x => x.id)); items = items.concat(more.filter(x => !ids.has(x.id))); } catch {} }
     $('#xgrid').innerHTML = items.length ? items.map((x, xi) => `<a class="rcard" href="/s/${esc(x.id)}" data-nav>${x.vid ? `<img ${xi < 3 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" width="320" height="180" src="https://i.ytimg.com/vi/${esc(x.vid)}/mqdefault.jpg" alt="">` : ''}<b title="${esc(x.title)}"${x.lang && x.lang !== lang ? ` lang="${esc(x.lang)}"` : ''}>${esc(x.title)}</b><span${x.lang && x.lang !== lang ? ` lang="${esc(x.lang)}"` : ''}>${esc(x.tldr || '')}</span><div class="xmeta">${x.author ? `<span>${esc(x.author)}</span>` : ''}${x.lv != null ? `<span class="xsc" title="${t('rNota')}">🏆 ${(Number(x.lv) / 10).toFixed(1).replace('.', lang === 'es' ? ',' : '.')}<small>/10</small></span>` : `<span>⭐ ${x.score || '-'}/10</span>`}${x.at ? `<span>${relDay(x.at)}</span>` : ''}${x.lang && x.lang !== lang ? `<span title="${x.lang === 'es' ? 'Español' : 'English'}">🌐 ${x.lang.toUpperCase()}</span>` : ''}${x.views ? `<span>👁 ${x.views}</span>` : ''}${x.likes ? `<span>👍 ${x.likes}</span>` : ''}</div></a>`).join('') : `<div class="xnone"><p class="hint">${t('xNone')}</p><a class="btn" href="/" data-nav>＋ ${lang === 'es' ? 'Resume tú ese vídeo gratis' : 'Summarize that video for free'}</a></div>`;
     { const nEl = $('#xcount'); if (nEl) nEl.textContent = xQ && items.length ? (lang === 'es' ? items.length + ' resultados' : items.length + ' results') : ''; }
     $('#xgrid').removeAttribute('aria-busy');
+    xPost(items);
     { const g = $('#xgrid'), old = $('#xmore'); if (old) old.remove(); g.classList.toggle('clip', items.length > 12);
       if (items.length > 12) { const b = document.createElement('button'); b.type = 'button'; b.id = 'xmore'; b.className = 'lmore'; b.textContent = (lang === 'es' ? 'Ver más' : 'Show more') + ' (' + (items.length - 12) + ')';
         b.onclick = () => { g.classList.remove('clip'); b.remove(); const n = g.children[12]; if (n) n.focus(); }; g.after(b); } }
@@ -2952,6 +3037,8 @@ async function route(){
   const pm = p.match(/^\/@([A-Za-z0-9_.]{3,20})$/); if (pm) return renderProfile(pm[1].toLowerCase());
   if (p === '/amigos') return renderFriends();
   if (p === '/versus') return renderCompare();
+  if (p === '/mis-ideas') return renderFavIdeas();
+  if (p === '/coleccion') return renderCollection();
   const chm = p.match(/^\/canal\/([A-Za-z0-9]{6,20})$/); if (chm) return renderChannel(chm[1]);
   if (p.startsWith('/s/')) {
     const id = p.slice(3);
@@ -3022,7 +3109,7 @@ document.addEventListener('click', e => {
   if (del) { e.preventDefault(); e.stopPropagation(); removeFromLib(del.dataset.del); return; }
   const li = e.target.closest('.litem');
   if (li && selMode) { e.preventDefault(); const id = li.dataset.id; sel.has(id) ? sel.delete(id) : sel.add(id); li.classList.toggle('sel', sel.has(id));
-    $('#libMixT').textContent = t('mixSel')(sel.size >= 2 ? sel.size : 0); $('#libMix').disabled = sel.size < 2; $('#libCmp').classList.toggle('hidden', sel.size !== 2); return; }
+    $('#libMixT').textContent = t('mixSel')(sel.size >= 2 ? sel.size : 0); $('#libMix').disabled = sel.size < 2; $('#libCmp').classList.toggle('hidden', sel.size !== 2); $('#libCol').classList.toggle('hidden', sel.size < 2); return; }
   if (act && act.dataset.act === 'retry') go();
   if (act && act.dataset.act === 'play') { act.parentNode.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(act.dataset.v)}?autoplay=1" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen title="${lang === 'es' ? 'Vídeo de YouTube' : 'YouTube video'}"></iframe>`; }
   if (act && act.dataset.act === 'howto') { const h = $('#help'); h.open = true; h.scrollIntoView({behavior: 'smooth', block: 'center'}); }
@@ -3058,8 +3145,9 @@ function applyTheme(){ const th = store.get('lv_theme', ''); if (th) document.do
   const b = $('#theme'); if (b) b.setAttribute('aria-pressed', String(dark)); }
 $('#theme').addEventListener('click', () => {
   const dark = document.documentElement.dataset.theme ? document.documentElement.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
-  store.set('lv_theme', dark ? 'light' : 'dark'); applyTheme();
+  store.set('lv_theme', dark ? 'light' : 'dark'); applyTheme(); applyRead();
 });
+$('#libCol').addEventListener('click', () => { const ids = [...sel].slice(0, 12); if (ids.length >= 2) nav('/coleccion?ids=' + ids.join(',')); });
 $('#libCmp').addEventListener('click', () => { const [a, b] = [...sel]; if (a && b) nav('/versus?a=' + encodeURIComponent(a) + '&b=' + encodeURIComponent(b)); });
 $('#libSel').addEventListener('click', () => { selMode = !selMode; sel.clear(); if (selMode) libOpen = true; renderHist(); });
 $('#libMore').addEventListener('click', () => { libOpen = !libOpen; renderHist(); });
@@ -3105,6 +3193,7 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'n' && $('#result').classList.contains('show')) { const f = document.querySelector('.relg a'); if (f) f.click(); }
   else if (e.key === 'w' && $('#result').classList.contains('show')) { const b = $('#tCloud'); if (b) b.click(); }
   else if (e.key === 'a') readSettings();
+  else if ((e.key === '[' || e.key === ']') && $('#result').classList.contains('show')) { const l2 = $(e.key === '[' ? '#lnPrev' : '#lnNext'); if (l2) l2.click(); }
   else if (e.key === 's' && location.pathname === '/explorar' && $('#xRand')) $('#xRand').click();
   else if (e.key === '?') keysHelp();
 });
