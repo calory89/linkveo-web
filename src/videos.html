@@ -956,6 +956,7 @@ function applyLang(){
   document.documentElement.lang = lang;
   $$('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n); });
   $('#langBtn').textContent = lang === 'es' ? 'EN' : 'ES';
+  { const lb = $('#langBtn'); lb.setAttribute('aria-label', lang === 'es' ? 'English version' : 'Versión en español'); lb.setAttribute('lang', lang === 'es' ? 'en' : 'es'); } // M9: el botón de idioma se anuncia como "English version" / "Versión en español" (antes se leía "en")
   $('#q').placeholder = t('qPh');
   $('#nearBtn').textContent = t('near'); $('#listBtn').textContent = t('list'); renderCats();
   renderAcct();
