@@ -1441,6 +1441,8 @@ async function lvPageBuild(req, env, url, enPx, ctx) {
       .replace(/(<link rel="canonical" href=")[^"]*"/, `$1${canon}"`)
       .replace(/(<meta property="og:url" content=")[^"]*"/, `$1${canon}"`);
     if (img) html = html.replace(/(<meta property="og:image" content=")[^"]*"/, `$1${img}"`).replace(/(<meta name="twitter:image" content=")[^"]*"/, `$1${img}"`);
+    // M9: en la ficha, la foto de cabecera (la misma URL /wm/ a 500 px que pide la app) se precarga para adelantar el LCP
+    if (img && /^\/hotel\//.test(P)) { const wm = String(img).replace(/\/\d+px-([^/]+)$/, "/500px-$1").match(/^https:\/\/(upload|thumb)\.wikimedia\.org(\/wikipedia\/.+)$/); if (wm) html = html.replace("</head>", `<link rel="preload" as="image" href="/wm/${wm[1][0]}${wm[2].replace(/"/g, "%22")}" fetchpriority="high"></head>`); }
   };
   const es = !enPx && !/^en/i.test(req.headers.get("accept-language") || "es");
   let ld = null, ssr = "", notFound = false, failed = false;
