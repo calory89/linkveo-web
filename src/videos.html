@@ -1176,6 +1176,12 @@ function reportSheet(vid, pre){
   $$('[data-rp]').forEach((b) => b.onclick = async () => { if (b.dataset.rp === 'takedown') return form(); $$('[data-rp]').forEach((x) => x.disabled = true); await post('/api/lv/report/' + vid, {reason: b.dataset.rp}); closeSheet(); toast(t('rpOk')); ev('report'); });
 }
 function closePlayer(silent){ if (playerEl) { const vd = playerEl.querySelector('video'); if (vd) { vd.pause(); vd.removeAttribute('src'); vd.load(); } playerEl.remove(); playerEl = null; } }
+// M9: confirmación con ventana propia (antes confirm() del navegador al borrar cuenta o vídeo); el foco empieza en "Cancelar"
+function askConfirm(msg, okL){ return new Promise((res) => { const es = lang !== 'en';
+  sheet(`<h3>${es ? '¿Seguro?' : 'Are you sure?'}</h3><p class="muted" style="margin:0 0 16px">${esc(msg)}</p><div style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="btn ghost" id="cfN">${es ? 'Cancelar' : 'Cancel'}</button><button type="button" class="btn" id="cfY" style="background:#c13515;color:#fff">${esc(okL || (es ? 'Sí, borrar' : 'Yes, delete'))}</button></div>`);
+  let done = false; const fin = (v) => { if (done) return; done = true; res(v); };
+  $('#cfN').onclick = () => { fin(false); closeSheet(); }; $('#cfY').onclick = () => { fin(true); closeSheet(); }; setTimeout(() => $('#cfN') && $('#cfN').focus(), 60);
+  const sc = $('#scrim'); new MutationObserver((m, o) => { if (!sc.classList.contains('show') || !document.body.contains($('#cfN'))) { o.disconnect(); fin(false); } }).observe(sc, {attributes: true, attributeFilter: ['class'], childList: true, subtree: true}); }); }
 async function shareUrl(u, txt){
   if (navigator.share) { try { await navigator.share({title: 'Linkveo', text: txt, url: u}); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
   // M9: sin menú nativo de compartir (escritorio), ventana propia con las redes habituales y copiar enlace (antes copiaba en silencio o abría un prompt())
@@ -2497,11 +2503,11 @@ async function renderPanel(){
   $('#pfS').addEventListener('click', () => post('/api/lv/social', {bio: $('#pfB').value, ig: $('#pfIg').value, tt: $('#pfTt').value, yt: $('#pfYt').value, web: $('#pfW').value}));
   $('#pfS').onclick = async () => { const r = await post('/api/account', {name: $('#pfN').value, handle: $('#pfH').value.trim().toLowerCase().replace(/^@/, '')}); if (r.ok) { toast(t('profSaved')); await loadMe(); renderPanel(); } else toast(r.error === 'taken' ? t('profTaken') : r.error === 'format' ? t('hFormat') : t('err')); };
   $('#pOut').insertAdjacentHTML('afterend', `<div style="margin-top:14px;font-size:13px"><a href="/api/lv/me/export" download>⬇ ${t('gdprExp')}</a> · <a href="#" id="pDelAcc">${t('gdprDel')}</a></div>`);
-  $('#pDelAcc').onclick = async (e) => { e.preventDefault(); if (!confirm(t('gdprDelQ'))) return; const r = await post('/api/lv/me/delete', {}); toast(r.ok ? t('gdprDelOk') : t('err')); };
+  $('#pDelAcc').onclick = async (e) => { e.preventDefault(); if (!(await askConfirm(t('gdprDelQ')))) return; const r = await post('/api/lv/me/delete', {}); toast(r.ok ? t('gdprDelOk') : t('err')); };
   $('#pOut').onclick = async () => { await post('/api/logout', {}); try { if (window.caches) for (const k of await caches.keys()) await caches.delete(k); } catch {} try { ['lv_hist', 'lv_draft_meta'].forEach((k) => localStorage.removeItem(k)); } catch {} await loadMe(); nav('/'); };
   $$('[data-v]').forEach((a) => a.onclick = (e) => { e.preventDefault(); openPlayer({id: a.dataset.v}); });
   $$('[data-tt]').forEach((b) => b.onclick = async () => { const v0 = j.videos.find((x) => x.id === b.dataset.tt); let v = v0; if (!v || !v.src) { const r = await api('/api/lv/video/' + encodeURIComponent(b.dataset.tt)); v = r.video ? {...v0, ...r.video} : v0; } if (v && v.src) exportSheet(v); });
-  $$('[data-del]').forEach((b) => b.onclick = async () => { if (!confirm(t('pDelQ'))) return; const r = await post('/api/lv/delete', {id: b.dataset.del}); if (r.ok) renderPanel(); else toast(t('err')); });
+  $$('[data-del]').forEach((b) => b.onclick = async () => { if (!(await askConfirm(t('pDelQ')))) return; const r = await post('/api/lv/delete', {id: b.dataset.del}); if (r.ok) renderPanel(); else toast(t('err')); });
 }
 
 // U96: avisos push. La tarjeta solo sale si el servidor tiene claves VAPID; el permiso se pide al pulsar, nunca al cargar.
