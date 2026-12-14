@@ -639,7 +639,7 @@ async function api(req, env, url, ctx) {
     if (sort === "week" && !q) where += " AND created_at >= ?", args.push(new Date(Date.now() - 7 * 864e5).toISOString());
     { const tp = url.searchParams.get("topic") || ""; if (TOPICS[tp]) where += " AND topic = ?", args.push(tp); }
     if (q) { const lk = "%" + q.replace(/[\\%_]/g, (c) => "\\" + c) + "%"; where += " AND (title LIKE ? ESCAPE '\\' OR author LIKE ? ESCAPE '\\' OR json_extract(result_json, '$.tldr') LIKE ? ESCAPE '\\')"; args.push(lk, lk, lk); }
-    const order = sort === "new" ? "created_at DESC" : "(COALESCE(likes,0) * 5 + COALESCE(views,0) - COALESCE(dislikes,0) * 3) DESC, created_at DESC";
+    const order = sort === "new" ? "created_at DESC" : sort === "views" ? "COALESCE(views,0) DESC, created_at DESC" : "(COALESCE(likes,0) * 5 + COALESCE(views,0) - COALESCE(dislikes,0) * 3) DESC, created_at DESC";
     const order2 = (q ? `(lang != '${lg}'), ` : "") + (sort === "top" ? "lv IS NULL, lv DESC, created_at DESC" : order);
     const rows = (await env.DB.prepare(`SELECT id, title, source_url, author, views, likes, result_json, created_at, lang, topic, (SELECT MAX(s2.score) FROM summaries s2 WHERE s2.source_url = summaries.source_url) lv FROM summaries WHERE ${where} ORDER BY ${order2} LIMIT 40`).bind(...args).all()).results || [];
     const seen = new Set(), items = [];

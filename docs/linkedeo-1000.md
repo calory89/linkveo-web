@@ -216,5 +216,57 @@ Leyenda: [x] hecho y publicado · (C) necesita a Carlos
 199. [x] Nada nuevo rompe la impresión (se oculta lo interactivo)
 200. [x] Todo lo nuevo en español e inglés
 
+## Tanda 5: seguir leyendo, ideas aplicadas, reflexión, buscar, imagen de cita, carrusel (M201-M250)
+201. [x] Se guarda por dónde vas leyendo cada resumen
+202. [x] Al volver a un resumen a medias: "Lo dejaste al 45 %" con botón "Seguir leyendo"
+203. [x] El aviso desaparece solo si no lo usas
+204. [x] Tarjeta "Sigue leyendo" en la portada con miniatura y barra de progreso
+205. [x] Solo muestra lecturas a medias (entre 8 % y 92 %) de las últimas 2 semanas
+206. [x] La posición viaja en la copia de seguridad
+207. [x] Botón 🛠️ en cada idea: "la he aplicado"
+208. [x] La idea aplicada queda marcada con un fondo suave
+209. [x] Mensaje y vibración breve en el móvil al aplicar una idea
+210. [x] Nuevo número en "Tus números": ideas aplicadas
+211. [x] Nuevo logro: 10 ideas aplicadas
+212. [x] Sección "Reflexiona: 3 preguntas para fijarlo" al final de cada resumen
+213. [x] Una de las preguntas usa la primera idea del propio vídeo
+214. [x] Las respuestas se guardan solas mientras escribes
+215. [x] Copiar tus respuestas con el título y el enlace
+216. [x] Se abre sola si ya habías contestado, con el recuento x/3
+217. [x] Buscar dentro del resumen (botón y tecla f)
+218. [x] Coincidencias marcadas en amarillo, sin tildes ni mayúsculas
+219. [x] Saltar entre coincidencias con Enter, Mayús+Enter o flechas
+220. [x] Contador de coincidencias anunciado al lector de pantalla
+221. [x] Al seleccionar texto: botón "🖼️ Imagen" que crea una imagen cuadrada con la cita
+222. [x] La imagen lleva el título del vídeo y linkedeo.com
+223. [x] El texto de la cita se ajusta de tamaño para caber
+224. [x] Usa el color de acento que hayas elegido
+225. [x] Carrusel para redes: portada, una imagen por idea y cierre (1080×1350)
+226. [x] Vista previa de todas las imágenes del carrusel
+227. [x] Descargar cada imagen o todas de una vez
+228. [x] Compartir el carrusel directamente desde el móvil (donde se puede)
+229. [x] Portada con el TL;DR y numeración x/total en cada imagen
+230. [x] Imagen final con llamada a la acción y enlace al resumen
+231. [x] "Desliza →" en cada imagen para animar a pasar
+232. [x] El carrusel usa tu color de acento
+233. [x] Atajos de dos teclas: g e (Explorar), g b (Biblioteca), g i (Mis ideas), g r (Ranking)
+234. [x] No se disparan mientras escribes ni con una ventana abierta
+235. [x] Tecla f para buscar en el resumen
+236. [x] La ayuda de atajos (?) los incluye
+237. [x] Etiqueta "NUEVO" en las tarjetas de Explorar de las últimas 48 h
+238. [x] "NUEVO" oculto al lector de pantalla para no repetir
+239. [x] Explorar: nuevo orden "👁️ Más vistos"
+240. [x] La API de Explorar acepta sort=views
+241. [x] /explorar?sort=views se puede enlazar
+242. [x] Copiar el resumen en Markdown (para Notion, Obsidian, etc.)
+243. [x] Biblioteca: ordenar por "Más antiguos"
+244. [x] Biblioteca: ordenar por "Mejor nota"
+245. [x] Las herramientas nuevas entran en el menú "⋯ Más"
+246. [x] Nada de lo nuevo sale al imprimir; la reflexión no se corta entre páginas
+247. [x] Tema oscuro cuidado en el botón "Seguir leyendo"
+248. [x] Botones nuevos con etiqueta para lectores de pantalla
+249. [x] Ideas aplicadas, reflexiones y "Para luego" incluidos en la copia de seguridad
+250. [x] Todo lo nuevo en español e inglés
+
 ## Necesita a Carlos
 - (C) La zona linkedeo.com sigue inyectando Google Analytics y Clarity sin consentimiento (Worker analytics-all y/o Zaraz). La app ya los carga sola tras "Aceptar"; falta quitar la inyección de la zona como se hizo en linkveo el 26-nov. El entorno me bloqueó hacerlo desde su Chrome.

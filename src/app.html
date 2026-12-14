@@ -523,6 +523,14 @@ details.opts summary::-webkit-details-marker{display:none}
 .later{border:1px dashed var(--line);border-radius:14px;padding:10px 12px;margin:0 0 12px}.later h3{font-size:14px;margin:0 0 6px}.later ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}.later li{display:flex;gap:8px;align-items:center;font-size:14px}.later li a{flex:1;min-width:0;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.later li button{background:none;border:0;cursor:pointer;color:var(--mut);min-width:32px;min-height:32px}
 .fidl{list-style:none;padding:0;margin:10px 0;display:grid;gap:10px}.fidl li{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:12px 14px}.fidl b{display:block;font-size:15.5px;color:var(--ink)}.fidl span{display:block;color:var(--mut);font-size:13.5px;margin-top:4px}.fidl a{font-size:12.5px}.fidl .row{display:flex;gap:8px;align-items:center;margin-top:6px}.fidl .row button{background:none;border:0;cursor:pointer;font-size:13px;color:var(--mut);min-height:32px}
 .colg{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:12px 0}.colg a{display:block;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card);color:var(--ink);text-decoration:none}.colg img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:var(--line)}.colg div{padding:10px 12px}.colg b{display:block;font-size:15px}.colg span{display:block;font-size:13px;color:var(--mut);margin-top:4px}@media(max-width:620px){.colg{grid-template-columns:1fr}}
+.contc{display:flex;gap:12px;align-items:center;border:1px solid var(--line);background:var(--card);border-radius:16px;padding:10px 12px;margin:0 0 12px;color:var(--ink);text-decoration:none}.contc img{width:96px;aspect-ratio:16/9;object-fit:cover;border-radius:10px;flex:none;background:var(--line)}.contc small{display:block;color:var(--brand);font-weight:700;font-size:12px}.contc b{display:block;font-size:14.5px;line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.contc i{display:block;height:5px;border-radius:5px;background:var(--line);margin-top:6px;overflow:hidden}.contc i u{display:block;height:100%;background:var(--brand)}
+.resume{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--brand-soft);border-radius:12px;padding:8px 12px;margin:0 0 12px;font-size:14px}.resume button{border:0;background:var(--brand);color:#fff;border-radius:999px;padding:8px 12px;font:700 13px/1 Inter,system-ui,sans-serif;cursor:pointer}:root[data-theme=dark] .resume button{color:#052e16}
+.iok{background:none;border:0;cursor:pointer;font-size:13px;opacity:.5;padding:4px 6px;min-width:32px;min-height:32px;float:right}.iok[aria-pressed=true]{opacity:1}.iok:hover,.iok:focus-visible{opacity:1}ol.ideas li.applied{background:linear-gradient(90deg,var(--brand-soft),transparent 70%);border-radius:10px}
+.refl{border:1px solid var(--line);border-radius:16px;padding:4px 14px;margin:18px 0;background:var(--card)}.refl summary{cursor:pointer;font-weight:700;padding:10px 0;min-height:44px;display:flex;align-items:center}.refl label{display:block;font-weight:600;font-size:14px;margin:10px 0 4px}.refl textarea{width:100%;min-height:64px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit;background:var(--bg);color:var(--ink);resize:vertical}.refl small{color:var(--mut);font-size:12px}
+.carg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.carg img{width:100%;border-radius:10px;border:1px solid var(--line);display:block}.carg a{font-size:12px;display:block;text-align:center;margin-top:3px}@media(max-width:520px){.carg{grid-template-columns:repeat(2,1fr)}}
+::highlight(lvf){background:#fde047;color:#111827}.findbar{display:flex;gap:6px;align-items:center}.findbar input{flex:1;min-width:0}.findbar span{font-size:13px;color:var(--mut);min-width:54px;text-align:center}
+.xnew{position:absolute;top:8px;left:8px;z-index:2;background:#dc2626;color:#fff;font:800 11px/1 Inter,system-ui,sans-serif;padding:5px 8px;border-radius:999px;letter-spacing:.03em}
+@media print{.resume,.iok,.contc{display:none!important}.refl{break-inside:avoid}}
 .libnav{display:flex;justify-content:space-between;gap:10px;margin:18px 0 6px}.libnav a{flex:1;min-width:0;border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:var(--ink);text-decoration:none;font-size:13.5px;background:var(--card)}.libnav a small{display:block;color:var(--mut);font-size:11.5px}.libnav a span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.libnav a.nx{text-align:right}#xmore{display:block;margin:14px auto 0}
 .xnone{grid-column:1/-1;text-align:center;padding:18px 0}.xnone .btn{margin-top:6px}
 .xtopics{margin-top:8px}.xtopics button{font-size:13px}#xRand{border-style:dashed}
@@ -703,6 +711,7 @@ body.reading .rtools{position:sticky;top:0;background:var(--bg);padding:8px 0;z-
       </div>
     </div>
 
+    <div id="contBox"></div>
     <div class="iod hidden" id="iod"></div>
     <section class="lib hidden" id="lib">
       <div class="libhead"><h2><span data-i18n="libT"></span><small id="libN"></small></h2><span style="display:flex;gap:6px"><button class="lbtn" id="libExport" type="button" data-i18n="exportMd"></button><button class="lbtn" id="libCsv" type="button" title="Excel / Google Sheets">CSV</button><button class="lbtn" id="libBadges" type="button">🏅 <span class="only-es">Logros</span><span class="only-en">Badges</span></button><button class="lbtn" id="libSel" type="button" data-i18n="select"></button></span></div>
@@ -986,7 +995,7 @@ Object.assign(T.es, {
   lq: 'Buscar en tu biblioteca…', sNew: 'Recientes', sProg: 'Progreso', sTitle: 'Título', tagAll: 'Todos', tagFav: '★ Guardados', exportMd: '⬇ Exportar', deleted: 'Quitado de tu biblioteca', undo: 'Deshacer', libNone: 'Nada con ese filtro.',
   setT: '⚙️ Ajustes', setGoals: 'Tus objetivos', setGoalsPh: 'Ej.: ganar más, dormir mejor y ser más constante', setTime: 'Hora de tus recordatorios', setFs: 'Tamaño de letra del resumen', setFx: 'Confeti y vibración al completar', setExport: '⬇ Descargar mis datos', setDelete: '🗑️ Borrar mis datos de este navegador', setDeleteQ: 'Se borrará tu biblioteca, progreso y ajustes de este navegador. Escribe BORRAR para confirmar:', setDeleted: 'Datos borrados', setInstall: '⬇ Instalar la app', setKeys: '⌨️ Atajos de teclado', save: 'Guardar', saved: 'Guardado',
   onb1T: '¿En qué quieres mejorar?', onb1D: 'Elige una o varias. Adaptaremos las acciones a tu vida.', onb2T: '¿A qué hora te recuerdo tu acción del día?', onb2D: 'Los recordatorios de tus planes irán a esta hora en tu calendario.', onb3T: '¿En qué idioma?', onb3D: 'Puedes cambiarlo cuando quieras.', next: 'Siguiente', start: 'Empezar', skip: 'Saltar',
-  keysT: 'Atajos de teclado', keys: [['/', 'Nuevo resumen'], ['h', 'Hoy'], ['b', 'Biblioteca'], ['e', 'Explorar'], ['r', 'Modo lectura'], ['m', 'Mapa mental del resumen'], ['p', 'Post para redes'], ['c', 'Reto de 7 días'], ['i', 'El resumen en 30 segundos'], ['v', 'Comparar con otro'], ['j / k', 'Idea siguiente / anterior'], ['l', 'Logros y números'], ['Ctrl K', 'Buscar y acciones'], ['n', 'Siguiente recomendado'], ['w', 'Nube de palabras'], ['a', 'Ajustes de lectura'], ['[ / ]', 'Anterior / siguiente de tu biblioteca'], ['s', 'Sorpréndeme (en Explorar)'], ['?', 'Esta ayuda']],
+  keysT: 'Atajos de teclado', keys: [['/', 'Nuevo resumen'], ['h', 'Hoy'], ['b', 'Biblioteca'], ['e', 'Explorar'], ['r', 'Modo lectura'], ['m', 'Mapa mental del resumen'], ['p', 'Post para redes'], ['c', 'Reto de 7 días'], ['i', 'El resumen en 30 segundos'], ['v', 'Comparar con otro'], ['j / k', 'Idea siguiente / anterior'], ['l', 'Logros y números'], ['Ctrl K', 'Buscar y acciones'], ['n', 'Siguiente recomendado'], ['w', 'Nube de palabras'], ['a', 'Ajustes de lectura'], ['[ / ]', 'Anterior / siguiente de tu biblioteca'], ['g e / g b / g i / g r', 'Ir a Explorar, Biblioteca, Mis ideas, Ranking'], ['f', 'Buscar en el resumen'], ['s', 'Sorpréndeme (en Explorar)'], ['?', 'Esta ayuda']],
   sharedIn: 'Enlace recibido de otra app', installed: '¡App instalada!',
   sFails: 'fallos hoy', sDau: 'activos hoy / 7 días', sRet: 'vuelven día 1 / día 7', failsT: 'Últimos fallos',
 });
@@ -1020,7 +1029,7 @@ Object.assign(T.en, {
   lq: 'Search your library…', sNew: 'Recent', sProg: 'Progress', sTitle: 'Title', tagAll: 'All', tagFav: '★ Saved', exportMd: '⬇ Export', deleted: 'Removed from your library', undo: 'Undo', libNone: 'Nothing matches that filter.',
   setT: '⚙️ Settings', setGoals: 'Your goals', setGoalsPh: 'E.g.: earn more, sleep better and be more consistent', setTime: 'Reminder time', setFs: 'Summary text size', setFx: 'Confetti and vibration', setExport: '⬇ Download my data', setDelete: '🗑️ Delete my data from this browser', setDeleteQ: 'Your library, progress and settings in this browser will be deleted. Type DELETE to confirm:', setDeleted: 'Data deleted', setInstall: '⬇ Install the app', setKeys: '⌨️ Keyboard shortcuts', save: 'Save', saved: 'Saved',
   onb1T: 'What do you want to improve?', onb1D: 'Pick one or more. We will tailor the actions to your life.', onb2T: 'When should we remind you?', onb2D: 'Your plan reminders will go into your calendar at this time.', onb3T: 'Which language?', onb3D: 'You can change it any time.', next: 'Next', start: 'Start', skip: 'Skip',
-  keysT: 'Keyboard shortcuts', keys: [['/', 'New summary'], ['h', 'Today'], ['b', 'Library'], ['e', 'Explore'], ['r', 'Reading mode'], ['m', 'Summary mind map'], ['p', 'Social post'], ['c', '7-day challenge'], ['i', 'The summary in 30 seconds'], ['v', 'Compare with another'], ['j / k', 'Next / previous idea'], ['l', 'Badges and numbers'], ['Ctrl K', 'Search and actions'], ['n', 'Next recommended'], ['w', 'Word cloud'], ['a', 'Reading settings'], ['[ / ]', 'Previous / next in your library'], ['s', 'Surprise me (in Explore)'], ['?', 'This help']],
+  keysT: 'Keyboard shortcuts', keys: [['/', 'New summary'], ['h', 'Today'], ['b', 'Library'], ['e', 'Explore'], ['r', 'Reading mode'], ['m', 'Summary mind map'], ['p', 'Social post'], ['c', '7-day challenge'], ['i', 'The summary in 30 seconds'], ['v', 'Compare with another'], ['j / k', 'Next / previous idea'], ['l', 'Badges and numbers'], ['Ctrl K', 'Search and actions'], ['n', 'Next recommended'], ['w', 'Word cloud'], ['a', 'Reading settings'], ['[ / ]', 'Previous / next in your library'], ['g e / g b / g i / g r', 'Go to Explore, Library, My ideas, Ranking'], ['f', 'Find in summary'], ['s', 'Surprise me (in Explore)'], ['?', 'This help']],
   sharedIn: 'Link received from another app', installed: 'App installed!',
   sFails: 'failures today', sDau: 'active today / 7 days', sRet: 'return day 1 / day 7', failsT: 'Latest failures',
 });
@@ -1637,7 +1646,7 @@ function renderHist(){
     let sk = $('#libStreak'); if (!sk) { sk = document.createElement('small'); sk.id = 'libStreak'; sk.className = 'streak'; $('#libN').after(sk); } sk.textContent = st >= 2 ? ' 🔥 ' + st + (lang === 'es' ? ' días seguidos' : ' days in a row') : ''; }
   const p = points(), lv = level(p);
   $('#lstats').innerHTML = `<div><b>${all.length}</b><span>${t('lsSum')}</span></div><div><b>${totalDone()}</b><span>${t('lsDone')}</span></div><div><b>${streak()}🔥</b><span>${t('lsStreak')}</span></div>${goalCell()}`;
-  bindGoal(); drawIod(); checkBadges();
+  bindGoal(); drawIod(); contDraw(); checkBadges();
   // etiquetas disponibles
   const tagCount = {}; all.forEach(x => tagsOf(x.id).forEach(tg => tagCount[tg] = (tagCount[tg] || 0) + 1));
   const favs = store.get('lv_favs', []);
@@ -1650,6 +1659,8 @@ function renderHist(){
   const srt = store.get('lv_lsort', 'new');
   if (srt === 'prog') h = h.slice().sort((a, b) => (b.pct || 0) - (a.pct || 0));
   if (srt === 'title') h = h.slice().sort((a, b) => (a.title || '').localeCompare(b.title || ''));
+  if (srt === 'old') h = h.slice().reverse();
+  if (srt === 'score') { const sc = x => { const c = store.get('lv_res_' + x.id, null); const s = c && (c.score != null ? c.score : c.result && c.result.score); return s == null ? -1 : s; }; h = h.slice().sort((a, b) => sc(b) - sc(a)); }
   const filtered = q || libTag !== 'all';
   const show = libOpen || filtered ? h : h.slice(0, 4);
   $('#libList').classList.toggle('selmode', selMode);
@@ -1671,7 +1682,7 @@ function renderHist(){
   laterDraw();
   $('#libMix').classList.toggle('hidden', all.length < 2 && !selMode);
   $('#libInstall').classList.toggle('hidden', !(installEvt || isIos()) || isStandalone());
-  const so = $('#lsort'); if (so && !so.options.length) so.innerHTML = [['new', t('sNew')], ['prog', t('sProg')], ['title', t('sTitle')]].map(([k, l]) => `<option value="${k}">${l}</option>`).join('');
+  const so = $('#lsort'); if (so && !so.options.length) so.innerHTML = [['new', t('sNew')], ['old', lang === 'es' ? 'Más antiguos' : 'Oldest'], ['score', lang === 'es' ? 'Mejor nota' : 'Best score'], ['prog', t('sProg')], ['title', t('sTitle')]].map(([k, l]) => `<option value="${k}">${l}</option>`).join('');
   if (so) { so.value = srt; [...so.options].forEach((o, i) => o.textContent = [t('sNew'), t('sProg'), t('sTitle')][i]); }
   $('#lq').placeholder = t('lq');
 }
@@ -1765,6 +1776,72 @@ function retoIcs(d, items){
 
 
 
+
+// ===== Tanda 5 (M201-M250) =====
+// M201-M206: seguir leyendo donde lo dejaste
+const curSid = () => { const m = location.pathname.match(/^\/s\/([A-Za-z0-9]+)/); return m ? m[1] : null; };
+(function(){ let tm = 0; addEventListener('scroll', () => { if (tm) return; tm = setTimeout(() => { tm = 0; const id = curSid(); if (!id || !$('#result') || !$('#result').classList.contains('show')) return; const h = document.documentElement.scrollHeight - innerHeight; if (h < 400) return; const p = Math.round(scrollY / h * 100); store.set('lv_pos_' + id, {p, y: scrollY, at: Date.now()}); }, 900); }, {passive: true}); })();
+function contDraw(){ const el = $('#contBox'); if (!el) return; const es = lang === 'es'; const x = libGet().slice(0, 10).find(z => { const s = store.get('lv_pos_' + z.id, null); return s && s.p >= 8 && s.p <= 92 && Date.now() - s.at < 14 * 864e5; });
+  if (!x) { el.innerHTML = ''; return; } const s = store.get('lv_pos_' + x.id, null);
+  el.innerHTML = `<a class="contc" href="/s/${esc(x.id)}" data-nav>${x.vid ? `<img src="https://i.ytimg.com/vi/${esc(x.vid)}/mqdefault.jpg" alt="" width="96" height="54" loading="lazy">` : ''}<span style="flex:1;min-width:0"><small>📍 ${es ? 'SIGUE LEYENDO' : 'KEEP READING'} · ${s.p}%</small><b>${esc(x.title)}</b><i aria-hidden="true"><u style="width:${s.p}%"></u></i></span></a>`; }
+function resumeOffer(d){ const es = lang === 'es', s = store.get('lv_pos_' + d.id, null), box = document.querySelector('#result .rtools'); if (!s || s.p < 8 || s.p > 92 || !box || $('#resume') || scrollY > 300) return;
+  box.insertAdjacentHTML('beforebegin', `<div class="resume" id="resume"><span>📍 ${es ? 'Lo dejaste al ' : 'You stopped at '}${s.p}%</span><button type="button" id="resumeGo">${es ? 'Seguir leyendo' : 'Keep reading'}</button></div>`);
+  $('#resumeGo').onclick = () => { const h = document.documentElement.scrollHeight - innerHeight; window.scrollTo({top: Math.round(h * s.p / 100), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'}); $('#resume').remove(); };
+  setTimeout(() => { const r2 = $('#resume'); if (r2 && scrollY < 50) r2.remove(); }, 15000); }
+// M207-M211: marcar ideas como aplicadas + M212-M216 reflexión + M217 buscar
+function resultExtras3(d, r){ const es = lang === 'es', key = 'lv_app_' + d.id, ap = store.get(key, {});
+  document.querySelectorAll('#result ol.ideas li').forEach((li, i) => { if (li.querySelector('.iok') || !(r.key_ideas || [])[i]) return; const b = document.createElement('button'); b.type = 'button'; b.className = 'iok nr'; b.textContent = '🛠️'; li.classList.toggle('applied', !!ap[i]); b.setAttribute('aria-pressed', String(!!ap[i])); b.setAttribute('aria-label', (es ? 'Marcar la idea ' : 'Mark idea ') + (i + 1) + (es ? ' como aplicada' : ' as applied')); b.title = es ? 'La he aplicado' : 'I applied it';
+    b.onclick = () => { const m = store.get(key, {}); m[i] = !m[i]; store.set(key, m); b.setAttribute('aria-pressed', String(!!m[i])); li.classList.toggle('applied', !!m[i]); if (m[i]) { toast(es ? '🛠️ ¡Idea aplicada! Así se aprende de verdad' : '🛠️ Idea applied! That is real learning'); if (navigator.vibrate) navigator.vibrate(30); } checkBadges(); }; li.insertBefore(b, li.firstChild); });
+  resumeOffer(d); reflBox(d, r); }
+function reflBox(d, r){ const es = lang === 'es', anchor = $('#relx') || $('#rate'); if (!anchor || $('#refl')) return; const k1 = ((r.key_ideas || [])[0] || {}); const i1 = k1.idea || k1 || '';
+  const Q = es ? ['¿Qué idea de este vídeo vas a aplicar esta semana, y cuándo exactamente?', i1 ? `¿Dónde encaja en tu vida o tu trabajo esta idea: «${String(i1).slice(0, 120)}»?` : '¿Dónde encaja esto en tu vida o tu trabajo?', '¿En qué no estás de acuerdo con el vídeo, o qué le falta?']
+    : ['Which idea from this video will you apply this week, and exactly when?', i1 ? `Where does this idea fit in your life or work: “${String(i1).slice(0, 120)}”?` : 'Where does this fit in your life or work?', 'What do you disagree with, or what is missing?'];
+  const st = store.get('lv_refl_' + d.id, {}), n = Object.values(st).filter(v => v && v.trim()).length;
+  anchor.insertAdjacentHTML('beforebegin', `<details class="refl" id="refl"${n ? ' open' : ''}><summary>🪞 ${es ? 'Reflexiona: 3 preguntas para fijarlo' : 'Reflect: 3 questions to make it stick'} ${n ? `· ${n}/3` : ''}</summary>${Q.map((q, i) => `<label for="rf${i}">${esc(q)}</label><textarea id="rf${i}" data-rf="${i}" maxlength="2000">${esc(st[i] || '')}</textarea>`).join('')}<p><small>${es ? 'Se guarda solo en este navegador.' : 'Saved only in this browser.'}</small> <button type="button" class="lnk" id="rfCopy">📋 ${es ? 'Copiar mis respuestas' : 'Copy my answers'}</button></p></details>`);
+  let tm = 0; $('#refl').querySelectorAll('[data-rf]').forEach(t2 => t2.oninput = () => { clearTimeout(tm); tm = setTimeout(() => { const m = store.get('lv_refl_' + d.id, {}); m[t2.dataset.rf] = t2.value; store.set('lv_refl_' + d.id, m); }, 400); });
+  $('#rfCopy').onclick = () => { const m = store.get('lv_refl_' + d.id, {}); copyTxt((d.title || '') + '\n\n' + Q.map((q, i) => q + '\n' + (m[i] || '-')).join('\n\n') + '\n\n' + location.origin + '/s/' + d.id); }; }
+function findIn(){ const es = lang === 'es'; let ranges = [], cur = -1;
+  sheet(`<h3>🔎 ${es ? 'Buscar en el resumen' : 'Find in summary'}</h3><div class="findbar"><input id="fdQ" type="search" autocomplete="off" aria-label="${es ? 'Texto a buscar' : 'Text to find'}"><span id="fdN" aria-live="polite"></span><button type="button" class="btn ghost" id="fdP" aria-label="${es ? 'Anterior' : 'Previous'}">↑</button><button type="button" class="btn" id="fdX" aria-label="${es ? 'Siguiente' : 'Next'}">↓</button></div><p class="hint">${es ? 'Enter para ir al siguiente. Las coincidencias quedan marcadas en amarillo.' : 'Enter for the next one. Matches stay highlighted in yellow.'}</p>`);
+  const run = () => { const q = norm($('#fdQ').value).trim(); ranges = []; cur = -1; if (window.CSS && CSS.highlights) CSS.highlights.delete('lvf'); if (q.length < 2) { $('#fdN').textContent = ''; return; }
+    const W = document.createTreeWalker($('#result'), NodeFilter.SHOW_TEXT, {acceptNode: n => n.parentElement.closest('button,script,style,.rtools,#s-chat,.relx') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT});
+    for (let n; (n = W.nextNode());) { const t2 = norm(n.textContent); let i = t2.indexOf(q); while (i >= 0 && ranges.length < 200) { if (norm(n.textContent.slice(0, i)).length === i) { const rg = new Range(); rg.setStart(n, i); rg.setEnd(n, Math.min(n.length, i + q.length)); ranges.push(rg); } i = t2.indexOf(q, i + q.length); } }
+    if (window.CSS && CSS.highlights && ranges.length) CSS.highlights.set('lvf', new Highlight(...ranges)); $('#fdN').textContent = ranges.length ? '0/' + ranges.length : (es ? 'Nada' : 'None'); };
+  const go = dir => { if (!ranges.length) return; cur = (cur + dir + ranges.length) % ranges.length; const rc = ranges[cur].getBoundingClientRect(); window.scrollTo({top: scrollY + rc.top - innerHeight / 3}); $('#fdN').textContent = (cur + 1) + '/' + ranges.length; };
+  let tm = 0; $('#fdQ').oninput = () => { clearTimeout(tm); tm = setTimeout(run, 150); }; $('#fdQ').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); go(e.shiftKey ? -1 : 1); } };
+  $('#fdX').onclick = () => go(1); $('#fdP').onclick = () => go(-1); setTimeout(() => $('#fdQ').focus(), 30); }
+// M218-M221: imagen de una cita seleccionada
+function canvasDl(c, name){ c.toBlob(b => { if (!b) return; const u = URL.createObjectURL(b), l = document.createElement('a'); l.href = u; l.download = name; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); }, 'image/png'); }
+function brandCol(){ return getComputedStyle(document.documentElement).getPropertyValue('--brand').trim() || '#14532d'; }
+function quotePng(txt, title){ const W = 1080, H = 1080, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'), bc = brandCol();
+  x.fillStyle = '#0f172a'; x.fillRect(0, 0, W, H); x.fillStyle = bc; x.fillRect(0, 0, 18, H);
+  x.fillStyle = 'rgba(255,255,255,.12)'; x.font = '900 360px Georgia, serif'; x.fillText('“', 60, 330);
+  let fs = 60, L; do { x.font = `700 ${fs}px Inter, system-ui, sans-serif`; L = wrapTxt(x, txt, W - 200); fs -= 4; } while (L.length * fs * 1.3 > 620 && fs > 28);
+  x.fillStyle = '#fff'; x.textBaseline = 'top'; const lh = (fs + 4) * 1.3, y0 = (H - L.length * lh) / 2 - 20; L.forEach((l, i) => x.fillText(l, 100, y0 + i * lh));
+  x.fillStyle = '#94a3b8'; x.font = '600 28px Inter, system-ui, sans-serif'; wrapTxt(x, title, W - 200).slice(0, 2).forEach((l, i) => x.fillText(l, 100, H - 190 + i * 36));
+  x.fillStyle = '#fff'; x.font = '800 30px Inter, system-ui, sans-serif'; x.fillText(location.host, 100, H - 100);
+  canvasDl(c, 'cita-' + location.host + '.png'); toast(lang === 'es' ? '🖼️ Imagen descargada' : '🖼️ Image downloaded'); }
+// M222-M229: carrusel para Instagram y LinkedIn (1080x1350)
+function carSlide(kind, n, total, h, p, title){ const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'), bc = brandCol();
+  const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#0f172a'); g.addColorStop(1, '#1e293b'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  x.fillStyle = bc; x.fillRect(0, 0, W, 14); x.fillStyle = 'rgba(255,255,255,.55)'; x.font = '700 30px Inter, system-ui, sans-serif'; x.textBaseline = 'top'; x.fillText(location.host, 80, 70); x.textAlign = 'right'; x.fillText(n + '/' + total, W - 80, 70); x.textAlign = 'left';
+  if (kind === 'idea') { x.fillStyle = bc; x.beginPath(); x.arc(130, 250, 50, 0, 7); x.fill(); x.fillStyle = '#fff'; x.font = '900 48px Inter, system-ui, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(String(n - 1), 130, 252); x.textAlign = 'left'; x.textBaseline = 'top'; }
+  let fs = kind === 'cover' ? 78 : 62, L; do { x.font = `800 ${fs}px Inter, system-ui, sans-serif`; L = wrapTxt(x, h, W - 160); fs -= 4; } while (L.length * fs * 1.25 > 560 && fs > 30);
+  x.fillStyle = '#fff'; const lh = (fs + 4) * 1.25; let y = kind === 'cover' ? 360 : 360; L.forEach((l, i) => x.fillText(l, 80, y + i * lh)); y += L.length * lh + 40;
+  if (p) { x.fillStyle = '#cbd5e1'; x.font = '500 38px Inter, system-ui, sans-serif'; wrapTxt(x, p, W - 160).slice(0, 8).forEach((l, i) => x.fillText(l, 80, y + i * 52)); }
+  x.fillStyle = 'rgba(255,255,255,.6)'; x.font = '600 28px Inter, system-ui, sans-serif'; if (kind !== 'end') wrapTxt(x, title, W - 160).slice(0, 1).forEach(l => x.fillText(l, 80, H - 150));
+  x.fillStyle = '#fff'; x.font = '800 32px Inter, system-ui, sans-serif'; x.fillText(kind === 'end' ? '' : (lang === 'es' ? 'Desliza →' : 'Swipe →'), 80, H - 100); return c; }
+function carousel(d, r){ const es = lang === 'es', ideas = (r.key_ideas || []).slice(0, 8), title = d.title || r.title || '', total = ideas.length + 2;
+  const C = [carSlide('cover', 1, total, title, r.tldr || '', '')].concat(ideas.map((k, i) => carSlide('idea', i + 2, total, k.idea || k, k.why_it_matters || '', title)), [carSlide('end', total, total, es ? '¿Te ha servido? Guárdalo y compártelo' : 'Useful? Save it and share it', (es ? 'Resumen completo gratis en ' : 'Full summary free at ') + location.host + '/s/' + d.id, '')]);
+  const urls = C.map(c => c.toDataURL('image/png'));
+  sheet(`<h3>🖼️ ${es ? 'Carrusel para redes' : 'Social carousel'}</h3><p class="hint">${es ? `${total} imágenes de 1080×1350, listas para Instagram o LinkedIn.` : `${total} images at 1080×1350, ready for Instagram or LinkedIn.`}</p><div class="carg">${urls.map((u, i) => `<div><img src="${u}" alt="${es ? 'Imagen' : 'Image'} ${i + 1}"><a href="${u}" download="carrusel-${i + 1}.png">⬇ ${i + 1}</a></div>`).join('')}</div><div class="opts"><button type="button" class="btn" id="carAll">⬇ ${es ? 'Descargar todas' : 'Download all'}</button>${navigator.canShare ? `<button type="button" class="btn ghost" id="carShare">📤 ${es ? 'Compartir' : 'Share'}</button>` : ''}</div>`);
+  $('#carAll').onclick = async () => { for (let i = 0; i < C.length; i++) { canvasDl(C[i], 'carrusel-' + (i + 1) + '.png'); await new Promise(z => setTimeout(z, 350)); } };
+  const sb = $('#carShare'); if (sb) sb.onclick = async () => { try { const files = await Promise.all(C.map((c, i) => new Promise(z => c.toBlob(b => z(new File([b], 'carrusel-' + (i + 1) + '.png', {type: 'image/png'})))))); if (navigator.canShare({files})) await navigator.share({files, title}); else toast(es ? 'Tu navegador no permite compartir imágenes: descárgalas' : 'Your browser cannot share images: download them'); } catch {} }; }
+// M230-M233: atajos de dos teclas (g e, g b, g i, g r) y f
+(function(){ let g = 0; document.addEventListener('keydown', e => { const t2 = e.target; if (e.metaKey || e.ctrlKey || e.altKey || (t2 && (t2.closest('input,textarea,select,[contenteditable]') ))) return; if ($('#sheet') && $('#sheet').classList.contains('show')) return;
+  if (g && Date.now() - g < 1200) { const m = {e: '/explorar', b: '/#lib', i: '/mis-ideas', r: '/ranking'}[e.key]; g = 0; if (m) { e.preventDefault(); e.stopImmediatePropagation(); if (e.key === 'r') location.href = m; else nav(m); } return; }
+  if (e.key === 'g') { g = Date.now(); e.stopImmediatePropagation(); return; }
+  if (e.key === 'f' && $('#result') && $('#result').classList.contains('show')) { e.preventDefault(); e.stopImmediatePropagation(); findIn(); } }, true); })();
+
 // ===== Tanda 4 (M151-M200) =====
 // M151-M157: "Para luego" desde Explorar y los recomendados
 const laterGet = () => store.get('lv_later', []).filter(x => x && okId(x.id));
@@ -1780,7 +1857,8 @@ function xPost(items){ const es = lang === 'es', byId = {}; items.forEach(x => b
   [...g.querySelectorAll(':scope > a.rcard')].forEach(a2 => { const id = (a2.getAttribute('href') || '').split('/').pop(), it = byId[id]; if (!it) return;
     if (store.get('lv_xgood', 0) && !(it.lv != null && it.lv >= 70)) { a2.remove(); return; }
     if (it.topic) { const t2 = XTOPICS.find(z => z[0] === it.topic); if (t2) a2.insertAdjacentHTML('beforeend', `<i class="xtag">${esc((es ? t2[1] : t2[2]).replace(/^\S+\s/, ''))}</i>`); }
-    laterBtn(a2, it); });
+    laterBtn(a2, it);
+    if (it.at && Date.now() - new Date(it.at).getTime() < 48 * 3600e3) a2.parentElement.insertAdjacentHTML('beforeend', `<i class="xnew" aria-hidden="true">${es ? 'NUEVO' : 'NEW'}</i>`); });
   const tl = $('#xTopicLink'); if (tl) { if (xTopic) { const t2 = XTOPICS.find(z => z[0] === xTopic); tl.href = es ? '/es/temas/' + xTopic : '/en/topics/' + xTopic; tl.textContent = (es ? 'Página del tema ' : 'Topic page ') + (t2 ? (es ? t2[1] : t2[2]) : '') + ' →'; tl.classList.remove('hidden'); } else tl.classList.add('hidden'); }
   const rb = $('#xRand'); if (rb) rb.onclick = () => { location.href = '/azar' + (xTopic ? '?topic=' + encodeURIComponent(xTopic) : ''); };
   const gb = $('#xGood'); if (gb) gb.onclick = () => { const v = !store.get('lv_xgood', 0); store.set('lv_xgood', v ? 1 : 0); gb.setAttribute('aria-pressed', String(v)); route(); };
@@ -1916,7 +1994,8 @@ function resultExtras2(d, r){ const es = lang === 'es';
   const words = [r.tldr, r.summary, ...(r.key_ideas || []).map(k => (k.idea || k) + ' ' + (k.why_it_matters || ''))].join(' ').split(/\s+/).length, mins = Math.max(1, Math.round(words / 220));
   const meta = document.querySelector('#result .rmeta'); if (meta && !meta.querySelector('.rmin')) meta.insertAdjacentHTML('beforeend', `<span class="rmin">📖 ${mins} min ${es ? 'de lectura' : 'read'}</span>`);
   const tools = document.querySelector('#result .rtools');
-  if (tools && !$('#tCloud')) { tools.insertAdjacentHTML('beforeend', `<button type="button" id="tCloud" class="nr">☁️ ${es ? 'Nube de palabras' : 'Word cloud'}</button><button type="button" id="tCopyAll" class="nr">📋 ${es ? 'Copiar todo' : 'Copy all'}</button><button type="button" id="tRdSet" class="nr">🅰️ ${es ? 'Lectura' : 'Reading'}</button>`);
+  if (tools && !$('#tCloud')) { tools.insertAdjacentHTML('beforeend', `<button type="button" id="tCloud" class="nr">☁️ ${es ? 'Nube de palabras' : 'Word cloud'}</button><button type="button" id="tCopyAll" class="nr">📋 ${es ? 'Copiar todo' : 'Copy all'}</button><button type="button" id="tRdSet" class="nr">🅰️ ${es ? 'Lectura' : 'Reading'}</button><button type="button" id="tCar" class="nr">🖼️ ${es ? 'Carrusel para redes' : 'Social carousel'}</button><button type="button" id="tFind" class="nr">🔎 ${es ? 'Buscar en el resumen' : 'Find in summary'}</button><button type="button" id="tMd" class="nr">Ⓜ️ ${es ? 'Copiar en Markdown' : 'Copy as Markdown'}</button>`);
+    $('#tCar').onclick = () => carousel(d, r); $('#tFind').onclick = () => findIn(); $('#tMd').onclick = () => copyTxt(toMd(d));
     $('#tCloud').onclick = () => wordCloud(d, r); $('#tCopyAll').onclick = () => copyTxt(toMd(d).replace(/\*\*/g, '')); $('#tRdSet').onclick = readSettings;
     const keep = new Set(['tListen', 'tQuiz', 'tFav', 'tFlash', 'tRead', 'tShare', 'tMore']); const extra = [...tools.querySelectorAll('button[id]')].filter(b => !keep.has(b.id) && !b.hidden);
     if (extra.length > 3) { extra.forEach(b => b.hidden = true); tools.insertAdjacentHTML('beforeend', `<button type="button" id="tMore" aria-haspopup="dialog">⋯ ${es ? 'Más' : 'More'} (${extra.length})</button>`);
@@ -1924,7 +2003,7 @@ function resultExtras2(d, r){ const es = lang === 'es';
   document.querySelectorAll('#result ol.ideas li').forEach((li, i) => { if (li.querySelector('.iap')) return; const k = (r.key_ideas || [])[i]; if (!k || !$('#chatQ')) return; const b = document.createElement('button'); b.type = 'button'; b.className = 'iap nr'; b.textContent = '💬'; b.setAttribute('aria-label', (es ? 'Preguntar cómo aplicar la idea ' : 'Ask how to apply idea ') + (i + 1)); b.title = es ? 'Aplicar a mi caso' : 'Apply to my case';
     b.onclick = () => { const q = $('#chatQ'); q.value = (es ? '¿Cómo aplico esta idea a mi caso? «' : 'How do I apply this idea to my case? “') + (k.idea || k).slice(0, 300) + (es ? '» Mi situación: ' : '” My situation: '); $('#s-chat').scrollIntoView({block: 'center'}); setTimeout(() => { q.focus(); q.setSelectionRange(q.value.length, q.value.length); }, 300); }; li.insertBefore(b, li.firstChild); });
   const chat = $('#s-chat'); if (chat && !$('#chatCopy')) { chat.querySelector('.hint') && chat.querySelector('.hint').insertAdjacentHTML('afterend', `<button type="button" class="lnk" id="chatCopy" style="margin-top:6px">📋 ${es ? 'Copiar la conversación' : 'Copy the conversation'}</button>`); const cc = $('#chatCopy'); if (cc) cc.onclick = () => { const t2 = ($('#msgs').innerText || '').trim(); if (!t2) { toast(es ? 'Aún no hay conversación' : 'No conversation yet'); return; } copyTxt((d.title || '') + '\n\n' + t2 + '\n\n' + location.origin + '/s/' + d.id); }; }
-  relSummaries(d); libNav(d); }
+  relSummaries(d); libNav(d); resultExtras3(d, r); }
 async function relSummaries(d){ const es = lang === 'es', anchor = $('#rate'); if (!anchor || $('#relx')) return; const box = document.createElement('section'); box.id = 'relx'; box.className = 'relx'; box.setAttribute('aria-label', es ? 'Sigue aprendiendo' : 'Keep learning'); anchor.insertAdjacentElement('afterend', box);
   try { const mine = new Set(libGet().map(x => x.id)); const q = `/api/explore?lang=${d.lang === 'en' ? 'en' : 'es'}&sort=top${d.topic ? '&topic=' + encodeURIComponent(d.topic) : ''}`; const j = await (await fetch(q)).json();
     const it = (j.items || []).filter(x => x.id !== d.id && !mine.has(x.id) && x.vid !== ytId(d.source_url || '')).slice(0, 3); if (!it.length) { box.remove(); return; }
@@ -1998,16 +2077,17 @@ function drawIod(skip){ const el = $('#iod'); if (!el) return; const es = lang =
 }
 // M77-M88: logros y tus números
 function myNums(){ const lib = libGet(); let hl = 0, retos = 0; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith('lv_hl_')) hl += Object.values(store.get(k, {})).filter(Boolean).length; else if (k.startsWith('lv_reto_')) { const s = store.get(k, null); if (s && (s.done || []).filter(Boolean).length >= 7) retos++; } } } catch {}
-  return {n: lib.length, done: totalDone(), streak: streak(), hl, retos, vs: store.get('lv_vs', 0) ? 1 : 0, quiz: store.get('lv_revs', 0), sto: store.get('lv_sto', 0), hours: Math.round(lib.length * 15 / 6) / 10}; }
+  let app = 0; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith('lv_app_')) app += Object.values(store.get(k, {})).filter(Boolean).length; } } catch {}
+  return {app, n: lib.length, done: totalDone(), streak: streak(), hl, retos, vs: store.get('lv_vs', 0) ? 1 : 0, quiz: store.get('lv_revs', 0), sto: store.get('lv_sto', 0), hours: Math.round(lib.length * 15 / 6) / 10}; }
 function badgeList(m){ const es = lang === 'es'; return [
   ['first', '🌱', es ? 'Primer resumen' : 'First summary', m.n, 1], ['ten', '📚', es ? '10 resúmenes' : '10 summaries', m.n, 10], ['25', '🎓', es ? '25 resúmenes' : '25 summaries', m.n, 25], ['50', '🏛️', es ? '50 resúmenes' : '50 summaries', m.n, 50],
   ['s3', '🔥', es ? 'Racha de 3 días' : '3-day streak', m.streak, 3], ['s7', '⚡', es ? 'Racha de 7 días' : '7-day streak', m.streak, 7], ['reto', '🏅', es ? 'Reto de 7 días completado' : '7-day challenge done', m.retos, 1],
-  ['hl', '⭐', es ? '10 ideas favoritas' : '10 favorite ideas', m.hl, 10], ['act', '✅', es ? '10 acciones hechas' : '10 actions done', m.done, 10], ['vs', '⚖️', es ? 'Primera comparación' : 'First comparison', m.vs, 1], ['quiz', '🧠', es ? '5 repasos' : '5 reviews', m.quiz, 5], ['sto', '⏱️', es ? '5 resúmenes en 30 s' : '5 summaries in 30 s', m.sto, 5]]; }
+  ['hl', '⭐', es ? '10 ideas favoritas' : '10 favorite ideas', m.hl, 10], ['act', '✅', es ? '10 acciones hechas' : '10 actions done', m.done, 10], ['app', '🛠️', es ? '10 ideas aplicadas' : '10 ideas applied', m.app, 10], ['vs', '⚖️', es ? 'Primera comparación' : 'First comparison', m.vs, 1], ['quiz', '🧠', es ? '5 repasos' : '5 reviews', m.quiz, 5], ['sto', '⏱️', es ? '5 resúmenes en 30 s' : '5 summaries in 30 s', m.sto, 5]]; }
 function checkBadges(){ const m = myNums(), got = badgeList(m).filter(b => b[3] >= b[4]).map(b => b[0]), old = store.get('lv_badges', null); store.set('lv_badges', got); if (!old) return; const nw = badgeList(m).filter(b => got.includes(b[0]) && !old.includes(b[0])); if (nw.length) { confetti(); toast('🏅 ' + (lang === 'es' ? 'Nuevo logro: ' : 'New badge: ') + nw[0][2]); } }
 function badgeSheet(){ const es = lang === 'es', m = myNums(), B = badgeList(m), ok = B.filter(b => b[3] >= b[4]).length, f1 = x => String(x).replace('.', es ? ',' : '.');
   const txt = (es ? `Mis números en ${location.host}: ${m.n} resúmenes, unas ${f1(m.hours)} horas ahorradas, racha de ${m.streak} días y ${ok}/${B.length} logros.` : `My numbers on ${location.host}: ${m.n} summaries, about ${f1(m.hours)} hours saved, a ${m.streak}-day streak and ${ok}/${B.length} badges.`) + ' ' + location.origin;
   sheet(`<h3>🏅 ${es ? 'Tus números y logros' : 'Your numbers and badges'}</h3>
-    <div class="nums"><div><b>${m.n}</b><span>${es ? 'resúmenes' : 'summaries'}</span></div><div><b>~${f1(m.hours)} h</b><span>${es ? 'ahorradas (aprox.)' : 'saved (approx.)'}</span></div><div><b>${m.streak}🔥</b><span>${es ? 'días de racha' : 'day streak'}</span></div><div><b>${m.done}</b><span>${es ? 'acciones hechas' : 'actions done'}</span></div><div><b>${m.hl}</b><span>${es ? 'ideas favoritas' : 'favorite ideas'}</span></div><div><b>${m.retos}</b><span>${es ? 'retos completados' : 'challenges done'}</span></div></div>
+    <div class="nums"><div><b>${m.n}</b><span>${es ? 'resúmenes' : 'summaries'}</span></div><div><b>~${f1(m.hours)} h</b><span>${es ? 'ahorradas (aprox.)' : 'saved (approx.)'}</span></div><div><b>${m.streak}🔥</b><span>${es ? 'días de racha' : 'day streak'}</span></div><div><b>${m.done}</b><span>${es ? 'acciones hechas' : 'actions done'}</span></div><div><b>${m.hl}</b><span>${es ? 'ideas favoritas' : 'favorite ideas'}</span></div><div><b>${m.retos}</b><span>${es ? 'retos completados' : 'challenges done'}</span></div><div><b>${m.app}</b><span>${es ? 'ideas aplicadas' : 'ideas applied'}</span></div></div>
     ${actHeat()}${topicBars()}<div class="opts" style="margin:6px 0 12px"><button type="button" class="btn ghost" id="bdWrap">🎁 ${es ? 'Ver tu 2026' : 'See your 2026'}</button></div>
     <p class="hint">${ok}/${B.length} ${es ? 'logros' : 'badges'}</p><div class="bdg">${B.map(b => `<div class="${b[3] >= b[4] ? '' : 'off'}"><span aria-hidden="true">${b[1]}</span>${esc(b[2])}<small>${b[3] >= b[4] ? (es ? 'Conseguido' : 'Unlocked') : Math.min(b[3], b[4]) + '/' + b[4]}</small></div>`).join('')}</div>
     <div class="opts"><button type="button" class="btn" id="bdShare">📤 ${es ? 'Compartir mis números' : 'Share my numbers'}</button></div>
@@ -2019,7 +2099,7 @@ function badgeSheet(){ const es = lang === 'es', m = myNums(), B = badgeList(m),
   $('#dIcs').onclick = () => dailyIcs(+$('#dHour').value);
   $('#bkDown').onclick = backupDown; $('#bkUp').onclick = () => $('#bkFile').click(); $('#bkFile').onchange = e => backupUp(e.target.files[0]);
 }
-const BK_OK = k => /^lv_(hist|res_|done_|notes_|hl_|reto_|fav|wgoal|revs|sto|vs|goals|fs|badges|days|tags)/.test(k);
+const BK_OK = k => /^lv_(hist|res_|done_|notes_|hl_|reto_|app_|refl_|pos_|later|fav|wgoal|revs|sto|vs|goals|fs|badges|days|tags)/.test(k);
 function backupDown(){ const out = {app: 'linkedeo', v: 1, at: new Date().toISOString(), data: {}}; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (BK_OK(k)) out.data[k] = localStorage.getItem(k); } } catch {} download('linkedeo-copia-' + dkey() + '.json', JSON.stringify(out), 'application/json'); toast(lang === 'es' ? '✅ Copia descargada' : '✅ Backup downloaded'); }
 async function backupUp(file){ const es = lang === 'es'; if (!file) return; try { if (file.size > 8e6) throw 0; const j = JSON.parse(await file.text()); if (!j || j.app !== 'linkedeo' || !j.data || typeof j.data !== 'object') throw 0; let n = 0;
     const cur = libGet(), ids = new Set(cur.map(x => x.id));
@@ -2444,14 +2524,14 @@ let xSort = 'week', xQ = '', xTopic = '';
 const XTOPICS = [['', '✨ Todos', '✨ All'], ['business', '💼 Negocios', '💼 Business'], ['marketing', '📣 Marketing', '📣 Marketing'], ['productivity', '⚡ Productividad', '⚡ Productivity'], ['health', '💪 Salud', '💪 Health'], ['money', '💰 Dinero', '💰 Money'], ['mindset', '🧠 Mente', '🧠 Mindset'], ['relationships', '❤️ Relaciones', '❤️ Relationships'], ['tech', '🤖 Tecnología e IA', '🤖 Tech & AI']];
 const relDay = (at) => { const d = Math.floor((Date.now() - new Date(at).getTime()) / 864e5); try { const f = new Intl.RelativeTimeFormat(lang, {numeric: 'auto'}); return d < 1 ? f.format(0, 'day') : d < 30 ? f.format(-d, 'day') : d < 365 ? f.format(-Math.round(d / 30), 'month') : f.format(-Math.round(d / 365), 'year'); } catch { return ''; } };
 async function renderExplore(){
-  { const u = new URLSearchParams(location.search); if (u.has('q')) xQ = u.get('q').slice(0, 80); if (['week', 'top', 'new'].includes(u.get('sort'))) xSort = u.get('sort'); }
+  { const u = new URLSearchParams(location.search); if (u.has('q')) xQ = u.get('q').slice(0, 80); if (['week', 'top', 'new', 'views'].includes(u.get('sort'))) xSort = u.get('sort'); }
   showView('explore');
   document.title = t('exploreT') + ' · Linkveo';
   const el = $('#explore');
   el.innerHTML = `<h1 class="today-h">🔎 ${t('exploreT')}</h1><p class="hint" style="margin:0 0 12px">${t('exploreD')}</p>
     <a class="artlink" href="/${lang}/ranking">🏆 ${lang === 'es' ? 'Ranking: los vídeos más útiles de emprendimiento y desarrollo personal' : 'Ranking: the most useful entrepreneurship and growth videos'} →</a>
     <div class="lsearch"><input id="xq" type="search" enterkeyhint="search" autocomplete="off" aria-label="${t('xSearch')}" placeholder="${t('xSearch')}" value="${esc(xQ)}"></div>
-    <div class="ltags">${[['week', t('xWeek')], ['top', t('xTop')], ['new', t('xNew')]].map(([k, l]) => `<button type="button" data-xs="${k}" class="${k === xSort ? 'on' : ''}" aria-pressed="${k === xSort}">${l}</button>`).join('')}</div>
+    <div class="ltags">${[['week', t('xWeek')], ['top', t('xTop')], ['new', t('xNew')], ['views', lang === 'es' ? '👁️ Más vistos' : '👁️ Most viewed']].map(([k, l]) => `<button type="button" data-xs="${k}" class="${k === xSort ? 'on' : ''}" aria-pressed="${k === xSort}">${l}</button>`).join('')}</div>
     <div class="ltags xtopics" role="group" aria-label="${lang === 'es' ? 'Temas' : 'Topics'}">${XTOPICS.map(([k, es, en]) => `<button type="button" data-xt="${k}" class="${k === xTopic ? 'on' : ''}" aria-pressed="${k === xTopic}">${lang === 'es' ? es : en}</button>`).join('')}<button type="button" id="xRand" title="${lang === 'es' ? 'Un resumen al azar de los mejores' : 'A random top summary'}">🎲 ${lang === 'es' ? 'Sorpréndeme' : 'Surprise me'}</button></div>
     <div class="xtools"><button type="button" id="xGood" aria-pressed="${!!store.get('lv_xgood', 0)}">⭐ ${lang === 'es' ? 'Solo nota 7+' : 'Only 7+ score'}</button><button type="button" id="xView" aria-pressed="${store.get('lv_xview', '') === 'list'}">☰ ${lang === 'es' ? 'Vista de lista' : 'List view'}</button><a id="xTopicLink" class="hidden" href="#"></a></div>
     <p class="hint" id="xcount" aria-live="polite" style="margin:4px 2px 8px;min-height:1em"></p>
@@ -3165,7 +3245,7 @@ $('#libInstall').addEventListener('click', async () => {
 // M33-M36: al seleccionar texto del resumen, barra para copiar la cita o compartirla
 (function(){
   const bar = document.createElement('div'); bar.id = 'selbar'; bar.setAttribute('role', 'toolbar'); bar.setAttribute('aria-label', lang === 'es' ? 'Compartir selección' : 'Share selection');
-  bar.innerHTML = `<button type="button" data-sb="c">📋 ${lang === 'es' ? 'Copiar cita' : 'Copy quote'}</button><button type="button" data-sb="x">𝕏</button><button type="button" data-sb="l">in</button>`;
+  bar.innerHTML = `<button type="button" data-sb="c">📋 ${lang === 'es' ? 'Copiar cita' : 'Copy quote'}</button><button type="button" data-sb="x">𝕏</button><button type="button" data-sb="l">in</button><button type="button" data-sb="i">🖼️ ${lang === 'es' ? 'Imagen' : 'Image'}</button>`;
   document.body.appendChild(bar); let txt = '';
   const hide = () => bar.classList.remove('show');
   const link = () => { const m = location.pathname.match(/^\/s\/([A-Za-z0-9]+)/); return m ? location.origin + '/s/' + m[1] : location.href; };
@@ -3176,6 +3256,7 @@ $('#libInstall').addEventListener('click', async () => {
   document.addEventListener('scroll', hide, {passive: true}); document.addEventListener('keydown', e => { if (e.key === 'Escape') hide(); });
   bar.addEventListener('mousedown', e => e.preventDefault());
   bar.addEventListener('click', e => { const b = e.target.closest('[data-sb]'); if (!b) return; const q = '«' + txt + '»', u = link();
+    if (b.dataset.sb === 'i') { quotePng(txt, (document.querySelector('#result h1') || {}).textContent || ''); hide(); return; }
     if (b.dataset.sb === 'c') copyTxt(q + '\n' + u); else if (b.dataset.sb === 'x') open('https://x.com/intent/post?text=' + encodeURIComponent(q.slice(0, 240)) + '&url=' + encodeURIComponent(u), '_blank', 'noopener'); else open('https://www.linkedin.com/feed/?shareActive=true&text=' + encodeURIComponent(q + '\n\n' + u), '_blank', 'noopener'); hide(); });
 })();
 document.addEventListener('keydown', e => { if ((e.metaKey || e.ctrlKey) && (e.key === 'k' || e.key === 'K')) { e.preventDefault(); cmdk(); } });
