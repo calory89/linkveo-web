@@ -335,3 +335,22 @@ Pruebas: 97 + 12 comprobaciones en vivo, todas bien.
 30. /creadores: hueco reservado para el ranking (CLS 0,183 → 0,009; rendimiento 90 → 98).
 Herramientas nuevas: shots/audit.js (consola, peticiones, axe y enlaces rotos), shots/sweep.js (desbordes, textos rotos, español en EN, alt, táctil, axe; móvil, tableta y escritorio), shots/m9.js y m9b.js (pruebas), shots/cls.js (qué se mueve al cargar).
 Comprobado sin cambios necesarios: búsqueda con tildes, erratas y nombres extranjeros; página 404; tiempos de respuesta (0,08-0,2 s en caliente); cabeceras de seguridad; escritorio y tableta sin desbordes; /ranking redirige a linkedeo a propósito.
+31. Páginas de categoría por ciudad (/sitios/<ciudad>/museos, /restaurantes…, unas 1.000 URLs): conservan el texto del servidor hasta tener datos (Málaga museos: rendimiento 89 → 98).
+32. Compartir en escritorio: ventana propia con WhatsApp, Telegram, X, Facebook y email (antes copiaba en silencio).
+33. Esa ventana tiene "Copiar enlace" con confirmación visible ("Copiado ✓").
+34. Fuera el prompt() del navegador que salía si fallaba el portapapeles.
+35. Si alguien cancela el menú nativo de compartir del móvil, ya no se copia el enlace por su cuenta.
+36. Se mide qué red se usa al compartir (eventos share_whatsapp, share_copy…).
+37. Borrar un vídeo pide confirmación con ventana propia (foco en "Cancelar", Esc cancela) en vez de confirm() del navegador.
+38. Borrar la cuenta, igual.
+39. Autocompletado en el formulario de negocios (nombre del negocio y ciudad) y en el nombre del perfil.
+40. Pestañas de navegación con aria-current="page" (antes la sección actual solo se marcaba con color).
+41. Tarjetas de sitio: "Reservar" a lo ancho y botones "Grabar" y "Comparar" con nombre (antes 🎥 y ⚖️ sueltos).
+42. "Comparar" tiene nombre accesible (antes un lector de pantalla decía "balanza").
+43. Botones de las tarjetas alineados al pie, iguales en toda la fila, y en una sola fila en móvil.
+44. Botón "Volver arriba": nombre real ("Volver arriba" / "Back to top") en vez de "↑".
+45. Al pulsarlo, el foco va al titular de la página.
+46. El emoji inicial de botones, chips y enlaces se oculta a lectores de pantalla (antes leían "chincheta redonda, Ver misiones…"); 97 botones comprobados en 4 páginas.
+47. Botón de idioma anunciado como "English version" / "Versión en español" (antes se leía "en").
+48. Al navegar dentro de la app, el foco pasa al titular nuevo y se anuncia el título de la página (antes se quedaba en el enlace pulsado).
+M9 cuenta 48 cambios reales. Comprobado sin cambios: el título de la pestaña cambia bien en las 19 rutas probadas; formularios con tipo de campo correcto; ventanas de buscar y entrar ya manejables con teclado.
