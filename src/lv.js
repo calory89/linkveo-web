@@ -690,8 +690,11 @@ async function lvApi(req, env, url, ctx) {
   if (p === "/api/lv/find") {
     const q = String(url.searchParams.get("q") || "").trim().slice(0, 60);
     if (q.length < 3) return out({ places: [] });
-    const like = "%" + q.toLowerCase().replace(/[%_]/g, " ") + "%";
-    const rows = (await env.DB.prepare(`SELECT h.id, h.name, h.lat, h.lng, h.cat, h.kind, h.stars, h.city, (SELECT COUNT(*) FROM lv_videos v WHERE v.hotel_id = h.id AND v.status = 'live') nv FROM lv_hotels h WHERE lower(h.name) LIKE ? AND h.cat != 'closed' ORDER BY nv DESC, COALESCE(h.views, 0) DESC LIMIT 8`).bind(like).all()).results || [];
+    // M10: sin importar tildes ni eñes ("malaga" encuentra "Málaga", "pena" encuentra "Peña"): cada vocal o n es un comodín de un carácter
+    const like = "%" + q.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[%_]/g, " ").replace(/[aeioun]/g, "_") + "%";
+    let rows = (await env.DB.prepare(`SELECT h.id, h.name, h.lat, h.lng, h.cat, h.kind, h.stars, h.city, (SELECT COUNT(*) FROM lv_videos v WHERE v.hotel_id = h.id AND v.status = 'live') nv FROM lv_hotels h WHERE lower(h.name) LIKE ? AND h.cat != 'closed' ORDER BY nv DESC, COALESCE(h.views, 0) DESC LIMIT 40`).bind(like).all()).results || [];
+    const nq = (x) => String(x || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, ""), qn = nq(q);
+    rows = rows.filter((r) => nq(r.name).includes(qn)).slice(0, 8);
     return out({ places: rows }, 200, { "cache-control": "public, max-age=300" });
   }
   // Índice de ciudades con número de sitios y vídeos (v12.1)
@@ -1723,7 +1726,7 @@ async function lvPageBuild(req, env, url, enPx, ctx) {
       // U21: guía de ciudad pintada en el servidor (titular, cifras, barrios, top 10, qué ver y preguntas con datos reales)
       const c = SEO_CITIES.find((x) => x[0] === P.split("/")[2]), g = await lvGuide(env, c), Y = new Date().getFullYear(), N = (n) => Number(n || 0).toLocaleString(es ? "es-ES" : "en-GB");
       const H = es ? `Guía de ${c[1]}: dónde dormir, qué ver y hoteles por dentro` : `${c[1]} guide: where to stay, what to see and hotels inside`;
-      const L = es ? `${N(g.stats.places)} sitios de ${c[1]} en el mapa: ${N(g.stats.hotels)} hoteles, ${N(g.stats.culture)} museos y monumentos y ${N(g.stats.food)} restaurantes. Los barrios con más hoteles, los 10 hoteles más buscados y qué ver, con vídeos reales grabados allí.` : `${N(g.stats.places)} places in ${c[1]} on the map: ${N(g.stats.hotels)} hotels, ${N(g.stats.culture)} museums and sights and ${N(g.stats.food)} restaurants. The neighbourhoods with the most hotels, the 10 most searched hotels and what to see, with real videos filmed there.`;
+      const L = es ? `${N(g.stats.places)} sitios de ${c[1]} en el mapa: ${N(g.stats.hotels)} hoteles, ${N(g.stats.culture)} museos y monumentos y ${N(g.stats.food)} restaurantes. Los barrios con más hoteles, los 10 hoteles más buscados y qué ver. Donde ya hay vídeo, lo ves por dentro; donde no, puedes grabarlo tú.` : `${N(g.stats.places)} places in ${c[1]} on the map: ${N(g.stats.hotels)} hotels, ${N(g.stats.culture)} museums and sights and ${N(g.stats.food)} restaurants. The neighbourhoods with the most hotels, the 10 most searched hotels and what to see. Where there is a video you see it inside; where there is not, you can film it.`;
       set(es ? `Guía de ${c[1]} (${Y}): dónde dormir, qué ver y hoteles en vídeo · Linkveo` : `${c[1]} guide (${Y}): where to stay, what to see and hotels on video · Linkveo`, L.slice(0, 158), g.top.find((h) => h.img) ? g.top.find((h) => h.img).img : null, (enPx ? "https://linkveo.com/en" : "https://linkveo.com") + "/sitios/" + c[0]);
       const bTop = g.barrios.filter((b) => b.n > 0), hTop = g.top[0];
       const faq = (es ? [
