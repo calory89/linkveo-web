@@ -268,5 +268,57 @@ Leyenda: [x] hecho y publicado · (C) necesita a Carlos
 249. [x] Ideas aplicadas, reflexiones y "Para luego" incluidos en la copia de seguridad
 250. [x] Todo lo nuevo en español e inglés
 
+## Tanda 6: repaso diario, semanas, más de este canal, tuit, tareas, fijar, colecciones (M251-M300)
+251. [x] Repaso diario en /mis-ideas con repetición espaciada (cajas de Leitner)
+252. [x] Primero piensas la idea y luego la descubres
+253. [x] "Sí" la manda más lejos (1, 3, 7, 16 y 35 días); "No" vuelve mañana
+254. [x] Hasta 10 ideas al día, con barra de progreso
+255. [x] Resultado final ("recordabas 7 de 10") y confeti si aciertas todas
+256. [x] Si no toca nada hoy, lo dice y explica cuándo vuelve
+257. [x] El repaso cuenta para el logro de repasos y entra en la copia de seguridad
+258. [x] Gráfico de resúmenes por semana (12 semanas) en "Tus números"
+259. [x] Media semanal y total de esta semana
+260. [x] Semanas vacías en gris para ver los huecos
+261. [x] Valores del gráfico disponibles para el lector de pantalla
+262. [x] "Más de este canal" en cada resumen: otros vídeos del mismo autor con su nota
+263. [x] Con miniatura y enlace a todos en Explorar
+264. [x] Solo aparece si hay otros vídeos del mismo canal
+265. [x] No se repite si ya está en pantalla
+266. [x] "En un tuit": el TL;DR recortado a 280 caracteres con el enlace
+267. [x] Contador real de X (los enlaces cuentan 23) y botón para publicar
+268. [x] Versión corta para LinkedIn o WhatsApp con las 3 ideas clave
+269. [x] "Copiar como lista de tareas" (- [ ]) con acciones, hábitos e ideas para Todoist, Notion u Obsidian
+270. [x] Fijar resúmenes arriba de tu biblioteca (📌)
+271. [x] Los fijados salen primero con cualquier orden
+272. [x] Fijar y quitar desde el resumen y aviso al hacerlo
+273. [x] Marca ⤓ en la biblioteca para los resúmenes disponibles sin conexión
+274. [x] El icono de la app instalada muestra cuántos tienes "Para luego"
+275. [x] Explorar: sugerencias al escribir (canales y títulos de tu biblioteca)
+276. [x] Explorar recuerda tu último orden y tema
+277. [x] Flechas del teclado para moverte entre tarjetas de Explorar
+278. [x] La ayuda de atajos lo incluye
+279. [x] Mis ideas: pestañas Todas, Aplicadas y Sin aplicar
+280. [x] Las pestañas se combinan con el buscador
+281. [x] Colecciones: "Guardar esta colección" en tu navegador
+282. [x] Lista "Mis colecciones" en /coleccion con su nº de resúmenes
+283. [x] Borrar una colección guardada
+284. [x] /coleccion sin parámetros muestra tus colecciones
+285. [x] Colecciones y fijados entran en la copia de seguridad
+286. [x] Paleta Ctrl+K: "Repaso diario de ideas" y "Mis colecciones"
+287. [x] Las herramientas nuevas van al menú "⋯ Más"
+288. [x] Carrusel: el título largo del pie acaba en "…" en vez de cortarse
+289. [x] Comprobado en vivo: seguir leyendo guarda y muestra la posición (36 %)
+290. [x] Comprobado en vivo: buscar en el resumen encuentra y salta (1/13)
+291. [x] Comprobado en vivo: ideas aplicadas, reflexión y carrusel de 10 imágenes
+292. [x] Comprobado en vivo: orden "Más vistos" en Explorar
+293. [x] Las preguntas del repaso se anuncian al lector de pantalla
+294. [x] Foco al botón correcto en cada paso del repaso
+295. [x] Botones de borrar con el nombre de lo que borran
+296. [x] Barras y tarjetas nuevas adaptadas al tema oscuro
+297. [x] Tarjetas de "Más de este canal" compactas en móvil
+298. [x] Datos solo en tu navegador, sin cuentas ni servidores nuevos
+299. [x] Sin cookies ni scripts de terceros nuevos
+300. [x] Todo lo nuevo en español e inglés
+
 ## Necesita a Carlos
 - (C) La zona linkedeo.com sigue inyectando Google Analytics y Clarity sin consentimiento (Worker analytics-all y/o Zaraz). La app ya los carga sola tras "Aceptar"; falta quitar la inyección de la zona como se hizo en linkveo el 26-nov. El entorno me bloqueó hacerlo desde su Chrome.
