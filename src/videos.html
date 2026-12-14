@@ -3826,7 +3826,10 @@ const SEO_SLUG = {hotel: 'hoteles', museum: 'museos', sight: 'que-ver', food: 'r
 const SEO_TOP = [['malaga', 'Málaga'], ['madrid', 'Madrid'], ['barcelona', 'Barcelona'], ['sevilla', 'Sevilla'], ['valencia', 'Valencia'], ['granada', 'Granada'], ['marbella', 'Marbella'], ['lisboa', 'Lisboa'], ['paris', 'París'], ['londres', 'Londres'], ['roma', 'Roma'], ['copenhague', 'Copenhague'], ['nueva-york', 'Nueva York'], ['bali', 'Bali']];
 async function renderExplore(city, catSlug){
   // U25: si el servidor ya pintó la página de filtro, no se tapa con un esqueleto
-  if (!V.querySelector('[data-ssr="filt:' + city + ':' + catSlug + '"]')) setView(`<div class="wrap page"><div class="sk" style="height:120px"></div><div class="vgrid" style="margin-top:18px">${'<div class="sk" style="aspect-ratio:4/5"></div>'.repeat(6)}</div></div>`, '');
+  // M9: también en las páginas de categoría (museos, restaurantes…): en la primera visita se deja el texto del servidor hasta tener datos (LCP temprano)
+  const keepE = !renderExplore.done && V.querySelector('.wrap.page > h1'); renderExplore.done = 1;
+  if (keepE) { closeSheet(); closePlayer(); $('#mapView').classList.add('hidden'); V.classList.remove('hidden'); }
+  if (!keepE && !V.querySelector('[data-ssr="filt:' + city + ':' + catSlug + '"]')) setView(`<div class="wrap page"><div class="sk" style="height:120px"></div><div class="vgrid" style="margin-top:18px">${'<div class="sk" style="aspect-ratio:4/5"></div>'.repeat(6)}</div></div>`, '');
   const vtQ = (new URLSearchParams(location.search).get('vt') || '').replace(/[^a-z]/g, '').slice(0, 12);
   const j = await api('/api/lv/explore?city=' + encodeURIComponent(city) + '&cat=' + encodeURIComponent(catSlug) + '&lang=' + lang + (vtQ ? '&vt=' + vtQ : ''));
   if (!j.city) { renderNotFound(); return; }
