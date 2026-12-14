@@ -1742,10 +1742,10 @@ async function renderMap(){
   const q = new URLSearchParams(location.search);
   // bienvenida (v18.1): no tapa el mapa en el primer pintado ni a quien llega buscando algo concreto (búsqueda, punto, cerca de mí o desde Google)
   if (!['q', 'lat', 'near', 'h', 'cat'].some((k) => q.get(k)) && !/google\.|bing\.|duckduckgo\.|yahoo\./.test(document.referrer)) setTimeout(() => { if (/^\/(en\/)?mapa\/?$/.test(location.pathname) && !$('#scrim').classList.contains('show')) welcome(); }, 1200);
-  if (q.get('near')) { history.replaceState(null, '', '/mapa'); showNear(); }
+  if (q.get('near')) { history.replaceState(null, '', (lang === 'en' ? '/en' : '') + '/mapa'); showNear(); }
   else if (q.get('lat')) { map.jumpTo({center: [+q.get('lng'), +q.get('lat')], zoom: +q.get('z') || 15}); if (q.get('h')) { const hid = q.get('h'); const tryOpen = () => { const h = hotels.get(hid); if (h) showHotel(h); }; setTimeout(tryOpen, 1500); } }
   else if (q.get('q')) { $('#q').value = q.get('q'); doSearch(true); }
-  if (q.get('cat') && CAT_KEYS.includes(q.get('cat'))) { catSel = new Set([q.get('cat')]); store.set('lv_cats', [...catSel]); renderCats(); refreshSource(); history.replaceState(null, '', '/mapa'); if (q.get('near') == null && !q.get('lat') && !q.get('q')) showNear(); }
+  if (q.get('cat') && CAT_KEYS.includes(q.get('cat'))) { catSel = new Set([q.get('cat')]); store.set('lv_cats', [...catSel]); renderCats(); refreshSource(); history.replaceState(null, '', (lang === 'en' ? '/en' : '') + '/mapa'); if (q.get('near') == null && !q.get('lat') && !q.get('q')) showNear(); }
 }
 $('#mInfo').onclick = () => {
   const pin = (bg, ring, lbl) => `<div class="irow" style="align-items:center;justify-content:flex-start"><span style="width:26px;height:26px;border-radius:50%;background:${bg};border:3px solid ${ring};flex:none"></span><b style="text-align:left">${lbl}</b></div>`;
@@ -2007,7 +2007,7 @@ async function renderHotel(id, openVid){
 async function renderVideo(vid){
   const j = await api('/api/lv/video/' + encodeURIComponent(vid));
   if (!j.video) { renderNotFound(); return; }
-  history.replaceState(null, '', '/hotel/' + j.video.hotel);
+  history.replaceState(null, '', (lang === 'en' ? '/en' : '') + '/hotel/' + j.video.hotel);
   await renderHotel(j.video.hotel, vid);
 }
 
@@ -2692,7 +2692,7 @@ async function renderCompare(){
   refresh();
   $$('[data-bk]').forEach((a) => a.addEventListener('click', () => { ev('book_click_cmp'); ev('cmp_book'); }));
   { const g = $('.cmpg'), dots = $$('.cmpdots i'); if (g && dots.length) g.addEventListener('scroll', () => { const w = g.firstElementChild ? g.firstElementChild.getBoundingClientRect().width + 14 : 1, i = Math.round(g.scrollLeft / w); dots.forEach((d, k) => d.classList.toggle('on', k === i)); }, {passive: true}); }
-  $$('[data-rm]').forEach((b) => b.onclick = () => { store.set('lv_cmp', cmpIds().filter((x) => x !== b.dataset.rm)); const rest = ids.filter((x) => x !== b.dataset.rm); history.replaceState(null, '', '/comparar?ids=' + rest.join(',')); renderCompare(); });
+  $$('[data-rm]').forEach((b) => b.onclick = () => { store.set('lv_cmp', cmpIds().filter((x) => x !== b.dataset.rm)); const rest = ids.filter((x) => x !== b.dataset.rm); history.replaceState(null, '', (lang === 'en' ? '/en' : '') + '/comparar?ids=' + rest.join(',')); renderCompare(); });
   $$('.cmpv video').forEach((v) => { v.parentElement.onclick = (e) => { if (e.target.closest('[data-rm]')) return; v.paused ? v.play().catch(() => {}) : v.pause(); }; });
   $('#cmpSh').onclick = () => shareUrl('https://linkveo.com/comparar?ids=' + ids.join(','), t('cmpT') + ': ' + ps.map((h) => h.name).join(' vs '));
   ev('cmp_view');
