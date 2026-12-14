@@ -2378,6 +2378,8 @@ function kycCard(tt, j){
   return `<div class="card" style="padding:16px 18px;margin:0 0 12px"><b>🪪 ${t('kyH')}</b><p class="muted" style="font-size:14px;margin:6px 0 10px">${wait ? t('kyWait') : no ? t('kyNo') : t('kyP')}</p>${wait ? '' : `<button class="btn acc sm" type="button" onclick="kycGo(this)">${t('kyBtn')}</button>`}</div>`;
 }
 async function kycGo(b){ b.disabled = true; const r = await post('/api/lv/kyc/start?lang=' + lang, {}); if (r && r.url) location.href = r.url; else { toast(t('err')); b.disabled = false; } }
+// M9: los botones del panel las llaman desde onclick="…": sin esto eran internas y "Aceptar condiciones" y "Verificar identidad" no hacían nada
+window.termsAccept = termsAccept; window.kycGo = kycGo;
 // Gráfico de 30 días (SVG propio, sin librerías) + comparación con la media
 function chartCard(j){
   const d = j.daily || []; if (!d.length) return '';
