@@ -3887,7 +3887,10 @@ function renderNotFound(){
 }
 
 // ---------- router ----------
-function nav(path){ const st = history.state || {}; if (st.lvSheet || st.lvSheetDead) history.replaceState(null, '', path); else history.pushState(null, '', path); curPath = location.pathname + location.search; route(); }
+function nav(path){ const st = history.state || {}; if (st.lvSheet || st.lvSheetDead) history.replaceState(null, '', path); else history.pushState(null, '', path); curPath = location.pathname + location.search; route().then(afterNav, () => {}); }
+// M9: al navegar dentro de la app, el foco pasa al titular nuevo y se anuncia el título (antes se quedaba en el enlace pulsado, sin aviso para lectores de pantalla)
+function afterNav(){ setTimeout(() => { if (!$('#mapView').classList.contains('hidden')) return; const h = V.querySelector('h1'); if (h && !document.activeElement.closest('.sheet')) { h.setAttribute('tabindex', '-1'); h.style.outline = 'none'; h.focus({preventScroll: true}); }
+  let an = $('#routeAnn'); if (!an) { an = document.createElement('div'); an.id = 'routeAnn'; an.className = 'vh'; an.setAttribute('aria-live', 'polite'); an.setAttribute('aria-atomic', 'true'); document.body.appendChild(an); } an.textContent = ''; setTimeout(() => { an.textContent = document.title.replace(/ · Linkveo$/, ''); }, 50); }, 120); }
 // si una página falla al pintarse, se avisa y se ofrece reintentar en vez de dejarla a medias (v16.44)
 async function route(){
   try { await routeInner(); }
