@@ -1461,7 +1461,7 @@ async function lvPageBuild(req, env, url, enPx, ctx) {
     if (sm) {
       const c = SEO_CITIES.find((x) => x[0] === sm[1]), k = SEO_CATS[sm[2]];
       const NAMES = { hotel: ["Hoteles", "hotels"], museum: ["Museos", "museums"], sight: ["Qué ver", "sights"], food: ["Restaurantes", "restaurants"], night: ["Bares y noche", "nightlife"], beach: ["Beach clubs", "beach clubs"], spa: ["Spas", "spas"], boat: ["Barcos", "boats"], car: ["Alquiler de coches", "car rentals"] };
-      if (!c || (!k && sm[2] !== "barrio")) notFound = true; // M10: tipo o ciudad inexistente = 404 (antes 200 con la portada)
+      if (!c || (!k && sm[2] !== "barrio" && !SEO_FILT[sm[2]])) notFound = true; // M10: tipo o ciudad inexistente = 404 (antes 200 con la portada)
       if (c && k) set(es ? `${NAMES[k][0]} en ${c[1]} en vídeo (${new Date().getFullYear()}): míralos por dentro · Linkveo` : `${c[1]} ${NAMES[k][1]} on video (${new Date().getFullYear()}): see them inside · Linkveo`,
         es ? `${NAMES[k][0]} de ${c[1]} grabados por viajeros, por dentro y sin filtros. Mira el vídeo antes de ir o reservar.` : `${c[1]} ${NAMES[k][1]} filmed by travelers, inside and unfiltered. Watch before you go or book.`, null, `https://linkveo.com/sitios/${sm[1]}/${sm[2]}`);
       // Top 10 de la página como ItemList (resultados enriquecidos en Google)
