@@ -2396,6 +2396,10 @@ function kycCard(tt, j){
 async function kycGo(b){ b.disabled = true; const r = await post('/api/lv/kyc/start?lang=' + lang, {}); if (r && r.url) location.href = r.url; else { toast(t('err')); b.disabled = false; } }
 // M9: los botones del panel las llaman desde onclick="…": sin esto eran internas y "Aceptar condiciones" y "Verificar identidad" no hacían nada
 window.termsAccept = termsAccept; window.kycGo = kycGo;
+// M9: el emoji inicial de botones, chips y enlaces es decorativo: se oculta a lectores de pantalla (antes leían "chincheta redonda, Ver misiones…")
+{ const RX = /^(\s*)((?:\p{Extended_Pictographic}|\p{Regional_Indicator}|[\u{1F1E6}-\u{1F1FF}])(?:\uFE0F|\u200D(?:\p{Extended_Pictographic})\uFE0F?|[\u{1F3FB}-\u{1F3FF}])*)\s+/u;
+  const fix = (root) => { (root.querySelectorAll ? root.querySelectorAll('.btn, .chip, button, [role=button], .tabs a, .xrow a') : []).forEach((el) => { if (el.dataset.emo || el.hasAttribute('aria-label')) return; el.dataset.emo = 1; const tn = el.firstChild; if (!tn || tn.nodeType !== 3) return; const m = tn.nodeValue.match(RX); if (!m || !tn.nodeValue.slice(m[0].length).trim()) return; const sp = document.createElement('span'); sp.setAttribute('aria-hidden', 'true'); sp.textContent = m[2]; tn.nodeValue = ' ' + tn.nodeValue.slice(m[0].length); el.insertBefore(sp, tn); }); };
+  let q = 0; const run = () => { q = 0; fix(document.body); }; new MutationObserver(() => { if (!q) q = requestAnimationFrame(run); }).observe(document.body, {childList: true, subtree: true}); run(); }
 // Gráfico de 30 días (SVG propio, sin librerías) + comparación con la media
 function chartCard(j){
   const d = j.daily || []; if (!d.length) return '';
