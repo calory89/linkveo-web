@@ -1793,7 +1793,7 @@ async function xCounts(){ try { if (!xCounts.c || xCounts.l !== lang) { xCounts.
 // M162-M170: /mis-ideas, todas tus ideas favoritas
 function renderFavIdeas(){ showView('today'); const el = $('#today'), es = lang === 'es', all = favIdeas().sort((p, q) => (q.at || 0) - (p.at || 0));
   document.title = (es ? 'Mis ideas favoritas' : 'My favorite ideas') + ' · Linkedeo';
-  el.innerHTML = `<h1 class="today-h">⭐ ${es ? 'Mis ideas favoritas' : 'My favorite ideas'} <small style="font-size:15px;color:var(--mut)">${all.length}</small></h1>
+  el.innerHTML = `<h1 class="today-h">⭐ ${es ? 'Mis ideas favoritas' : 'My favorite ideas'}</h1><p class="hint" style="margin-top:-6px">${all.length} ${all.length === 1 ? 'idea' : 'ideas'}</p>
     ${all.length ? `<div class="lsearch"><input id="fiQ" type="search" autocomplete="off" placeholder="${es ? 'Buscar en tus ideas…' : 'Search your ideas…'}" aria-label="${es ? 'Buscar en tus ideas' : 'Search your ideas'}"></div>
     <div class="opts" style="margin:8px 0"><button type="button" class="btn" id="fiRev">⚡ ${es ? 'Repasar 5 al azar' : 'Review 5 at random'}</button><button type="button" class="btn ghost" id="fiCopy">📋 ${es ? 'Copiar todas' : 'Copy all'}</button><button type="button" class="btn ghost" id="fiMd">⬇ Markdown</button></div><ul class="fidl" id="fiL"></ul>`
     : `<p>${es ? 'Aún no tienes ideas favoritas. En cualquier resumen, toca la ☆ junto a una idea para guardarla aquí.' : 'No favorite ideas yet. In any summary, tap the ☆ next to an idea to keep it here.'}</p><p><a class="btn" href="/explorar" data-nav>${es ? 'Ir a Explorar' : 'Go to Explore'}</a></p>`}`;
