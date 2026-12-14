@@ -1530,10 +1530,14 @@ async function lvPageBuild(req, env, url, enPx, ctx) {
       set(T + " · Linkveo", es ? `Elige ciudad en ${nm}: ${cs.map((c) => c[1]).slice(0, 8).join(", ")}… Hoteles, restaurantes y planes grabados por viajeros.` : `Pick a city in ${nm}: ${cs.map((c) => c[1]).slice(0, 8).join(", ")}… Hotels, restaurants and things to do filmed by travelers.`, null, "https://linkveo.com/pais/" + pm[1]);
       ssr = `<div class="wrap page"><nav class="bc"><a href="/">Linkveo</a> › <a href="/pais">${es ? "Países" : "Countries"}</a> › <span>${E(nm)}</span></nav><h1>${E(T)}</h1><ul>${cs.map((c) => `<li><a href="/sitios/${c[0]}">${E(c[1])}</a> · <a href="/sitios/${c[0]}/hoteles">${es ? "hoteles" : "hotels"}</a></li>`).join("")}</ul></div>`;
       ld = { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [["Linkveo", "https://linkveo.com/"], [es ? "Países" : "Countries", "https://linkveo.com/pais"], [nm, "https://linkveo.com/pais/" + pm[1]]].map(([n, u], i) => ({ "@type": "ListItem", position: i + 1, name: n, item: u })) };
+      // M10: las ciudades del país como lista estructurada (las mismas que se ven en la página)
+      if (cs.length) ld = [ld, { "@context": "https://schema.org", "@type": "ItemList", name: es ? `Ciudades de ${nm} en vídeo` : `${nm} cities on video`, itemListElement: cs.map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c[1], url: "https://linkveo.com/sitios/" + c[0] })) }];
     } else if (/^\/pais\/?$/.test(P)) {
       const T = es ? "Países en vídeo" : "Countries on video";
       set(T + " · Linkveo", es ? "Hoteles, restaurantes y planes grabados por viajeros, país por país." : "Hotels, restaurants and things to do filmed by travelers, country by country.", null, "https://linkveo.com/pais");
       ssr = `<div class="wrap page"><h1>${E(T)}</h1><ul>${Object.entries(COUNTRIES).map(([k, v]) => `<li><a href="/pais/${k}">${E(es ? v[0] : v[1])}</a></li>`).join("")}</ul></div>`;
+      // M10: lista estructurada de países
+      ld = { "@context": "https://schema.org", "@type": "ItemList", name: T, itemListElement: Object.entries(COUNTRIES).map(([k, v], i) => ({ "@type": "ListItem", position: i + 1, name: es ? v[0] : v[1], url: "https://linkveo.com/pais/" + k })) };
     }
     // /gana/<ciudad>: página para captar creadores en cada ciudad
     const gm = P.match(/^\/gana\/([a-z0-9-]{2,40})\/?$/), gc = gm && SEO_CITIES.find((x) => x[0] === gm[1]);
