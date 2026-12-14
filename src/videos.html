@@ -462,6 +462,7 @@ select[id$="Cur"]{color:var(--ink);background-color:var(--card);border:1px solid
 /* M9: tarjetas de sitio con botones con nombre (antes 🎥 y ⚖️ sueltos) y alineados al pie de la tarjeta */
 .pc{display:flex;flex-direction:column}.pc .pcb{flex:1;display:flex;flex-direction:column}.pcb .row{margin-top:auto;padding-top:10px}.pcb .row .pcbk{flex:1 1 100%;justify-content:center}.pcb .row .pcx{flex:1 1 0;justify-content:center;font-size:12.5px;padding-left:6px;padding-right:6px;white-space:nowrap;min-height:36px}
 .pcb .row{gap:6px}.pcb .row .pcx{min-width:0;overflow:hidden;text-overflow:ellipsis}@media (max-width:480px){.pcb .row .pcx>span{display:none}.pcb .row .pcx{font-size:12px;padding-left:4px;padding-right:4px}}
+.totop{position:fixed;right:16px;bottom:calc(var(--nav,64px) + 14px + env(safe-area-inset-bottom));z-index:44;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:20px;font-weight:800;box-shadow:0 6px 20px rgba(0,0,0,.14);cursor:pointer}.totop[hidden]{display:none}.totop:focus-visible{outline:3px solid var(--acc);outline-offset:2px}@media (min-width:761px){.totop{bottom:24px}}
 </style>
 </head>
 <body>
@@ -2396,6 +2397,12 @@ function kycCard(tt, j){
 async function kycGo(b){ b.disabled = true; const r = await post('/api/lv/kyc/start?lang=' + lang, {}); if (r && r.url) location.href = r.url; else { toast(t('err')); b.disabled = false; } }
 // M9: los botones del panel las llaman desde onclick="…": sin esto eran internas y "Aceptar condiciones" y "Verificar identidad" no hacían nada
 window.termsAccept = termsAccept; window.kycGo = kycGo;
+// M9: botón "Volver arriba" en páginas largas (guías de ciudad, listas): aparece tras bajar dos pantallas; no sale en la ficha (tiene su barra de reservar), el mapa ni la cámara
+{ const tb = document.createElement('button'); tb.type = 'button'; tb.className = 'totop'; tb.hidden = true; tb.innerHTML = '<span aria-hidden="true">↑</span>';
+  const lbl = () => { const l = lang === 'en' ? 'Back to top' : 'Volver arriba'; tb.setAttribute('aria-label', l); tb.title = l; }; lbl();
+  tb.onclick = () => { scrollTo({top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'}); const h = document.querySelector('#view h1'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({preventScroll: true}); } ev('to_top'); };
+  document.body.appendChild(tb); let tk = 0;
+  addEventListener('scroll', () => { if (tk) return; tk = requestAnimationFrame(() => { tk = 0; const off = /^\/(en\/)?(hotel|grabar|mapa)(\/|$)/.test(location.pathname); tb.hidden = off || scrollY < innerHeight * 2; lbl(); }); }, {passive: true}); }
 // Gráfico de 30 días (SVG propio, sin librerías) + comparación con la media
 function chartCard(j){
   const d = j.daily || []; if (!d.length) return '';
