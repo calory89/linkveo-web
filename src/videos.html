@@ -2023,6 +2023,8 @@ function stopRecorder(){
   if (recState.el) recState.el.remove();
   recState = null;
 }
+// M10: la pantalla de grabar sale de la app (casi ningún visitante la usa): se baja al abrirla
+/*@LZ:r:renderRecord*/
 async function renderRecord(hid){
   ev('rec_open');
   setView(`<div class="wrap page"><p class="muted">…</p></div>`, '');
@@ -2234,6 +2236,7 @@ function reviewRec(){
   m.querySelector('#rUp').onclick = () => upload(m);
 }
 // Borrador del vídeo en el móvil (IndexedDB) para que no se pierda si hay que entrar por email
+/*@/LZ*/
 const draftDB = () => new Promise((res, rej) => { try { const r = indexedDB.open('linkveo', 1); r.onupgradeneeded = () => r.result.createObjectStore('d'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); } catch (e) { rej(e); } });
 async function draftSet(v){ try { const db = await draftDB(); await new Promise((ok) => { const tx = db.transaction('d', 'readwrite'); v ? tx.objectStore('d').put(v, 'draft') : tx.objectStore('d').delete('draft'); tx.oncomplete = ok; tx.onerror = ok; }); } catch {} }
 async function draftGet(){ try { const db = await draftDB(); return await new Promise((ok) => { const r = db.transaction('d').objectStore('d').get('draft'); r.onsuccess = () => ok(r.result || null); r.onerror = () => ok(null); }); } catch { return null; } }
@@ -2257,6 +2260,8 @@ async function checkDraft(){
 // U67: aviso de calidad antes de subir, todo en el móvil (sin IA ni servidor) con los fotogramas del 20/50/80 %:
 // brillo medio (oscuro), nitidez por varianza del laplaciano (movido/borroso; solo si la mayoría de fotogramas casi no tiene
 // detalle, para no avisar por una pared lisa) y duración. No bloquea la subida.
+// M10: comprobación de calidad y subida, diferidas (solo las usa quien graba)
+/*@LZ:u:qualWarn,upload*/
 function qualStats(c) {
   const w = 160, h = Math.max(1, Math.round(160 * c.height / c.width)), t = document.createElement('canvas'); t.width = w; t.height = h;
   const x = t.getContext('2d', {willReadFrequently: true}); x.drawImage(c, 0, 0, w, h); const d = x.getImageData(0, 0, w, h).data, g = new Float32Array(w * h);
@@ -2336,6 +2341,7 @@ async function upload(m){
   x.send(s.blob);
 }
 
+/*@/LZ*/
 // ---------- tarjeta de logros (para Stories) ----------
 async function achievementCard(u, tt){
   const cv = document.createElement('canvas'); cv.width = 1080; cv.height = 1920; const x = cv.getContext('2d');
@@ -2398,6 +2404,8 @@ function kycCard(tt, j){
 async function kycGo(b){ b.disabled = true; const r = await post('/api/lv/kyc/start?lang=' + lang, {}); if (r && r.url) location.href = r.url; else { toast(t('err')); b.disabled = false; } }
 // M9: los botones del panel las llaman desde onclick="…": sin esto eran internas y "Aceptar condiciones" y "Verificar identidad" no hacían nada
 window.termsAccept = termsAccept; window.kycGo = kycGo;
+// M10: al tocar un enlace de grabar se empieza a bajar la pantalla de grabar (diferida), para que abra sin espera
+addEventListener('pointerdown', (e) => { if (e.target.closest && e.target.closest('a[href*="/grabar/"], #bnRec')) { lz_r().catch(() => {}); lz_u().catch(() => {}); } }, {passive: true, capture: true});
 // M9: el emoji inicial de botones, chips y enlaces es decorativo: se oculta a lectores de pantalla (antes leían "chincheta redonda, Ver misiones…")
 { const RX = /^(\s*)((?:\p{Extended_Pictographic}|\p{Regional_Indicator}|[\u{1F1E6}-\u{1F1FF}])(?:\uFE0F|\u200D(?:\p{Extended_Pictographic})\uFE0F?|[\u{1F3FB}-\u{1F3FF}])*)\s+/u;
   const fix = (root) => { (root.querySelectorAll ? root.querySelectorAll('.btn, .chip, button, [role=button], .tabs a, .xrow a') : []).forEach((el) => { if (el.dataset.emo || el.hasAttribute('aria-label')) return; el.dataset.emo = 1; const tn = el.firstChild; if (!tn || tn.nodeType !== 3) return; const m = tn.nodeValue.match(RX); if (!m || !tn.nodeValue.slice(m[0].length).trim()) return; const sp = document.createElement('span'); sp.setAttribute('aria-hidden', 'true'); sp.textContent = m[2]; tn.nodeValue = ' ' + tn.nodeValue.slice(m[0].length); el.insertBefore(sp, tn); }); };
