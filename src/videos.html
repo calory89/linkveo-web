@@ -3716,14 +3716,18 @@ function challengeBlock(ch, cname, missions, slug){
 async function renderEarn(city){
   const ssrE = city ? V.querySelector('[data-ssr="earn:' + city + '"]') : null;
   if (!ssrE) setView(`<div class="wrap page"><div class="sk" style="height:140px"></div><div class="pgrid" style="margin-top:18px">${'<div class="sk" style="aspect-ratio:4/5"></div>'.repeat(4)}</div></div>`, '');
-  if (!city) { const j = await api('/api/lv/cities'); const cs = (j.cities || []).sort((a, b) => b.places - a.places);
-    document.title = t('earnIdxH') + ' · Linkveo';
-    V.innerHTML = `<div class="wrap page"><div class="phead"><div><div class="eyebrow">💸 ${t('earnEy')}</div><h1>${t('earnIdxH')}</h1><p class="lead" style="margin-top:8px">${t('earnIdxP')}</p></div><div class="hcta"><a class="btn acc" href="/mapa?near=1" data-nav>📍 ${t('earnCta')}</a><a class="btn ghost" href="/creadores/empezar" data-nav>🎬 ${lang === 'es' ? 'Cómo grabar' : 'How to film'}</a></div></div>
+  if (!city) { document.title = t('earnIdxH') + ' · Linkveo';
+    // M9: titular, texto y botones al instante; la lista de ciudades se rellena al llegar (antes todo esperaba a la API: LCP ~1 s)
+    const head = `<div class="phead"><div><div class="eyebrow">💸 ${t('earnEy')}</div><h1>${t('earnIdxH')}</h1><p class="lead" style="margin-top:8px">${t('earnIdxP')}</p></div><div class="hcta"><a class="btn acc" href="/mapa?near=1" data-nav>📍 ${t('earnCta')}</a><a class="btn ghost" href="/creadores/empezar" data-nav>🎬 ${lang === 'es' ? 'Cómo grabar' : 'How to film'}</a></div></div>`;
+    V.innerHTML = `<div class="wrap page">${head}<div class="cgrid">${'<div class="sk" style="height:84px"></div>'.repeat(12)}</div></div>`;
+    const j = await api('/api/lv/cities'); const cs = (j.cities || []).sort((a, b) => b.places - a.places);
+    const rest = `
       ${/* M9: buscador de ciudad y solo las 12 con más misiones al principio (antes 126 tarjetas seguidas, 20.000 px en móvil) */''}
       <label class="cfind"><span class="vh">${lang === 'es' ? 'Busca tu ciudad' : 'Find your city'}</span><input type="search" id="cFind" placeholder="🔎 ${lang === 'es' ? `Busca tu ciudad entre ${cs.length}` : `Find your city among ${cs.length}`}" autocomplete="off"></label>
       <div class="cgrid" id="cGrid">${cs.map((c, i) => `<a class="card cc" href="/gana/${esc(c.slug)}" data-nav data-n="${esc((cityL(c.name) + ' ' + c.name + ' ' + c.slug).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''))}"${i >= 12 ? ' hidden' : ''}><b>${esc(cityL(c.name))}</b><span class="muted">${c.places ? nf(c.places) + ' ' + t('earnOpenW') : t('soon')}</span></a>`).join('')}</div>
       <p class="muted" id="cNone" hidden>${lang === 'es' ? 'Aún no está en la lista. Abre el mapa: si hay sitios cerca de ti, ya puedes grabar.' : 'Not on the list yet. Open the map: if there are places near you, you can already film.'} <a href="/mapa?near=1" data-nav>${t('earnCta')}</a></p>
-      ${cs.length > 12 ? `<button type="button" class="btn ghost" id="cAll" style="margin-top:14px">${lang === 'es' ? `Ver las ${cs.length} ciudades` : `See all ${cs.length} cities`}</button>` : ''}</div>${footer()}`;
+      ${cs.length > 12 ? `<button type="button" class="btn ghost" id="cAll" style="margin-top:14px">${lang === 'es' ? `Ver las ${cs.length} ciudades` : `See all ${cs.length} cities`}</button>` : ''}`;
+    V.querySelector('.cgrid').outerHTML = rest; V.insertAdjacentHTML('beforeend', footer());
     const cards = $$('#cGrid .cc'), all = $('#cAll'), none = $('#cNone');
     if (all) all.onclick = () => { cards.forEach((a) => a.hidden = false); all.remove(); };
     $('#cFind').addEventListener('input', (e) => { const q = e.target.value.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); let k = 0;
