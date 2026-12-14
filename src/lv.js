@@ -1819,6 +1819,8 @@ async function lvPageBuild(req, env, url, enPx, ctx) {
   { const scx = P.match(/^\/sitios\/([a-z0-9-]+)/); if (scx && !failed && !SEO_CITIES.some((x) => x[0] === scx[1])) { notFound = true; html = html.replace(/<link rel="canonical"[^>]*>/, "").replace("</head>", '<meta name="robots" content="noindex"></head>'); } }
   // home: WebSite con buscador + Organization
   if (P === "/") html = html.replace("</head>", `<script type="application/ld+json">${JSON.stringify([{ "@context": "https://schema.org", "@type": "WebSite", name: "Linkveo", url: "https://linkveo.com/", potentialAction: { "@type": "SearchAction", target: "https://linkveo.com/mapa?q={search_term_string}", "query-input": "required name=search_term_string" } }, { "@context": "https://schema.org", "@type": "Organization", name: "Linkveo", legalName: "Equinox Investment Group LLC", url: "https://linkveo.com/", logo: "https://linkveo.com/icon-512.png", email: "hola@linkveo.com", address: { "@type": "PostalAddress", addressRegion: "WY", addressCountry: "US" } }])}</script></head>`);
+  // M10: en las URLs /en/, los enlaces internos del contenido del servidor apuntan a su versión en inglés (antes mezclaban las dos versiones para Google)
+  if (enPx) html = html.replace(/(<main id="view"[^>]*>)([\s\S]*?)(<\/main>)/, (m, a, b, c) => a + b.replace(/href="\/(?!en\/|en"|api\/|goh?\/|wm\/|media\/|lib\/|lz\/|w\/|privacidad|cookies|condiciones|terms)([^"]*)"/g, 'href="/en/$1"') + c);
   // M8: red de seguridad para todas las páginas (también las fijas): título de 70 caracteres como mucho y descripción de 160, cortados por palabra
   html = lvMeta(html);
   const res = page(req, html);
