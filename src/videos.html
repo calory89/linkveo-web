@@ -2835,6 +2835,7 @@ function renderBiz(){
   const ssrB = V.querySelector('[data-ssr="biz"]');
   if (ssrB) { const hl = ssrB.querySelector('.hl'), hg = ssrB.querySelector('.hgrid'); hl.insertAdjacentHTML('beforeend', STEPS); hg.insertAdjacentHTML('beforeend', FORM); let x = ssrB.nextSibling; while (x) { const nx = x.nextSibling; x.remove(); x = nx; } ssrB.insertAdjacentHTML('afterend', PLANS + REST); $$('[data-tab]').forEach((a) => a.classList.toggle('on', a.dataset.tab === 'biz')); }
   else setView(`<section class="hero"><div class="wrap hgrid" style="align-items:start"><div class="hl">${H1}${STEPS}</div>${FORM}</div></section>${PLANS}${REST}`, 'biz');
+  faqLd([1, 2, 3, 4, 5].map((k) => [t('bq' + k), t('ba' + k)])); // M10: las preguntas de negocios como FAQPage
   bindBizPlans(ssrB ? +ssrB.dataset.np || 0 : 0);
   api('/api/lv/stats').then((st) => { if (st && $('#bStats')) $('#bStats').innerHTML = [[st.hotels || 0, t('bsP')], [st.videos || 0, t('stV')(st.videos || 0)], [st.verified || 0, t('bsV')], [st.cities || 0, t('stC')(st.cities || 0)]].filter(([n]) => n > 0).map(([n, l]) => `<span><b>${nf(n)}</b> ${l}</span>`).join(''); });
   document.title = t('bH') + ' · Linkveo';
@@ -3356,6 +3357,12 @@ async function renderChain(slug){
 
 // ---------- índice de ciudades (/sitios) y ciudad (/sitios/malaga) ----------
 // ---------- /ayuda: centro de ayuda con buscador (v16.42) ----------
+// M10: preguntas frecuentes visibles como FAQPage para Google (se quita al cambiar de página)
+function faqLd(pairs){ const old = document.getElementById('faqLd'); if (old) old.remove(); if (!pairs || !pairs.length) return;
+  const txt = (h) => { const d = document.createElement('div'); d.innerHTML = String(h); return d.textContent.replace(/\s+/g, ' ').trim(); };
+  const sc = document.createElement('script'); sc.type = 'application/ld+json'; sc.id = 'faqLd';
+  sc.textContent = JSON.stringify({'@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: pairs.map(([q, a]) => ({'@type': 'Question', name: txt(q), acceptedAnswer: {'@type': 'Answer', text: txt(a)}}))});
+  document.head.appendChild(sc); }
 function renderHelp(){
   document.title = t('helpH') + ' · Linkveo';
   const groups = t('helpQ');
@@ -3368,6 +3375,7 @@ function renderHelp(){
   $('#hq').oninput = (e) => { const q = norm(e.target.value.trim()); let any = false;
     $$('#hl .hg').forEach((g) => { let n = 0; $$('.hqa', g).forEach((d) => { const ok = !q || norm(d.textContent).includes(q); d.style.display = ok ? '' : 'none'; if (ok) n++; if (q && ok) d.open = true; }); g.style.display = n ? '' : 'none'; if (n) any = true; });
     $('#hnone').style.display = any ? 'none' : ''; };
+  faqLd(groups.flatMap(([, qs]) => qs));
 }
 // ---------- países: /pais y /pais/<país> ----------
 async function renderCountry(k){
@@ -3917,7 +3925,7 @@ async function route(){
     const b = $('#rtRetry'); if (b) b.onclick = () => location.reload();
   }
 }
-async function routeInner(){ setTimeout(cmpPill, 0);
+async function routeInner(){ setTimeout(cmpPill, 0); faqLd(null);
   try { const c = document.querySelector('link[rel=canonical]'); if (c) c.href = 'https://linkveo.com' + (location.pathname === '/' ? '/' : location.pathname.replace(/\/$/, '')); } catch {}
   // /en/... = misma página en inglés (para Google y enlaces compartidos)
   if (location.pathname === '/en' || location.pathname.startsWith('/en/')) { if (lang !== 'en') { lang = 'en'; store.set('lv_lang', 'en'); try { applyLang(); } catch {} } }
