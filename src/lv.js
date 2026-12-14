@@ -891,6 +891,8 @@ async function lvApi(req, env, url, ctx) {
     return out({ ok: true });
   }
   if (p === "/api/lv/ev" && req.method === "POST") {
+    // M10: los robots que ejecutan JavaScript (Googlebot, Bing, herramientas de pruebas…) no cuentan en las métricas; inflaban "visitas" y "abrir grabar" (8.481 de 8.483 en 14 días)
+    if (/bot|crawl|spider|slurp|headless|lighthouse|preview|facebookexternalhit|embedly|quora|pingdom|uptime|python|curl|wget/i.test(req.headers.get("user-agent") || "")) return new Response(null, { status: 204 });
     const b = await req.json().catch(() => ({}));
     const ev = String(b.ev || "").replace(/[^a-z_]/g, "").slice(0, 24);
     if (ev) await env.DB.prepare("INSERT OR IGNORE INTO events (day, device, ev) VALUES (?, ?, ?)").bind(today(), id.device, "lv_" + ev).run().catch(() => {});

@@ -302,7 +302,7 @@ async function route(req, env, ctx, url) {
       if (lvIsPath(url.pathname)) return await lvPage(req, env, url, false, ctx);
       if (url.pathname === "/youtube/") return Response.redirect("https://linkveo.com/youtube", 301);
       if (url.pathname === "/robots.txt") {
-        return text("User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /admin\nDisallow: /go/\nDisallow: /goh/\nDisallow: /panel\nDisallow: /moderar\nSitemap: https://linkveo.com/sitemap.xml\nSitemap: https://linkveo.com/sitemap-videos.xml\n");
+        return text("User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /admin\nDisallow: /go/\nDisallow: /goh/\nDisallow: /panel\nDisallow: /moderar\nDisallow: /grabar/\nDisallow: /en/grabar/\nSitemap: https://linkveo.com/sitemap.xml\nSitemap: https://linkveo.com/sitemap-videos.xml\n");
       }
       // aviso de vulnerabilidades (v18.9, RFC 9116)
       if (url.pathname === "/.well-known/security.txt" || url.pathname === "/security.txt") return new Response("Contact: mailto:hola@linkveo.com\nContact: https://linkveo.com/ayuda\nExpires: 2027-11-26T00:00:00.000Z\nPreferred-Languages: es, en\nCanonical: https://linkveo.com/.well-known/security.txt\nPolicy: https://linkveo.com/privacidad\n", { headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "public, max-age=86400" } });
