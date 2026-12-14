@@ -355,7 +355,7 @@ Comprobado sin cambios necesarios: búsqueda con tildes, erratas y nombres extra
 48. Al navegar dentro de la app, el foco pasa al titular nuevo y se anuncia el título de la página (antes se quedaba en el enlace pulsado).
 M9 cuenta 48 cambios reales. Comprobado sin cambios: el título de la pestaña cambia bien en las 19 rutas probadas; formularios con tipo de campo correcto; ventanas de buscar y entrar ya manejables con teclado.
 
-### M10 · SEO, datos limpios y velocidad (14-dic, en curso, probado en vivo)
+### M10 · SEO, datos limpios, velocidad y fallos reales (14-dic, hecho y probado en vivo)
 1. Ficha: datos estructurados con la web oficial del sitio (sameAs), solo si existe.
 2. Ficha: enlace de mapa en los datos estructurados (hasMap).
 3. Páginas de categoría (unas 1.000): migas de pan estructuradas (Linkveo › Ciudad › Categoría).
@@ -375,3 +375,41 @@ M9 cuenta 48 cambios reales. Comprobado sin cambios: el título de la pestaña c
 17. La pantalla de grabar y la subida salen de la app a trozos diferidos: la app pasa de 448,6 a 416,8 KB para todos los visitantes; flujo completo de grabar probado (36 de 36).
 18. Esos trozos se empiezan a bajar al tocar un enlace de grabar, para que la cámara abra sin espera.
 19. Separador de miles sin Intl: mismo resultado (comprobado contra Intl), y fuera ~50 ms de bloqueo con móvil lento en cada página con cifras.
+20. El panel del creador sale a un trozo diferido: la app pasa de 417,5 a 389,1 KB; panel probado (44 de 44).
+21. En inglés, la navegación dentro de la app mantiene /en en la dirección (antes se perdía al recargar o compartir).
+22. El botón de idioma añade /en al pasar a inglés.
+23. Mapa, comparar y vídeo conservan /en al cambiar la dirección.
+24. /ayuda y /negocios publican sus preguntas como FAQPage (también al llegar navegando por la app); se quita al salir.
+25. Fichas sin vídeo: título "fotos, mapa y cómo llegar" y descripción honesta (antes prometían "vídeos grabados allí").
+26. La ciudad ya no se repite en el título cuando va en el nombre del sitio.
+27. Toda página 404 en HTML lleva título "Página no encontrada" y noindex (antes el título de la portada).
+28. La 404 de la app tiene h1, título propio y noindex que se quita al salir.
+29. /gana/<ciudad inexistente> da 404 (antes 200 con la portada).
+30. /sitios/<ciudad>/<tipo inexistente> da 404; los filtros de hotel y los barrios siguen en 200 (comprobados los 16 tipos del sitemap).
+31. Horario legible en la ficha del servidor y en sus preguntas ("lun, mar 13:00-16:30 · sáb, dom …") en vez del código de OpenStreetMap.
+32. El horario también sale legible en inglés dentro de la app (antes el código tal cual).
+33. Novedades del 14-dic en /cambios.
+34. La app pone el mismo título que el servidor en las fichas (antes lo cambiaba y perdía la ciudad).
+35. /condiciones lleva "· Linkveo" en el título.
+36. hreflang de la portada con barra final, igual que el canonical.
+37. "Abierto/Cerrado ahora" solo se enseña si quien mira está en una zona horaria parecida a la del sitio (desde Bangkok, un bar de Málaga salía con la hora de Bangkok).
+38. Aviso de afiliado en sitios sin vídeo: "Linkveo recibe una pequeña comisión" (antes "apoyas a quien lo grabó" sin que nadie lo hubiera grabado).
+39. "Grabar misión" se ve como botón en fichas sin vídeo (antes casi invisible sobre el fondo oscuro).
+40. Buscador de /gana: "Busca entre 126 ciudades".
+41. Ranking de creadores: la etiqueta de arriba dice "Creadores" (antes solo un emoji).
+42. Estrellas de hotel accesibles: se leen "4 estrellas" con lector de pantalla.
+43. En la guía de una ciudad, las tarjetas no repiten el nombre de la ciudad.
+44. Cada pregunta de /ayuda tiene su enlace (/ayuda#q-…): se abre sola y se puede compartir.
+45. Buscador de ayuda con texto que cabe en el móvil.
+46. FALLO REAL: la búsqueda por nombre (/api/lv/find?q=) estaba tapada por la ruta de la extensión de Chrome y siempre devolvía "nada"; afectaba al buscador del mapa y al del widget. Arreglado, la extensión sigue igual.
+47. Reclamar ficha: al escribir el nombre se sugieren fichas que ya existen; elegir una rellena la ciudad y enlaza la petición con esa ficha.
+48. La búsqueda por nombre ignora tildes y eñes ("malaga palacio" encuentra "AC Hotel Málaga Palacio").
+49. Guías de ciudad: la entradilla ya no promete vídeos donde aún no hay.
+50. Botón de buscar de la 404 con nombre accesible.
+51. Se cuentan las visitas a páginas que no existen (evento not_found), para encontrar enlaces rotos.
+52. Ayuda sin resultados: el enlace de email ya lleva tu pregunta en el asunto.
+
+Comprobaciones: m10.js 15 de 15 en vivo (zona horaria de Bangkok), m9 97 de 97, m4 88 de 88, m7 28 de 28, rastreo SEO de 160 URLs sin problemas, Lighthouse 97-100 en rendimiento en /negocios, /ayuda, /mapa, /pais/espana y /en/sitios/madrid.
+Incidencia: entre el despliegue de las 404 y su arreglo (unos 25 min), los filtros /sitios/<ciudad>/hoteles-piscina… daban 404; lo detectó la regresión m9 y está corregido.
+
+Total del encargo "100 mejoras": M9 48 + M10 52 = 100 cambios reales.
