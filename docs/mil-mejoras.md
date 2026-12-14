@@ -354,3 +354,24 @@ Comprobado sin cambios necesarios: búsqueda con tildes, erratas y nombres extra
 47. Botón de idioma anunciado como "English version" / "Versión en español" (antes se leía "en").
 48. Al navegar dentro de la app, el foco pasa al titular nuevo y se anuncia el título de la página (antes se quedaba en el enlace pulsado).
 M9 cuenta 48 cambios reales. Comprobado sin cambios: el título de la pestaña cambia bien en las 19 rutas probadas; formularios con tipo de campo correcto; ventanas de buscar y entrar ya manejables con teclado.
+
+### M10 · SEO, datos limpios y velocidad (14-dic, en curso, probado en vivo)
+1. Ficha: datos estructurados con la web oficial del sitio (sameAs), solo si existe.
+2. Ficha: enlace de mapa en los datos estructurados (hasMap).
+3. Páginas de categoría (unas 1.000): migas de pan estructuradas (Linkveo › Ciudad › Categoría).
+4. Páginas de categoría: lista estructurada de los 10 primeros sitios también sin vídeos (antes solo con vídeos, así que no salía nunca).
+5. Páginas de categoría: la miga de la ciudad lleva a su guía (antes a /hoteles).
+6. Páginas de categoría: migas visibles también en la versión de la app (antes desaparecían al cargar).
+7. Versión inglesa de las categorías: migas a las páginas en inglés.
+8. /pais/<país>: sus ciudades como lista estructurada (28 en España).
+9. /pais: los países como lista estructurada (27).
+10. /en/pais/<país>: enlaces a las páginas en inglés.
+11. Todas las URLs /en/: los enlaces internos del HTML del servidor apuntan a la versión inglesa (antes /en/pais 27 de 27, filtros 13 de 13, guía, ficha… mezclaban idiomas); 228 enlaces nuevos, 120 comprobados, todos 200.
+12. /creadores/empezar: casillas a 24 px (un estilo en línea las dejaba en 20).
+13. Tarjetas de sitio: el nombre tiene objetivo táctil de 24 px.
+14. Hallazgo en los datos: de 8.483 dispositivos que "abrieron grabar" en 14 días, 8.481 no hicieron nada más (robots que siguen los enlaces /grabar/). /grabar/ y /en/grabar/ quedan fuera del rastreo en robots.txt (ya eran noindex).
+15. Los robots que ejecutan JavaScript ya no cuentan en las métricas de eventos (visitas, abrir grabar, abrir ficha…).
+16. Los robots ya no suben el contador de vistas de los sitios, que decide "Muy buscado" y los rankings de más buscados.
+17. La pantalla de grabar y la subida salen de la app a trozos diferidos: la app pasa de 448,6 a 416,8 KB para todos los visitantes; flujo completo de grabar probado (36 de 36).
+18. Esos trozos se empiezan a bajar al tocar un enlace de grabar, para que la cámara abra sin espera.
+19. Separador de miles sin Intl: mismo resultado (comprobado contra Intl), y fuera ~50 ms de bloqueo con móvil lento en cada página con cifras.
