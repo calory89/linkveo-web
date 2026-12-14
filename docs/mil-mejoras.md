@@ -297,3 +297,41 @@ Honestidad: 10 cambios reales y 4 comprobaciones; esta tanda cuenta 14.
 12. Comprobado: las páginas en otros idiomas, /destinos y /datos responden 200 con el título corregido.
 13. Comprobado: JSON-LD válido y canonical correcto en toda la muestra.
 14. Despliegues con pruebas automáticas y vuelta atrás automática: los 3 pasaron.
+
+## Encargo del 14-dic: "haz 100 mejoras top de linkveo.com"
+Dos tandas seguidas (M9 y M10). Método: auditorías automáticas de toda la web (axe en 41 páginas en ES y EN, claro y oscuro, móvil, tableta y escritorio; rastreo de 604 enlaces internos; Lighthouse en 9 plantillas; desbordes, textos rotos, español en páginas EN, objetivos táctiles) y revisión visual de las páginas de captación. Solo cuentan cambios reales; las comprobaciones van aparte.
+
+### M9 · Fallos reales, accesibilidad y conversión (14-dic, hecho y probado en vivo)
+Pruebas: 97 + 12 comprobaciones en vivo, todas bien.
+1. Fallo grave arreglado: en el panel del creador, el botón "Aceptar condiciones" no hacía nada (su función no era accesible desde el HTML).
+2. Fallo grave arreglado: el botón "Verificar identidad" (paso previo a cobrar) tampoco hacía nada, por el mismo motivo.
+3. Fallo arreglado: los toques marcados con ev() desde el HTML nunca se registraban (p. ej. "misiones más vistas" de /gana/<ciudad>); ahora sí (comprobado).
+4. Modo oscuro: los controles nativos (desplegables, cuadros de texto) salían blancos con texto claro; ahora oscuros (color-scheme).
+5. Modo oscuro: verde de estado legible ("Funciona" en /estado pasaba de 3,7:1 a AA).
+6. Modo oscuro: rojo de estado legible ("Cerrado ahora" en la ficha).
+7. Selector de moneda con colores propios, legible en claro y oscuro (portada y /cuanto-se-gana).
+8. El carrusel de pasos de M2 queda solo en la portada; en /negocios, /como-ganamos, /gana/<ciudad>, /embajadores y /universidades vuelven a leerse en columna.
+9. El carrusel de la portada se puede recorrer con teclado y tiene nombre ("Cómo funciona, 4 pasos").
+10. /widget: el cuadro con el código tiene etiqueta para lectores de pantalla (2 sitios).
+11. /cuanto-se-gana: "al mes" y el subtítulo del resultado con contraste AA sobre la caja negra.
+12. /como-ganamos: encabezados en orden (h1 → h2).
+13. Ficha: el botón de copiar dirección pasa de 23 a 32 px.
+14. Páginas en alemán, francés, italiano y portugués: botón principal con contraste AA (antes 3,5:1).
+15. Esas páginas: pie con contraste AA y enlaces legibles.
+16. Esas páginas: preguntas frecuentes en orden de encabezados.
+17. Casillas de verificación de 24 px y con el color de la marca (antes 20 px).
+18. /sitios/<ciudad-inexistente> devuelve 404 de verdad (antes 200 con el título de la portada, un "soft 404" para Google).
+19. Esas URLs llevan noindex y no tienen canonical a sí mismas.
+20. /gana: botón principal "Ver misiones cerca de mí" arriba (antes solo "Cómo grabar").
+21. /gana: buscador de ciudad que entiende sin tildes ("malaga") y nombres en inglés ("lisbon").
+22. /gana: 12 ciudades al principio y "Ver las 126 ciudades" (antes 126 tarjetas seguidas: 20.400 px en móvil, ahora menos de 9.000).
+23. /gana: si la ciudad no está, mensaje útil con enlace al mapa.
+24. /gana: titular y botones al instante; la lista llega después sin repintar el titular (LCP de 968 a 612 ms).
+25. /negocios: botones "Reclamar mi ficha gratis" (baja al formulario y deja el cursor en el primer campo) y "Buscar mi negocio en el mapa" bajo el titular.
+26. /creadores: la hora de inicio del reto del finde sale en la hora local de quien lo lee (antes "00:00 UTC").
+27. Ficha: la foto de cabecera pasa por linkveo.com/wm/ a 500 px (antes directa de Wikimedia a 960 px, con cookies de terceros).
+28. Ficha: esa foto se precarga desde el servidor (museo de prueba: rendimiento 84 → 91, buenas prácticas 79 → 100, LCP 4,4 → 3,4 s).
+29. /creadores: hueco reservado para el reto del finde (sin salto al cargar).
+30. /creadores: hueco reservado para el ranking (CLS 0,183 → 0,009; rendimiento 90 → 98).
+Herramientas nuevas: shots/audit.js (consola, peticiones, axe y enlaces rotos), shots/sweep.js (desbordes, textos rotos, español en EN, alt, táctil, axe; móvil, tableta y escritorio), shots/m9.js y m9b.js (pruebas), shots/cls.js (qué se mueve al cargar).
+Comprobado sin cambios necesarios: búsqueda con tildes, erratas y nombres extranjeros; página 404; tiempos de respuesta (0,08-0,2 s en caliente); cabeceras de seguridad; escritorio y tableta sin desbordes; /ranking redirige a linkedeo a propósito.
