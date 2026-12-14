@@ -413,3 +413,29 @@ Comprobaciones: m10.js 15 de 15 en vivo (zona horaria de Bangkok), m9 97 de 97, 
 Incidencia: entre el despliegue de las 404 y su arreglo (unos 25 min), los filtros /sitios/<ciudad>/hoteles-piscina… daban 404; lo detectó la regresión m9 y está corregido.
 
 Total del encargo "100 mejoras": M9 48 + M10 52 = 100 cambios reales.
+
+### CRM (14-dic, pedido de Carlos: "mejora el CRM nuestro y el de los usuarios")
+CRM interno (/moderar):
+1. Agenda: acciones vencidas, de hoy y de los próximos 7 días, abierta sola si hay algo pendiente.
+2. En la agenda: "✓ Hecha" (borra la acción y la apunta en el historial) y posponer +1 d, +3 d o +1 semana.
+3. Vista "Embudo" (kanban) por estado, con arrastrar y soltar y botones ◀ ▶ accesibles para mover de columna.
+4. Puntuación 0-100 de cada contacto (email, web, estado, origen, vídeos, actividad reciente, próxima acción) con color.
+5. Ordenar por última actividad, puntuación, próxima acción, alta o nombre (se recuerda).
+6. "🧊 Se enfrían": contactados sin actividad desde hace más de 14 días, con filtro.
+7. "⚠️ Duplicados": contactos con el mismo email, con filtro.
+8. Importar contactos pegando un CSV (nombre, email, ciudad, web, tipo; hasta 200; salta emails repetidos; no envía nada).
+9. Conversión a la vista: % contactados y % de ellos activos.
+10. Plantilla nueva "🔁 Seguimiento (sin respuesta)" en ES y EN.
+11. Al preparar un email, si el contacto no tenía próxima acción se programa "Seguimiento si no responde" a 5 días.
+12. Ficha del contacto: botón "Copiar email".
+13. Atajos: / busca, n crea contacto.
+CRM de los negocios (panel del dueño):
+14. "👥 Tus creadores": cada creador que ha grabado el negocio o se ha apuntado a sus peticiones, con vídeos, vistas y clics.
+15. Estado por creador (Nuevo, Hablando, Grabando, Hecho, Repetir) y nota privada (en su navegador), con recuento por estado.
+16. Exportar sus creadores a CSV.
+17. La API del panel del dueño devuelve el @ del creador de cada vídeo.
+CRM de los creadores (panel):
+18. "🤝 Mis negocios": los sitios que ha grabado con vídeos, vistas y clics, ordenados por próxima acción.
+19. Estado por negocio (Por grabar, Grabado, Avisado, Lo comparte, Colaboración), nota y fecha de próxima acción; avisa de las vencidas.
+20. "📨 Avisar al negocio": mensaje listo (ES/EN) con su vídeo, el widget gratis y la ficha, para copiar, WhatsApp o email; queda marcado como avisado con seguimiento a 5 días.
+21. Añadir sitios que quiere grabar (prospectos) y quitarlos.
