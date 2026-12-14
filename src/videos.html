@@ -458,6 +458,7 @@ html.noscroll,html.noscroll body{overflow:hidden}
 input[type=checkbox],input[type=radio]{width:24px;height:24px;accent-color:#d70466;flex:none} /* M9: casillas con objetivo táctil de 24 px y color de marca */
 .cfind{display:block;margin:18px 0 12px}.cfind input{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:13px 16px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}.cfind input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}.cc[hidden]{display:none}
 select[id$="Cur"]{color:var(--ink);background-color:var(--card);border:1px solid var(--line)} /* M9: selector de moneda legible en claro y oscuro */
+.shr{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}.shr .btn{justify-content:flex-start;gap:8px}
 </style>
 </head>
 <body>
@@ -1176,8 +1177,13 @@ function reportSheet(vid, pre){
 }
 function closePlayer(silent){ if (playerEl) { const vd = playerEl.querySelector('video'); if (vd) { vd.pause(); vd.removeAttribute('src'); vd.load(); } playerEl.remove(); playerEl = null; } }
 async function shareUrl(u, txt){
-  if (navigator.share) { try { await navigator.share({title: 'Linkveo', text: txt, url: u}); return; } catch {} }
-  try { await navigator.clipboard.writeText(u); toast(t('copied')); } catch { prompt('', u); }
+  if (navigator.share) { try { await navigator.share({title: 'Linkveo', text: txt, url: u}); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+  // M9: sin menú nativo de compartir (escritorio), ventana propia con las redes habituales y copiar enlace (antes copiaba en silencio o abría un prompt())
+  const es = lang !== 'en', E = encodeURIComponent, full = (txt ? txt + ' ' : '') + u;
+  const O = [['💬', 'WhatsApp', 'https://wa.me/?text=' + E(full)], ['✈️', 'Telegram', 'https://t.me/share/url?url=' + E(u) + '&text=' + E(txt || '')], ['𝕏', 'X', 'https://x.com/intent/post?text=' + E(txt || '') + '&url=' + E(u)], ['📘', 'Facebook', 'https://www.facebook.com/sharer/sharer.php?u=' + E(u)], ['✉️', es ? 'Email' : 'Email', 'mailto:?subject=' + E(txt || 'Linkveo') + '&body=' + E(full)]];
+  sheet(`<h3>${es ? 'Compartir' : 'Share'}</h3><div class="shr">${O.map(([e, n, h]) => `<a class="btn ghost" href="${esc(h)}" target="_blank" rel="noopener" data-sh="${esc(n)}"><span aria-hidden="true">${e}</span> ${n}</a>`).join('')}</div><label class="field" style="margin-top:14px"><span>${es ? 'Enlace' : 'Link'}</span><div style="display:flex;gap:8px"><input id="shU" readonly value="${esc(u)}" style="flex:1"><button type="button" class="btn acc" id="shC">${es ? 'Copiar' : 'Copy'}</button></div></label>`);
+  $$('[data-sh]').forEach((a) => a.addEventListener('click', () => ev('share_' + a.dataset.sh.toLowerCase())));
+  const cp = $('#shC'); if (cp) cp.onclick = async () => { try { await navigator.clipboard.writeText(u); } catch { const i = $('#shU'); i.select(); document.execCommand && document.execCommand('copy'); } cp.textContent = es ? 'Copiado ✓' : 'Copied ✓'; toast(t('copied')); ev('share_copy'); };
 }
 
 // ---------- install ----------
