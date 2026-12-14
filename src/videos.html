@@ -2522,8 +2522,8 @@ async function pushCard(){
 // ---------- ranking ----------
 async function renderTop(scope = 'week', city = ''){
   setView(`<div class="wrap page"><div class="phead"><div><div class="eyebrow">🏆</div><h1>${t('tH')}</h1><p class="lead" style="margin-top:8px">${t('tP')}</p></div><div class="tabs"><button type="button" data-s="week" class="${scope === 'week' ? 'on' : ''}">${t('tWeek')}</button><button type="button" data-s="all" class="${scope === 'all' ? 'on' : ''}">${t('tAll')}</button></div></div>
-    <div class="filters" id="tc" style="position:static;margin:0 0 12px;max-width:none"></div><div id="tking"></div><div id="twk"></div>
-    <div class="card" style="padding:6px 16px" id="tl"><p class="muted">…</p></div><p class="fine">${t('pHow')} · <a href="/creadores/empezar" data-nav>${lang === 'es' ? 'Cómo grabar tu primer vídeo' : 'How to film your first video'} ›</a></p></div>${footer()}`, 'top');
+    <div class="filters" id="tc" style="position:static;margin:0 0 12px;max-width:none"></div><div id="tking"></div><div id="twk">${scope === 'week' ? '<div class="sk" style="height:200px;border-radius:18px;margin-bottom:12px"></div>' : ''}</div>
+    <div class="card" style="padding:6px 16px;min-height:300px" id="tl"><div class="sk" style="height:280px;margin:4px 0"></div></div><p class="fine">${t('pHow')} · <a href="/creadores/empezar" data-nav>${lang === 'es' ? 'Cómo grabar tu primer vídeo' : 'How to film your first video'} ›</a></p></div>${footer()}`, 'top');
   document.title = t('tH') + ' · Linkveo';
   $$('.tabs button').forEach((b) => b.onclick = () => renderTop(b.dataset.s, city));
   const [j, cs] = await Promise.all([api('/api/lv/top?scope=' + scope + (city ? '&city=' + encodeURIComponent(city) : '')), api('/api/lv/cities')]);
@@ -2532,12 +2532,14 @@ async function renderTop(scope = 'week', city = ''){
   wkCard(city);
   const rows = j.creators || [];
   if (city && rows[0] && scope === 'week') $('#tking').innerHTML = `<div class="card" style="padding:16px;margin-bottom:12px;display:flex;gap:12px;align-items:center;background:#0b0b0c;color:#fff;border:0"><span style="font-size:30px">👑</span><div style="flex:1"><b>${esc(t('kingOf')(city))}: @${esc(rows[0].handle)}</b><div style="opacity:.7;font-size:14px">${nf(rows[0].points)} ${t('pts')}</div></div><a class="btn acc sm" href="/mapa?q=${encodeURIComponent(city)}" data-nav>${t('steal')}</a></div>`;
+  $('#tl').style.minHeight = '';
   $('#tl').innerHTML = rankList(rows) || `<div class="empty"><div class="e">🏁</div><p class="muted">${t('topEmpty')}</p><a class="btn" href="/mapa?near=1" data-nav>${t('heroCta')}</a></div>`;
 }
 
 // U98: reto del fin de semana (por ciudad si hay una elegida). Sin premios: ranking real del finde; si no hay nadie, se dice.
 async function wkCard(city){
-  const w = await api('/api/lv/weekend' + (city ? '?city=' + encodeURIComponent(city) : '')); if (!w || !w.from || !$('#twk')) return;
+  // M9: hueco del reto y del ranking reservado desde el principio (antes aparecían después y empujaban todo: CLS 0,18)
+  const w = await api('/api/lv/weekend' + (city ? '?city=' + encodeURIComponent(city) : '')); if (!w || !w.from || !$('#twk')) { if ($('#twk')) $('#twk').innerHTML = ''; return; }
   const es = lang !== 'en', loc = es ? 'es-ES' : 'en-GB', d0 = new Date(w.from), d1 = new Date(Date.parse(w.to) - 1);
   const fd = (d) => d.toLocaleDateString(loc, {day: 'numeric', month: 'short', timeZone: 'UTC'});
   const where = city ? (es ? ' en ' : ' in ') + esc(city) : '';
