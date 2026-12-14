@@ -1458,6 +1458,7 @@ async function lvPageBuild(req, env, url, enPx, ctx) {
     if (sm) {
       const c = SEO_CITIES.find((x) => x[0] === sm[1]), k = SEO_CATS[sm[2]];
       const NAMES = { hotel: ["Hoteles", "hotels"], museum: ["Museos", "museums"], sight: ["Qué ver", "sights"], food: ["Restaurantes", "restaurants"], night: ["Bares y noche", "nightlife"], beach: ["Beach clubs", "beach clubs"], spa: ["Spas", "spas"], boat: ["Barcos", "boats"], car: ["Alquiler de coches", "car rentals"] };
+      if (!c || (!k && sm[2] !== "barrio")) notFound = true; // M10: tipo o ciudad inexistente = 404 (antes 200 con la portada)
       if (c && k) set(es ? `${NAMES[k][0]} en ${c[1]} en vídeo (${new Date().getFullYear()}): míralos por dentro · Linkveo` : `${c[1]} ${NAMES[k][1]} on video (${new Date().getFullYear()}): see them inside · Linkveo`,
         es ? `${NAMES[k][0]} de ${c[1]} grabados por viajeros, por dentro y sin filtros. Mira el vídeo antes de ir o reservar.` : `${c[1]} ${NAMES[k][1]} filmed by travelers, inside and unfiltered. Watch before you go or book.`, null, `https://linkveo.com/sitios/${sm[1]}/${sm[2]}`);
       // Top 10 de la página como ItemList (resultados enriquecidos en Google)
@@ -1545,6 +1546,7 @@ async function lvPageBuild(req, env, url, enPx, ctx) {
     }
     // /gana/<ciudad>: página para captar creadores en cada ciudad
     const gm = P.match(/^\/gana\/([a-z0-9-]{2,40})\/?$/), gc = gm && SEO_CITIES.find((x) => x[0] === gm[1]);
+    if (gm && !gc) notFound = true; // M10: ciudad inexistente = 404 (antes 200 con la portada)
     if (gc) {
       const r = await lvEarnRows(env, gc), open = Math.max(0, r.places - r.filmed);
       const T = es ? `Gana dinero grabando vídeos en ${gc[1]} (${Y})${open ? `: ${open.toLocaleString("es-ES")} misiones abiertas` : ""}` : `Earn money filming videos in ${gc[1]} (${Y})${open ? `: ${open.toLocaleString("en-GB")} open missions` : ""}`;
@@ -1674,12 +1676,12 @@ async function lvPageBuild(req, env, url, enPx, ctx) {
         const hfaq = (es ? [
           [`¿Hay vídeos de ${h.name} por dentro?`, nv ? `Sí. En Linkveo hay ${nv} ${nv === 1 ? "vídeo real grabado" : "vídeos reales grabados"} en ${h.name} por viajeros, verificados por GPS en el sitio y sin retocar.` : `Todavía no. Es una misión abierta: si estás allí, puedes grabarlo con tu móvil y ganar una comisión si alguien reserva desde tu vídeo.`],
           where ? [`¿Dónde está ${h.name}?`, `${h.name} está en ${where}. En la ficha tienes el mapa y la ruta andando con Google Maps, Apple Maps o Waze.`] : null,
-          hx.h && h.cat !== "hotel" ? [`¿Qué horario tiene ${h.name}?`, `Horario publicado: ${hx.h}. Puede cambiar en festivos; confírmalo antes de ir.`] : null,
+          hx.h && h.cat !== "hotel" ? [`¿Qué horario tiene ${h.name}?`, `Horario publicado: ${lvHours(hx.h, true)}. Puede cambiar en festivos; confírmalo antes de ir.`] : null,
           h.cat === "hotel" ? [`¿Cuesta más reservar ${h.name} desde Linkveo?`, `No. Pagas el mismo precio que en Booking.com o el socio de reserva. Linkveo cobra una comisión al socio, no a ti.`] : null
         ] : [
           [`Are there videos of ${h.name} inside?`, nv ? `Yes. Linkveo has ${nv} real ${nv === 1 ? "video" : "videos"} filmed at ${h.name} by travelers, GPS-verified on site and unretouched.` : `Not yet. It is an open mission: if you are there, you can film it on your phone and earn a commission if someone books from your video.`],
           where ? [`Where is ${h.name}?`, `${h.name} is in ${where}. The page has the map and walking directions with Google Maps, Apple Maps or Waze.`] : null,
-          hx.h && h.cat !== "hotel" ? [`What are the opening hours of ${h.name}?`, `Published hours: ${hx.h}. They may change on holidays; check before you go.`] : null,
+          hx.h && h.cat !== "hotel" ? [`What are the opening hours of ${h.name}?`, `Published hours: ${lvHours(hx.h, false)}. They may change on holidays; check before you go.`] : null,
           h.cat === "hotel" ? [`Does it cost more to book ${h.name} through Linkveo?`, `No. You pay the same price as on Booking.com or the booking partner. Linkveo earns a commission from the partner, not from you.`] : null
         ]).filter(Boolean);
         if (Array.isArray(ld)) {
@@ -1689,15 +1691,18 @@ async function lvPageBuild(req, env, url, enPx, ctx) {
         const near = [...new Map(((await env.DB.prepare("SELECT id, name, cat FROM lv_hotels WHERE id != ? AND cat != 'closed' AND lat BETWEEN ? AND ? AND lng BETWEEN ? AND ? ORDER BY (lat - ?) * (lat - ?) + (lng - ?) * (lng - ?) LIMIT 20").bind(hm[1], h.lat - 0.01, h.lat + 0.01, h.lng - 0.01, h.lng + 0.01, h.lat, h.lat, h.lng, h.lng).all()).results || []).map((r) => [r.name.toLowerCase(), r])).values()].slice(0, 12);
         const cs = slug(h.city), sc = SEO_CITIES.find((x) => x[0] === cs), ck = Object.keys(SEO_CATS).find((x) => SEO_CATS[x] === (h.cat || "hotel"));
         const seenL = nv ? lvSeenLine(lvSeen(((await env.DB.prepare("SELECT zones FROM lv_videos WHERE hotel_id = ? AND status = 'live'").bind(hm[1]).all().catch(() => ({ results: [] }))).results || []).map((r) => r.zones)), es) : "";
-        const facts = [hx.a ? (es ? "Dirección: " : "Address: ") + hx.a : "", hx.h ? (es ? "Horario: " : "Hours: ") + hx.h : "", hx.rm ? (es ? `${hx.rm} habitaciones` : `${hx.rm} rooms`) : "", hx.wf ? "Wifi" : "", hx.pk ? "Parking" : "", hx.sp ? (es ? "Piscina" : "Pool") : ""].filter(Boolean);
+        const facts = [hx.a ? (es ? "Dirección: " : "Address: ") + hx.a : "", hx.h ? (es ? "Horario: " : "Hours: ") + lvHours(hx.h, es) : "", hx.rm ? (es ? `${hx.rm} habitaciones` : `${hx.rm} rooms`) : "", hx.wf ? "Wifi" : "", hx.pk ? "Parking" : "", hx.sp ? (es ? "Piscina" : "Pool") : ""].filter(Boolean);
         ssr = `<div class="wrap page"><nav class="bc"><a href="/">Linkveo</a>${sc ? ` › <a href="/sitios/${cs}">${E(sc[1])}</a> › <a href="/sitios/${cs}/${ck}">${E(ck.charAt(0).toUpperCase() + ck.slice(1).replace(/-/g, " "))}</a>` : ""} › <span>${E(h.name)}</span></nav>
           <h1>${E(h.name)}</h1><p class="lead">${E(es ? `${h.name}${h.city ? " (" + h.city + ")" : ""} por dentro: ${nv ? nv + " vídeos reales grabados en el sitio por viajeros verificados por GPS" : "aún sin vídeo. Grábalo tú y gana comisión con cada reserva"}.` : `${h.name}${h.city ? " (" + h.city + ")" : ""} inside: ${nv ? nv + " real videos filmed on site by GPS-verified travelers" : "no video yet. Film it and earn on every booking"}.`)}</p>
           ${seenL ? `<p>🎥 ${E(seenL)}</p>` : ""}${hx.d ? `<p>${E(hx.d)}</p>` : ""}${facts.length ? `<ul>${facts.map((f) => `<li>${E(f)}</li>`).join("")}</ul>` : ""}
           ${hfaq.length ? `<h2>${es ? "Preguntas frecuentes" : "FAQ"}</h2>${hfaq.map(([q, a]) => `<h3>${E(q)}</h3><p>${E(a)}</p>`).join("")}` : ""}
           ${near.length ? `<h2>${es ? "Cerca de aquí" : "Nearby"}</h2><ul>${near.map((n) => `<li><a href="/hotel/${n.id}">${E(n.name)}</a></li>`).join("")}</ul>` : ""}</div>`;
       }
-      if (h) set(es ? `${h.name}${h.city ? ", " + h.city : ""}: vídeos reales por dentro · Linkveo` : `${h.name}${h.city ? ", " + h.city : ""}: real videos inside · Linkveo`,
-        es ? `Vídeos de ${h.name} grabados allí mismo por viajeros. Míralo por dentro antes de ir o reservar.` : `Videos of ${h.name} filmed right there by travelers. See it inside before you go or book.`,
+      // M10: la ciudad no se repite si ya está en el nombre, y sin vídeo publicado no se prometen vídeos (antes "Vídeos de X grabados allí…" en sitios sin ninguno)
+      const nrm = (x) => String(x || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, ""), cty = h && h.city && !nrm(h.name).includes(nrm(h.city)) ? ", " + h.city : "", hasV = !!(h && h.t);
+      if (h) set(hasV ? (es ? `${h.name}${cty}: vídeos reales por dentro · Linkveo` : `${h.name}${cty}: real videos inside · Linkveo`) : (es ? `${h.name}${cty}: fotos, mapa y cómo llegar · Linkveo` : `${h.name}${cty}: photos, map and directions · Linkveo`),
+        hasV ? (es ? `Vídeos de ${h.name} grabados allí mismo por viajeros. Míralo por dentro antes de ir o reservar.` : `Videos of ${h.name} filmed right there by travelers. See it inside before you go or book.`)
+          : (es ? `${h.name}${h.city ? " en " + h.city : ""}: dirección, mapa, fotos de la zona y qué hay cerca. Aún sin vídeo: si estás allí, grábalo con el móvil y cobra por cada reserva.` : `${h.name}${h.city ? " in " + h.city : ""}: address, map, photos of the area and what is nearby. No video yet: if you are there, film it with your phone and earn on every booking.`),
         h.t ? "https://linkveo.com/media/" + h.t : (hx.img || null), "https://linkveo.com/hotel/" + hm[1]);
     } else if (cm) {
       const u = await env.DB.prepare("SELECT id, handle, name FROM users WHERE handle = ?").bind(cm[1].toLowerCase()).first();
@@ -2116,6 +2121,11 @@ async function lvDmoStats(env) {
 }
 // M10: navegadores de robots y herramientas (no cuentan en eventos ni en vistas)
 const LV_BOT = /bot|crawl|spider|slurp|headless|lighthouse|preview|facebookexternalhit|embedly|quora|pingdom|uptime|python|curl|wget/i;
+// M10: horario de OpenStreetMap legible en la ficha ("Mo,Tu 13:00-16:30; Sa,Su ..." -> "lun, mar 13:00-16:30 · sáb, dom ...")
+function lvHours(s, es) {
+  const D = es ? { Mo: "lun", Tu: "mar", We: "mié", Th: "jue", Fr: "vie", Sa: "sáb", Su: "dom", PH: "festivos", off: "cerrado", closed: "cerrado" } : { Mo: "Mon", Tu: "Tue", We: "Wed", Th: "Thu", Fr: "Fri", Sa: "Sat", Su: "Sun", PH: "holidays", off: "closed", closed: "closed" };
+  return String(s || "").replace(/24\/7/g, es ? "abierto 24 h" : "open 24 h").replace(/\b(Mo|Tu|We|Th|Fr|Sa|Su|PH|off|closed)\b/g, (d) => D[d]).replace(/,(?=\S)/g, ", ").replace(/\s*;\s*/g, " · ");
+}
 // M8: título de 70 caracteres como mucho y descripción de 160, cortados por palabra (red de seguridad para todas las páginas de Linkveo)
 function lvMeta(html) {
   return String(html).replace(/<title>([^<]*)<\/title>/, (m, tt) => { if (tt.length > 70) tt = tt.replace(/ · Linkveo$/, ""); if (tt.length > 70) tt = tt.slice(0, 69).replace(/\s+\S*$/, "") + "…"; return `<title>${tt}</title>`; })
@@ -3460,6 +3470,14 @@ async function lvRjMap(env) {
 
 // U46: registro público de cambios (solo lo que nota quien usa Linkveo; nada interno ni de negocio)
 const LV_CHANGES = [
+  { d: "2026-12-14", items: [
+    ["Compartir abre un menú con WhatsApp, Telegram, X, Facebook, email y copiar enlace; si cancelas, ya no copia nada sin avisar.", "Share opens a menu with WhatsApp, Telegram, X, Facebook, email and copy link; cancelling no longer copies anything silently."],
+    ["Borrar un vídeo o tu cuenta pide confirmación en una ventana propia, más clara en el móvil.", "Deleting a video or your account asks for confirmation in its own window, clearer on mobile."],
+    ["La página Gana dinero tiene buscador de ciudades y un acceso directo a las misiones cerca de ti.", "The Earn money page has a city search and a shortcut to missions near you."],
+    ["En inglés, toda la navegación mantiene /en en la dirección: al recargar o compartir sigue en inglés.", "In English, every page keeps /en in the address: reloading or sharing stays in English."],
+    ["La app carga menos código al abrir: grabar y el panel se descargan solo cuando los usas.", "The app loads less code on open: recording and the dashboard download only when you use them."],
+    ["Modo oscuro más legible en selectores, avisos y cifras.", "Dark mode is easier to read in menus, notices and figures."],
+  ] },
   { d: "2026-11-28", items: [
     ["Nueva página Cuánto se gana: de dónde sale el dinero, ejemplos con números, una calculadora y lo que no prometemos.", "New How much you earn page: where the money comes from, worked examples, a calculator and what we do not promise."],
     ["Nueva página Transparencia: cada mes, vídeos publicados, clics a socios, comisiones confirmadas y lo que va a los creadores, con datos en directo.", "New Transparency page: every month, videos published, clicks to partners, confirmed commissions and what goes to creators, with live data."],

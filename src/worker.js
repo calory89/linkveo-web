@@ -75,9 +75,19 @@ export default {
     if (url.hostname === LD_HOST) return ldFetch(req, env, ctx, url);
     // el resumidor de YouTube vive ahora en linkedeo.com
     if (LD_PATHS.test(url.pathname)) return Response.redirect("https://" + LD_HOST + (/^\/youtube\/?$/.test(url.pathname) ? "/" : url.pathname) + url.search, 301);
-    return route(req, env, ctx, url);
+    return fix404(await route(req, env, ctx, url), url);
   },
 };
+
+// M10: toda página 404 en HTML dice qué es (título propio) y lleva noindex; antes muchas salían con el título de la portada
+async function fix404(res, url) {
+  if (!res || res.status !== 404 || !/text\/html/.test(res.headers.get("content-type") || "")) return res;
+  const en = /^\/en(\/|$)/.test(url.pathname);
+  let b = await res.text();
+  b = b.replace(/<title>[^<]*<\/title>/, `<title>${en ? "Page not found" : "Página no encontrada"} · Linkveo</title>`).replace(/<meta name="robots"[^>]*>/g, "").replace(/<link rel="canonical"[^>]*>/g, "").replace('<meta charset="utf-8">', '<meta charset="utf-8"><meta name="robots" content="noindex">');
+  const h = new Headers(res.headers); h.set("x-robots-tag", "noindex"); h.delete("content-length"); h.delete("etag");
+  return new Response(b, { status: 404, headers: h });
+}
 
 const LD_HOST = "linkedeo.com";
 // v18.4: solo las rutas del resumidor bajo /es/ y /en/; antes (?:es|en)(?:\/|$) mandaba TODA la versión inglesa de linkveo (/en/mapa, /en/hotel/…) a linkedeo.com

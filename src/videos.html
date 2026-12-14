@@ -849,7 +849,7 @@ const earnShort = (c) => T[lang].earnS[c || 'hotel'] || T[lang].earnS.hotel;
 const bookLbl = (c) => catE(c) + ' ' + T[lang].bookBy[c || 'hotel'];
 const earnOf = (c) => (T[lang].earnBy[c || 'hotel']) || T[lang].earnLine;
 // Horario de OpenStreetMap legible: "Mo-Su 10:00-19:00" -> "L-D 10:00-19:00"
-const niceHours = (s) => lang === 'es' ? String(s).replace(/\b(Mo|Tu|We|Th|Fr|Sa|Su|PH|off)\b/g, (d) => ({Mo:'L', Tu:'M', We:'X', Th:'J', Fr:'V', Sa:'S', Su:'D', PH:'festivos', off:'cerrado'}[d])).replace(/24\/7/, '24 h') : String(s).replace(/24\/7/, '24 h');
+const niceHours = (s) => { const es = lang === 'es', D = es ? {Mo:'L', Tu:'M', We:'X', Th:'J', Fr:'V', Sa:'S', Su:'D', PH:'festivos', off:'cerrado', closed:'cerrado'} : {Mo:'Mon', Tu:'Tue', We:'Wed', Th:'Thu', Fr:'Fri', Sa:'Sat', Su:'Sun', PH:'holidays', off:'closed', closed:'closed'}; return String(s).replace(/24\/7/, '24 h').replace(/\b(Mo|Tu|We|Th|Fr|Sa|Su|PH|off|closed)\b/g, (d) => D[d]).replace(/,(?=\S)/g, ', ').replace(/\s*;\s*/g, ' · '); }; // M10: también en inglés (antes salía el código de OSM tal cual) y con separadores legibles
 // ¿Abierto ahora? Lee el horario de OpenStreetMap (formatos más comunes). true / false / null si no se sabe
 const DAYS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
 function isOpen(oh, now = new Date()){
@@ -3905,7 +3905,8 @@ async function renderExplore(city, catSlug){
 }
 function renderNotFound(){
   if (Date.now() - apiFail < 8000) { apiFail = 0; setView(`<div class="wrap page"><div class="card empty"><div class="e">📶</div><h3 style="margin:8px 0">${t('netErrH')}</h3><p class="muted">${t('netErrP')}</p><button class="btn acc" type="button" id="nfRetry">↻ ${t('retry')}</button></div></div>`, ''); $('#nfRetry').onclick = () => route(); addEventListener('online', () => { if ($('#nfRetry')) route(); }, {once: true}); return; }
-  setView(`<div class="wrap page"><div class="card empty"><div class="e">🧭</div><h3 style="margin:8px 0">${t('notFound')}</h3><form id="nfF" role="search" style="display:flex;gap:8px;max-width:420px;margin:14px auto"><input id="nfQ" type="search" class="inp" style="flex:1;min-width:0;padding:12px 14px;border:1px solid var(--line);border-radius:12px;font:inherit;background:var(--card);color:var(--ink)" placeholder="${esc(t('qPh'))}" aria-label="${esc(t('qPh'))}" enterkeyhint="search"><button class="btn" type="submit">🔎</button></form><div class="xrow" style="justify-content:center;margin-bottom:14px">${SEO_TOP.slice(0, 8).map((x) => `<a class="btn soft sm" href="/sitios/${x[0]}" data-nav>${esc(cityL(x[1]))}</a>`).join('')}</div><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><a class="btn acc" href="/mapa?near=1" data-nav>📍 ${t('heroCta')}</a><a class="btn ghost" href="/" data-nav>${t('back')}</a></div></div></div>${footer()}`, '');  const f = $('#nfF'); if (f) f.onsubmit = (e) => { e.preventDefault(); const q = $('#nfQ').value.trim(); if (q) nav('/mapa?q=' + encodeURIComponent(q)); };
+  document.title = t('notFound') + ' · Linkveo'; { let m = document.querySelector('meta[name=robots]'); if (!m) { m = document.createElement('meta'); m.name = 'robots'; m.dataset.nf = '1'; document.head.appendChild(m); } m.content = 'noindex'; }
+  setView(`<div class="wrap page"><div class="card empty"><div class="e" aria-hidden="true">🧭</div><h1 style="margin:8px 0;font-size:22px">${t('notFound')}</h1><form id="nfF" role="search" style="display:flex;gap:8px;max-width:420px;margin:14px auto"><input id="nfQ" type="search" class="inp" style="flex:1;min-width:0;padding:12px 14px;border:1px solid var(--line);border-radius:12px;font:inherit;background:var(--card);color:var(--ink)" placeholder="${esc(t('qPh'))}" aria-label="${esc(t('qPh'))}" enterkeyhint="search"><button class="btn" type="submit">🔎</button></form><div class="xrow" style="justify-content:center;margin-bottom:14px">${SEO_TOP.slice(0, 8).map((x) => `<a class="btn soft sm" href="/sitios/${x[0]}" data-nav>${esc(cityL(x[1]))}</a>`).join('')}</div><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><a class="btn acc" href="/mapa?near=1" data-nav>📍 ${t('heroCta')}</a><a class="btn ghost" href="/" data-nav>${t('back')}</a></div></div></div>${footer()}`, '');  const f = $('#nfF'); if (f) f.onsubmit = (e) => { e.preventDefault(); const q = $('#nfQ').value.trim(); if (q) nav('/mapa?q=' + encodeURIComponent(q)); };
 }
 
 // ---------- router ----------
@@ -3925,7 +3926,7 @@ async function route(){
     const b = $('#rtRetry'); if (b) b.onclick = () => location.reload();
   }
 }
-async function routeInner(){ setTimeout(cmpPill, 0); faqLd(null);
+async function routeInner(){ setTimeout(cmpPill, 0); faqLd(null); document.querySelectorAll('meta[data-nf]').forEach((m) => m.remove());
   try { const c = document.querySelector('link[rel=canonical]'); if (c) c.href = 'https://linkveo.com' + (location.pathname === '/' ? '/' : location.pathname.replace(/\/$/, '')); } catch {}
   // /en/... = misma página en inglés (para Google y enlaces compartidos)
   if (location.pathname === '/en' || location.pathname.startsWith('/en/')) { if (lang !== 'en') { lang = 'en'; store.set('lv_lang', 'en'); try { applyLang(); } catch {} } }
