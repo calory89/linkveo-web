@@ -1802,6 +1802,8 @@ async function lvPageBuild(req, env, url, enPx, ctx) {
   if (/^\/gana\/?$/.test(P)) html = html.replace("</head>", intlAltTags("earn") + "</head>");
   // páginas personales o de parámetros: no indexar
   if (/^\/(lista|comparar|panel|moderar|guardados|siguiendo|grabar\/|mi-negocio\/)/.test(P)) html = html.replace("</head>", '<meta name="robots" content="noindex,follow"></head>');
+  // M9: ciudad que no existe en /sitios/<ciudad>: 404 de verdad y sin canonical (antes 200 con el título de la portada, un "soft 404")
+  { const scx = P.match(/^\/sitios\/([a-z0-9-]+)/); if (scx && !failed && !SEO_CITIES.some((x) => x[0] === scx[1])) { notFound = true; html = html.replace(/<link rel="canonical"[^>]*>/, "").replace("</head>", '<meta name="robots" content="noindex"></head>'); } }
   // home: WebSite con buscador + Organization
   if (P === "/") html = html.replace("</head>", `<script type="application/ld+json">${JSON.stringify([{ "@context": "https://schema.org", "@type": "WebSite", name: "Linkveo", url: "https://linkveo.com/", potentialAction: { "@type": "SearchAction", target: "https://linkveo.com/mapa?q={search_term_string}", "query-input": "required name=search_term_string" } }, { "@context": "https://schema.org", "@type": "Organization", name: "Linkveo", legalName: "Equinox Investment Group LLC", url: "https://linkveo.com/", logo: "https://linkveo.com/icon-512.png", email: "hola@linkveo.com", address: { "@type": "PostalAddress", addressRegion: "WY", addressCountry: "US" } }])}</script></head>`);
   // M8: red de seguridad para todas las páginas (también las fijas): título de 70 caracteres como mucho y descripción de 160, cortados por palabra
