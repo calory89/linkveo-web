@@ -212,6 +212,10 @@ async function gFonts(p) {
 const LD_JS_MEMO = {};
 async function ldFetch(req, env, ctx, url) {
   const p = url.pathname;
+  // T1-T8: service worker propio de Linkedeo (antes usaba el de Linkveo, que caía en /youtube sin conexión)
+  if (p === "/sw.js") return new Response(LD_SW, { headers: { "content-type": "application/javascript; charset=utf-8", "cache-control": "no-cache", "x-content-type-options": "nosniff" } });
+  // T9: estado del servicio para vigilancia externa y para que la app sepa si hay versión nueva
+  if (p === "/healthz") { const t0 = Date.now(); let db = false; try { await env.DB.prepare("SELECT 1").first(); db = true; } catch {} return new Response(JSON.stringify({ ok: db, app: "linkedeo", build: "__VER__", db_ms: Date.now() - t0, at: new Date().toISOString() }), { status: db ? 200 : 503, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex" } }); }
   if (p.length > 1 && p.endsWith("/") && req.method === "GET" && !p.startsWith("/api/")) return Response.redirect("https://" + LD_HOST + p.replace(/\/+$/, "") + url.search, 301);
   if (/^\/youtube\/?$/.test(p)) return Response.redirect("https://" + LD_HOST + "/" + url.search, 301);
   if (p !== "/" && (lvIsPath(p) || /^\/(?:go|goh|e|w|cartel|media)\//.test(p) || (p.startsWith("/en/") && lvIsPath(p.slice(3))) || /^\/(?:baja|sitemap-videos\.xml|og-videos\.png)$/.test(p))) return Response.redirect("https://linkveo.com" + p + url.search, 301);
@@ -464,6 +468,26 @@ async function route(req, env, ctx, url) {
     }
 }
 
+
+let ldTablesOk = false, ldRumN = 0;
+// T1-T8: service worker de Linkedeo. Navegación red primero con copia; resúmenes al instante desde la copia y se refrescan detrás;
+// Explorar sin conexión; miniaturas de YouTube guardadas (máx. 300); el script versionado se guarda una vez; limpia cachés viejas; actualización bajo demanda
+const LD_SW = `const V = "ld-v1", IMG = "ld-img-v1";
+self.addEventListener("install", (e) => e.waitUntil(caches.open(V).then((c) => c.addAll(["/", "/explorar"])).catch(() => {})));
+self.addEventListener("activate", (e) => e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== V && k !== IMG).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
+self.addEventListener("message", (e) => { if (e.data === "skip") self.skipWaiting(); });
+const put = (n, k, r) => caches.open(n).then((c) => c.put(k, r)).catch(() => {});
+let trimT = 0; const trim = () => { if (trimT) return; trimT = setTimeout(async () => { trimT = 0; const c = await caches.open(IMG), k = await c.keys(); for (let i = 0; i < k.length - 300; i++) await c.delete(k[i]); }, 5000); };
+self.addEventListener("fetch", (e) => {
+  const r = e.request; if (r.method !== "GET") return; const u = new URL(r.url);
+  if (u.hostname === "i.ytimg.com") { e.respondWith(caches.open(IMG).then((c) => c.match(r).then((m) => m || fetch(r).then((x) => { if (x.ok || x.type === "opaque") { c.put(r, x.clone()); trim(); } return x; })))); return; }
+  if (u.origin !== location.origin) return;
+  if (u.pathname === "/ld.js" || u.pathname.startsWith("/lib/")) { e.respondWith(caches.match(r).then((m) => m || fetch(r).then((x) => { if (x.ok) put(V, r, x.clone()); return x; }))); return; }
+  if (u.pathname.startsWith("/api/s/")) { e.respondWith(caches.match(r).then((m) => { const n = fetch(r).then((x) => { if (x.ok) put(V, r, x.clone()); return x; }); if (m) { e.waitUntil(n.catch(() => {})); return m; } return n; })); return; }
+  if (u.pathname === "/api/explore" || u.pathname === "/api/topics") { e.respondWith(fetch(r).then((x) => { if (x.ok) put(V, r, x.clone()); return x; }).catch(() => caches.match(r).then((m) => m || new Response('{"items":[],"offline":true}', { headers: { "content-type": "application/json" } })))); return; }
+  if (r.mode === "navigate") { e.respondWith(fetch(r).then((x) => { if (x.ok) put(V, u.pathname, x.clone()); return x; }).catch(() => caches.match(u.pathname).then((m) => m || caches.match("/")))); }
+});`;
+
 // App instalable y biblioteca sin conexión: red primero, copia guardada si no hay red
 const SW_JS = `const C = "lv-v7";
 self.addEventListener("install", (e) => self.skipWaiting());
@@ -582,9 +606,11 @@ function page(req, html = HTML) {
     "permissions-policy": "camera=(self), microphone=(self), geolocation=(self), payment=(), usb=(), serial=(), browsing-topics=()",
     "cross-origin-opener-policy": "same-origin-allow-popups",
     "x-lv-build": "__VER__",
-    "content-security-policy": "base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'; upgrade-insecure-requests",
+    "content-security-policy": "base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'; upgrade-insecure-requests; report-to default",
+    "reporting-endpoints": `default="${new URL(req.url).origin}/api/ld/report"`,
     "vary": "Accept-Language, Cookie", "content-language": /<html lang="en">/.test(html.slice(0, 200)) ? "en" : "es",
   };
+  { const sm = html.match(/<script[^>]+src="(\/(?:ld|app)\.js\?v=[^"]+)"/); if (sm) headers.link = `<${sm[1]}>; rel=preload; as=script, <https://i.ytimg.com>; rel=preconnect`; }
   const res = new Response(html, { headers });
   return withDevice(req, res);
 }
@@ -636,6 +662,33 @@ async function api(req, env, url, ctx) {
   }
 
   // Explorar resúmenes públicos
+  // T10-T16: errores e informes del navegador (CSP, avisos) y métricas reales de velocidad (Web Vitals), anónimos y sin cookies de terceros
+  if ((p === "/api/ld/report" || p === "/api/ld/vitals") && req.method === "POST") {
+    const raw = (await req.text().catch(() => "")).slice(0, 20000); let body; try { body = JSON.parse(raw); } catch { body = null; }
+    const day = new Date().toISOString().slice(0, 10), host = url.hostname.replace(/^www\./, "");
+    if (!ldTablesOk) { await env.DB.batch([env.DB.prepare("CREATE TABLE IF NOT EXISTS ld_err (day TEXT, host TEXT, kind TEXT, msg TEXT, n INTEGER DEFAULT 1, PRIMARY KEY (day, host, kind, msg))"), env.DB.prepare("CREATE TABLE IF NOT EXISTS ld_rum (day TEXT, host TEXT, metric TEXT, v REAL, path TEXT, dev TEXT)")]).catch(() => {}); ldTablesOk = true; }
+    const work = (async () => {
+      if (p === "/api/ld/vitals") { const L = Array.isArray(body && body.m) ? body.m.slice(0, 8) : []; const path = String((body && body.p) || "").replace(/[?#].*$/, "").replace(/^\/s\/[A-Za-z0-9]+$/, "/s/*").slice(0, 60), dev = /Mobi|Android|iPhone/i.test(req.headers.get("user-agent") || "") ? "mob" : "desk";
+        const ok = L.filter((x) => x && /^(LCP|CLS|INP|FCP|TTFB)$/.test(x.n) && isFinite(x.v) && x.v >= 0 && x.v < 120000);
+        if (ok.length && (ldRumN = (ldRumN || 0) + 1) < 20000) await env.DB.batch(ok.map((x) => env.DB.prepare("INSERT INTO ld_rum (day, host, metric, v, path, dev) VALUES (?, ?, ?, ?, ?, ?)").bind(day, host, x.n, +x.v, path, dev)));
+        return; }
+      const items = Array.isArray(body) ? body.slice(0, 10) : body ? [body] : [];
+      for (const it of items) { const b2 = it.body || it; const kind = String(it.type || b2.kind || "report").slice(0, 30);
+        const msg = String(b2.msg || b2.message || (b2.effectiveDirective ? b2.effectiveDirective + " " + String(b2.blockedURL || "").replace(/[?#].*$/, "") : "") || b2.id || "").replace(/https?:\/\/[^/\s]+/g, (m2) => m2.replace(/^https?:\/\//, "")).replace(/[0-9a-f]{12,}/gi, "#").slice(0, 200);
+        if (msg) await env.DB.prepare("INSERT INTO ld_err (day, host, kind, msg, n) VALUES (?, ?, ?, ?, 1) ON CONFLICT(day, host, kind, msg) DO UPDATE SET n = n + 1").bind(day, host, kind, msg).run(); }
+    })().catch(() => {});
+    if (ctx) ctx.waitUntil(work); else await work;
+    return new Response(null, { status: 204, headers: { "cache-control": "no-store" } });
+  }
+  if (p === "/api/ld/health" && req.method === "GET") {
+    if (!admin) return json({ error: "forbidden" }, 403);
+    const since = new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10), host = url.searchParams.get("host") || "linkedeo.com";
+    const rows = ((await env.DB.prepare("SELECT metric, v, dev FROM ld_rum WHERE day >= ? AND host = ? LIMIT 30000").bind(since, host).all().catch(() => ({ results: [] }))).results) || [];
+    const g = {}; rows.forEach((r) => { (g[r.metric + ":" + r.dev] = g[r.metric + ":" + r.dev] || []).push(r.v); });
+    const vitals = Object.fromEntries(Object.entries(g).map(([k, a]) => { a.sort((x, y) => x - y); return [k, { n: a.length, p75: a[Math.floor(a.length * 0.75)] }]; }));
+    const errors = ((await env.DB.prepare("SELECT kind, msg, SUM(n) n FROM ld_err WHERE day >= ? AND host = ? GROUP BY kind, msg ORDER BY n DESC LIMIT 25").bind(since, host).all().catch(() => ({ results: [] }))).results) || [];
+    return json({ host, since, vitals, errors });
+  }
   if (p === "/api/topics" && req.method === "GET") {
     const lg = url.searchParams.get("lang") === "en" ? "en" : "es", out = {};
     const rows = (await env.DB.prepare("SELECT topic, COUNT(DISTINCT source_url) n FROM summaries WHERE source_url IS NOT NULL AND lang = ? AND topic IS NOT NULL GROUP BY topic").bind(lg).all().catch(() => ({ results: [] }))).results || [];

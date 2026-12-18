@@ -320,5 +320,57 @@ Leyenda: [x] hecho y publicado · (C) necesita a Carlos
 299. [x] Sin cookies ni scripts de terceros nuevos
 300. [x] Todo lo nuevo en español e inglés
 
+## Tanda técnica: offline, vigilancia, velocidad real, almacenamiento, actualizaciones (M301-M350, 18-dic)
+301. [x] Service worker propio de Linkedeo (antes usaba el de Linkveo y sin conexión caía en /youtube)
+302. [x] Páginas: red primero con copia guardada; sin conexión abre la última versión o la portada
+303. [x] Resúmenes (/api/s): se abren al instante desde la copia y se refrescan por detrás
+304. [x] Explorar funciona sin conexión con la última lista vista
+305. [x] Miniaturas de YouTube guardadas en el dispositivo (máx. 300, se podan solas)
+306. [x] El script versionado (ld.js) se guarda una vez y no se vuelve a bajar
+307. [x] Al activarse borra las cachés antiguas (incluida la de Linkveo en este dominio)
+308. [x] La portada y Explorar se guardan al instalar, listas para el modo sin conexión
+309. [x] /healthz: estado del servicio (base de datos, tiempo de respuesta y versión) para vigilancia externa
+310. [x] /api/ld/report recoge errores de la app e informes del navegador (CSP, avisos), anónimos y agrupados por día
+311. [x] Cabeceras Reporting-Endpoints y report-to en la CSP de la app
+312. [x] /api/ld/vitals recoge la velocidad real de los usuarios (Web Vitals)
+313. [x] Métricas por móvil y escritorio, con la ruta normalizada (sin ids de resumen)
+314. [x] Tope diario de muestras para no llenar la base de datos
+315. [x] Tablas ld_err y ld_rum creadas solas en D1 la primera vez
+316. [x] /api/ld/health (solo con clave de admin): p75 de cada métrica en 7 días y errores más repetidos
+317. [x] Si el navegador se queda sin espacio, borra primero copias de resúmenes que ya no están en tu biblioteca
+318. [x] La poda conserva la biblioteca y "Para luego"
+319. [x] Reintenta el guardado tras podar, sin perder lo que estabas haciendo
+320. [x] Pide almacenamiento persistente al llegar a 5 resúmenes (el navegador no borra tu biblioteca)
+321. [x] Varias pestañas abiertas se sincronizan (BroadcastChannel)
+322. [x] La otra pestaña repinta la biblioteca sola, sin recargar
+323. [x] Aviso "Hay una versión nueva de Linkedeo" con botón Actualizar
+324. [x] Detecta service worker nuevo y lo activa al aceptar, con recarga única
+325. [x] Comprueba si hay despliegue nuevo cada 20 min con la pestaña abierta (sin molestar si estás escribiendo)
+326. [x] Busca actualizaciones del service worker cada 30 min solo con la pestaña visible
+327. [x] El aviso se puede cerrar y no sale al imprimir
+328. [x] Errores de JavaScript enviados al servidor (máx. 5 por visita, sin repetir)
+329. [x] Promesas rechazadas sin capturar también se registran
+330. [x] Ignora ruido de terceros (analítica, extensiones, ResizeObserver)
+331. [x] Sin datos personales: rutas de resumen anonimizadas
+332. [x] Usa sendBeacon: no frena la página
+333. [x] Medición de LCP real
+334. [x] Medición de CLS por ventanas (como Google)
+335. [x] Medición de INP (respuesta a toques y clics)
+336. [x] FCP y TTFB
+337. [x] Solo 1 de cada 4 visitas, enviado al ocultar o cerrar la página
+338. [x] Sin cookies ni scripts de terceros para medir
+339. [x] Modo ligero con "ahorro de datos" o conexión 2G: sin confeti ni transiciones
+340. [x] Miniaturas más pequeñas en modo ligero
+341. [x] Transiciones suaves entre pantallas (View Transitions), desactivadas si el sistema pide menos movimiento
+342. [x] Miniaturas de YouTube en WebP (unos 30 % menos de peso)
+343. [x] Vuelta automática a JPG si un vídeo no tiene miniatura WebP
+344. [x] Imágenes con descodificación asíncrona (no bloquean el scroll)
+345. [x] Listas largas con content-visibility: el navegador no pinta lo que no se ve
+346. [x] Explorar cancela la petición anterior al cambiar de filtro (sin resultados cruzados)
+347. [x] Cargar un resumen tiene tiempo máximo (15 s) y un reintento si falla la red
+348. [x] Al volver la conexión, Explorar se recarga si estaba vacío; el modo 30 segundos se pausa con la pestaña oculta
+349. [x] La pantalla no se apaga mientras escuchas un resumen en voz alta (Wake Lock)
+350. [x] Precarga del script y conexión previa a las miniaturas en la cabecera HTTP (Link); y Linkedeo entra en las pruebas de humo de cada despliegue (portada, Explorar, API, estado, service worker, sitemap)
+
 ## Necesita a Carlos
 - (C) La zona linkedeo.com sigue inyectando Google Analytics y Clarity sin consentimiento (Worker analytics-all y/o Zaraz). La app ya los carga sola tras "Aceptar"; falta quitar la inyección de la zona como se hizo en linkveo el 26-nov. El entorno me bloqueó hacerlo desde su Chrome.

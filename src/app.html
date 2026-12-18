@@ -233,7 +233,11 @@ section.blk h3,.blk h2.bh,.ntop h2.bh{font-size:13px;font-family:Inter,system-ui
 #chatMic{padding:10px 12px;font-size:16px}#chatMic.rec{background:#dc2626;color:#fff;border-color:#dc2626}
 .vspick{display:grid;gap:6px;margin-top:10px;max-height:52vh;overflow:auto}.vspick button{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;font:inherit;color:var(--ink)}.vspick button:hover,.vspick button:focus-visible{border-color:var(--brand)}
 .newdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#dc2626;margin-left:4px;vertical-align:middle}
-@media print{#rprog,#toTop,#sto,#selbar,#cmdk,.more3,.relx{display:none!important}}
+@media print{#rprog,#toTop,#sto,#selbar,#cmdk,.more3,.relx,#updBar{display:none!important}}
+.rcard,.litem,.fidl li,.colg a,.relg a{content-visibility:auto;contain-intrinsic-size:auto 260px}.litem{contain-intrinsic-size:auto 72px}.fidl li{contain-intrinsic-size:auto 110px}
+#updBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:80;background:#111827;color:#fff;border-radius:14px;padding:10px 12px 10px 16px;display:flex;gap:10px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.3);font-size:14px;max-width:calc(100% - 24px)}#updBar button{border:0;border-radius:999px;padding:8px 12px;font:700 13px/1 Inter,system-ui,sans-serif;cursor:pointer}#updBar .go{background:#22c55e;color:#052e16}#updBar .x{background:transparent;color:#cbd5e1}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.18s}
+html.lite .rcard img,html.lite .relg img{background:var(--line)}
 .cmdb{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);color:var(--mut);border-radius:999px;padding:6px 10px;font:600 12.5px/1 Inter,system-ui,sans-serif;cursor:pointer}.cmdb kbd{font:600 11px/1 ui-monospace,monospace;border:1px solid var(--line);border-radius:5px;padding:2px 4px}@media(max-width:1440px){.cmdb .only-es,.cmdb .only-en,.cmdb kbd{display:none!important}.cmdb{padding:0;width:34px;height:34px;justify-content:center}}@media(max-width:760px){.cmdb{display:none}}
 #cmdk{position:fixed;inset:0;z-index:95;background:rgba(15,23,42,.45);display:none;align-items:flex-start;justify-content:center;padding:10vh 12px 12px}#cmdk.show{display:flex}
 .cmdbox{width:100%;max-width:620px;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.3);overflow:hidden}.cmdbox input{width:100%;border:0;border-bottom:1px solid var(--line);padding:16px 18px;font:500 17px/1.3 Inter,system-ui,sans-serif;background:transparent;color:var(--ink);outline:none}
@@ -1056,7 +1060,7 @@ T.en.faq = T.en.faq.concat([['Is there a shortcut to summarize the video I am wa
 const $ = s => document.querySelector(s);
 const store = {
   get(k, d){ try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
-  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+  set(k, v){ const s = JSON.stringify(v); try { localStorage.setItem(k, s); } catch { try { storePrune(); localStorage.setItem(k, s); } catch {} } if (k === 'lv_hist') { try { ldBC && ldBC.postMessage({k}); } catch {} } },
   del(k){ try { localStorage.removeItem(k); } catch {} }
 };
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1632,7 +1636,8 @@ function addHist(j, top = true){
 function cacheRes(j){ try { store.set('lv_res_' + j.id, {id: j.id, title: j.title, source_url: j.source_url, created_at: j.created_at, lang: j.lang, result: j.result, topic: j.topic || null, author: j.author || null, score: j.score != null ? j.score : null}); } catch {} }
 async function getRes(id){
   const c = store.get('lv_res_' + id, null); if (c && c.result) return c;
-  try { const r = await fetch('/api/s/' + encodeURIComponent(id)); if (!r.ok) return null; const j = await r.json(); cacheRes(j); return j; } catch { return null; }
+  for (let t = 0; t < 2; t++) { try { const r = await fetch('/api/s/' + encodeURIComponent(id), {signal: AbortSignal.timeout ? AbortSignal.timeout(15000) : undefined}); if (!r.ok) return null; const j = await r.json(); cacheRes(j); return j; } catch { if (t || !navigator.onLine) return null; await new Promise(z => setTimeout(z, 800)); } }
+  return null;
 }
 function doneCount(id){ return Object.values(store.get('lv_done_' + id, {})).filter(Boolean).length; }
 let selMode = false, libOpen = false, libQ = '', libTag = 'all'; const sel = new Set();
@@ -1784,6 +1789,52 @@ function retoIcs(d, items){
 
 
 
+
+
+// ===== Mejoras técnicas (T17-T50, 18-dic) =====
+// T17-T19: si el navegador se queda sin espacio, borra primero las copias de resúmenes que ya no están en tu biblioteca, las más antiguas
+function storePrune(){ const keep = new Set(store.get('lv_hist', []).map(x => x.id).concat(store.get('lv_later', []).map(x => x.id))); const R = [];
+  for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('lv_res_') && !keep.has(k.slice(7))) R.push(k); }
+  R.slice(0, Math.max(10, Math.ceil(R.length / 2))).forEach(k => localStorage.removeItem(k)); if (!R.length) { const H = store.get('lv_hist', []); H.slice(150).forEach(x => localStorage.removeItem('lv_res_' + x.id)); } }
+// T20: pide al navegador que no borre tu biblioteca (almacenamiento persistente) cuando ya tienes 5 resúmenes
+setTimeout(() => { try { if (navigator.storage && navigator.storage.persist && store.get('lv_hist', []).length >= 5 && !store.get('lv_persist', 0)) navigator.storage.persist().then(ok => store.set('lv_persist', ok ? 1 : 2)); } catch {} }, 8000);
+// T21-T22: varias pestañas abiertas se mantienen sincronizadas (biblioteca)
+const ldBC = (() => { try { const c = new BroadcastChannel('linkedeo'); c.onmessage = e => { if (e.data && e.data.k === 'lv_hist' && !$('#result').classList.contains('show') && typeof renderHist === 'function') renderHist(); }; return c; } catch { return null; } })();
+// T23-T27: aviso de versión nueva (service worker nuevo o despliegue nuevo con la pestaña abierta) y recarga al aceptar
+const LD_V = ((document.querySelector('script[src*="ld.js?v="]') || {}).src || '').split('v=')[1] || '';
+function updBar(onGo){ if ($('#updBar')) return; const es = lang === 'es', b = document.createElement('div'); b.id = 'updBar'; b.setAttribute('role', 'status'); b.innerHTML = `<span>✨ ${es ? 'Hay una versión nueva de Linkedeo' : 'A new version of Linkedeo is ready'}</span><button type="button" class="go">${es ? 'Actualizar' : 'Update'}</button><button type="button" class="x" aria-label="${es ? 'Más tarde' : 'Later'}">✕</button>`; document.body.appendChild(b); b.querySelector('.go').onclick = onGo; b.querySelector('.x').onclick = () => b.remove(); }
+function swWatch(reg){ if (!reg) return; const ask = w => updBar(() => { w.postMessage('skip'); }); if (reg.waiting && navigator.serviceWorker.controller) ask(reg.waiting);
+  reg.addEventListener('updatefound', () => { const w = reg.installing; if (w) w.addEventListener('statechange', () => { if (w.state === 'installed' && navigator.serviceWorker.controller) ask(w); }); });
+  let rl = false; navigator.serviceWorker.addEventListener('controllerchange', () => { if (rl) return; rl = true; location.reload(); });
+  setInterval(() => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); }, 30 * 60e3); }
+setInterval(async () => { if (document.visibilityState !== 'visible' || !LD_V || location.host !== 'linkedeo.com') return; try { const j = await (await fetch('/healthz', {cache: 'no-store'})).json(); if (j.build && j.build !== '__VER__' && j.build !== LD_V && !document.querySelector('#chatQ:focus, textarea:focus')) updBar(() => location.reload()); } catch {} }, 20 * 60e3);
+// T28-T32: errores de la app al servidor (anónimos, sin datos personales, máx. 5 por visita y sin repetir)
+(function(){ const seen = new Set(); let n = 0; const send = (kind, m) => { m = String(m || '').slice(0, 180); if (!m || seen.has(m) || n >= 5 || /unshift|clarity|googletag|gtag|extension:|ResizeObserver loop/i.test(m)) return; seen.add(m); n++; try { navigator.sendBeacon('/api/ld/report', new Blob([JSON.stringify({kind, msg: m + ' @' + location.pathname.replace(/\/s\/\w+/, '/s/*')})], {type: 'application/json'})); } catch {} };
+  addEventListener('error', e => { if (e.filename && !/linkedeo\.com|linkveo\.com/.test(e.filename)) return; send('js', (e.message || '') + (e.lineno ? ' L' + e.lineno : '')); });
+  addEventListener('unhandledrejection', e => { const r = e.reason; if (r && r.name === 'AbortError') return; send('promise', r && (r.message || r)); }); })();
+// T33-T38: velocidad real de los usuarios (LCP, CLS, INP, FCP, TTFB), 1 de cada 4 visitas, enviada al salir
+(function(){ if (Math.random() > 0.25 || !('PerformanceObserver' in window)) return; const M = {}; let sent = false;
+  const ob = (type, fn) => { try { new PerformanceObserver(l => l.getEntries().forEach(fn)).observe({type, buffered: true}); } catch {} };
+  ob('largest-contentful-paint', e => { M.LCP = e.startTime; }); ob('paint', e => { if (e.name === 'first-contentful-paint') M.FCP = e.startTime; });
+  let cls = 0, sv = 0, sf = 0, st0 = 0; ob('layout-shift', e => { if (e.hadRecentInput) return; if (sv && e.startTime - st0 < 1000 && e.startTime - sf < 5000) sv += e.value; else { sv = e.value; sf = e.startTime; } st0 = e.startTime; cls = Math.max(cls, sv); M.CLS = Math.round(cls * 1000) / 1000; });
+  try { new PerformanceObserver(l => l.getEntries().forEach(e => { if (e.interactionId && (!M.INP || e.duration > M.INP)) M.INP = e.duration; })).observe({type: 'event', buffered: true, durationThreshold: 40}); } catch {}
+  try { const nv = performance.getEntriesByType('navigation')[0]; if (nv) M.TTFB = nv.responseStart; } catch {}
+  const flush = () => { if (sent) return; const m = Object.entries(M).map(([n, v]) => ({n, v: Math.round(v * (n === 'CLS' ? 1000 : 1)) / (n === 'CLS' ? 1000 : 1)})); if (!m.length) return; sent = true; try { navigator.sendBeacon('/api/ld/vitals', new Blob([JSON.stringify({p: location.pathname, m})], {type: 'application/json'})); } catch {} };
+  addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(); }); addEventListener('pagehide', flush); })();
+// T39-T41: conexión lenta o "ahorro de datos": sin confeti, sin transiciones y miniaturas más ligeras
+const LITE = !!(navigator.connection && (navigator.connection.saveData || /(^|-)2g$/.test(navigator.connection.effectiveType || '')));
+if (LITE) document.documentElement.classList.add('lite');
+// T42-T45: miniaturas de YouTube en WebP (unos 30 % menos de peso), carga diferida y descodificación sin bloquear; si alguna no existe en WebP, vuelve a JPG
+(function(){ const fix = img => { if (img.dataset.ldi) return; img.dataset.ldi = 1; if (!img.getAttribute('decoding')) img.decoding = 'async'; const s = img.getAttribute('src') || ''; const m = s.match(/^https:\/\/i\.ytimg\.com\/vi\/([\w-]{11})\/(mqdefault|hqdefault)\.jpg$/); if (m) { img.src = LITE ? `https://i.ytimg.com/vi/${m[1]}/default.jpg` : `https://i.ytimg.com/vi_webp/${m[1]}/${m[2]}.webp`; } };
+  document.addEventListener('error', e => { const t = e.target; if (t && t.tagName === 'IMG' && /\/vi_webp\//.test(t.src)) t.src = t.src.replace('/vi_webp/', '/vi/').replace(/\.webp$/, '.jpg'); }, true);
+  const scan = r => r.querySelectorAll && r.querySelectorAll('img[src*="i.ytimg.com/vi/"]').forEach(fix);
+  new MutationObserver(ms => ms.forEach(mu => mu.addedNodes.forEach(nd => { if (nd.nodeType !== 1) return; if (nd.tagName === 'IMG' && /i\.ytimg\.com\/vi\//.test(nd.src)) fix(nd); else scan(nd); }))).observe(document.documentElement, {childList: true, subtree: true}); })();
+// T46-T47: al volver la conexión, recarga lo que estuviera vacío; con la pestaña oculta, el modo 30 segundos se pausa
+addEventListener('online', () => { if (location.pathname === '/explorar' && !document.querySelector('#xgrid .rcard')) route(); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { const b = $('#stoPause'); if (b && $('#sto') && $('#sto').classList.contains('show') && b.textContent === '⏸') b.click(); } });
+// T48: pantalla encendida mientras escuchas el resumen en voz alta
+let ldWake = null; const wakeOn = async () => { try { if ('wakeLock' in navigator && !ldWake) { ldWake = await navigator.wakeLock.request('screen'); ldWake.addEventListener('release', () => { ldWake = null; }); } } catch {} };
+setInterval(() => { try { if (window.speechSynthesis && speechSynthesis.speaking) wakeOn(); else if (ldWake) { ldWake.release(); ldWake = null; } } catch {} }, 3000);
 
 // ===== Tanda 6 (M251-M300) =====
 // M251-M257: repaso diario con cajas (repetición espaciada)
@@ -2343,7 +2394,8 @@ function weekDone(){ const c = dayCounts(); const now = new Date(); const dow = 
 function moveTomorrow(sid, k){ const m = store.get('lv_move_' + sid, {}); m[k] = dkey(addDays(1)); store.set('lv_move_' + sid, m); }
 
 // confeti ligero en canvas
-function confetti(){
+function confetti(){ try { if (LITE) return; } catch {} return confetti0.apply(this, arguments); }
+function confetti0(){
   if (!fxOn() || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const c = $('#confetti'); const x = c.getContext('2d'); c.width = innerWidth; c.height = innerHeight;
   const cols = ['#14532d', '#fde68a', '#86efac', '#f59e0b', '#f87171', '#60a5fa'];
@@ -2603,7 +2655,9 @@ async function renderExplore(){
   const loadX = async () => {
     document.title = (xQ ? '«' + xQ + '» · ' : '') + t('exploreT') + ' · Linkveo';
     $('#xgrid').setAttribute('aria-busy', 'true');
-    let j; try { j = await (await fetch(`/api/explore?lang=${lang}&sort=${xSort}&q=${encodeURIComponent(xQ)}${xTopic ? '&topic=' + xTopic : ''}`)).json(); } catch { j = {items: []}; }
+    if (window.__xAC) __xAC.abort(); const ac = window.__xAC = new AbortController();
+    let j; try { j = await (await fetch(`/api/explore?lang=${lang}&sort=${xSort}&q=${encodeURIComponent(xQ)}${xTopic ? '&topic=' + xTopic : ''}`, {signal: ac.signal})).json(); } catch (e) { if (e && e.name === 'AbortError') return; j = {items: []}; }
+    if (ac !== window.__xAC) return;
     let items = j.items || [];
     xCounts();
     { const u = new URLSearchParams(); if (xQ) u.set('q', xQ); if (xSort !== 'week') u.set('sort', xSort); const qs = u.toString(); if (location.pathname === '/explorar') history.replaceState(null, '', '/explorar' + (qs ? '?' + qs : '')); }
@@ -3162,7 +3216,7 @@ function showView(v){
   const isHome = p === HOMEP || p === '/', tab = p === '/amigos' || p.startsWith('/@') ? 'friends' : p === '/explorar' ? 'explore' : isHome && location.hash === '#lib' ? 'lib' : isHome ? 'home' : '';
   document.querySelectorAll('.bnav [data-tab], .topnav [data-tab]').forEach(a => { const on = a.dataset.tab === tab; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
 }
-function nav(path){ closeSheet(); history.pushState(null, '', path); route(); window.scrollTo(0, 0); }
+function nav(path){ closeSheet(); const go = () => { history.pushState(null, '', path); route(); window.scrollTo(0, 0); }; if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches && !navigator.connection?.saveData) document.startViewTransition(go); else go(); }
 async function route(){
   const p = location.pathname;
   hideErr();
@@ -3393,7 +3447,7 @@ document.addEventListener('dragleave', e => { if (!e.relatedTarget) $('#input').
 document.addEventListener('drop', () => $('#input').classList.remove('drop'), true);
 document.addEventListener('drop', e => { const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]; if (f && !$('#home').classList.contains('hidden')) { e.preventDefault(); readFile(f); } });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && !busy) loadMe(); });
-if ('serviceWorker' in navigator) addEventListener('load', () => (window.requestIdleCallback || setTimeout)(() => navigator.serviceWorker.register('/sw.js').catch(() => {})));
+if ('serviceWorker' in navigator) addEventListener('load', () => (window.requestIdleCallback || setTimeout)(() => navigator.serviceWorker.register('/sw.js').then(swWatch).catch(() => {})));
 {
   const q = new URLSearchParams(location.search), lib = q.get('lib');
   { const u = q.get('url') || q.get('v'); if (u && (location.pathname === '/' || location.pathname === '/youtube')) { $('#input').value = u.slice(0, 500); updateInput(); history.replaceState(null, '', HOMEP); } }

@@ -50,7 +50,7 @@ const T = [
 ];
 let fail = 0;
 const go = async ([p, st, texts, o = {}], ua) => {
-  const u = BASE + p + (SUF ? (p.includes("?") ? "&" : "?") + SUF : "");
+  const u = (p.startsWith("http") ? p : BASE + p) + (SUF ? (p.includes("?") ? "&" : "?") + SUF : "");
   let r, b = "";
   try { r = await fetch(u, { method: o.method || "GET", body: o.body, headers: { "user-agent": UA[ua], ...(o.body ? { "content-type": "application/json" } : {}) }, redirect: "manual" }); b = await r.text(); }
   catch (e) { console.log(`FALLO ${ua} ${p}: ${e.message}`); fail++; return; }
@@ -61,6 +61,10 @@ const go = async ([p, st, texts, o = {}], ua) => {
   console.log(`${errs.length ? "FALLO" : "ok   "} ${ua} ${r.status} ${p}${errs.length ? "  <- " + errs.join("; ") : ""}`);
   if (errs.length) fail++;
 };
+// T49-T50: Linkedeo también se comprueba en cada despliegue (portada, explorar, API, estado, service worker, sitemap)
+const LD = "https://linkedeo.com";
+T.push([LD + "/", 200, ["ld.js?v=", "hreflang"]], [LD + "/explorar", 200, ["ld.js?v="]], [LD + "/api/explore?lang=es&sort=top", 200, [], { json: (j) => Array.isArray(j.items) }],
+  [LD + "/healthz", 200, [], { json: (j) => j.ok === true && j.app === "linkedeo" }], [LD + "/sw.js", 200, ["ld-v1"]], [LD + "/sitemap.xml", 200, ["<urlset"]], [LD + "/api/topics?lang=es", 200, [], { json: (j) => typeof j === "object" }]);
 for (const t of T) for (const ua of ["mob", "desk"]) await go(t, ua);
 console.log(fail ? `\n${fail} comprobaciones fallidas` : "\nTodo bien");
 process.exit(fail ? 1 : 0);
